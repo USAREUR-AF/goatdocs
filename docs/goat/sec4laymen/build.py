@@ -133,7 +133,7 @@ def render():
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our security work, in plain words</title>
-<meta name="description" content="What the goat team builds and why it matters, explained with no technical background needed: a private network that a group can set up itself, keep hidden, and rebuild from a clean start.">
+<meta name="description" content="What the goat team builds and why it matters: a private network that a group can set up itself, keep hidden, and rebuild from a clean start.">
 <style>{CSS}</style>
 </head>
 <body>
