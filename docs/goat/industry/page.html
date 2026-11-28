@@ -1,0 +1,186 @@
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/"><span aria-hidden="true">&larr;</span> All goat pages</a></nav>
+<header class="top"><div class="wrap"><a class="brand" href="../" aria-label="goat">
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M24 22L12 18L6 28L10 40L18 44"/><path d="M40 22L52 18L58 28L54 40L46 44"/><path d="M24 22L26 38L32 48L38 38L40 22"/><path d="M28 30h2M34 30h2"/></svg>
+      goat
+    </a>
+<nav aria-label="Page"><ul><li><a href="#fit">Fit</a></li><li><a href="#nations">Everywhere</a></li><li><a href="#standards">Standards</a></li><li><a href="#license">License</a></li><li><a href="#path">Path</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+</div></header>
+<main id="content">
+<div class="hero" id="top">
+<div class="wrap gch"><div class="gcgrid">
+<div>
+<p class="promptline" aria-hidden="true"><span class="pr">$</span> goat hello<span class="cursor"></span></p>
+<h1 class="wordmark">build on goat</h1>
+<p class="tagline">Find where your product fits on goat, connect it, and show it working.</p>
+<p class="lede">goat is an open-source data fabric: an encrypted mesh, identity for every person, machine and workload, and publish/subscribe data with no central broker. U.S. and allied forces in Europe run it today. The code, the guides and the worked examples are public, so your engineers can connect a product without asking anyone first.</p>
+<p class="actions"><a class="btn primary star" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>Star on GitHub</a><a class="btn" href="#path">The path</a></p>
+<div class="cmd"><pre id="c0" data-box="command"><span class="ln">OS=&quot;$(uname <span class="w">-s</span> | tr &#x27;[:upper:]&#x27; &#x27;[:lower:]&#x27;)&quot;; ARCH=&quot;$(uname <span class="w">-m</span> | sed &#x27;s/x86_64/amd64/; s/aarch64/arm64/&#x27;)&quot;
+</span><span class="ln">base=<span class="w">https://github.com/usareur-af/goatcore/releases/download/goat-cli-v0.5.20</span>
+</span><span class="ln">curl <span class="w">-fsSL</span> <span class="w">-o</span> goat <span class="w">&quot;$base/goat-$OS-$ARCH&quot;</span> &amp;&amp; chmod +x goat
+</span><span class="ln"><span class="w">./goat</span> hello</span></pre><button class="copy" type="button" data-copy="c0">Copy</button></div>
+<p class="cmdnote">No account and no network: goat starts in a sandbox.</p>
+</div>
+<figure class="fitfig" id="fitmap">
+<div class="picker" role="group" aria-label="Your product">
+<button type="button" data-pick="sensor" aria-pressed="true">Open format</button><button type="button" data-pick="legacy" aria-pressed="false">Private format</button><button type="button" data-pick="c2" aria-pressed="false">C2, data or AI</button><button type="button" data-pick="network" aria-pressed="false">Network</button><button type="button" data-pick="security" aria-pressed="false">Security</button>
+</div>
+<div class="fitbox">
+<p class="scrollhint fithint">The map scrolls sideways.</p>
+%%FIT%%
+</div>
+<figcaption>
+<span class="pickcap" data-cap="sensor">A sensor, effector or any system that speaks CoT, SAPIENT or ASTERIX keeps its output. goat-transformers turns it into one shared model as it enters.</span>
+<span class="pickcap" data-cap="legacy" hidden>A system with a private binary format is decoded by first-bite from a dictionary file. A system that cannot join a fabric at all sits behind an octo-pod.</span>
+<span class="pickcap" data-cap="c2" hidden>Your system subscribes to the data it is granted and publishes its results back, natively or through a bridge in vendor-bridges.</span>
+<span class="pickcap" data-cap="network" hidden>goat runs over any IP network. A bearer that keeps the mesh up in the field is the integration.</span>
+<span class="pickcap" data-cap="security" hidden>Each layer can be replaced. Put your product in the mesh or identity layer and show the same tests passing.</span>
+</figcaption>
+</figure>
+</div></div>
+</div>
+
+<section id="fit" class="wrap">
+<h2>Where your product fits</h2>
+<p class="intro">Your product keeps its own format and interface; goat meets it at the door. Each card names the repositories to start in and the worked example to run first.</p>
+<div class="fitcards"><article class="fitcard">%%G:open%%<h3>Systems with an open format</h3><p>CoT, SAPIENT or ASTERIX, converted to one shared model at the door.</p><div class="pills"><a class="pill" href="https://github.com/USAREUR-AF/goat-transformers">goat-transformers</a><a class="pill" href="https://github.com/USAREUR-AF/open-billie">open-billie</a></div><p class="run">Run first: <a href="https://github.com/USAREUR-AF/hello-galaxy-legacy-feed">hello-galaxy-legacy-feed</a></p></article><article class="fitcard">%%G:private%%<h3>Systems with a private format</h3><p>Decoded from a dictionary file. A system that cannot join a fabric sits behind an octo-pod.</p><div class="pills"><a class="pill" href="https://github.com/USAREUR-AF/first-bite">first-bite</a><a class="pill" href="https://github.com/USAREUR-AF/octo-pod">octo-pod</a></div><p class="run">Run first: <a href="https://github.com/USAREUR-AF/hello-galaxy-first-bite">hello-galaxy-first-bite</a></p></article><article class="fitcard">%%G:c2%%<h3>C2 systems, data platforms and AI</h3><p>Subscribe to the data you are granted and publish results back, natively or through a bridge.</p><div class="pills"><a class="pill" href="https://github.com/USAREUR-AF/vendor-bridges">vendor-bridges</a><a class="pill" href="https://github.com/USAREUR-AF/goat-processors">goat-processors</a></div><p class="run">Run first: <a href="https://github.com/USAREUR-AF/hello-galaxy-zenoh-patterns">hello-galaxy-zenoh-patterns</a></p></article><article class="fitcard">%%G:network%%<h3>Radios, MANET, 5G and satellite</h3><p>Carry the mesh. goat runs over any IP network.</p><div class="pills"><a class="pill" href="https://github.com/USAREUR-AF/goatcore">goatcore</a><a class="pill" href="https://github.com/USAREUR-AF/goatrope">goatrope</a></div><p class="run">Run first: <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/tutorials/00-goatlite.md">your first goatnet</a></p></article><article class="fitcard">%%G:security%%<h3>Zero-trust, identity and security</h3><p>Replace the mesh or identity layer and pass the same tests.</p><div class="pills"><a class="pill" href="https://github.com/USAREUR-AF/goatcore">goatcore</a><a class="pill" href="https://github.com/USAREUR-AF/netbird">netbird</a></div><p class="run">Run first: <a href="https://github.com/USAREUR-AF/hello-galaxy-universal-id">hello-galaxy-universal-id</a></p></article><article class="fitcard">%%G:integration%%<h3>Integration and services</h3><p>Build and run goatnets for others with goatbuilder.</p><div class="pills"><a class="pill" href="https://github.com/USAREUR-AF/goatenv">goatenv</a><a class="pill" href="../goatbuilder/">goatbuilder</a></div><p class="run">Run first: <a href="https://github.com/USAREUR-AF/hello-galaxy-goatenv">hello-galaxy-goatenv</a></p></article></div>
+<p class="fitnote">A mechanical or electrical subsystem with no data interface joins through the controller that commands it.</p>
+</section>
+
+<section id="nations" class="wrap">
+<h2>Build it once, use it everywhere, with everyone</h2>
+<p class="intro">Every goatnet has the same open interfaces, so the integration you build once runs on every one of them, in every nation that runs goat. Nations share data with each other by release through boundary nodes, so what your product publishes can reach their partners too.</p>
+<figure class="fig scroll natfig">
+%%NATIONS%%
+</figure>
+<p class="caption">Three notional nations. Diamonds are boundary nodes; a release set is the data one nation chooses to share. <span class="scrollhint">The figure scrolls sideways.</span></p>
+</section>
+
+<section id="standards" class="wrap">
+<h2>Built from standards you already use</h2>
+<p class="intro">No layer of goat is proprietary, and each can be replaced. Engineers who know these standards already know most of goat.</p>
+<div class="stdstack" role="list" aria-label="The layers of goat and the standards each is built on">
+<div class="slayer" role="listitem"><span class="lname">Formats</span><div class="tiles"><span class="tile"><b>Cursor on Target</b><i>TAK and C2 systems</i></span><span class="tile"><b><a href="https://www.eurocontrol.int/asterix">ASTERIX</a></b><i>air surveillance across Europe</i></span><span class="tile"><b>SAPIENT</b><i>counter-drone sensors</i></span></div></div>
+<div class="slayer" role="listitem"><span class="lname">Data</span><div class="tiles"><span class="tile wide"><b><a href="https://zenoh.io/">Eclipse Zenoh</a></b><i>Eclipse Foundation; robotics (ROS 2), vehicles, industry</i></span></div></div>
+<div class="slayer" role="listitem"><span class="lname">Identity</span><div class="tiles"><span class="tile"><b>OpenID Connect</b><i>sign-in for people, through <a href="https://www.ory.sh/">Ory</a></i></span><span class="tile"><b><a href="https://spiffe.io/">SPIFFE and SPIRE</a></b><i>workloads; a graduated CNCF project</i></span></div></div>
+<div class="slayer" role="listitem"><span class="lname">Mesh</span><div class="tiles"><span class="tile"><b><a href="https://www.wireguard.com/">WireGuard</a></b><i>part of the Linux kernel</i></span><span class="tile"><b><a href="https://netbird.io/">NetBird</a></b><i>open-source mesh control</i></span></div></div>
+<div class="slayer" role="listitem"><span class="lname">Hosts</span><div class="tiles"><span class="tile wide"><b>Ubuntu, Ansible, Docker, PostgreSQL, Prometheus</b><i>standard infrastructure</i></span></div></div>
+</div>
+<p class="intro">goat adds current work on top of them: publish/subscribe with no broker to fail, post-quantum key exchange, and AI agents with identities and data grants of their own. The full list, with licenses, is <a href="https://usareur-af.github.io/goatdocs/reference/built-with/">Built with</a>.</p>
+</section>
+
+<section id="license" class="wrap">
+<h2>The license lets you build a business on it</h2>
+<ul class="rights">
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="11"/><path d="M10 16.5l4 4 8-9"/></svg><b>Use it for any purpose</b></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 24l3-1 12-12-2-2L9 21z"/><path d="M19 9l4 4"/></svg><b>Change it</b></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 12h20l-2 13H8z"/><path d="M12 12V9a4 4 0 0 1 8 0v3"/></svg><b>Sell products and services built on it</b></li>
+<li><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="14" width="16" height="12" rx="2"/><path d="M11 14v-3a5 5 0 0 1 10 0v3"/></svg><b>Keep your own code closed</b></li>
+</ul>
+<div class="twocol">
+<p>goat is licensed under the <a href="https://github.com/USAREUR-AF/goatcore/blob/main/LICENSE">Apache License 2.0</a>, with a patent grant from every contributor and no contributor agreement. Parts written by U.S. federal employees are in the public domain in the United States. Bundled components keep their own licenses, listed in each repository's <code>NOTICE</code>; a few, such as the NetBird management server, are AGPL-3.0.</p>
+<div><p>Nothing in goat is specific to defense. The same fabric serves:</p>
+<ul class="chips"><li>Defense</li><li>Emergency services</li><li>Disaster response</li><li>Utilities</li><li>Ports</li><li>Industrial sites</li><li>Research networks</li></ul></div>
+</div>
+</section>
+
+<aside class="handoff wrap" aria-label="Forward this page">
+<div class="hbox">
+<div class="htext">
+<p class="hlead">Forward this page to the engineer who owns your product's interfaces.</p>
+<p class="hsub">Everything below is the path they follow.</p>
+<button class="btn primary" type="button" data-copylink>Copy the link</button>
+</div>
+<figure class="hqr">%%QR%%<figcaption>Scan to open this page</figcaption></figure>
+</div>
+</aside>
+
+<section id="path" class="wrap">
+<h2>From a first command to a listed integration</h2>
+<p class="intro">You need a Linux or macOS laptop and, from step 2, one Ubuntu 24.04 host or VM with 4 cores and 16 GB. No outside account is needed: every image is public.</p>
+<ol class="timeline" aria-label="The five steps and how long each takes">
+<li style="--at:2%"><a href="#s1"><b>1</b><span>Try goat</span><i>minutes</i></a></li>
+<li style="--at:24%"><a href="#s2"><b>2</b><span>Stand up a goatnet</span><i>an hour or more</i></a></li>
+<li style="--at:46%"><a href="#s3"><b>3</b><span>Run your example</span><i>hours</i></a></li>
+<li style="--at:72%"><a href="#s4"><b>4</b><span>Connect your product</span><i>days to weeks</i></a></li>
+<li style="--at:96%"><a href="#s5"><b>5</b><span>List it</span><i>one pull request</i></a></li>
+</ol>
+<div class="steps2">
+<article id="s1"><header><b>1</b><h3>Try goat</h3></header>
+<p>The command at the top sends a message through a simulated fabric and explains each hop; <code>goat tutor</code> teaches the rest. Or play <a href="https://usareur-af.github.io/goatrodeo/">goatrodeo</a>, a game that runs on a goat fabric, in a browser.</p>
+<dl><div><dt>You need</dt><dd>A terminal</dd></div><div><dt>You get</dt><dd>How a goatnet is operated</dd></div></dl>
+<p class="go"><a href="../goat-cli/">The goat tool</a></p></article>
+<article id="s2"><header><b>2</b><h3>Stand up a goatnet</h3></header>
+<p>Build the two tools, rehearse the whole standup against a worked example on your laptop, then run it on one box from a file of four facts.</p>
+<div class="cmd"><pre id="c1" data-box="command"><span class="ln">git clone <span class="w">https://github.com/USAREUR-AF/goatcore</span> &amp;&amp; cd goatcore
+</span><span class="ln">(cd crates &amp;&amp; cargo build <span class="w">--release</span> <span class="w">--locked</span> <span class="w">-p</span> goatbuilder <span class="w">-p</span> <span class="w">goat-cli)</span></span></pre><button class="copy" type="button" data-copy="c1">Copy</button></div>
+<dl><div><dt>You need</dt><dd>Rust, Go, Python and Ansible; the tutorial lists each</dd></div><div><dt>You get</dt><dd>Your own goatnet, its acceptance checks green</dd></div></dl>
+<p class="go"><a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/tutorials/00-goatlite.md">Your first goatnet</a></p></article>
+<article id="s3"><header><b>3</b><h3>Run the worked example for your product</h3></header>
+<p>Each hello-galaxy repository runs one pattern end to end, most of them on a laptop: a legacy feed decoded, data released to one partner, a stream encrypted to an audience.</p>
+<dl><div><dt>You need</dt><dd>The laptop; some examples use your goatnet</dd></div><div><dt>You get</dt><dd>The pattern your integration will follow, working</dd></div></dl>
+<p class="go"><a href="../../hello-galaxy/">All worked examples</a></p></article>
+<article id="s4"><header><b>4</b><h3>Connect your product</h3></header>
+<p>Write the dictionary, format pack or bridge that the table names for your product; it stays yours. A coding agent helps here: point it at <a href="https://usareur-af.github.io/goatdocs/llms.txt">llms.txt</a>, a map of goat written for agents.</p>
+<dl><div><dt>You need</dt><dd>Your product, or a recording of its output</dd></div><div><dt>You get</dt><dd>Your data on a goat fabric, under its identity and access rules</dd></div></dl>
+<p class="go"><a href="https://usareur-af.github.io/goatdocs/">Design and integration guides</a></p></article>
+<article id="s5"><header><b>5</b><h3>List it</h3></header>
+<p>Add one line to awesome-goat, the public list of work built on goat. The product does not have to be open source.</p>
+<div class="term"><pre data-box="output"><span class="ln">- [Name](https://example.org/product) - One sentence on what it does. Uses goat for: mesh, identity, fabric. By: Your Company.</span></pre></div>
+<dl><div><dt>You need</dt><dd>A public page that shows it working</dd></div><div><dt>You get</dt><dd>A place where people who run goat find it</dd></div></dl>
+<p class="go"><a href="https://github.com/USAREUR-AF/awesome-goat#add-your-work">Add your work</a></p></article>
+</div>
+</section>
+
+<section id="contact" class="wrap">
+<h2>Get in touch once it works</h2>
+<div class="three">
+<div><h3>It works</h3><p>Your awesome-goat entry is the introduction; include its link when you make contact.</p></div>
+<div><h3>It breaks</h3><p>Open an issue in the repository you used, with the command and its output. <code>goat explain</code> reads any error first.</p></div>
+<div><h3>A security issue</h3><p>Report it privately, as the <a href="https://github.com/USAREUR-AF/goatcore/blob/main/SECURITY.md">security policy</a> describes.</p></div>
+</div>
+<ul class="notes">
+<li>goat is built for secure unclassified networks. The public repositories hold no classified information, and none is needed to integrate a product.</li>
+<li>A listing in awesome-goat is not an endorsement of any product, service or organization by the U.S. Army or the U.S. Government.</li>
+<li>goat is before version 1.0. Build on the released versions each repository names.</li>
+</ul>
+</section>
+</main>
+
+<footer><div class="wrap">
+<div><h2>goat</h2><p>Portions written by U.S. Federal government employees within the scope of their employment are in the public domain in the United States. Part of <a href="https://github.com/USAREUR-AF/goatcore">goat</a>.</p></div>
+<div><h2>Start</h2><ul><li><a href="https://github.com/USAREUR-AF/goatcore">goatcore</a></li><li><a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/tutorials/00-goatlite.md">Your first goatnet</a></li><li><a href="../../hello-galaxy/">Worked examples</a></li><li><a href="https://github.com/USAREUR-AF/awesome-goat">awesome-goat</a></li></ul></div>
+<div><h2>This page</h2><ul><li><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></li><li><a href="https://github.com/USAREUR-AF/goatdocs/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/USAREUR-AF/goatdocs/blob/main/SECURITY.md">Security policy</a></li></ul></div>
+</div></footer>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-copy]'); if (!b) return;
+  var el = document.getElementById(b.getAttribute('data-copy')); if (!el) return;
+  var text = el.textContent, done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+  var select = function () { var r = document.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, select); else select();
+});
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-copylink]'); if (!b) return;
+  var url = location.href.split('#')[0];
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { b.textContent = 'Link copied'; setTimeout(function () { b.textContent = 'Copy the link'; }, 1800); });
+});
+(function () {
+  // The fit map: each product type lights its path through the figure; it cycles until a type is picked.
+  var fig = document.getElementById('fitmap'); if (!fig) return;
+  var keys = { sensor: ['sensor', 'data'], legacy: ['legacy', 'data'], c2: ['c2', 'data'], network: ['network', 'mesh'], security: ['mesh', 'ident'] };
+  var order = ['sensor', 'legacy', 'c2', 'network', 'security'], stop = false, i = 0, t;
+  function pick(k) {
+    fig.querySelectorAll('[data-pick]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.pick === k); });
+    fig.querySelectorAll('[data-cap]').forEach(function (c) { c.hidden = c.dataset.cap !== k; });
+    fig.querySelectorAll('svg [data-k]').forEach(function (n) { n.classList.toggle('on', keys[k].indexOf(n.dataset.k) >= 0); });
+  }
+  pick('sensor');
+  fig.addEventListener('click', function (e) { var b = e.target.closest('[data-pick]'); if (!b) return; stop = true; clearTimeout(t); pick(b.dataset.pick); });
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  (function loop() { if (stop) return; pick(order[i++ % order.length]); t = setTimeout(loop, 4200); })();
+})();
+</script>
+</body>
+</html>

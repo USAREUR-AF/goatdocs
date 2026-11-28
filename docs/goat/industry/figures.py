@@ -60,7 +60,7 @@ def fit_svg():
         f.box(x, 16, 168, 56, t, s, "bx", "c2")
     for x in xs:
         f.line([(x + 84, 72), (x + 84, 134)], "flow", "c2")
-    f.text(300, 108, "native client or open-entity-gateway", "tq", 14, False, "middle", halo=True)
+    f.text(300, 108, "native client or vendor-bridges", "tq", 14, False, "middle", halo=True)
     # the fabric
     f.rect(20, 134, 560, 214, "bxp", 12)
     f.text(36, 160, "goat", "t", 17, True)
@@ -91,7 +91,7 @@ def fit_svg():
     f.text(300, 603, "Any IP network: radio, MANET, 5G, satellite, fiber", "t", 15, True, "middle", halo=True)
     f.out.append("</g>")
     label = ("Where a product joins goat. C2 systems, data platforms and AI agents subscribe to the data layer, natively or "
-             "through open-entity-gateway. Systems with an open format, whether sensors, effectors or other equipment, enter "
+             "through vendor-bridges. Systems with an open format, whether sensors, effectors or other equipment, enter "
              "through goat-transformers and open-billie; systems with a private format enter through first-bite or octo-pod. goat itself is three "
              "layers on every site: data, identity and mesh. It runs over any IP network: radio, MANET, 5G, satellite or "
              "fiber. Security products replace the mesh or identity layer.")

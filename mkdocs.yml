@@ -31,6 +31,9 @@ exclude_docs: |
   goat/goat-cli/README.md
   goat/industry/README.md
   goat/industry/figures.py
+  goat/industry/page.html
+  goat/industry/build.py
+  goat/industry/extra.css
   goat/panoscope/README.md
   goat/panoscope/build.py
   goat/panoscope/record.mjs
