@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Draft (Phase 3 commitment; gated on Block 23 + Block 17A.5) |
+| Status | Designed, not built: no `goat-sre-agent` code in goatcore or goatstuff. ADR 0515 is Proposed. |
 | Role | First agent that issues outbound `cmd/` |
 | ADR anchor | [`../adr/0515-sre-agent-scout-class-peer.md`](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0515-sre-agent-scout-class-peer.md) |
 | Bones doc | [`ai-rapid-adaptation.md`](ai-rapid-adaptation.md) |
