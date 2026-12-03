@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Draft (Phase 2D-late / Phase 3 commitment) |
+| Status | Designed; built in part. Built: schema declarations on `attest/schema/**` (goatcore `ops/ansible/roles/goat-zenoh` grants it; goatstuff `ops/panoscope/src/schema.rs` reads it). Not built: the schema enforcer (`goat_schema_enforcer_enabled: false` in goatcore `ops/ansible/roles/goat-zenoh/defaults/main.yml`), agent-class peers, citation discipline, the ephemeral-agent lifecycle, Tipper and Scout. ADR 0512 is Proposed. |
 | ADR anchor | [`../adr/0512-rapid-adaptation-with-ai.md`](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0512-rapid-adaptation-with-ai.md) |
 | Proof cases | [`tipper.md`](https://github.com/usareur-af/goatstuff/blob/main/docs/design/tipper.md) (preplanned), [`scout.md`](scout.md) (ad-hoc) |
 | Companion conventions | [`data-dictionary.md`](https://github.com/usareur-af/goatcore/blob/main/docs/design/data-dictionary.md), [`lineage.md`](https://github.com/usareur-af/goatcore/blob/main/docs/design/lineage.md), [`entity-vocabulary.md`](entity-vocabulary.md) |
