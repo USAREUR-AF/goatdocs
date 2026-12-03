@@ -1,6 +1,6 @@
 # Zenoh as an API substrate
 
-**Status:** Planning / notional. Not Accepted. Not yet implemented. This page sketches a direction we may or may not invest in. Date: 2026-05-18.
+**Status:** A direction, not a commitment; built in part. Built: the transport and the schema registry, goatcore `ops/goat-zenoh-portal` (`GET /api/schemas/{key...}` in `internal/api`). Not built: the graceful-extension path below, including capability and state in the registry and `GET /api/assets?capability=`. Date: 2026-05-18.
 
 ## Thesis
 
