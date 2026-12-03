@@ -1,6 +1,6 @@
 # Skill audience model — who a skill serves, and where its human guide lives
 
-**Status:** adopted [ADR 1174](https://github.com/usareur-af/goatcore/blob/main/docs/adr/1174-skill-audience-and-human-guides.md). Enforced by `ops/ci/check-skill-audience.py`.
+**Status:** recorded in [ADR 1174](https://github.com/usareur-af/goatcore/blob/main/docs/adr/1174-skill-audience-and-human-guides.md) (Proposed). Built in part: goatcore's skills (`.claude/skills/adr`, `goat-cli`, `goatlite`) each declare `audience: both` and carry a `GUIDE.md`. The guard `ops/ci/check-skill-audience.py` is in neither goatcore nor goatdocs; goatcore `.github/workflows/docs-guards.yml` states it runs in the repository that holds the skills tree it guards. goatdocs' own skills (`.claude/skills/changelog`, `splash-page`) declare no audience.
 
 Skills (`​.claude/skills/<name>/SKILL.md`) are written for an agent — a trigger and an execution recipe. Some skills describe work a person also does or supervises; most operational ones do. This doc is the pattern that decides where a human counterpart belongs, and keeps that counterpart from becoming a second source of truth.
 
