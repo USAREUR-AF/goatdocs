@@ -19,7 +19,7 @@ goat does not run SPIRE on multi-master replication.
 - One SPIRE server runs on one management host per deployment (built). Its datastore is a `spire` database in that site's Postgres.
 - goat replicates other databases between sites with Spock, whose default conflict rule is last write wins. The `spire` database is outside that replication set, by design.
 - The server's CA private key is on local disk and not in the database. A play stages an encrypted copy of it on the passive nodes, and a runbook promotes a passive node when the active one is lost, so the trust domain survives.
-- A SPIRE trust domain per site, so that a site cut off from the others keeps issuing identities, is recorded in ADR 1164 (status: Proposed; not built).
+- A SPIRE trust domain per site, so that a site cut off from the others keeps issuing identities, is recorded in ADR 1164 (status: Accepted; built in part: the `spire` role names the trust domain `<site_id>.<site_dns_zone>` by default, and `goatbuilder join-node` refuses a joining site under the founding site's trust domain, goatcore #1684).
 - Two independent SPIRE servers at a site, each with its own datastore and signing keys, behind `spire-ha-agent`, are recorded in ADR 1236 (status: Proposed; not built). Adoption waits on a lab trial that passes six gates. Until then the promotion runbook stays the answer to a lost server.
 
 ## Read more

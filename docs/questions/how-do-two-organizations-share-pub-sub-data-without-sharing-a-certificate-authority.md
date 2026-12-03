@@ -17,7 +17,7 @@ With SPIFFE, the trust domain is part of every identity (`spiffe://<trust domain
 ## How goat handles it
 
 - goat does not add a partner's certificate authority to a core router.
-- The decision recorded in ADR 1157 (status: Proposed) is one additional Zenoh router at the edge for each partner. It trusts that partner's certificate authority and no other, it accepts connections and does not make them, and it passes messages inward without rewriting them. The two edge routers are joined by one encrypted tunnel that belongs to neither side's internal network. Either side ends the relationship on its own machine.
+- The decision recorded in ADR 1157 (status: Accepted; built in part as goatcore `ops/ansible/roles/goat-zenoh-edge`, phase 12 of `goatbuilder federate`) is one additional Zenoh router at the edge for each partner. It trusts that partner's certificate authority and no other, it accepts connections and does not make them, and it passes messages inward without rewriting them. The two edge routers are joined by one encrypted tunnel that belongs to neither side's internal network. Either side ends the relationship on its own machine.
 - A partner may write only under an ingress prefix that carries its own code (`from/<code>/`), and may read only the declared release prefixes.
 - SPIRE federation of trust bundles is implemented in the `spire` role and is off by default.
 - `goatbuilder federate` drives a peering in numbered phases. The federation design documents state, part by part, what is built and what is measured.

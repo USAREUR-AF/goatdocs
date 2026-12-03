@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Design (authored 2026-05-24; first instance is [`flashlight.md`](https://github.com/usareur-af/goatstuff/blob/main/docs/design/flashlight.md)). Project-wide doctrine; future bandwidth-constrained surfaces inherit from this. Anchored by [ADR 0861](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0861-minimalism-under-network-constraints.md). |
+| Status | Doctrine (authored 2026-05-24). First instance built: flashlight, goatstuff `ops/flashlight` (design: [`flashlight.md`](https://github.com/usareur-af/goatstuff/blob/main/docs/design/flashlight.md)). ADR 0861 is Proposed. Project-wide doctrine; future bandwidth-constrained surfaces inherit from this. Anchored by [ADR 0861](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0861-minimalism-under-network-constraints.md). |
 | Scope | The principles that govern any goat web surface designed to remain useful under degraded network AND degraded client compute. Not a framework — a discipline. |
 | Related | [ADR 0861](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0861-minimalism-under-network-constraints.md) (doctrine adoption — the anchor decision record), [ADR 0862](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0862-two-tier-web-architecture-canonical-coprocessor.md) (the Tier-1-canonical / Tier-2-coprocessor architectural decision recorded separably), [`flashlight.md`](https://github.com/usareur-af/goatstuff/blob/main/docs/design/flashlight.md) (first instance), `panoscope.md` (the richer companion this doctrine deliberately is NOT), [ADR 0112](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0112-tech-strategy-workload-shape-language-boundary.md) (workload-shape language boundary). |
 

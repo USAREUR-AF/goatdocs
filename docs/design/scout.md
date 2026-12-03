@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Draft (Phase 2D-late / Phase 3 commitment) |
+| Status | Designed, not built: no Scout code in goatcore or goatstuff. ADR 0512 is Proposed. |
 | Role | Proof case 2 of 2 for the rapid-adaptation-with-AI bones |
 | ADR anchor | [`../adr/0512-rapid-adaptation-with-ai.md`](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0512-rapid-adaptation-with-ai.md) |
 | Companion proof case | Tipper — see [`tipper.md`](https://github.com/usareur-af/goatstuff/blob/main/docs/design/tipper.md) |

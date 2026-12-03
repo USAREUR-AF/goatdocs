@@ -1,6 +1,6 @@
 # Design system — GOAT-Net visual + verbal language
 
-**Status:** Proposed 2026-05-25. Phase A install-as-canon in PR (this change-set); Phases B-G gate per-surface.
+**Status:** Built in part. Phase A is built: the bundle is in this repository at [`docs/design-system/`](../design-system/), and three surfaces render with it outside the B-G plan: goatcore `ops/goat-id-console/web/static/style.css`, goatstuff `ops/flashlight/Dockerfile` and goatstuff `ops/goat-topology/tools/sync-design-system.sh`. Phases B-G are not built: no file under goatcore `ops/goat-zenoh-portal`, `ops/ansible/roles/isitup` or goatstuff `ops/serve/dataflows`, `ops/panoscope` references the design-system CSS. The Phase B and G surfaces (`ops/serve/brief/`, `ops/serve/demogame/`) and `ops/status/` no longer exist in goatcore or goatstuff.
 **Source-of-truth:** [`docs/design-system/`](../design-system/) — bundle exported from the design tool; provenance in `_origin/`.
 **Track:** `docs/project/active-work/tracks/design-system-install-as-canon.yaml`.
 **Composes with:** [ADR 0859 easy rollback](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0859-easy-rollback-engineering-principle.md) (per-surface image-SHA rollback ledger covers each migration PR independently).

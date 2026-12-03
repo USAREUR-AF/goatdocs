@@ -1,6 +1,6 @@
 # Confidential Outsourcing — Architecture and Pilot Pattern
 
-**Status.** Pattern + Pilot A specified; Pilot A in planning per `../project/cc-pilot-frontier-inference.md`.
+**Status.** Designed, not built: the pattern and Pilot A are specified; no enclave, attestation or Pilot A code is in goatcore or goatstuff. ADR 0611 is Proposed.
 **Decision authority.** [ADR 0611](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0611-confidential-outsourcing-pattern.md) (the pattern) + ADR 0610 (companion: internal CC anchors).
 **Block.** 45B (45A is the internal-anchor companion).
 

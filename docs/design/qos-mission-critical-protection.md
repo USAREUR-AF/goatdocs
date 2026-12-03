@@ -255,12 +255,12 @@ flowchart LR
     d2["honest health gauge:<br/>goat-fabric-health meter<br/>+ goat health reader"]
     d3["non-persisted spillway<br/>(volatile/ class)"]
     d4["eject a bad actor<br/>(mesh revocation)"]
+    d5["web view (panoscope):<br/>reads ops/fabric/health/**"]
   end
   subgraph DESIGN["⏳ Designed, not yet built"]
     g1["the RESERVE guarantee:<br/>relay reserved-slice +<br/>per-peer caps"]
     g2["idle-probe (active-when-quiet)"]
     g3["underlay folded into the gauge"]
-    g4["web view (panoscope)"]
   end
   DONE --> DESIGN
 ```
@@ -270,6 +270,9 @@ are the cheap, high-leverage part and are **done**. The hard, adversary-proof gu
 relay reservation — real engineering, the heaviest phase, and **honestly still ahead of us**. We
 build the cheap protections first because they remove most of the risk; we're clear-eyed that the
 last-mile guarantee against a determined adversary is the work that remains.
+
+The panoscope web view is built in goatstuff: `ops/panoscope/src/health_wire.rs` subscribes
+`ops/fabric/health/` and `ops/fabric/footprint/`, and `/top` shows each class (`frontend/web/src/top.js`).
 
 ---
 

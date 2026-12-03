@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | Authored 2026-05-05 (Block 66B.3); not yet flipped on |
+| Status | Not applied as written. goatcore `main` is protected by repository rulesets that differ from §1 (read 2026-12-03 with `gh api repos/USAREUR-AF/goatcore/rules/branches/main`): signed commits, pull request required with 0 approving reviews and no CODEOWNERS review, no force push or deletion, a squash merge queue, and required checks `leak-gate`, `contributor-trust` and `commit-identity`. The Rule group B checks below are not required; `pr-hygiene.yml` and `ops/ci/branch-protection-readiness.sh` are not in goatcore. |
 | Anchors | [ADR 0109 trunk-based collaboration](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0109-git-collaboration-trunk-based.md) · [ADR 1015 code-review discipline](https://github.com/usareur-af/goatcore/blob/main/docs/adr/1015-code-review-discipline.md) · [`docs/design/pr-governance.md`](../design/pr-governance.md) |
 | Companion | [`docs/operations/tier-3-install-runbook.md`](tier-3-install-runbook.md) (the end-to-end operator runbook) · `ops/ci/branch-protection-readiness.sh` (pre-flight check) |
 
