@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 760 250" role="img" aria-label="goatbuilder 0.12.0, published 4 December, carries every release since 0.7.3: 0.7.3 reads the peering directory, 0.8.0 makes deploys check before any host, 0.9.0 fixes each stop found when a founder stand-up and a site join were run on hardware, 0.10.0 brings quiet runs and a class per machine type, 0.11.0 runs from its own release tag, 0.11.1 carries a partner's CA set, and 0.12.0 checks an offline bundle before phase 1; stable stays at goatcore/v0.7.3.">
+<title>goatbuilder 0.12.0 carries every release since 0.7.3</title>
+<desc>goatbuilder 0.12.0, published 4 December, carries every release since 0.7.3: 0.7.3 reads the peering directory, 0.8.0 makes deploys check before any host, 0.9.0 fixes each stop found when a founder stand-up and a site join were run on hardware, 0.10.0 brings quiet runs and a class per machine type, 0.11.0 runs from its own release tag, 0.11.1 carries a partner&#x27;s CA set, and 0.12.0 checks an offline bundle before phase 1; stable stays at goatcore/v0.7.3.</desc>
+<style>
+/* Figure styles for changelog figures: the goat design system's colors (docs/design-system/colors_and_type.css)
+   as figure roles, light and dark, then the classes figures draw with. Every role pair meets WCAG AA
+   (4.5:1 text, 3:1 graphics) in both themes. figure.py embeds this file into each standalone SVG. */
+:root { --font:"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; --mono:Menlo, Consolas, "Courier New", monospace; --ink:#1f1d1a; --quiet:#4a4744; --rule:#d4cab2; --line:#807c76; --paper:#fbf8f3; --panel:#f0eade; --accent:#176e3a; --accent-soft:#d6efde; --on-accent:#fbf8f3; --good:#176e3a; --good-bg:#d6efde; --warn:#8a5f12; --warn-bg:#f5e6c8; --info:#245f8c; --info-bg:#d8eaf2; --crit:#a83b2a; --crit-bg:#f5d8d2; --mute:#5d5953; --mute-bg:#ebe3cc; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --ink:#e8ece9; --quiet:#b9c2bd; --rule:#28333a; --line:#8a958f; --paper:#0b0f0e; --panel:#11171a; --accent:#34d97e; --accent-soft:#0c2e1c; --on-accent:#06120a; --good:#34d97e; --good-bg:#0c2e1c; --warn:#f4c860; --warn-bg:#2a2110; --info:#7ed1f0; --info-bg:#0e1f28; --crit:#ff7c69; --crit-bg:#2a1410; --mute:#8a958f; --mute-bg:#161e22; color-scheme: dark; }
+}
+[data-theme="light"] { --ink:#1f1d1a; --quiet:#4a4744; --rule:#d4cab2; --line:#807c76; --paper:#fbf8f3; --panel:#f0eade; --accent:#176e3a; --accent-soft:#d6efde; --on-accent:#fbf8f3; --good:#176e3a; --good-bg:#d6efde; --warn:#8a5f12; --warn-bg:#f5e6c8; --info:#245f8c; --info-bg:#d8eaf2; --crit:#a83b2a; --crit-bg:#f5d8d2; --mute:#5d5953; --mute-bg:#ebe3cc; color-scheme: light; }
+:root[data-theme="dark"], [data-theme="dark"] { --ink:#e8ece9; --quiet:#b9c2bd; --rule:#28333a; --line:#8a958f; --paper:#0b0f0e; --panel:#11171a; --accent:#34d97e; --accent-soft:#0c2e1c; --on-accent:#06120a; --good:#34d97e; --good-bg:#0c2e1c; --warn:#f4c860; --warn-bg:#2a2110; --info:#7ed1f0; --info-bg:#0e1f28; --crit:#ff7c69; --crit-bg:#2a1410; --mute:#8a958f; --mute-bg:#161e22; color-scheme: dark; }
+@media print {
+  :root, :root:not([data-theme]), [data-theme] { --ink:#1f1d1a; --quiet:#4a4744; --rule:#d4cab2; --line:#807c76; --paper:#fbf8f3; --panel:#f0eade; --accent:#176e3a; --accent-soft:#d6efde; --on-accent:#fbf8f3; --good:#176e3a; --good-bg:#d6efde; --warn:#8a5f12; --warn-bg:#f5e6c8; --info:#245f8c; --info-bg:#d8eaf2; --crit:#a83b2a; --crit-bg:#f5d8d2; --mute:#5d5953; --mute-bg:#ebe3cc; color-scheme: light; }
+}
+svg.viz { font-family: var(--font); }
+/* Figures */
+figure { margin:24px 0 30px; }
+figure .fig { border:1px solid var(--rule); border-radius:12px; padding:10px; background:var(--paper); }
+figure svg, svg.viz { display:block; width:100%; height:auto; font-family:var(--font); }
+figcaption { font-size:14.5px; color:var(--quiet); margin-top:8px; }
+/* A figure that must keep its type size on a phone scrolls sideways instead of shrinking (record F6). */
+.fig.scroll { overflow-x:auto; } .fig.scroll svg { min-width:680px; }
+
+/* Figure classes (grammar: references/figure-grammar.md). Text fills: */
+svg .t { fill:var(--ink); } svg .tq { fill:var(--quiet); } svg .ta { fill:var(--accent); } svg .tg { fill:var(--good); }
+svg .tw { fill:var(--warn); } svg .ti { fill:var(--info); } svg .tc { fill:var(--crit); } svg .tm { fill:var(--mute); }
+svg .ton { fill:var(--on-accent); }
+/* Boxes: */
+svg .bx { fill:var(--paper); stroke:var(--line); stroke-width:1.25; } svg .bxp { fill:var(--panel); stroke:var(--rule); stroke-width:1.25; }
+svg .bxa { fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.25; } svg .bxg { fill:var(--good-bg); stroke:var(--good); stroke-width:1.25; }
+svg .bxw { fill:var(--warn-bg); stroke:var(--warn); stroke-width:1.25; } svg .bxi { fill:var(--info-bg); stroke:var(--info); stroke-width:1.25; }
+svg .bxc { fill:var(--crit-bg); stroke:var(--crit); stroke-width:1.25; } svg .bxm { fill:var(--mute-bg); stroke:var(--mute); stroke-width:1.25; }
+svg .bxd { fill:var(--paper); stroke:var(--line); stroke-width:1.25; stroke-dasharray:5 4; }
+/* Lines: */
+svg .ln { stroke:var(--line); stroke-width:1.25; fill:none; } svg .lna { stroke:var(--accent); stroke-width:2; fill:none; }
+svg .lng { stroke:var(--good); stroke-width:2; fill:none; } svg .lnw { stroke:var(--warn); stroke-width:2; fill:none; }
+svg .lnd { stroke:var(--line); stroke-width:1.25; fill:none; stroke-dasharray:6 5; }
+svg .lno { stroke:var(--good); stroke-width:2; fill:none; stroke-dasharray:2 5; stroke-linecap:round; }
+svg .lnr { stroke:var(--rule); stroke-width:1; fill:none; }
+svg .lnx { stroke:var(--crit); stroke-width:2; fill:none; stroke-dasharray:3 6; }
+/* Fills (arrowheads, discs, bars): */
+svg .fa { fill:var(--accent); } svg .fg { fill:var(--good); } svg .fl { fill:var(--line); } svg .fw { fill:var(--warn); }
+svg .fi { fill:var(--info); } svg .fc { fill:var(--crit); } svg .fm { fill:var(--mute); } svg .fp { fill:var(--panel); }
+svg .fs { fill:var(--accent-soft); }
+svg path, svg line, svg polyline { stroke-linejoin:round; }
+/* Halo: a label legible where a line passes behind it, without moving the line (record W7). */
+svg .halo { paint-order:stroke fill; stroke:var(--paper); stroke-width:4px; stroke-linejoin:round; }
+svg .halo.on-panel { stroke:var(--panel); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+@media (max-width: 640px) { h1 { font-size:28px; } }
+@page { size: Letter; margin: 0.6in 0.65in 0.7in; }
+@media print {
+  html, body { font-size:14px; }
+  main { padding:0; max-width:none; }
+  h2 { break-after:avoid; }
+  figure, .callout, tr { break-inside:avoid; }
+  .no-print { display:none !important; }
+}
+</style>
+<rect x="0.5" y="0.5" width="759" height="249" rx="10" style="fill:var(--paper);stroke:var(--rule)"/>
+
+<rect x="0.5" y="0.5" width="759" height="249" rx="10" style="fill:var(--paper);stroke:var(--rule)"/>
+<text data-role="title" x="20" y="36" text-anchor="start" class="t" font-size="18" font-weight="700">goatbuilder 0.12.0 carries every release since 0.7.3</text>
+<path d="M85.0 96L150.33333333333331 96" class="ln"/><path d="M158.33333333333331 96L149.33333333333331 100.5L149.33333333333331 91.5z" class="fl"/>
+<path d="M188.33333333333331 96L253.66666666666663 96" class="ln"/><path d="M261.66666666666663 96L252.66666666666663 100.5L252.66666666666663 91.5z" class="fl"/>
+<path d="M291.66666666666663 96L356.99999999999994 96" class="ln"/><path d="M364.99999999999994 96L355.99999999999994 100.5L355.99999999999994 91.5z" class="fl"/>
+<path d="M395.0 96L460.3333333333333 96" class="ln"/><path d="M468.3333333333333 96L459.3333333333333 100.5L459.3333333333333 91.5z" class="fl"/>
+<path d="M498.3333333333333 96L563.6666666666666 96" class="ln"/><path d="M571.6666666666666 96L562.6666666666666 100.5L562.6666666666666 91.5z" class="fl"/>
+<path d="M601.6666666666666 96L667.0 96" class="ln"/><path d="M675.0 96L666.0 100.5L666.0 91.5z" class="fl"/>
+<circle cx="70.0" cy="96" r="13" class="fa"/>
+<text x="70.0" y="72" text-anchor="middle" class="tq" font-size="13">17 Nov</text>
+<text x="70.0" y="136" text-anchor="middle" class="t" font-size="15" font-weight="700">0.7.3</text>
+<text x="70.0" y="158" text-anchor="middle" class="tq" font-size="13">reads the</text>
+<text x="70.0" y="176" text-anchor="middle" class="tq" font-size="13">directory</text>
+<circle cx="173.3" cy="96" r="13" class="fa"/>
+<text x="173.3" y="72" text-anchor="middle" class="tq" font-size="13">26 Nov</text>
+<text x="173.3" y="136" text-anchor="middle" class="t" font-size="15" font-weight="700">0.8.0</text>
+<text x="173.3" y="158" text-anchor="middle" class="tq" font-size="13">deploys check</text>
+<text x="173.3" y="176" text-anchor="middle" class="tq" font-size="13">before hosts</text>
+<circle cx="276.7" cy="96" r="13" class="fa"/>
+<text x="276.7" y="72" text-anchor="middle" class="tq" font-size="13">29 Nov</text>
+<text x="276.7" y="136" text-anchor="middle" class="t" font-size="15" font-weight="700">0.9.0</text>
+<text x="276.7" y="158" text-anchor="middle" class="tq" font-size="13">fixes from</text>
+<text x="276.7" y="176" text-anchor="middle" class="tq" font-size="13">hardware runs</text>
+<circle cx="380.0" cy="96" r="13" class="fa"/>
+<text x="380.0" y="72" text-anchor="middle" class="tq" font-size="13">2 Dec</text>
+<text x="380.0" y="136" text-anchor="middle" class="t" font-size="15" font-weight="700">0.10.0</text>
+<text x="380.0" y="158" text-anchor="middle" class="tq" font-size="13">quiet runs,</text>
+<text x="380.0" y="176" text-anchor="middle" class="tq" font-size="13">machine types</text>
+<circle cx="483.3" cy="96" r="13" class="fa"/>
+<text x="483.3" y="72" text-anchor="middle" class="tq" font-size="13">3 Dec</text>
+<text x="483.3" y="136" text-anchor="middle" class="t" font-size="15" font-weight="700">0.11.0</text>
+<text x="483.3" y="158" text-anchor="middle" class="tq" font-size="13">runs from</text>
+<text x="483.3" y="176" text-anchor="middle" class="tq" font-size="13">its own tag</text>
+<circle cx="586.7" cy="96" r="13" class="fa"/>
+<text x="586.7" y="72" text-anchor="middle" class="tq" font-size="13">4 Dec</text>
+<text x="586.7" y="136" text-anchor="middle" class="t" font-size="15" font-weight="700">0.11.1</text>
+<text x="586.7" y="158" text-anchor="middle" class="tq" font-size="13">partner</text>
+<text x="586.7" y="176" text-anchor="middle" class="tq" font-size="13">CA set</text>
+<circle cx="690.0" cy="96" r="13" class="fg"/>
+<text x="690.0" y="72" text-anchor="middle" class="tq" font-size="13">4 Dec</text>
+<text x="690.0" y="136" text-anchor="middle" class="tg" font-size="15" font-weight="700">0.12.0</text>
+<text x="690.0" y="158" text-anchor="middle" class="tq" font-size="13">offline</text>
+<text x="690.0" y="176" text-anchor="middle" class="tq" font-size="13">bundle check</text>
+<text x="20" y="232" text-anchor="start" class="tq" font-size="13">Run 0.12.0 from a checkout of its tag goatbuilder/v0.12.0. stable stays at goatcore/v0.7.3.</text>
+</svg>
