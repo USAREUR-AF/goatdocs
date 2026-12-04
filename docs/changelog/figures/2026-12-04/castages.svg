@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 760 352" role="img" aria-label="goatbuilder federate rotate partner ca now prints where our CA's rotation stands and checks the preconditions of each stage, announce, switch, retire and gap; a failed precondition is refused with error GB-318 (a stage cannot run yet), and because the stages' runs are not built, a stage whose preconditions hold is refused too">
+<title>rotate &lt;partner&gt; ca checks each stage; no stage runs yet</title>
+<desc>goatbuilder federate rotate partner ca now prints where our CA&#x27;s rotation stands and checks the preconditions of each stage, announce, switch, retire and gap; a failed precondition is refused with error GB-318 (a stage cannot run yet), and because the stages&#x27; runs are not built, a stage whose preconditions hold is refused too</desc>
+<style>
+/* Figure styles for changelog figures: the goat design system's colors (docs/design-system/colors_and_type.css)
+   as figure roles, light and dark, then the classes figures draw with. Every role pair meets WCAG AA
+   (4.5:1 text, 3:1 graphics) in both themes. figure.py embeds this file into each standalone SVG. */
+:root { --font:"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; --mono:Menlo, Consolas, "Courier New", monospace; --ink:#1f1d1a; --quiet:#4a4744; --rule:#d4cab2; --line:#807c76; --paper:#fbf8f3; --panel:#f0eade; --accent:#176e3a; --accent-soft:#d6efde; --on-accent:#fbf8f3; --good:#176e3a; --good-bg:#d6efde; --warn:#8a5f12; --warn-bg:#f5e6c8; --info:#245f8c; --info-bg:#d8eaf2; --crit:#a83b2a; --crit-bg:#f5d8d2; --mute:#5d5953; --mute-bg:#ebe3cc; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --ink:#e8ece9; --quiet:#b9c2bd; --rule:#28333a; --line:#8a958f; --paper:#0b0f0e; --panel:#11171a; --accent:#34d97e; --accent-soft:#0c2e1c; --on-accent:#06120a; --good:#34d97e; --good-bg:#0c2e1c; --warn:#f4c860; --warn-bg:#2a2110; --info:#7ed1f0; --info-bg:#0e1f28; --crit:#ff7c69; --crit-bg:#2a1410; --mute:#8a958f; --mute-bg:#161e22; color-scheme: dark; }
+}
+[data-theme="light"] { --ink:#1f1d1a; --quiet:#4a4744; --rule:#d4cab2; --line:#807c76; --paper:#fbf8f3; --panel:#f0eade; --accent:#176e3a; --accent-soft:#d6efde; --on-accent:#fbf8f3; --good:#176e3a; --good-bg:#d6efde; --warn:#8a5f12; --warn-bg:#f5e6c8; --info:#245f8c; --info-bg:#d8eaf2; --crit:#a83b2a; --crit-bg:#f5d8d2; --mute:#5d5953; --mute-bg:#ebe3cc; color-scheme: light; }
+:root[data-theme="dark"], [data-theme="dark"] { --ink:#e8ece9; --quiet:#b9c2bd; --rule:#28333a; --line:#8a958f; --paper:#0b0f0e; --panel:#11171a; --accent:#34d97e; --accent-soft:#0c2e1c; --on-accent:#06120a; --good:#34d97e; --good-bg:#0c2e1c; --warn:#f4c860; --warn-bg:#2a2110; --info:#7ed1f0; --info-bg:#0e1f28; --crit:#ff7c69; --crit-bg:#2a1410; --mute:#8a958f; --mute-bg:#161e22; color-scheme: dark; }
+@media print {
+  :root, :root:not([data-theme]), [data-theme] { --ink:#1f1d1a; --quiet:#4a4744; --rule:#d4cab2; --line:#807c76; --paper:#fbf8f3; --panel:#f0eade; --accent:#176e3a; --accent-soft:#d6efde; --on-accent:#fbf8f3; --good:#176e3a; --good-bg:#d6efde; --warn:#8a5f12; --warn-bg:#f5e6c8; --info:#245f8c; --info-bg:#d8eaf2; --crit:#a83b2a; --crit-bg:#f5d8d2; --mute:#5d5953; --mute-bg:#ebe3cc; color-scheme: light; }
+}
+svg.viz { font-family: var(--font); }
+/* Figures */
+figure { margin:24px 0 30px; }
+figure .fig { border:1px solid var(--rule); border-radius:12px; padding:10px; background:var(--paper); }
+figure svg, svg.viz { display:block; width:100%; height:auto; font-family:var(--font); }
+figcaption { font-size:14.5px; color:var(--quiet); margin-top:8px; }
+/* A figure that must keep its type size on a phone scrolls sideways instead of shrinking (record F6). */
+.fig.scroll { overflow-x:auto; } .fig.scroll svg { min-width:680px; }
+
+/* Figure classes (grammar: references/figure-grammar.md). Text fills: */
+svg .t { fill:var(--ink); } svg .tq { fill:var(--quiet); } svg .ta { fill:var(--accent); } svg .tg { fill:var(--good); }
+svg .tw { fill:var(--warn); } svg .ti { fill:var(--info); } svg .tc { fill:var(--crit); } svg .tm { fill:var(--mute); }
+svg .ton { fill:var(--on-accent); }
+/* Boxes: */
+svg .bx { fill:var(--paper); stroke:var(--line); stroke-width:1.25; } svg .bxp { fill:var(--panel); stroke:var(--rule); stroke-width:1.25; }
+svg .bxa { fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.25; } svg .bxg { fill:var(--good-bg); stroke:var(--good); stroke-width:1.25; }
+svg .bxw { fill:var(--warn-bg); stroke:var(--warn); stroke-width:1.25; } svg .bxi { fill:var(--info-bg); stroke:var(--info); stroke-width:1.25; }
+svg .bxc { fill:var(--crit-bg); stroke:var(--crit); stroke-width:1.25; } svg .bxm { fill:var(--mute-bg); stroke:var(--mute); stroke-width:1.25; }
+svg .bxd { fill:var(--paper); stroke:var(--line); stroke-width:1.25; stroke-dasharray:5 4; }
+/* Lines: */
+svg .ln { stroke:var(--line); stroke-width:1.25; fill:none; } svg .lna { stroke:var(--accent); stroke-width:2; fill:none; }
+svg .lng { stroke:var(--good); stroke-width:2; fill:none; } svg .lnw { stroke:var(--warn); stroke-width:2; fill:none; }
+svg .lnd { stroke:var(--line); stroke-width:1.25; fill:none; stroke-dasharray:6 5; }
+svg .lno { stroke:var(--good); stroke-width:2; fill:none; stroke-dasharray:2 5; stroke-linecap:round; }
+svg .lnr { stroke:var(--rule); stroke-width:1; fill:none; }
+svg .lnx { stroke:var(--crit); stroke-width:2; fill:none; stroke-dasharray:3 6; }
+/* Fills (arrowheads, discs, bars): */
+svg .fa { fill:var(--accent); } svg .fg { fill:var(--good); } svg .fl { fill:var(--line); } svg .fw { fill:var(--warn); }
+svg .fi { fill:var(--info); } svg .fc { fill:var(--crit); } svg .fm { fill:var(--mute); } svg .fp { fill:var(--panel); }
+svg .fs { fill:var(--accent-soft); }
+svg path, svg line, svg polyline { stroke-linejoin:round; }
+/* Halo: a label legible where a line passes behind it, without moving the line (record W7). */
+svg .halo { paint-order:stroke fill; stroke:var(--paper); stroke-width:4px; stroke-linejoin:round; }
+svg .halo.on-panel { stroke:var(--panel); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+@media (max-width: 640px) { h1 { font-size:28px; } }
+@page { size: Letter; margin: 0.6in 0.65in 0.7in; }
+@media print {
+  html, body { font-size:14px; }
+  main { padding:0; max-width:none; }
+  h2 { break-after:avoid; }
+  figure, .callout, tr { break-inside:avoid; }
+  .no-print { display:none !important; }
+}
+</style>
+<rect x="0.5" y="0.5" width="759" height="351" rx="10" style="fill:var(--paper);stroke:var(--rule)"/>
+
+<text x="20" y="32" class="t" font-size="17" font-weight="700">rotate &lt;partner&gt; ca checks each stage; no stage runs yet</text>
+<rect x="20" y="52" width="720" height="52" rx="8" class="bxg"/>
+<text x="34" y="74" class="t" font-size="14" font-weight="700">No stage word: prints where our CA's rotation stands and the next stage</text>
+<text x="34" y="94" class="t" font-size="14">Built. Changes nothing, journals no run, asks for no confirmation.</text>
+<rect x="20" y="126" width="220" height="118" rx="8" class="bx"/>
+<text x="34" y="150" class="t" font-size="14" font-weight="700">announce</text>
+<text x="34" y="172" class="tq" font-size="13">package v2, no rotation</text>
+<text x="34" y="190" class="tq" font-size="13">under way, no compromise;</text>
+<text x="34" y="208" class="tq" font-size="13">--next-ca holds one new</text>
+<text x="34" y="226" class="tq" font-size="13">CA certificate, no key</text>
+<rect x="270" y="126" width="220" height="118" rx="8" class="bx"/>
+<text x="284" y="150" class="t" font-size="14" font-weight="700">switch</text>
+<text x="284" y="172" class="tq" font-size="13">both sides confirmed an</text>
+<text x="284" y="190" class="tq" font-size="13">agreement naming our next</text>
+<text x="284" y="208" class="tq" font-size="13">CA, and phase 14 passed</text>
+<text x="284" y="226" class="tq" font-size="13">since the announce</text>
+<rect x="520" y="126" width="220" height="118" rx="8" class="bx"/>
+<text x="534" y="150" class="t" font-size="14" font-weight="700">retire</text>
+<text x="534" y="172" class="tq" font-size="13">every leaf our hosts present</text>
+<text x="534" y="190" class="tq" font-size="13">read back as issued by the</text>
+<text x="534" y="208" class="tq" font-size="13">next CA. The read-back is</text>
+<text x="534" y="226" class="tq" font-size="13">not built: always refused</text>
+<line x1="240" y1="185" x2="264" y2="185" class="lna"/><path d="M264,180 L270,185 L264,190 Z" class="fa"/>
+<line x1="490" y1="185" x2="514" y2="185" class="lna"/><path d="M514,180 L520,185 L514,190 Z" class="fa"/>
+<rect x="20" y="258" width="300" height="34" rx="8" class="bxd"/>
+<text x="34" y="280" class="t" font-size="13"><tspan font-weight="700">gap</tspan>: package v1, or --compromised</text>
+<rect x="20" y="304" width="720" height="38" rx="8" class="bxw"/>
+<text x="34" y="328" class="t" font-size="14">Failed precondition: GB-318, naming it. Preconditions hold: GB-189, the stage's run is not built.</text>
+</svg>
