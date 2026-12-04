@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 760 330" role="img" aria-label="When a partner signs its package with a new key, the directory step saves that package and places nothing; the federation run places it and rewrites the keyring only when a person gives both the new key and the package digest read aloud on the call, and a missing or wrong value stops the run with nothing placed">
-<title>A partner&#x27;s new signing key is bound only when a person gives both values from the call</title>
-<desc>When a partner signs its package with a new key, the directory step saves that package and places nothing; the federation run places it and rewrites the keyring only when a person gives both the new key and the package digest read aloud on the call, and a missing or wrong value stops the run with nothing placed</desc>
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 760 236" role="img" aria-label="Before 0.12.0, cutting a site off stopped the copying of the mesh network database only, and accounts, logins and sign-in tokens kept flowing to and from the cut-off site; with 0.12.0 all three databases stop">
+<title>Cutting a site off now stops all three copied databases, not one</title>
+<desc>Before 0.12.0, cutting a site off stopped the copying of the mesh network database only, and accounts, logins and sign-in tokens kept flowing to and from the cut-off site; with 0.12.0 all three databases stop</desc>
 <style>
 /* Figure styles for changelog figures: the goat design system's colors (docs/design-system/colors_and_type.css)
    as figure roles, light and dark, then the classes figures draw with. Every role pair meets WCAG AA
@@ -60,43 +60,28 @@ svg .halo.on-panel { stroke:var(--panel); }
   .no-print { display:none !important; }
 }
 </style>
-<rect x="0.5" y="0.5" width="759" height="329" rx="10" style="fill:var(--paper);stroke:var(--rule)"/>
+<rect x="0.5" y="0.5" width="759" height="235" rx="10" style="fill:var(--paper);stroke:var(--rule)"/>
 
-<text x="20" y="32" class="t" font-size="17" font-weight="700">A partner's new signing key is bound only when a person gives both values from the call</text>
-<rect x="20" y="58" width="160" height="118" rx="8" class="bxp"/>
-<text x="34" y="84" class="t" font-size="14" font-weight="700">Partner rotates</text>
-<text x="34" y="106" class="tq" font-size="14">It signs its next</text>
-<text x="34" y="125" class="tq" font-size="14">package with a</text>
-<text x="34" y="144" class="tq" font-size="14">new key</text>
-<rect x="200" y="58" width="160" height="118" rx="8" class="bx"/>
-<text x="214" y="84" class="t" font-size="14" font-weight="700">Directory step</text>
-<text x="214" y="106" class="tq" font-size="14">saves it as</text>
-<text x="214" y="125" class="t" font-size="13" font-family="Menlo, Consolas, monospace">theirs.rekey.json</text>
-<text x="214" y="144" class="tq" font-size="14">places nothing; the</text>
-<text x="214" y="163" class="tq" font-size="14">keyring is unchanged</text>
-<rect x="380" y="58" width="160" height="118" rx="8" class="bxw"/>
-<text x="394" y="84" class="t" font-size="14" font-weight="700">Phase 5 waits</text>
-<text x="394" y="106" class="t" font-size="14">A run without the</text>
-<text x="394" y="125" class="t" font-size="14">values names the</text>
-<text x="394" y="144" class="t" font-size="14">waiting re-binding</text>
-<text x="394" y="163" class="t" font-size="14">and both flags</text>
-<rect x="560" y="58" width="180" height="118" rx="8" class="bxg"/>
-<text x="574" y="84" class="t" font-size="14" font-weight="700">Both values match</text>
-<text x="574" y="106" class="t" font-size="14">Package placed,</text>
-<text x="574" y="125" class="t" font-size="14">keyring rewritten,</text>
-<text x="574" y="144" class="t" font-size="14">journal records</text>
-<text x="574" y="163" class="t" font-size="13" font-family="Menlo, Consolas, monospace">partner-key-rebound</text>
-<line x1="180" y1="117" x2="194" y2="117" class="lna"/><path d="M194,112 L200,117 L194,122 Z" class="fa"/>
-<line x1="360" y1="117" x2="374" y2="117" class="lna"/><path d="M374,112 L380,117 L374,122 Z" class="fa"/>
-<line x1="540" y1="117" x2="554" y2="117" class="lna"/><path d="M554,112 L560,117 L554,122 Z" class="fa"/>
-<rect x="200" y="210" width="340" height="96" rx="8" class="bxa"/>
-<text x="214" y="236" class="t" font-size="14" font-weight="700">Given by a person, read aloud on the call</text>
-<text x="214" y="262" class="t" font-size="13" font-family="Menlo, Consolas, monospace">--partner-key &lt;the new key&gt;</text>
-<text x="214" y="286" class="t" font-size="13" font-family="Menlo, Consolas, monospace">--accept-partner-package &lt;digest&gt;</text>
-<path d="M540,258 L650,258 L650,182" class="lna"/><path d="M645,182 L650,176 L655,182 Z" class="fa"/>
-<text x="20" y="236" class="tc" font-size="14" font-weight="700">Missing value:</text>
-<text x="20" y="256" class="t" font-size="14">stops, GB-192</text>
-<text x="20" y="282" class="tc" font-size="14" font-weight="700">Wrong value:</text>
-<text x="20" y="302" class="t" font-size="14">fails, GB-191</text>
-<text x="20" y="322" class="tq" font-size="13">Nothing is placed in either case</text>
+<text x="20" y="32" class="t" font-size="17" font-weight="700">Cutting a site off now stops all three copied databases, not one</text>
+<text x="20" y="76" class="t" font-size="14" font-weight="700">Before 0.12.0</text>
+<text x="20" y="160" class="t" font-size="14" font-weight="700">With 0.12.0</text>
+<rect x="150" y="54" width="180" height="56" rx="8" class="bxg"/>
+<text x="164" y="78" class="t" font-size="14" font-weight="700">Mesh network</text>
+<text x="164" y="98" class="t" font-size="13">netbird: stopped</text>
+<rect x="345" y="54" width="190" height="56" rx="8" class="bxc"/>
+<text x="359" y="78" class="t" font-size="14" font-weight="700">Accounts and logins</text>
+<text x="359" y="98" class="t" font-size="13">kratos: still copied</text>
+<rect x="550" y="54" width="190" height="56" rx="8" class="bxc"/>
+<text x="564" y="78" class="t" font-size="14" font-weight="700">App sign-in tokens</text>
+<text x="564" y="98" class="t" font-size="13">hydra: still copied</text>
+<rect x="150" y="138" width="180" height="56" rx="8" class="bxg"/>
+<text x="164" y="162" class="t" font-size="14" font-weight="700">Mesh network</text>
+<text x="164" y="182" class="t" font-size="13">netbird: stopped</text>
+<rect x="345" y="138" width="190" height="56" rx="8" class="bxg"/>
+<text x="359" y="162" class="t" font-size="14" font-weight="700">Accounts and logins</text>
+<text x="359" y="182" class="t" font-size="13">kratos: stopped</text>
+<rect x="550" y="138" width="190" height="56" rx="8" class="bxg"/>
+<text x="564" y="162" class="t" font-size="14" font-weight="700">App sign-in tokens</text>
+<text x="564" y="182" class="t" font-size="13">hydra: stopped</text>
+<text x="20" y="222" class="tq" font-size="13">Before the fix, the main site also recorded the cut-off as complete.</text>
 </svg>
