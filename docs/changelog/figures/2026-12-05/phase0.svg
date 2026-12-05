@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 760 359" role="img" aria-label="Before it changes anything, adding a site now runs a read-only first step (phase 0) that checks the passwords the run needs, the database pair&#x27;s names, the router certificate, room for copying data and leftover copying state at every site, that every site&#x27;s database can be read, disk space, router addresses and the goatnet&#x27;s lock; on main after 0.15.0 it also refuses a site that is not part of its goatnet, a local DNS zone that does not resolve the site&#x27;s own sign-in name, and certificates not from the first site&#x27;s CA; each problem prints one line with its error code and fix.">
+<title>Adding a site now checks in seconds what used to fail 20 to 40 minutes in</title>
+<desc>Before it changes anything, adding a site now runs a read-only first step (phase 0) that checks the passwords the run needs, the database pair&#x27;s names, the router certificate, room for copying data and leftover copying state at every site, that every site&#x27;s database can be read, disk space, router addresses and the goatnet&#x27;s lock; on main after 0.15.0 it also refuses a site that is not part of its goatnet, a local DNS zone that does not resolve the site&#x27;s own sign-in name, and certificates not from the first site&#x27;s CA; each problem prints one line with its error code and fix.</desc>
+<style>
+/* Figure styles for changelog figures: the goat design system's colors (docs/design-system/colors_and_type.css)
+   as figure roles, light and dark, then the classes figures draw with. Every role pair meets WCAG AA
+   (4.5:1 text, 3:1 graphics) in both themes. figure.py embeds this file into each standalone SVG. */
+:root { --font:"Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; --mono:Menlo, Consolas, "Courier New", monospace; --ink:#1f1d1a; --quiet:#4a4744; --rule:#d4cab2; --line:#807c76; --paper:#fbf8f3; --panel:#f0eade; --accent:#176e3a; --accent-soft:#d6efde; --on-accent:#fbf8f3; --good:#176e3a; --good-bg:#d6efde; --warn:#8a5f12; --warn-bg:#f5e6c8; --info:#245f8c; --info-bg:#d8eaf2; --crit:#a83b2a; --crit-bg:#f5d8d2; --mute:#5d5953; --mute-bg:#ebe3cc; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --ink:#e8ece9; --quiet:#b9c2bd; --rule:#28333a; --line:#8a958f; --paper:#0b0f0e; --panel:#11171a; --accent:#34d97e; --accent-soft:#0c2e1c; --on-accent:#06120a; --good:#34d97e; --good-bg:#0c2e1c; --warn:#f4c860; --warn-bg:#2a2110; --info:#7ed1f0; --info-bg:#0e1f28; --crit:#ff7c69; --crit-bg:#2a1410; --mute:#8a958f; --mute-bg:#161e22; color-scheme: dark; }
+}
+[data-theme="light"] { --ink:#1f1d1a; --quiet:#4a4744; --rule:#d4cab2; --line:#807c76; --paper:#fbf8f3; --panel:#f0eade; --accent:#176e3a; --accent-soft:#d6efde; --on-accent:#fbf8f3; --good:#176e3a; --good-bg:#d6efde; --warn:#8a5f12; --warn-bg:#f5e6c8; --info:#245f8c; --info-bg:#d8eaf2; --crit:#a83b2a; --crit-bg:#f5d8d2; --mute:#5d5953; --mute-bg:#ebe3cc; color-scheme: light; }
+:root[data-theme="dark"], [data-theme="dark"] { --ink:#e8ece9; --quiet:#b9c2bd; --rule:#28333a; --line:#8a958f; --paper:#0b0f0e; --panel:#11171a; --accent:#34d97e; --accent-soft:#0c2e1c; --on-accent:#06120a; --good:#34d97e; --good-bg:#0c2e1c; --warn:#f4c860; --warn-bg:#2a2110; --info:#7ed1f0; --info-bg:#0e1f28; --crit:#ff7c69; --crit-bg:#2a1410; --mute:#8a958f; --mute-bg:#161e22; color-scheme: dark; }
+@media print {
+  :root, :root:not([data-theme]), [data-theme] { --ink:#1f1d1a; --quiet:#4a4744; --rule:#d4cab2; --line:#807c76; --paper:#fbf8f3; --panel:#f0eade; --accent:#176e3a; --accent-soft:#d6efde; --on-accent:#fbf8f3; --good:#176e3a; --good-bg:#d6efde; --warn:#8a5f12; --warn-bg:#f5e6c8; --info:#245f8c; --info-bg:#d8eaf2; --crit:#a83b2a; --crit-bg:#f5d8d2; --mute:#5d5953; --mute-bg:#ebe3cc; color-scheme: light; }
+}
+svg.viz { font-family: var(--font); }
+/* Figures */
+figure { margin:24px 0 30px; }
+figure .fig { border:1px solid var(--rule); border-radius:12px; padding:10px; background:var(--paper); }
+figure svg, svg.viz { display:block; width:100%; height:auto; font-family:var(--font); }
+figcaption { font-size:14.5px; color:var(--quiet); margin-top:8px; }
+/* A figure that must keep its type size on a phone scrolls sideways instead of shrinking (record F6). */
+.fig.scroll { overflow-x:auto; } .fig.scroll svg { min-width:680px; }
+
+/* Figure classes (grammar: references/figure-grammar.md). Text fills: */
+svg .t { fill:var(--ink); } svg .tq { fill:var(--quiet); } svg .ta { fill:var(--accent); } svg .tg { fill:var(--good); }
+svg .tw { fill:var(--warn); } svg .ti { fill:var(--info); } svg .tc { fill:var(--crit); } svg .tm { fill:var(--mute); }
+svg .ton { fill:var(--on-accent); }
+/* Boxes: */
+svg .bx { fill:var(--paper); stroke:var(--line); stroke-width:1.25; } svg .bxp { fill:var(--panel); stroke:var(--rule); stroke-width:1.25; }
+svg .bxa { fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.25; } svg .bxg { fill:var(--good-bg); stroke:var(--good); stroke-width:1.25; }
+svg .bxw { fill:var(--warn-bg); stroke:var(--warn); stroke-width:1.25; } svg .bxi { fill:var(--info-bg); stroke:var(--info); stroke-width:1.25; }
+svg .bxc { fill:var(--crit-bg); stroke:var(--crit); stroke-width:1.25; } svg .bxm { fill:var(--mute-bg); stroke:var(--mute); stroke-width:1.25; }
+svg .bxd { fill:var(--paper); stroke:var(--line); stroke-width:1.25; stroke-dasharray:5 4; }
+/* Lines: */
+svg .ln { stroke:var(--line); stroke-width:1.25; fill:none; } svg .lna { stroke:var(--accent); stroke-width:2; fill:none; }
+svg .lng { stroke:var(--good); stroke-width:2; fill:none; } svg .lnw { stroke:var(--warn); stroke-width:2; fill:none; }
+svg .lnd { stroke:var(--line); stroke-width:1.25; fill:none; stroke-dasharray:6 5; }
+svg .lno { stroke:var(--good); stroke-width:2; fill:none; stroke-dasharray:2 5; stroke-linecap:round; }
+svg .lnr { stroke:var(--rule); stroke-width:1; fill:none; }
+svg .lnx { stroke:var(--crit); stroke-width:2; fill:none; stroke-dasharray:3 6; }
+/* Fills (arrowheads, discs, bars): */
+svg .fa { fill:var(--accent); } svg .fg { fill:var(--good); } svg .fl { fill:var(--line); } svg .fw { fill:var(--warn); }
+svg .fi { fill:var(--info); } svg .fc { fill:var(--crit); } svg .fm { fill:var(--mute); } svg .fp { fill:var(--panel); }
+svg .fs { fill:var(--accent-soft); }
+svg path, svg line, svg polyline { stroke-linejoin:round; }
+/* Halo: a label legible where a line passes behind it, without moving the line (record W7). */
+svg .halo { paint-order:stroke fill; stroke:var(--paper); stroke-width:4px; stroke-linejoin:round; }
+svg .halo.on-panel { stroke:var(--panel); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; } }
+@media (max-width: 640px) { h1 { font-size:28px; } }
+@page { size: Letter; margin: 0.6in 0.65in 0.7in; }
+@media print {
+  html, body { font-size:14px; }
+  main { padding:0; max-width:none; }
+  h2 { break-after:avoid; }
+  figure, .callout, tr { break-inside:avoid; }
+  .no-print { display:none !important; }
+}
+</style>
+<rect x="0.5" y="0.5" width="759" height="358" rx="10" style="fill:var(--paper);stroke:var(--rule)"/>
+
+<rect x="20" y="152" width="720" height="159" rx="12" class="bxp"/>
+<text x="20" y="36" class="t" font-size="18" font-weight="700" data-role="title">Adding a site now checks in seconds what used to fail 20 to 40 minutes in</text>
+<rect x="20" y="60" width="170" height="62" rx="8" class="bxa"/>
+<text x="105" y="84" text-anchor="middle" class="t" font-size="15" font-weight="700">Phase 0: checks</text>
+<text x="105" y="106" text-anchor="middle" class="tq" font-size="13">reads only, seconds</text>
+<rect x="226" y="60" width="200" height="62" rx="8" class="bx"/>
+<text x="326" y="84" text-anchor="middle" class="t" font-size="15" font-weight="700">Phases 1 to 12</text>
+<text x="326" y="106" text-anchor="middle" class="tq" font-size="13">change the machines</text>
+<rect x="440" y="60" width="180" height="62" rx="8" class="bxm"/>
+<text x="530" y="84" text-anchor="middle" class="tm" font-size="15" font-weight="700">Phase 13</text>
+<text x="530" y="106" text-anchor="middle" class="tq" font-size="13">where runs used to fail</text>
+<rect x="634" y="60" width="106" height="62" rx="8" class="bx"/>
+<text x="687" y="84" text-anchor="middle" class="t" font-size="15" font-weight="700">14 to 15</text>
+<text x="687" y="106" text-anchor="middle" class="tq" font-size="13">final checks</text>
+<path d="M190 91L217.25 91" class="ln"/><path d="M225.25 91L216.25 95.5L216.25 86.5z" class="fl"/>
+<path d="M426 91L431.25 91" class="ln"/><path d="M439.25 91L430.25 95.5L430.25 86.5z" class="fl"/>
+<path d="M620 91L625.25 91" class="ln"/><path d="M633.25 91L624.25 95.5L624.25 86.5z" class="fl"/>
+<rect x="34" y="188" width="165.5" height="34" rx="8" class="bx"/>
+<text x="50" y="208.4" class="tq" font-size="13">GB-501 passwords</text>
+<rect x="209.5" y="188" width="165.5" height="34" rx="8" class="bx"/>
+<text x="225.5" y="208.4" class="tq" font-size="13">GB-502 pair names</text>
+<rect x="385" y="188" width="165.5" height="34" rx="8" class="bx"/>
+<text x="401" y="208.4" class="tq" font-size="13">GB-503 router cert</text>
+<rect x="560.5" y="188" width="165.5" height="34" rx="8" class="bx"/>
+<text x="576.5" y="208.4" class="tq" font-size="13">GB-504 copy limits</text>
+<rect x="34" y="227" width="165.5" height="34" rx="8" class="bx"/>
+<text x="50" y="247.4" class="tq" font-size="13">GB-505 stale copies</text>
+<rect x="209.5" y="227" width="165.5" height="34" rx="8" class="bx"/>
+<text x="225.5" y="247.4" class="tq" font-size="13">GB-506 other sites</text>
+<rect x="385" y="227" width="165.5" height="34" rx="8" class="bx"/>
+<text x="401" y="247.4" class="tq" font-size="13">GB-507 disk space</text>
+<rect x="560.5" y="227" width="165.5" height="34" rx="8" class="bx"/>
+<text x="576.5" y="247.4" class="tq" font-size="13">GB-508 router links</text>
+<rect x="34" y="266" width="165.5" height="34" rx="8" class="bx"/>
+<text x="50" y="286.4" class="tq" font-size="13">GB-510 the lock</text>
+<rect x="209.5" y="266" width="165.5" height="34" rx="8" class="bx" stroke-dasharray="5 4"/>
+<text x="225.5" y="286.4" class="tq" font-size="13">GB-582 membership</text>
+<rect x="385" y="266" width="165.5" height="34" rx="8" class="bx" stroke-dasharray="5 4"/>
+<text x="401" y="286.4" class="tq" font-size="13">GB-584 sign-in name</text>
+<rect x="560.5" y="266" width="165.5" height="34" rx="8" class="bx" stroke-dasharray="5 4"/>
+<text x="576.5" y="286.4" class="tq" font-size="13">GB-588 one CA</text>
+<text x="36" y="176.4" class="tq" font-size="13" font-weight="700">Checked before phase 1: each problem prints one line with its code and fix</text>
+<path d="M105 122L105 143.25" class="ln"/><path d="M105 151.25L100.5 142.25L109.5 142.25z" class="fl"/>
+<text x="20" y="335.4" class="tq" font-size="13" data-role="note">Dashed: on main after 0.15.0, in the next release.</text>
+</svg>
