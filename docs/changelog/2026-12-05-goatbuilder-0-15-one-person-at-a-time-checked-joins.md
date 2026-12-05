@@ -20,14 +20,12 @@ goatbuilder builds a site in numbered steps called phases (`goatbuilder standup`
 
 | If you | Do this | Why |
 |---|---|---|
-| run goatbuilder 0.11.0 to 0.14.0 | `goatbuilder update`, or download [goatbuilder/v0.15.0](https://github.com/USAREUR-AF/goatcore/releases/tag/goatbuilder/v0.15.0). Check out goatcore at it: `git fetch origin tag goatbuilder/v0.15.0 && git checkout goatbuilder/v0.15.0` | A release refuses a goatcore checkout newer than itself (GB-374); at its own tag it runs |
-| run more than one site that copy user accounts between them (`ory_spock_enabled: true`) | For each site: `ansible-playbook site-bootstrap.yml -e site_id=<site> --tags hub-directives`. Then check that `/usr/local/sbin/spock-hub-directives.sh` contains `node_name IN (` | Security fix GHSA-3cxf-qw62-4vw7, in 0.12.0 (goatcore [#2077](https://github.com/USAREUR-AF/goatcore/pull/2077)) |
-| cut off a site before applying that fix | At every other site, in the `kratos` and `hydra` databases, stop copying from the cut-off site with the query in the [advisory](https://github.com/USAREUR-AF/goatcore/security/advisories/GHSA-3cxf-qw62-4vw7) | Before the fix, a cut-off site kept exchanging user accounts and logins |
+| run goatbuilder 0.11.0 to 0.14.0 | 1. In your goatcore checkout: `git fetch origin tag goatbuilder/v0.15.0 && git checkout goatbuilder/v0.15.0`. 2. Run `goatbuilder update`, or download [goatbuilder/v0.15.0](https://github.com/USAREUR-AF/goatcore/releases/tag/goatbuilder/v0.15.0) | A release refuses a goatcore checkout newer than itself (GB-374); at its own tag it runs |
+| run more than one site, and your sites copy user accounts between them (`ory_spock_enabled: true`) | 1. Check out goatcore at `goatbuilder/v0.15.0`, as above: the fix is in the playbooks. 2. For each site: `ansible-playbook site-bootstrap.yml -e site_id=<site> --tags hub-directives`. 3. On each site, check that `/usr/local/sbin/spock-hub-directives.sh` contains `node_name IN (` | Security fix GHSA-3cxf-qw62-4vw7, in 0.12.0 (goatcore [#2077](https://github.com/USAREUR-AF/goatcore/pull/2077)) |
+| cut off a site before you applied that fix | At every other site, in both the `kratos` and the `hydra` database, run `SELECT spock.sub_disable(s.sub_name, true) FROM spock.subscription s JOIN spock.node n ON n.node_id = s.sub_origin WHERE n.node_name = '<node>_<db>';`, where `<node>` is the cut-off site's node name and `<db>` is `kratos` or `hydra` | Before the fix, a cut-off site kept exchanging user accounts and logins with the others ([advisory](https://github.com/USAREUR-AF/goatcore/security/advisories/GHSA-3cxf-qw62-4vw7)) |
 | share a goatnet with other people who change it | `goatbuilder lock take <environment> --purpose "<what>" --for 4h` before you start, `goatbuilder lock release <environment>` when you finish | While someone else has the lock, the commands refuse with GB-510 (goatcore [#2073](https://github.com/USAREUR-AF/goatcore/pull/2073), architecture decision record ADR 1294) |
-| run PostgreSQL older than 16.4 at any site | Upgrade PostgreSQL to 16.4 or later | The database commands the deploy scripts run now need 16.4, and stop with GB-498 (goatcore [#2060](https://github.com/USAREUR-AF/goatcore/pull/2060)) |
-| copy the portal's registry of pods and machines between sites (`spock-mesh-peering`) | At every site, run a portal image built at or after [#2056](https://github.com/USAREUR-AF/goatcore/pull/2056), set `goatnet_site` wherever `goatnet_hub_site` is set, and run the `goat-zenoh-portal-store` role | A portal at a site beside the main site needs version 13 of the registry's tables, and refuses to start without it (`ErrSiteNotInstalled`) |
-| run a goatnet with the full set of services (the full preset, not a one-machine goatlite) | Say which release lanes the portal shows: list them as `portal_release_sets` in `group_vars/<site>_hosts/data-access.yml`, or set `portal_release_sets_use_example: true` to take the example list on purpose | The first phase now refuses without that choice (GB-573), where the portal's phase used to fail near the end (goatcore [#2202](https://github.com/USAREUR-AF/goatcore/pull/2202)) |
-| add a site to a goatnet | Give the site a local DNS zone that resolves `oauth2.<site_id>.<zone>` to its machine, and a certificate list (`ca.root_cert`) that names the first site's CA | On `main` after 0.15.0, adding a site refuses otherwise, with GB-584 and GB-588 (goatcore [#2245](https://github.com/USAREUR-AF/goatcore/pull/2245), [#2310](https://github.com/USAREUR-AF/goatcore/pull/2310)) |
+| upgrade a goatnet with any of the five setups in [section 4](#4-what-stops-on-upgrade-and-what-to-do) | The steps listed there for your setup | Each stops the run after the upgrade until you change it |
+| add a site to a goatnet with goatbuilder from `main` after 0.15.0 | 1. In the new site's local DNS zone file, make `oauth2.<site_id>.<zone>` resolve to the site's machine. 2. In the site's certificate list, set `ca.root_cert` to the founder site's CA root (`ops/enrollment/ca/<founder site>/root-cert.pem`) | Otherwise adding the site refuses, with GB-584 or GB-588 (goatcore [#2245](https://github.com/USAREUR-AF/goatcore/pull/2245), [#2310](https://github.com/USAREUR-AF/goatcore/pull/2310)) |
 
 ## Who should read what
 
@@ -89,17 +87,53 @@ The decision record ADR 1294 is proposed, and the lock is built. A goatnet whose
 
 ## 4. What stops on upgrade, and what to do
 
-Each setup below worked on 0.11.0 and stops on a later release until you make the change in its row. Nothing else needs an action, and no setting, flag or error code was removed.
+Each setup below worked on 0.11.0 and stops on a later release until you change it. Nothing else needs an action, and no setting, flag or error code was removed.
 
-| If you | What you see | What to do | PR |
-|---|---|---|---|
-| run PostgreSQL older than 16.4 at any site | The deploy scripts' database commands stop with GB-498, because the safer options they now set need 16.4 | Upgrade PostgreSQL to 16.4 or later | goatcore [#2060](https://github.com/USAREUR-AF/goatcore/pull/2060) |
-| have a service database with a stored role setting (`ALTER DATABASE ... SET role`) | GB-511, which prints the `RESET` command for each setting | Find out who set it, then run the printed command | goatcore [#2060](https://github.com/USAREUR-AF/goatcore/pull/2060) |
-| copy the portal's registry between sites | A portal at a site beside the hub refuses to start (`ErrSiteNotInstalled`) until version 13 of the registry's tables is installed | At every site: a portal image at or after #2056, `goatnet_site` set wherever `goatnet_hub_site` is, and the `goat-zenoh-portal-store` role run | goatcore [#2056](https://github.com/USAREUR-AF/goatcore/pull/2056), [#2098](https://github.com/USAREUR-AF/goatcore/pull/2098) |
-| compare two sites' copies of a database with `spock-drift-watch`, or rebuild one site's copy from another with `spock-reseed.py` | The way rows are compared changed, so both sites of a pair must run the same version. A comparison that logs in as a database administrator is skipped with GB-544, and the metric `spock_ace_drift_readable` reads 0 | Upgrade both sites of a pair together, and give each comparison a database login that is not an administrator | goatcore [#2060](https://github.com/USAREUR-AF/goatcore/pull/2060) |
-| run the full set of services | The first phase refuses with GB-573 until the goatnet says which release lanes the portal shows | List them as `portal_release_sets`, or set `portal_release_sets_use_example: true`, in the site's `group_vars` | goatcore [#2202](https://github.com/USAREUR-AF/goatcore/pull/2202) |
+### PostgreSQL older than 16.4
 
-These change what you see, with no action needed:
+This affects every goatnet with a site whose PostgreSQL server is older than 16.4. After the upgrade, a deploy or a site build stops with GB-498, naming the server and its version, before its first database command: the commands now set a safety option that PostgreSQL has only from 16.4 (goatcore [#2060](https://github.com/USAREUR-AF/goatcore/pull/2060)).
+
+1. Pin or pull a PostgreSQL 16.4 or later image for that server. A floating tag such as `postgres:16-alpine` pulled before 16.4 was released is the usual cause.
+2. Restart the server, then run the deploy again.
+
+### A stored role setting on a service database
+
+This affects a site where a service's database carries a stored role setting (`ALTER DATABASE <db> SET role ...`). goatcore never sets one; a database dump restored with `--create` can bring one with it. After the upgrade, the run stops with GB-511, naming the database and the setting, before it reads that database (goatcore [#2060](https://github.com/USAREUR-AF/goatcore/pull/2060)).
+
+1. Find out who set it and why.
+2. As the database's bootstrap role, run the `ALTER DATABASE <db> RESET ...` command the message prints.
+3. Run again.
+
+### Sites that share the portal's registry
+
+This affects a goatnet whose sites share the portal's registry (the portal's list of the goatnet's machines and services), which is every goatnet that sets `goatnet_hub_site`. After the upgrade, the portal at each such site, the hub included, refuses to start with the error `ErrSiteNotInstalled` until that site's registry database holds the new installer records of table version 13. The `goat-zenoh-portal-store` role writes them, and it needs to know the site's own name (goatcore [#2056](https://github.com/USAREUR-AF/goatcore/pull/2056), [#2098](https://github.com/USAREUR-AF/goatcore/pull/2098)).
+
+At every site:
+
+1. In the site's settings, next to the existing `goatnet_hub_site` line, add `goatnet_site: <this site's name>`, unless it is already set.
+2. Run the `goat-zenoh-portal-store` role. It records the site's name and installs the version 13 records. Without `goatnet_site` it fails and says so.
+3. Run a portal image built from goatcore at or after #2056.
+
+### Comparing or rebuilding sites' copies of a database
+
+This affects a goatnet that runs `spock-drift-watch`, which compares two sites' copies of a database, or uses `spock-reseed.py`, which rebuilds one site's copy from another. The way rows are compared changed, so the two sites of a pair must run the same version. A comparison that logs in to a database as an administrator (a PostgreSQL superuser, or a member of one) is now skipped with GB-544, and its metric `spock_ace_drift_readable` reads 0; the other comparisons still run (goatcore [#2060](https://github.com/USAREUR-AF/goatcore/pull/2060)).
+
+1. Upgrade both sites of each compared pair together.
+2. In `spock_drift_watch_peers`, set each entry's `user` to a database login that is not a superuser and can read the compared tables. In the default list, the `hydra` database needs this.
+
+### A goatnet with the full set of services
+
+This affects a goatnet built with the full set of services (the full preset, not a one-machine goatlite) that has not said which release lanes its portal shows. After the upgrade, the first phase of a site build stops with GB-573, where before the portal's phase failed near the end (goatcore [#2202](https://github.com/USAREUR-AF/goatcore/pull/2202)). Do one of:
+
+- List the goatnet's own release lanes as `portal_release_sets` in `group_vars/<site>_hosts/data-access.yml`, in the shape of `ops/permissions/release-sets.yaml`.
+- Or set `portal_release_sets_use_example: true` to show the example list on purpose.
+- Or set `portal_release_sets_path: ""` to turn the release lanes off.
+
+Then run the build again.
+
+### Changes that need no action
+
+These change what you see:
 
 - **Scripts that read goatbuilder's error output.** Under `-o json` or `-o yaml`, a refused command also writes `(GB-NNN — goatbuilder explain GB-NNN)` to stderr; stdout is unchanged (goatcore [#2071](https://github.com/USAREUR-AF/goatcore/pull/2071)).
 - **Checks marked as warnings.** At the end of a run, a failing check marked `severity: warn` is recorded as WARN and no longer stops the run (goatcore [#2187](https://github.com/USAREUR-AF/goatcore/pull/2187)).
