@@ -198,7 +198,7 @@ A network tap is a small machine that records the traffic on a sensor's network 
 
 `docs/design/goatbuilder-v1-gate.md` lists the tests, one per row (A1 to J28), that decide when goatbuilder's work is finished. Those tests will pass on a 0.x release, with no release candidate and no 1.0 tag: "1.0" names the finished work.
 
-![goatbuilder 0.11.0 to 0.15.0 are released and the upgrade tests pass on 0.15.0; further 0.x releases build every remaining feature the gate needs, including sites that work while cut off (group I) and every machine type (group J); the closing 0.x release is made only when all of them are built, and on it the interfaces are frozen and the final tests, hardware runs and a reading by someone outside the team are done; 1.0 then means every test has passed, not a tag.](figures/2026-12-05/gate.svg)
+![goatbuilder 0.11.0 to 0.15.0 are released and the upgrade tests pass on 0.15.0; further 0.x releases build every remaining feature the gate needs, including sites that work while cut off (group I) and every machine type (group J); the closing 0.x release is made only when all of them are built, and the gate's tests pass on it, including hardware runs and a reading by someone outside the team, with nothing frozen; 1.0 then means every test has passed, not a tag.](figures/2026-12-05/gate.svg)
 
 | Rows | Status now | PR |
 |---|---|---|
