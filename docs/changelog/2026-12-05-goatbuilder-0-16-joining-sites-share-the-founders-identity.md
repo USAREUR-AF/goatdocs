@@ -73,7 +73,8 @@ When a CA of the partner's may be compromised, a peering can now stop trusting i
 | Change | What you see | PR |
 |---|---|---|
 | Distrust | `goatbuilder federate rotate <partner> ca distrust --fingerprint <sha256>`; the fingerprint must be a CA the agreement on disk names for the partner | goatcore [#2329](https://github.com/USAREUR-AF/goatcore/pull/2329) |
-| The key-rotation scenario | rotates the signing key and runs the partner's step after it (gate row B3) | goatcore [#2352](https://github.com/USAREUR-AF/goatcore/pull/2352) |
+| The edge's CA file | distrust also removes the CA from the partner CA file a mounting edge trusts | goatcore [#2361](https://github.com/USAREUR-AF/goatcore/pull/2361) |
+| The key-rotation scenario | rotates the signing key and runs the partner's step after it, our side carries on from phase 5, and it drives `ca distrust` on a CA the partner announced (gate row B3) | goatcore [#2352](https://github.com/USAREUR-AF/goatcore/pull/2352), [#2367](https://github.com/USAREUR-AF/goatcore/pull/2367), [#2332](https://github.com/USAREUR-AF/goatcore/pull/2332) |
 
 ## 5. Room for a larger mesh
 
@@ -82,6 +83,7 @@ The postgres-spock image now fits a full mesh of 16 sites with four replicated d
 | Change | What you see | PR |
 |---|---|---|
 | Replication limits | `max_replication_slots` and `max_wal_senders` 64, `max_worker_processes` 96, `max_slot_wal_keep_size` 4GB in `ops/postgres/spock/conf/postgresql.conf` | goatcore [#2292](https://github.com/USAREUR-AF/goatcore/pull/2292) |
+| Reseeding a slot | a slot dropped after it was lost is rebuilt the way a lost slot is | goatcore [#2365](https://github.com/USAREUR-AF/goatcore/pull/2365) |
 
 ## 6. Offline installs and bundles
 
@@ -110,8 +112,8 @@ These changes are for a goatnet whose sites keep working while cut off from each
 | Change | What you see | PR |
 |---|---|---|
 | A goatbuilder skill | `.claude/skills/goatbuilder/`; CI holds it and the goat-cli skill to each binary's command tree | goatcore [#2348](https://github.com/USAREUR-AF/goatcore/pull/2348) |
-| The goatbuilder gate page | freezes nothing at the closing 0.x release | goatcore [#2336](https://github.com/USAREUR-AF/goatcore/pull/2336) |
-| ADR 1296 | Accepted: the admin stores share one database, one schema each. No role uses it until a later change switches it on | goatcore [#2358](https://github.com/USAREUR-AF/goatcore/pull/2358) |
+| The goatbuilder gate page | freezes nothing at the closing 0.x release; rows I2, I6 and I7 are measured | goatcore [#2336](https://github.com/USAREUR-AF/goatcore/pull/2336), [#2369](https://github.com/USAREUR-AF/goatcore/pull/2369), [#2364](https://github.com/USAREUR-AF/goatcore/pull/2364), [#2363](https://github.com/USAREUR-AF/goatcore/pull/2363) |
+| ADR 1296 | Accepted: the admin stores share one database, one schema each, and the ADR states each site's downtime for the move. No role uses it until a later change switches it on | goatcore [#2358](https://github.com/USAREUR-AF/goatcore/pull/2358), [#2360](https://github.com/USAREUR-AF/goatcore/pull/2360) |
 | The portal store | an install that leaves a function's `search_path` unpinned is refused (test) | goatcore [#2324](https://github.com/USAREUR-AF/goatcore/pull/2324) |
 
 ## 9. Still in progress
@@ -124,6 +126,6 @@ These areas are moving now. Status words are the ones the repositories use.
 
 ## About this entry
 
-- **Window.** Pull requests merged from 5 December 2026, 11:25 UTC (where the previous entry stopped) to WINDOW_END, in every public USAREUR-AF repository.
+- **Window.** Pull requests merged from 5 December 2026, 11:25 UTC (where the previous entry stopped) to 5 December 2026, 15:10 UTC (the goatbuilder 0.16.0 release, [#2368](https://github.com/USAREUR-AF/goatcore/pull/2368)), in every public USAREUR-AF repository.
 - **What "merged" means here.** A change is described as part of goat only when it merged into a repository's default branch. A pull request merged into any other branch is reported as in review.
 - **The weekly listing.** [`weekly/`](weekly/INDEX.md) lists every merged pull request by kind, one page per ISO week, generated with no person or model in the loop. Written entries explain; the weekly listing is the complete record.
