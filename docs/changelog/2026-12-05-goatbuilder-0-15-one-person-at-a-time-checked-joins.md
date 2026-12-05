@@ -13,7 +13,6 @@ This entry covers all public [USAREUR-AF](https://github.com/USAREUR-AF) reposit
 - **Adding a site checks everything before touching a machine.** A new first step reads passwords, database state, disk space, the lock, the site's name and its certificates, and prints one line per problem with the fix ([section 5](#5-adding-a-site-to-a-goatnet)).
 - **A site with no internet connection can be built from a prepared folder.** `goatbuilder bundle --ubuntu 24.04` gathers the site's images, packages and programs, and `standup --bundle` and `join-node --bundle` install from it ([section 6](#6-building-a-site-with-no-internet-connection)).
 - **Our CA, and the key we sign with, can be replaced on a link to a partner goatnet.** `goatbuilder federate rotate <partner> ca` and `rotate <partner> signing --new-seed <file>` do it in steps the partner confirms ([section 8](#8-federation-with-partner-goatnets)).
-- **goatbuilder 1.0 means the work is finished, not a version tag.** The tests that decide it will pass on a 0.x release, and there will be no 1.0 tag. The upgrade tests already pass on 0.15.0 on four platforms ([section 11](#11-when-goatbuilder-is-finished)).
 
 ## What to do
 
@@ -39,7 +38,6 @@ goatbuilder builds a site in numbered steps called phases (`goatbuilder standup`
 | build a first goatnet | [7](#7-a-first-goatnet) | an example site at each release, and what the first phase asks for |
 | link your goatnet with a partner's | [8](#8-federation-with-partner-goatnets) | replacing our CA and signing key, a partner's new key, linking from a one-machine goatnet |
 | run several sites that copy data | [9](#9-sites-that-copy-data-between-them) | rolling back the database image, catching up after days away, changes kept at the site that owns them |
-| plan around goatbuilder 1.0 | [11](#11-when-goatbuilder-is-finished) | how the finishing tests close and which pass now |
 
 Each pull request's page names its author and any co-authors.
 
@@ -57,7 +55,7 @@ goatbuilder 0.15.0 is the release to run, and it carries every change since 0.11
 | [0.14.0](https://github.com/USAREUR-AF/goatcore/releases/tag/goatbuilder/v0.14.0) | The goatnet lock; `goatbuilder rollback postgres-spock`; an example first site at each release; the prepared folder carries programs; a check marked as a warning no longer stops a run | [#2217](https://github.com/USAREUR-AF/goatcore/pull/2217) |
 | [0.15.0](https://github.com/USAREUR-AF/goatcore/releases/tag/goatbuilder/v0.15.0) | `rotate <partner> ca` runs its steps; post-quantum `age` keys for the CA; the first phase asks which release lanes the portal shows; `doctor --env` checks only what one goatnet uses; `secrets init` keeps values you export; traffic recorders on goatrope 0.4.0 | [#2226](https://github.com/USAREUR-AF/goatcore/pull/2226) |
 
-Each release's notes and `crates/goatbuilder/CHANGELOG.md` list every change. The stable line stays at `goatcore/v0.7.3`. Changes merged after 0.15.0 are on `main` and go out in the next release; this entry marks each one.
+`goatbuilder update` was tested moving an install from an earlier 0.x release to 0.15.0 and back on linux-amd64, linux-arm64, darwin-arm64 and darwin-amd64 (goatcore [#2298](https://github.com/USAREUR-AF/goatcore/pull/2298)). Each release's notes and `crates/goatbuilder/CHANGELOG.md` list every change. The stable line stays at `goatcore/v0.7.3`. Changes merged after 0.15.0 are on `main` and go out in the next release; this entry marks each one.
 
 ## 2. Security fixes
 
@@ -189,41 +187,24 @@ A network tap is a small machine that records the traffic on a sensor's network 
 
 | Change | What you see | PR |
 |---|---|---|
-| Recordings survive a power cut | goatrope 0.4.0 writes its own set of files, never overwrites an earlier run's file, and saves each batch to disk; 0.4.1 runs tcpdump in immediate mode, so each frame reaches the recorder as it is captured. Network taps run 0.4.1 | goatrope [#83](https://github.com/USAREUR-AF/goatrope/pull/83), [#85](https://github.com/USAREUR-AF/goatrope/pull/85); goatcore [#2219](https://github.com/USAREUR-AF/goatcore/pull/2219), [#2248](https://github.com/USAREUR-AF/goatcore/pull/2248) |
+| Recordings survive a power cut | goatrope 0.4.0 writes its own set of files, never overwrites an earlier run's file, and saves each batch to disk; 0.4.1 runs tcpdump in immediate mode, so each frame reaches the recorder as it is captured. Network taps run 0.4.1. A power cut was tested on a network-tap virtual machine, in the line and on a copy | goatrope [#83](https://github.com/USAREUR-AF/goatrope/pull/83), [#85](https://github.com/USAREUR-AF/goatrope/pull/85); goatcore [#2219](https://github.com/USAREUR-AF/goatcore/pull/2219), [#2248](https://github.com/USAREUR-AF/goatcore/pull/2248), [#2277](https://github.com/USAREUR-AF/goatcore/pull/2277) |
 | `goatbuilder image rpi5` | Writes every key of a key list (`GOATBUILDER_AUTHORIZED_KEYS` or `--authorized-key`) and refuses without one (GB-515); asks for the administrator password once per card; reads a card on macOS; takes the Ubuntu release with `--ubuntu`; `--step flash --yes` erases the named card with no terminal | goatcore [#2049](https://github.com/USAREUR-AF/goatcore/pull/2049), [#2020](https://github.com/USAREUR-AF/goatcore/pull/2020), [#2028](https://github.com/USAREUR-AF/goatcore/pull/2028), [#2184](https://github.com/USAREUR-AF/goatcore/pull/2184) |
 | What a run prints | `image` and `grow` print their steps the way the other commands print phases; a skipped or stopped step says why; `--progress json` gives a program the run's plan as one event | goatcore [#1997](https://github.com/USAREUR-AF/goatcore/pull/1997), [#1977](https://github.com/USAREUR-AF/goatcore/pull/1977), [#1994](https://github.com/USAREUR-AF/goatcore/pull/1994) |
 | Downloads checked | Every file a playbook downloads is checked against a checksum goatcore declares, and `goat-get` and `goat-docs` serve only release files that match | goatcore [#1971](https://github.com/USAREUR-AF/goatcore/pull/1971), [#1974](https://github.com/USAREUR-AF/goatcore/pull/1974) |
 
-## 11. When goatbuilder is finished
-
-`docs/design/goatbuilder-v1-gate.md` lists the tests, one per row (A1 to J28), that decide when goatbuilder's work is finished. Those tests will pass on a 0.x release, with no release candidate and no 1.0 tag: "1.0" names the finished work.
-
-![goatbuilder 0.11.0 to 0.15.0 are released and the upgrade tests pass on 0.15.0; further 0.x releases build every remaining feature the gate needs, including sites that work while cut off (group I) and every machine type (group J); the closing 0.x release is made only when all of them are built, and the gate's tests pass on it, including hardware runs and a reading by someone outside the team, with nothing frozen; 1.0 then means every test has passed, not a tag.](figures/2026-12-05/gate.svg)
-
-| Rows | Status now | PR |
-|---|---|---|
-| A4, A5, E1, E2, E3 | Measured on 0.15.0, the last 0.x release: the documented outputs and error codes still hold, and `goatbuilder update` moves an earlier install to 0.15.0 and back on linux-amd64, linux-arm64, darwin-arm64 and darwin-amd64. Each closes when the same run passes on the closing release | goatcore [#2298](https://github.com/USAREUR-AF/goatcore/pull/2298) |
-| B10 | Measured: two people per side pass phases 1 to 14 of federation | goatcore [#2227](https://github.com/USAREUR-AF/goatcore/pull/2227) |
-| C3, C5, J16 | Measured: `status` reads real machines with the 0.11.0 release; every refusal met in the outside-reader rehearsals has its error code; a machine that reaches network gear, on bench hardware | goatcore [#1962](https://github.com/USAREUR-AF/goatcore/pull/1962), [#2102](https://github.com/USAREUR-AF/goatcore/pull/2102), [#1993](https://github.com/USAREUR-AF/goatcore/pull/1993) |
-| J9, J12, J14, J22 | Measured in virtual machines in CI; each part that needs real hardware is a later row in the closing release | goatcore [#2313](https://github.com/USAREUR-AF/goatcore/pull/2313), [#2228](https://github.com/USAREUR-AF/goatcore/pull/2228), [#2277](https://github.com/USAREUR-AF/goatcore/pull/2277) |
-| I1, C2, I3 | I1 measured for the portal's registry; C2 measured in part; I3 built in part, with a full-preset added site run through phase 15 | goatcore [#2269](https://github.com/USAREUR-AF/goatcore/pull/2269), [#2279](https://github.com/USAREUR-AF/goatcore/pull/2279), [#2111](https://github.com/USAREUR-AF/goatcore/pull/2111) |
-| B3 | Built: replacing our CA and our signing key; the row is not yet measured | goatcore [#2203](https://github.com/USAREUR-AF/goatcore/pull/2203), [#2192](https://github.com/USAREUR-AF/goatcore/pull/2192) |
-
-`docs/operations/gate-program-practices.md` states how several people working on these rows at once coordinate (goatcore [#2303](https://github.com/USAREUR-AF/goatcore/pull/2303)).
-
-## 12. Still in progress
+## 11. Still in progress
 
 These areas are moving now. Status words are the ones the repositories use.
 
 | Area | State | Watch |
 |---|---|---|
-| Sites that accept changes while cut off, one kind of change at a time | **Built in part** (row I4); the rehearsal on a running two-site goatnet is **not measured** (row I5) | goatcore [#2304](https://github.com/USAREUR-AF/goatcore/pull/2304), [#2319](https://github.com/USAREUR-AF/goatcore/pull/2319) |
+| Sites that accept changes while cut off, one kind of change at a time | **Built in part**; a rehearsal on a running two-site goatnet, cutting the sites apart and checking they agree afterwards, has not been run | goatcore [#2304](https://github.com/USAREUR-AF/goatcore/pull/2304) |
 | A new site takes the founder site's NetBird token at phase 11 | **In review** | goatcore [#2287](https://github.com/USAREUR-AF/goatcore/pull/2287) |
 | Room for 16 sites copying four databases | **In review** | goatcore [#2292](https://github.com/USAREUR-AF/goatcore/pull/2292) |
 | Every site name derived one way (ADR 1293) | **In review**: the decision, the derivation and the tool that renames a goatnet's sites | goatcore [#2059](https://github.com/USAREUR-AF/goatcore/pull/2059), [#2066](https://github.com/USAREUR-AF/goatcore/pull/2066), [#2067](https://github.com/USAREUR-AF/goatcore/pull/2067) |
 | The `distrust` step of replacing a CA | **Not built**: refused with GB-189 | `docs/design/federation-key-rotation.md` |
 | A signed site bundle, checked item by item | **Not built** (ADR 1277, ADR 1279, accepted) | `docs/design/site-bundle.md` |
-| Federation between two running goatnets, and a first goatnet built by someone outside the team from the documents alone | **Not measured** (rows B9, C4) | `docs/design/goatbuilder-v1-gate.md` |
+| Federation between two goatnets outside the test environment | **Not measured**: the procedure is written | `docs/operations/federation-between-two-standing-goatnets.md` |
 | Kratos, Hydra and the consent pages at 26.2.0 | **In review** | goatcore [#1307](https://github.com/USAREUR-AF/goatcore/pull/1307) |
 
 ## About this entry
