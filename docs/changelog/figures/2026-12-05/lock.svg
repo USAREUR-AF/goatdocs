@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 760 378" role="img" aria-label="You take the goatnet&#x27;s lock with goatbuilder lock take, which saves one lock file per goatnet in the overlay repository&#x27;s goatnet-locks branch, so of two people taking it at once exactly one succeeds; adding a site, building a site, deploying and running a playbook read the lock before they change anything, and refuse with GB-510 when someone else has it or GB-517 when the lock cannot be read.">
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 760 360" role="img" aria-label="You take the goatnet&#x27;s lock with goatbuilder lock take, which saves one lock file per goatnet in the overlay repository&#x27;s goatnet-locks branch, so of two people taking it at once exactly one succeeds; adding a site, building a site, deploying and running a playbook read the lock before they change anything, and refuse with GB-510 when someone else has it or GB-517 when the lock cannot be read.">
 <title>Only one person at a time can change a goatnet: whoever has taken its lock</title>
 <desc>You take the goatnet&#x27;s lock with goatbuilder lock take, which saves one lock file per goatnet in the overlay repository&#x27;s goatnet-locks branch, so of two people taking it at once exactly one succeeds; adding a site, building a site, deploying and running a playbook read the lock before they change anything, and refuse with GB-510 when someone else has it or GB-517 when the lock cannot be read.</desc>
 <style>
@@ -60,7 +60,7 @@ svg .halo.on-panel { stroke:var(--panel); }
   .no-print { display:none !important; }
 }
 </style>
-<rect x="0.5" y="0.5" width="759" height="377" rx="10" style="fill:var(--paper);stroke:var(--rule)"/>
+<rect x="0.5" y="0.5" width="759" height="359" rx="10" style="fill:var(--paper);stroke:var(--rule)"/>
 
 <text x="20" y="36" class="t" font-size="18" font-weight="700" data-role="title">Only one person at a time can change a goatnet: whoever has taken its lock</text>
 <rect x="20" y="56" width="200.63" height="80" rx="8" class="bx"/>
@@ -94,6 +94,5 @@ svg .halo.on-panel { stroke:var(--panel); }
 <path d="M342 195L355.25 195" class="ln"/><path d="M363.25 195L354.25 199.5L354.25 190.5z" class="fl"/>
 <path d="M342 241L355.25 241" class="ln"/><path d="M363.25 241L354.25 245.5L354.25 236.5z" class="fl"/>
 <path d="M342 287L355.25 287" class="ln"/><path d="M363.25 287L354.25 291.5L354.25 282.5z" class="fl"/>
-<text x="20" y="336.4" class="tq" font-size="13" data-role="note">A lock ends by itself after the time you gave, at most seven</text>
-<text x="20" y="354.4" class="tq" font-size="13" data-role="note">days. lock break --reason removes one and records why.</text>
+<text x="20" y="336.4" class="tq" font-size="13" data-role="note">A lock ends by itself within seven days. lock break --reason removes it and records why.</text>
 </svg>
