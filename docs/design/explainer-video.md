@@ -2,7 +2,7 @@
 
 **Status:** designed. The skill (`.claude/skills/explainer/` here, and a private counterpart in goatprivate) and the first explainer are not built. The toolchain below was measured on a prototype of the tool on 2026-12-05; the numbers in §6 come from that run.
 
-goat explains hard ideas to people who do not work on it in short narrated animations: two to five minutes, one idea, a voice that walks through the mechanism one step at a time. Each video is written as a script file and a scene file in a repository, rendered on our own machines with open-source tools and a local voice, and checked by a script before anyone sees it. Public explainers live in goatdocs; explainers that are not for an open audience live in goatprivate and never leave our machines.
+goat explains hard ideas to people who do not work on it in short narrated animations: two to five minutes, one idea, a voice that walks through the mechanism one step at a time, and two recurring characters, the goat and the inchworm. Each video is written as a script file and a scene file in a repository, rendered on our own machines with open-source tools and a local voice, and checked by a script before anyone sees it. Public explainers live in goatdocs; explainers that are not for an open audience live in goatprivate and never leave our machines.
 
 ## 1. What the reference teaches
 
@@ -18,7 +18,7 @@ What it does that we keep:
 | Plants one detail that matters later (the frog DNA) | The limits beat: what the idea does not cover, stated plainly |
 | Hands back to the scene it interrupted | The end card sends the viewer to the document with the detail |
 
-What we do not keep: the character, its look, its voice and its jokes. Comedy also does not fit the house voice ([design-system README](../design-system/README.md), "Posture").
+What we do not keep: its character, look, voice and jokes. Our own cast (§4) carries the warmth; comedy about goat's own concepts is ruled out.
 
 The craft of later explainers agrees on the same points. Grant Sanderson (3Blue1Brown) builds every animation in code with Manim and holds that "every movement on the screen should be deliberate, with an identifiable purpose" ([3b1b FAQ](https://www.3blue1brown.com/faq/)); he records the voice-over and then edits to it ([Dwarkesh Podcast](https://www.dwarkesh.com/p/grant-sanderson)). Kurzgesagt publishes a source sheet for every video, and its narration sets the timing for the animation ([kurzgesagt.org](https://kurzgesagt.org/youtube/)). Vox producers build a video on one primary document and list their sources ([The Explainers](https://theexplainers.substack.com/p/making-the-trivialnontrivial-how)).
 
@@ -32,7 +32,7 @@ Research on learning from narrated animation (Mayer, [Research-Based Principles 
 | Coherence | Nothing on screen that the narration does not use; no decoration, no music bed | 0.86 |
 | Pre-training | Name the parts (site, machine, tunnel) before the mechanism uses them | 0.78 |
 | Voice | A natural voice; the voice is chosen by listening, §5 | 0.74 |
-| Signaling | Accent colour and the cursor mark the one thing to look at | 0.70 |
+| Signaling | Accent colour, the cursor and the characters' own light mark the one thing to look at | 0.70 |
 
 ## 2. The format
 
@@ -98,7 +98,7 @@ Easing is the house `cubic-bezier(0.2, 0, 0.2, 1)`. No bounce, spring, overshoot
 
 **Layout.** 1920×1080 at 30 frames per second. Content stays inside a safe area 12.4 by 5.8 Manim units (1674×783 px), left-aligned at 1.2 units from the left edge; the bottom 230 px is reserved for captions.
 
-**The cursor is the host's mark.** A green-flare block cursor follows the last word of the title and of each typed statement. It is the one recurring element, and it says "the narrator is pointing here".
+**The cursor marks the narrator.** In the diagram beats a green-flare block cursor follows the last word of the title and of each typed statement, saying "the narrator is pointing here".
 
 **Scene templates.** A beat names a template and gives its parameters in `script.yaml`; most explainers need no scene code. Each template reveals one element per caption cue, so picture and words stay in step.
 
@@ -120,16 +120,23 @@ Easing is the house `cubic-bezier(0.2, 0, 0.2, 1)`. No bounce, spring, overshoot
 
 **Accessibility.** No more than three flashes in any one second (WCAG 2.3.1, [W3C](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)); in practice nothing flashes at all. Every explainer also ships a still version for viewers who cannot or prefer not to watch motion: one 720p frame per beat with the words spoken over it, as a Markdown page.
 
-## 4. The host
+## 4. The host and the cast
 
-**The host is a voice, not a character.** The voice speaks in the first person plural for the project and the second person for the viewer, as the written docs do. On screen its only presence is the cursor (§3).
+**The narrator is a voice; the cast is two canonical characters, the inchworm and a futuristic goat.** They are shared by goat and foremain explainers. Both live in one motif: old-school engineer meets future engineer. The simple workshop habit, fixing the small thing where it sits, is what makes the future machine fast.
 
-Reasons:
+| Character | Who it is | Always has |
+|---|---|---|
+| The goat | the hero of goat explainers: confident, capable, a little mischievous; it builds at speed | a graphite suit with mint and cyan edge lines, light along its horn ridges, hooves with a mint glow, a brass compass on a cord, a weathered leather field notebook |
+| The inchworm | the fixer: it finds the one small fault and fixes it where it sits | the translucent spring-green body of the foremain inchworm, brass goggles that become a cyan display, a pencil behind one antenna, a worn leather tool belt, a mint circuit line along its back that lights when it fixes something |
 
-1. **The house style has no faces and no mascots.** No photography, no people, no round avatars, no marketing warmth ([design-system README](../design-system/README.md)). A cartoon host would be the one illustrated character in the whole system.
-2. **A character pulls toward jokes.** The reference works partly because its host is comic; comedy about goat's own concepts is ruled out, so a character would be a comic figure with nothing to do.
-3. **Cost and consistency.** A character has to be drawn, kept on model and animated in every video. A voice is one line in `script.yaml`.
-4. **Generated host shots** from a video model would put the script into a third-party service and give a different-looking host in each shot. They are not used.
+Rules for the cast:
+
+1. **Characters are generated, never drawn in code.** Character shots come from Google Flow through `flowgen`, on the operator's subscription, from a reference image first and then image to video. Manim draws the diagrams and the words; a character shot is a clip placed in a beat.
+2. **One idea still leads.** A character beat carries the narration's step or its consequence; it never adds a joke or a second idea.
+3. **No goat concept is a joke.** Neither character parodies or makes light of any goat core concept.
+4. **Private explainers send nothing to Flow.** A private explainer uses only character shots generated for public use, whose prompts name nothing of a deployment; its script, audio and frames stay local (§7).
+
+The character sheets, the motif rules (silhouettes, materials, palette, lighting, motion, do and don't) and the prompt packs that reproduce each character are designed; they land in their own pull request beside the explainer skill.
 
 ## 5. Toolchain
 
@@ -152,7 +159,7 @@ The GPL parts (FFmpeg, espeak-ng) are run, not distributed; the explainers they 
 | [Motion Canvas](https://github.com/motion-canvas/motion-canvas) | MIT | Renders through a browser editor; last stable release 3.17.2 in December 2024 |
 | [Remotion](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md) | Remotion License | A for-profit organisation of more than three people needs a paid company licence; ruled out by the no-spend rule |
 | [Piper](https://github.com/OHF-Voice/piper1-gpl) | engine GPL-3.0-or-later; each voice its own licence | A good second choice for private work. Each voice's licence runs back through the voices it was trained from, and the common `lessac` base excludes commercial use ([LICENSING.md](https://raw.githubusercontent.com/OHF-Voice/piper1-gpl/main/docs/LICENSING.md)); Kokoro has one licence for all its voices |
-| Hosted TTS or video models | metered | Ruled out for every explainer by the no-metered-API rule, and for private ones by §7 |
+| Hosted TTS | metered | Ruled out by the no-metered-API rule. Character shots are the one generated part, from Flow on a subscription (§4); never for script, narration or diagrams |
 
 **The house voice** is Kokoro `af_heart`, the one voice with an overall grade of A in Kokoro's [voice list](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md), at speed 0.8. On the first explainer that measured 132 to 160 words per minute across its beats. Speed does not scale the rate linearly (0.85 gave 171 words per minute), so a change of speed is checked by the rate check, not computed. A different voice is chosen by listening to the whole explainer and recorded in `script.yaml`.
 
