@@ -11,6 +11,7 @@ This entry covers all public [USAREUR-AF](https://github.com/USAREUR-AF) reposit
 - **A SPIRE agent that the server no longer accepts gets a new join token.** Before, a run treated any agent with stored data as attested, and the agent stayed down ([section 3](#3-a-spire-agent-recovers-by-itself)).
 - **The postgres-spock image has room for a 16-site mesh of four databases.** The slot WAL cap is 4 GB, and a site without the disk for it is refused ([section 4](#4-room-for-a-larger-mesh)).
 - **Offline installs and goatlite bundles work in more cases.** Docker installs offline with no bundle, and a bundle carries the apt files a server reads ([section 5](#5-offline-installs-and-bundles)).
+- **A peering can stop trusting a CA of the partner's without waiting for the partner.** `goatbuilder federate rotate <partner> ca distrust` is built ([section 8](#8-a-peering-can-stop-trusting-a-partners-ca-without-waiting-for-the-partner)).
 
 ## What to do
 
@@ -28,6 +29,7 @@ This entry covers all public [USAREUR-AF](https://github.com/USAREUR-AF) reposit
 | run postgres-spock | [4](#4-room-for-a-larger-mesh) | new replication limits and a disk check |
 | stand up a site offline | [5](#5-offline-installs-and-bundles) | Docker and apt work offline in more cases |
 | contribute code | [7](#7-gate-tests-and-tools) | a goatbuilder skill, and CI holds both CLI skills to their command trees |
+| federate with a partner | [8](#8-a-peering-can-stop-trusting-a-partners-ca-without-waiting-for-the-partner) | a CA of the partner's can be distrusted without waiting for the partner |
 
 Each pull request's page names its author and any co-authors.
 
@@ -104,7 +106,17 @@ These changes are for a goatnet whose sites keep working while cut off from each
 | ADR 1296 | Accepted: the admin stores share one database, one schema each, and the ADR states each site's downtime for the move. No role uses it until a later change switches it on | goatcore [#2358](https://github.com/USAREUR-AF/goatcore/pull/2358), [#2360](https://github.com/USAREUR-AF/goatcore/pull/2360) |
 | The portal store | an install that leaves a function's `search_path` unpinned is refused (test) | goatcore [#2324](https://github.com/USAREUR-AF/goatcore/pull/2324) |
 
-## 8. Still in progress
+## 8. A peering can stop trusting a partner's CA without waiting for the partner
+
+When a CA of the partner's may be compromised, a peering can now stop trusting it without waiting for the partner. The command was refused as not built (GB-189) and now runs.
+
+| Change | What you see | PR |
+|---|---|---|
+| Distrust | `goatbuilder federate rotate <partner> ca distrust --fingerprint <sha256>`; the fingerprint must be a CA the agreement on disk names for the partner | goatcore [#2329](https://github.com/USAREUR-AF/goatcore/pull/2329) |
+| An edge that mounts the partner's CA file | distrust removes the CA from that file too, and the edge role refuses a mounted file that still holds a distrusted CA | goatcore [#2361](https://github.com/USAREUR-AF/goatcore/pull/2361) |
+| The key-rotation scenario | rotates the signing key and runs the partner's step after it, our side carries on from phase 5, and it drives `ca distrust` on a CA the partner announced (gate row B3) | goatcore [#2352](https://github.com/USAREUR-AF/goatcore/pull/2352), [#2367](https://github.com/USAREUR-AF/goatcore/pull/2367), [#2332](https://github.com/USAREUR-AF/goatcore/pull/2332) |
+
+## 9. Still in progress
 
 These areas are moving now. Status words are the ones the repositories use.
 
