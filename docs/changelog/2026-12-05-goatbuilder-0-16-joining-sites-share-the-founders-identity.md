@@ -9,9 +9,8 @@ This entry covers all public [USAREUR-AF](https://github.com/USAREUR-AF) reposit
 - **Run goatbuilder 0.16.0.** It carries everything merged since 0.15.0, including the joining-site changes the previous entry described as merged after 0.15.0 ([section 1](#1-goatbuilder-0160-is-the-release-to-run)).
 - **A joining site no longer creates a NetBird admin of its own.** At phase 11 it uses its founder's NetBird token, and phase 13 gives its portal and id console the site's Postgres password ([section 2](#2-a-joining-site-uses-what-its-founder-already-has)).
 - **A SPIRE agent that the server no longer accepts gets a new join token.** Before, a run treated any agent with stored data as attested, and the agent stayed down ([section 3](#3-a-spire-agent-recovers-by-itself)).
-- **A peering can stop trusting a CA of the partner's at once.** `goatbuilder federate rotate <partner> ca distrust` is built ([section 4](#4-our-cas-rotation-per-peering-can-stop-trusting-a-partners-ca)).
-- **The postgres-spock image has room for a 16-site mesh of four databases.** The slot WAL cap is 4 GB, and a site without the disk for it is refused ([section 5](#5-room-for-a-larger-mesh)).
-- **Offline installs and goatlite bundles work in more cases.** Docker installs offline with no bundle, and a bundle carries the apt files a server reads ([section 6](#6-offline-installs-and-bundles)).
+- **The postgres-spock image has room for a 16-site mesh of four databases.** The slot WAL cap is 4 GB, and a site without the disk for it is refused ([section 5](#4-room-for-a-larger-mesh)).
+- **Offline installs and goatlite bundles work in more cases.** Docker installs offline with no bundle, and a bundle carries the apt files a server reads ([section 6](#5-offline-installs-and-bundles)).
 
 ## What to do
 
@@ -26,10 +25,9 @@ This entry covers all public [USAREUR-AF](https://github.com/USAREUR-AF) reposit
 |---|---|---|
 | join a site to a goatnet | [2](#2-a-joining-site-uses-what-its-founder-already-has) | the joining site uses its founder's token and secrets |
 | run a goatnet with SPIRE agents | [3](#3-a-spire-agent-recovers-by-itself) | agents that were off for a long time now come back on the next run |
-| federate with a partner | [4](#4-our-cas-rotation-per-peering-can-stop-trusting-a-partners-ca) | a CA of the partner's can be distrusted at once |
-| run postgres-spock | [5](#5-room-for-a-larger-mesh) | new replication limits and a disk check |
-| stand up a site offline | [6](#6-offline-installs-and-bundles) | Docker and apt work offline in more cases |
-| contribute code | [8](#8-gate-tests-and-tools) | a goatbuilder skill, and CI holds both CLI skills to their command trees |
+| run postgres-spock | [4](#4-room-for-a-larger-mesh) | new replication limits and a disk check |
+| stand up a site offline | [5](#5-offline-installs-and-bundles) | Docker and apt work offline in more cases |
+| contribute code | [7](#7-gate-tests-and-tools) | a goatbuilder skill, and CI holds both CLI skills to their command trees |
 
 Each pull request's page names its author and any co-authors.
 
@@ -42,7 +40,6 @@ goatbuilder 0.16.0 carries every change merged since 0.15.0. Its release notes a
 | Change | What you see | PR |
 |---|---|---|
 | Our CA's rotation reads the term from the peering declaration | `announce` and `gap` read `term_days` from the declaration phase 3 reads | goatcore [#2274](https://github.com/USAREUR-AF/goatcore/pull/2274) |
-| A macOS flash leaves the card attached | `verify-image` can read the card after a flash on macOS | goatcore [#2218](https://github.com/USAREUR-AF/goatcore/pull/2218) |
 
 The other changes in 0.16.0 merged after 0.15.0 and are described in the previous entry: `join-node`'s membership checks, a joining site's founder secrets and CA, bundles, `doctor`, and network taps on goatrope 0.4.1.
 
@@ -56,6 +53,7 @@ A joining site shares one NetBird account with its founder. It no longer makes a
 | Phase 13 at a joining site | the portal and id console plays get the site's `postgres_superuser_password`, so their stores provision | goatcore [#2350](https://github.com/USAREUR-AF/goatcore/pull/2350) |
 | A network-jump machine | needs its SPIRE trust domain (`site_dns_zone`), refused before any phase when missing (GB-589); its group carries its own pins | goatcore [#2321](https://github.com/USAREUR-AF/goatcore/pull/2321) |
 | A joiner's cross-site rows | `generate-values.py` reads `inter_site_spock_peers` as a flow list too, so the rows get their peer | goatcore [#2353](https://github.com/USAREUR-AF/goatcore/pull/2353) |
+| The VM harness | writes a joining site's `auth.<site>.<zone>` into the laptop's hosts file, where the site's Hydra sends a login | goatcore [#2354](https://github.com/USAREUR-AF/goatcore/pull/2354) |
 
 ## 3. A SPIRE agent recovers by itself
 
@@ -66,17 +64,7 @@ An agent that was off longer than its identity's lifetime, or that the server ev
 | The agent's stored identity is checked | an unusable SVID gets a new join token on the next run | goatcore [#2325](https://github.com/USAREUR-AF/goatcore/pull/2325), [#2349](https://github.com/USAREUR-AF/goatcore/pull/2349) |
 | An agent-only node's ledger row | is promoted, so `goatbuilder diff` and the acceptance row `deploy-ledgers-match-main` agree | goatcore [#2322](https://github.com/USAREUR-AF/goatcore/pull/2322) |
 
-## 4. Our CA's rotation, per peering, can stop trusting a partner's CA
-
-When a CA of the partner's may be compromised, a peering can now stop trusting it without waiting for the partner. The command was refused as not built (GB-189) and now runs.
-
-| Change | What you see | PR |
-|---|---|---|
-| Distrust | `goatbuilder federate rotate <partner> ca distrust --fingerprint <sha256>`; the fingerprint must be a CA the agreement on disk names for the partner | goatcore [#2329](https://github.com/USAREUR-AF/goatcore/pull/2329) |
-| The edge's CA file | distrust also removes the CA from the partner CA file a mounting edge trusts | goatcore [#2361](https://github.com/USAREUR-AF/goatcore/pull/2361) |
-| The key-rotation scenario | rotates the signing key and runs the partner's step after it, our side carries on from phase 5, and it drives `ca distrust` on a CA the partner announced (gate row B3) | goatcore [#2352](https://github.com/USAREUR-AF/goatcore/pull/2352), [#2367](https://github.com/USAREUR-AF/goatcore/pull/2367), [#2332](https://github.com/USAREUR-AF/goatcore/pull/2332) |
-
-## 5. Room for a larger mesh
+## 4. Room for a larger mesh
 
 The postgres-spock image now fits a full mesh of 16 sites with four replicated databases. Each replication slot may hold up to 4 GB of WAL, and a deploy refuses a site whose disk cannot hold that.
 
@@ -85,7 +73,7 @@ The postgres-spock image now fits a full mesh of 16 sites with four replicated d
 | Replication limits | `max_replication_slots` and `max_wal_senders` 64, `max_worker_processes` 96, `max_slot_wal_keep_size` 4GB in `ops/postgres/spock/conf/postgresql.conf` | goatcore [#2292](https://github.com/USAREUR-AF/goatcore/pull/2292) |
 | Reseeding a slot | a slot dropped after it was lost is rebuilt the way a lost slot is | goatcore [#2365](https://github.com/USAREUR-AF/goatcore/pull/2365) |
 
-## 6. Offline installs and bundles
+## 5. Offline installs and bundles
 
 An offline run now installs what it needs in two cases that failed before. A goatlite's bundle also carries only what its run declares.
 
@@ -95,7 +83,7 @@ An offline run now installs what it needs in two cases that failed before. A goa
 | The bundle's apt mirror | holds `Translation-en`, `cnf/Commands-<arch>` and `dep11/Components-<arch>.yml`, which a server's apt reads | goatcore [#2337](https://github.com/USAREUR-AF/goatcore/pull/2337) |
 | A goatlite's bundle | carries only the downloads its run declares, read from the values its render writes | goatcore [#2338](https://github.com/USAREUR-AF/goatcore/pull/2338) |
 
-## 7. Sites cut apart agree when they meet again
+## 6. Sites cut apart agree when they meet again
 
 These changes are for a goatnet whose sites keep working while cut off from each other. Each makes two sites settle on the same records when the link returns.
 
@@ -107,7 +95,7 @@ These changes are for a goatnet whose sites keep working while cut off from each
 | An API key whose org is gone | authenticates no one (test) | goatcore [#2316](https://github.com/USAREUR-AF/goatcore/pull/2316) |
 | The partition drill | cuts, admits, enrols, heals and checks agreement, tested against stand-ins; its preflight requires only the write classes the drill names | goatcore [#2304](https://github.com/USAREUR-AF/goatcore/pull/2304), [#2326](https://github.com/USAREUR-AF/goatcore/pull/2326) |
 
-## 8. Gate, tests and tools
+## 7. Gate, tests and tools
 
 | Change | What you see | PR |
 |---|---|---|
@@ -116,7 +104,7 @@ These changes are for a goatnet whose sites keep working while cut off from each
 | ADR 1296 | Accepted: the admin stores share one database, one schema each, and the ADR states each site's downtime for the move. No role uses it until a later change switches it on | goatcore [#2358](https://github.com/USAREUR-AF/goatcore/pull/2358), [#2360](https://github.com/USAREUR-AF/goatcore/pull/2360) |
 | The portal store | an install that leaves a function's `search_path` unpinned is refused (test) | goatcore [#2324](https://github.com/USAREUR-AF/goatcore/pull/2324) |
 
-## 9. Still in progress
+## 8. Still in progress
 
 These areas are moving now. Status words are the ones the repositories use.
 
