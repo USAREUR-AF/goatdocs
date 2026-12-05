@@ -128,6 +128,7 @@ Easing is the house `cubic-bezier(0.2, 0, 0.2, 1)`. No bounce, spring, overshoot
 |---|---|---|
 | The goat | the hero of goat explainers: confident, capable, a little mischievous; it builds at speed | a graphite suit with mint and cyan edge lines, light along its horn ridges, hooves with a mint glow, a brass compass on a cord, a weathered leather field notebook |
 | The inchworm | the fixer: it finds the one small fault and fixes it where it sits | the translucent spring-green body of the foremain inchworm, brass goggles that become a cyan display, a pencil behind one antenna, a worn leather tool belt, a mint circuit line along its back that lights when it fixes something |
+| The foreman (candidate, foremain) | an original grey-bearded site foreman who runs the job: steady, unhurried, the one who says when work is done | a green hi-vis vest with white reflective bands over a dark work shirt with rolled sleeves, round wire glasses, a short grey beard, a white enamel mug, work boots; drawn as a flat ink-and-colour illustration on cream, where the inchworm and the goat are rendered in 3D |
 
 Rules for the cast:
 
@@ -135,6 +136,8 @@ Rules for the cast:
 2. **One idea still leads.** A character beat carries the narration's step or its consequence; it never adds a joke or a second idea.
 3. **No goat concept is a joke.** Neither character parodies or makes light of any goat core concept.
 4. **Private explainers send nothing to Flow.** A private explainer uses only character shots generated for public use, whose prompts name nothing of a deployment; its script, audio and frames stay local (§7).
+
+The foreman is a candidate for foremain explainers beside the inchworm; his reference is his first sheet, made in Flow for the foremain audit (front, three-quarter, side and seated with the mug), with a second sheet in black work trousers and a brighter vest as the alternative. No shot of him is made until the operator asks.
 
 The character sheets, the motif rules (silhouettes, materials, palette, lighting, motion, do and don't) and the prompt packs that reproduce each character are designed; they land in their own pull request beside the explainer skill.
 
