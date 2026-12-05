@@ -17,7 +17,7 @@ import textwrap
 import yaml
 from manim import (
     DOWN, LEFT, RIGHT, UP, ORIGIN, NORMAL, BOLD,
-    Arrow, Circle, DashedLine, Dot, FadeIn, FadeOut, Line, MoveAlongPath, Create,
+    Arrow, Circle, DashedLine, Dot, FadeIn, FadeOut, Line, MoveAlongPath, Create, ImageMobject, Group,
     Rectangle, Scene, Text, VGroup, AddTextLetterByLetter, config,
 )
 
@@ -98,7 +98,8 @@ class GoatScene(Scene):
         self.script = _load(root / "script.yaml")
         self.timing = _load(root / "build" / "timing.json")
         self.camera.background_color = INK_0
-        self._on_screen = VGroup()
+        self.root = root
+        self._on_screen = Group()
 
     # -- clock: every play and wait goes through these, so a beat ends on its narration --
     def go(self, *anims, run_time: float = DUR["base"]):
@@ -122,7 +123,7 @@ class GoatScene(Scene):
             if len(self._on_screen):
                 self.go(FadeOut(self._on_screen), run_time=DUR["crossfade"])
                 self.remove(self._on_screen)
-                self._on_screen = VGroup()
+                self._on_screen = Group()
             cues = [start + c["start"] for c in bt["cues"]]
             dur = start + bt["dur"]
             tpl = beat.get("template", "custom")
@@ -145,6 +146,38 @@ class GoatScene(Scene):
         self.go(FadeIn(group, shift=UP * 0.15), run_time=DUR["slow"])
         self.go(FadeIn(cur), run_time=DUR["fast"])
         self.keep(group, cur)
+
+    def tpl_character(self, p, cues, end):
+        """A cast still (generated, never drawn in code) filling the frame, the character in its
+        right third; words in the left part: an optional heading, then `text` (one sentence) or
+        `items` revealed one per cue."""
+        img = ImageMobject(str(self.root / p["image"]))
+        img.set_resampling_algorithm(2)  # bicubic
+        img.scale_to_fit_width(config.frame_width)
+        if img.height < config.frame_height:
+            img.scale_to_fit_height(config.frame_height)
+        self.go(FadeIn(img), run_time=DUR["base"])
+        self.keep(img)
+        left = -6.0
+        head = []
+        if p.get("heading"):
+            h = T(p["heading"], "label", GREEN_HI, mono=True)
+            h.move_to([0, SAFE_TOP - 0.4, 0]).align_to([left, 0, 0], LEFT)
+            self.go(FadeIn(h), run_time=DUR["fast"])
+            head = [h]
+        if p.get("text"):
+            t = T(p["text"], "h1", FG_0, wrap=22).move_to([0, 0.8, 0]).align_to([left, 0, 0], LEFT)
+            self.go(FadeIn(t, shift=UP * 0.1), run_time=DUR["slow"])
+            self.keep(t)
+        items = VGroup(*[T(it, "body", FG_0, wrap=28) for it in p.get("items", [])])
+        if len(items):
+            items.arrange(DOWN, aligned_edge=LEFT, buff=0.4)
+            items.move_to([0, 0.6, 0]).align_to([left, 0, 0], LEFT)
+            for i, it in enumerate(items):
+                self.until(cues[min(i, len(cues) - 1)])
+                self.go(FadeIn(it, shift=RIGHT * 0.15), run_time=DUR["base"])
+            self.keep(items)
+        self.keep(*head)
 
     def tpl_statement(self, p, cues, end):
         """The idea in one sentence, typed by the cursor: the host's mark on screen."""

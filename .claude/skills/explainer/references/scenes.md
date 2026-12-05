@@ -18,6 +18,7 @@ and y -2.3..3.5; below y -2.3 is the caption band.
 | `end_card` | `title`, `lines`, `url` | all at once |
 | `map` | `sites`, `nodes`, `links`, `steps`, `heading` | `steps[k]` at cue k |
 | `diagram` | as `map`, with `kind: box` nodes | `steps[k]` at cue k |
+| `character` | `image` (a cast still in the explainer's `cast/`, the character in its right third), `heading`, `text` or `items` | the still, then `text`, or `items` one per cue, in the left part |
 | `custom` | anything | whatever `beat_<id>` does |
 
 ## map and diagram
@@ -63,3 +64,10 @@ class Explainer(GoatScene):          # Manim renders only classes defined in thi
 - Time only through `self.go(...)` and `self.until(t)`; the base class pads the beat to the end of its narration.
 - Colours only from the constants in `goatvid.py`; durations from `DUR`; easing is `house`.
 - No camera moves, no zoom, nothing that flashes.
+
+## Character beats
+
+A cast still is generated (goatdocs `docs/design/explainer-video.md` §4), never drawn in code.
+Ask for the character in the right third of a 16:9 frame with the left two thirds empty dark
+slate, so the template's words have room. Copy the chosen still into the explainer's `cast/`
+folder and commit it with the script.
