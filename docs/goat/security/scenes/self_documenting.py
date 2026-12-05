@@ -3,7 +3,7 @@ ops/ansible/roles/goat-logship (decision record 1078): it normalizes host and fa
 OCSF, ships them off the host to write-once storage, and carries a sink that forwards the same stream to an
 organization's own collector when one address is set. Services emit events over OpenTelemetry
 (docs/design/observability-wide-events.md; some producers landed, some pending).
-This is the only scene that names RMF, ACAS, STIG and Burp, at the operator's instruction."""
+This is the only scene that names RMF, ACAS, STIG and Burp."""
 from _kit import Fig, INK, QUIET, PAPER, PANEL, ACC, SOFT, LINE, mark as _mark, scene
 
 ALT = ("At the center, one declaration: a document listing the machines, the exact versions by content hash, the "
