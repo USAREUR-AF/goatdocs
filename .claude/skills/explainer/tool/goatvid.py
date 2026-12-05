@@ -166,13 +166,17 @@ class GoatScene(Scene):
             self.go(FadeIn(h), run_time=DUR["fast"])
             head = [h]
         if p.get("text"):
-            t = T(p["text"], "h1", FG_0, wrap=22).move_to([0, 0.8, 0]).align_to([left, 0, 0], LEFT)
+            t = T(p["text"], "h1", FG_0, wrap=20).move_to([0, 0.8, 0]).align_to([left, 0, 0], LEFT)
             self.go(FadeIn(t, shift=UP * 0.1), run_time=DUR["slow"])
             self.keep(t)
-        items = VGroup(*[T(it, "body", FG_0, wrap=28) for it in p.get("items", [])])
+        items = VGroup(*[T(it, "body", FG_0, wrap=22) for it in p.get("items", [])])
         if len(items):
             items.arrange(DOWN, aligned_edge=LEFT, buff=0.4)
+            if items.height > SAFE_TOP - SAFE_BOTTOM - 1.2:  # keep the words off the caption band
+                raise SystemExit("character: too many items for one screen; split the beat")
             items.move_to([0, 0.6, 0]).align_to([left, 0, 0], LEFT)
+            if head and items.get_top()[1] > SAFE_TOP - 0.9:
+                items.align_to([0, SAFE_TOP - 0.9, 0], UP)
             for i, it in enumerate(items):
                 self.until(cues[min(i, len(cues) - 1)])
                 self.go(FadeIn(it, shift=RIGHT * 0.15), run_time=DUR["base"])
@@ -201,6 +205,8 @@ class GoatScene(Scene):
             rows.add(VGroup(num, txt).arrange(RIGHT, buff=0.4, aligned_edge=UP))
         rows.arrange(DOWN, aligned_edge=LEFT, buff=0.45)
         rows.move_to(UP * 0.6).to_edge(LEFT, buff=1.2)
+        if p.get("heading"):  # rows start below the heading, never under it
+            rows.align_to([0, SAFE_TOP - 0.9, 0], UP)
         head = self._heading(p)
         for i, row in enumerate(rows):
             self.until(cues[min(i, len(cues) - 1)])

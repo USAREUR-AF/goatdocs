@@ -53,6 +53,9 @@ def load(d: pathlib.Path):
     for key in ("slug", "title", "audience", "idea", "target", "voice", "beats", "sources"):
         if key not in s:
             die(f"script.yaml has no {key!r}")
+    for b in s["beats"]:
+        if not isinstance(b.get("id"), str):  # YAML reads off/on/yes/no as booleans
+            die(f"beat id {b.get('id')!r} is not a string; quote it or pick another word")
     return s
 
 
@@ -266,8 +269,8 @@ def check(d, private):
     templates = [bt.get("template") for bt in s["beats"]]
     r("one idea", bool(s["idea"]) and s["idea"].count(". ") == 0,
       "script.yaml idea is one sentence" if s["idea"] else "no idea")
-    r("shape", templates[0] == "title" and templates[-1] == "end_card" and "statement" in templates,
-      f"title first, a statement beat, end_card last: {templates}")
+    r("shape", templates[0] in ("title", "character") and templates[-1] == "end_card" and "statement" in templates,
+      f"title or character first, a statement beat, end_card last: {templates}")
     lo, hi = s["target"]
     timing = json.loads((b / "timing.json").read_text())
     total = timing["total"]
@@ -340,7 +343,7 @@ def check(d, private):
     text = (d / "script.yaml").read_text() + (d / f"{slug}.vtt").read_text()
     hits = [ip for ip in re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text) if not ip.startswith(DOC_NETS)]
     hosts = [h for h in re.findall(r"\b(?:[a-z0-9-]+\.)+[a-z]{2,}\b", text.lower())
-             if not ALLOWED_DOMAINS.search(h) and not re.search(r"\.(md|yaml|yml|py|html|json|toml)$", h)]
+             if not ALLOWED_DOMAINS.search(h) and not re.search(r"\.(md|yaml|yml|py|html|json|toml|webp|png|jpg|svg|mp4|vtt)$", h)]
     if private:
         r("identifiers", True, "private explainer: the leak gate does not apply; never publish it")
     else:
