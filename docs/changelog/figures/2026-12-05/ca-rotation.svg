@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 760 304" role="img" aria-label="goatbuilder federate rotate &lt;partner&gt; ca runs announce, which puts our next CA in our package beside the current one; after the partner confirms it and phase 14 passes, switch reissues our certificates under the next CA and keeps the old ones for switch --back; after phase 14 passes again, retire checks that every running certificate comes from the next CA; gap is for a package v1 peering or a CA that may be compromised, and distrust is not built.">
-<title>Our CA is replaced on a peering in stages, with no gap in trust</title>
-<desc>goatbuilder federate rotate &lt;partner&gt; ca runs announce, which puts our next CA in our package beside the current one; after the partner confirms it and phase 14 passes, switch reissues our certificates under the next CA and keeps the old ones for switch --back; after phase 14 passes again, retire checks that every running certificate comes from the next CA; gap is for a package v1 peering or a CA that may be compromised, and distrust is not built.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" class="viz" viewBox="0 0 760 304" role="img" aria-label="goatbuilder federate rotate &lt;partner&gt; ca replaces our CA in steps: announce publishes our next CA beside the current one; once the partner confirms it and the link is checked, switch reissues our certificates from the next CA and keeps the old ones so switch --back can restore them; once the link is checked again, retire confirms every running certificate is from the next CA; the gap step, for an older link format or a CA that may be compromised, replaces it with a break in trust; the distrust step is not built.">
+<title>Our CA can be replaced on a partner link with no break in trust</title>
+<desc>goatbuilder federate rotate &lt;partner&gt; ca replaces our CA in steps: announce publishes our next CA beside the current one; once the partner confirms it and the link is checked, switch reissues our certificates from the next CA and keeps the old ones so switch --back can restore them; once the link is checked again, retire confirms every running certificate is from the next CA; the gap step, for an older link format or a CA that may be compromised, replaces it with a break in trust; the distrust step is not built.</desc>
 <style>
 /* Figure styles for changelog figures: the goat design system's colors (docs/design-system/colors_and_type.css)
    as figure roles, light and dark, then the classes figures draw with. Every role pair meets WCAG AA
@@ -62,7 +62,7 @@ svg .halo.on-panel { stroke:var(--panel); }
 </style>
 <rect x="0.5" y="0.5" width="759" height="303" rx="10" style="fill:var(--paper);stroke:var(--rule)"/>
 
-<text x="20" y="36" class="t" font-size="18" font-weight="700" data-role="title">Our CA is replaced on a peering in stages, with no gap in trust</text>
+<text x="20" y="36" class="t" font-size="18" font-weight="700" data-role="title">Our CA can be replaced on a partner link with no break in trust</text>
 <path d="M113 76L211.5 76" class="ln"/><path d="M219.5 76L210.5 80.5L210.5 71.5z" class="fl"/>
 <path d="M257 76L355.5 76" class="ln"/><path d="M363.5 76L354.5 80.5L354.5 71.5z" class="fl"/>
 <path d="M401 76L499.5 76" class="ln"/><path d="M507.5 76L498.5 80.5L498.5 71.5z" class="fl"/>
@@ -70,21 +70,22 @@ svg .halo.on-panel { stroke:var(--panel); }
 <circle cx="92" cy="76" r="15" class="fa"/>
 <text x="92" y="80.6" text-anchor="middle" class="ton" font-size="13">1</text>
 <text x="92" y="117" text-anchor="middle" class="t" font-size="15" font-weight="700">announce</text>
-<text x="92" y="139" text-anchor="middle" class="tq" font-size="13">next CA beside</text>
-<text x="92" y="157" text-anchor="middle" class="tq" font-size="13">the current one</text>
+<text x="92" y="139" text-anchor="middle" class="tq" font-size="13">publish the</text>
+<text x="92" y="157" text-anchor="middle" class="tq" font-size="13">next CA beside</text>
+<text x="92" y="175" text-anchor="middle" class="tq" font-size="13">the current one</text>
 <circle cx="236" cy="76" r="15" class="fa"/>
 <text x="236" y="80.6" text-anchor="middle" class="ton" font-size="13">2</text>
 <text x="236" y="117" text-anchor="middle" class="t" font-size="15" font-weight="700">partner confirms</text>
-<text x="236" y="139" text-anchor="middle" class="tq" font-size="13">agreement names the</text>
-<text x="236" y="157" text-anchor="middle" class="tq" font-size="13">next CA; phase 14</text>
+<text x="236" y="139" text-anchor="middle" class="tq" font-size="13">both sides agree;</text>
+<text x="236" y="157" text-anchor="middle" class="tq" font-size="13">link checked</text>
 <circle cx="380" cy="76" r="15" class="fa"/>
 <text x="380" y="80.6" text-anchor="middle" class="ton" font-size="13">3</text>
 <text x="380" y="117" text-anchor="middle" class="t" font-size="15" font-weight="700">switch</text>
 <text x="380" y="139" text-anchor="middle" class="tq" font-size="13">certificates reissued;</text>
-<text x="380" y="157" text-anchor="middle" class="tq" font-size="13">switch --back kept</text>
+<text x="380" y="157" text-anchor="middle" class="tq" font-size="13">can be undone</text>
 <circle cx="524" cy="76" r="15" class="fa"/>
 <text x="524" y="80.6" text-anchor="middle" class="ton" font-size="13">4</text>
-<text x="524" y="117" text-anchor="middle" class="t" font-size="15" font-weight="700">phase 14 passes</text>
+<text x="524" y="117" text-anchor="middle" class="t" font-size="15" font-weight="700">link checked</text>
 <text x="524" y="139" text-anchor="middle" class="tq" font-size="13">data flows under</text>
 <text x="524" y="157" text-anchor="middle" class="tq" font-size="13">the next CA</text>
 <circle cx="668" cy="76" r="15" class="fg"/>
@@ -95,7 +96,7 @@ svg .halo.on-panel { stroke:var(--panel); }
 <text x="668" y="175" text-anchor="middle" class="tq" font-size="13">from the next CA</text>
 <rect x="20" y="202.12" width="720" height="81" rx="8" class="bxp"/>
 <text x="36" y="226.54" class="t" font-size="15" font-weight="700">Also</text>
-<text x="90.46" y="226.54" class="t" font-size="14" data-role="statement">The gap stage, for a package v1 peering or with --compromised,</text>
-<text x="90.46" y="246.54" class="t" font-size="14" data-role="statement">replaces the CA with a break in trust. The distrust stage is not built.</text>
-<text x="90.46" y="266.54" class="t" font-size="14" data-role="statement">Each stage checks its preconditions first and refuses with GB-318.</text>
+<text x="90.46" y="226.54" class="t" font-size="14" data-role="statement">The gap step, for an older link format (package v1) or a CA that may</text>
+<text x="90.46" y="246.54" class="t" font-size="14" data-role="statement">be compromised, replaces the CA with a break in trust. The distrust</text>
+<text x="90.46" y="266.54" class="t" font-size="14" data-role="statement">step is not built. Each step checks first and refuses with GB-318.</text>
 </svg>
