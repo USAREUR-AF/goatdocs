@@ -232,7 +232,7 @@ def render():
     for key, fn in figs.FIGURES.items():
         fill[key] = fn(m["build"], m["down"]) if key == "FIG_REBUILD" else fn()
     _ps = importlib.util.spec_from_file_location("position_fig", os.path.join(HERE, "position_fig.py"))
-    position_fig = importlib.util.module_from_spec(_ps); _ps.loader.exec_module(position_fig)  # operator-specified position figure (28 Nov)
+    position_fig = importlib.util.module_from_spec(_ps); _ps.loader.exec_module(position_fig)  # the position figure, decided 28 Nov 2026
     fill["FIG_BOUNDARIES"] = position_fig.position_figure()
     for key, fn in figs.MARKS.items():
         fill[key] = fn()
