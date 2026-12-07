@@ -616,9 +616,26 @@ def mark_ordinary():
                  '<path d="M20 20Q48 4 76 20" class="mka"/><path d="M80 24L80 12L68 16Z" class="mkfa"/>')
 
 
+def mark_position():
+    """No wall to be inside: the parties and their links, and only a dashed ring where a boundary would be."""
+    return _mark("position", "Three points joined by lines, with only a dashed ring where a wall would be.",
+                 '<circle cx="48" cy="48" r="38" class="mk mkd"/>'
+                 '<path d="M30 56L66 30M30 56L68 68" class="mka"/>'
+                 '<circle cx="30" cy="56" r="8" class="mkf"/><circle cx="66" cy="30" r="8" class="mkf"/>'
+                 '<circle cx="68" cy="68" r="8" class="mkf"/>')
+
+
+def mark_habits():
+    """A short list of five, each with its mark."""
+    return _mark("habits", "A list of five lines, each with a dot.",
+                 "".join(f'<circle cx="16" cy="{y}" r="5" class="mkfa"/><path d="M30 {y}H86" class="mk"/>'
+                         for y in (14, 31, 48, 65, 82)))
+
+
 MARKS = {"MARK_OUTSIDE": mark_outside, "MARK_ZERO_TRUST": mark_zero_trust, "MARK_SEALED": mark_sealed,
          "MARK_VERIFIED": mark_verified, "MARK_QUANTUM": mark_quantum, "MARK_DECOY": mark_decoy,
-         "MARK_REBUILD": mark_rebuild, "MARK_ISLAND": mark_island, "MARK_SILENT": mark_silent, "MARK_HUB": mark_hub, "MARK_ORDINARY": mark_ordinary}
+         "MARK_REBUILD": mark_rebuild, "MARK_ISLAND": mark_island, "MARK_SILENT": mark_silent, "MARK_HUB": mark_hub, "MARK_ORDINARY": mark_ordinary,
+         "MARK_POSITION": mark_position, "MARK_HABITS": mark_habits}
 
 FIGURES = {"FIG_SILENT": silent_svg, "FIG_JOIN": join_svg, "FIG_AFTER": after_svg, "FIG_IDENTITY": identity_svg,
            "FIG_READERS": readers_svg, "FIG_CHAIN": chain_svg, "FIG_QUANTUM": quantum_svg, "FIG_DECOY": decoy_svg, "FIG_REBUILD": rebuild_svg, "FIG_ISLAND": island_svg, "FIG_HUB": hub_svg}
