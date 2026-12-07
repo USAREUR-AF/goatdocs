@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Build the quantum-and-llms hero as a cut-and-paste photo collage from openly licensed photographs.
 
-Every picture element is a real photograph (or, for the typewriter, a scanned 1900s advertisement) from
-Wikimedia Commons, listed in SOURCES with its author and licence; CREDITS.md beside this file carries the
-same list. Nothing in a cut-out is generated: the script only cuts, scales, rotates, shadows and pastes.
-The board, the tape and the typed paper labels are drawn by the script.
+Every cut-out is a real photograph from Wikimedia Commons, listed in SOURCES with its author and licence;
+CREDITS.md beside this file carries the same list.
+Nothing in a cut-out is generated: the script only cuts, scales, rotates, shadows and pastes. The board,
+the tape, the typed paper labels, the inked dotted lines and the pencil limbs and eyes on the two machines
+are drawn by the script.
 
-Run:  python3 collage.py --cache DIR --out DIR [--variant a|b|c]
-      writes hero.jpg (1600x840) and thumb.jpg (1200x630) into --out for the chosen variant.
+Run:  python3 collage.py --cache DIR --out DIR [--variant a|b|c] [--name hero]
+      writes <name>.jpg (1600x840), and for --name hero also thumb.jpg (1200x630), into --out.
       Needs Pillow and numpy. Sources are downloaded once into --cache.
 """
 import argparse
@@ -20,12 +21,12 @@ import urllib.parse
 import urllib.request
 
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 W, H = 1600, 840
 UA = "goatdocs-collage/1.0 (documentation build; python-urllib)"
 
-# key: Commons file name, the width the polygons below were measured at, credit fields.
+# key: Commons file name, the width the cut lines below were measured at, credit fields.
 SOURCES = {
     "diffie": dict(file="Whitfield Diffie Royal Society.jpg", width=648,
                    title="Whitfield Diffie Royal Society", author="Duncan.Hull", license="CC BY-SA 4.0"),
@@ -36,20 +37,23 @@ SOURCES = {
                   license="Public domain"),
     "quantum": dict(file="IBM Quantum System One.jpg", width=1920,
                     title="IBM Quantum System One", author="OJB Quantum", license="CC BY 4.0"),
-    "rack": dict(file="Server Rack (54126210834).jpg", width=1920,
-                 title="Server Rack", author="Tony Webster", license="CC BY 2.0"),
-    "shoes_a": dict(file="Dark brown Loake Aldwych oxfords.jpg", width=1920,
-                    title="Dark brown Loake Aldwych oxfords", author="Nick-D", license="CC BY-SA 4.0"),
-    "shoes_b": dict(file="Acorn captoes side.JPG", width=1408,
-                    title="Acorn captoes side", author="ASuitableWardrobe", license="CC BY 3.0"),
-    "lace": dict(file="Knoten 001 2024 02 20.jpg", width=1920,
-                 title="Knoten 001 2024 02 20 (shoelace with square knot)", author="Friedrich Haag",
-                 license="CC BY-SA 4.0"),
+    "ai_rack": dict(file="Nvidia DGX GB200.jpg", width=1348,
+                    title="Nvidia DGX GB200", author="Pokiiri", license="CC BY-SA 4.0"),
+    "laptop_a": dict(file="PowerBook G4 12 white.jpg", width=520,
+                     title="PowerBook G4 12 white", author="grmwnr (homewiki)", license="Public domain"),
+    "laptop_b": dict(file="IBM Thinkpad R51.jpg", width=1291,
+                     title="IBM Thinkpad R51", author="André Karwath (Aka)", license="CC BY-SA 4.0"),
+    "phone_a": dict(file="Microsoft-Sharp-Kin-Two-Phone.jpg", width=1920,
+                    title="Microsoft-Sharp-Kin-Two-Phone", author="Evan-Amos", license="Public domain"),
+    "phone_b": dict(file="IPhone 4 - noscreen.jpg", width=1920,
+                    title="IPhone 4 - noscreen", author="Yutaka Tsutano (screen removed by Kyro)",
+                    license="CC BY 2.0"),
+    "server_a": dict(file="Dell PowerEdge 2950.jpg", width=1280,
+                     title="Dell PowerEdge 2950", author="Inspiredbymetal", license="Public domain"),
+    "server_b": dict(file="HP Proliant ML350T G4.jpg", width=798,
+                     title="HP Proliant ML350T G4", author="Guam", license="CC BY 2.5"),
     "locks": dict(file="Three padlocks.jpg", width=1648,
                   title="Three padlocks", author="Mx. Granger", license="CC0"),
-    "typewriter": dict(file="Underwood Standard Typewriter No. 5 (colored).jpg", width=1920,
-                       title="Underwood Standard Typewriter No. 5 (colored)", author="Unknown (advertisement)",
-                       license="Public domain"),
 }
 
 # Hand-placed cut lines, in each source's pixels at the width above.
@@ -64,20 +68,22 @@ POLY = {
                 (1180, 2240), (1080, 2230), (990, 2320), (880, 2330), (840, 2230), (720, 2250), (640, 2230),
                 (610, 2000), (560, 1920), (510, 1860), (540, 1790), (530, 1480), (510, 1380), (540, 1320),
                 (560, 1000), (520, 960), (530, 880), (600, 700)],
-    "rack": [(395, 280), (1350, 280), (1350, 740), (1180, 760), (1180, 850), (1400, 880), (1410, 960),
-             (1395, 2780), (1300, 2812), (470, 2812), (400, 2780), (390, 960), (400, 890), (600, 860), (620, 760),
-             (395, 740)],
-    "shoes_a": [(130, 250), (300, 118), (480, 58), (700, 78), (1000, 178), (1300, 330), (1550, 500), (1760, 700),
-                (1780, 900), (1650, 962), (1400, 1000), (1350, 1120), (1200, 1262), (950, 1252), (600, 1052),
-                (300, 902), (150, 700), (140, 450)],
-    # cut in front of the shoe trees, which carry the maker's plates
-    "shoes_b": [(470, 44), (700, 60), (1000, 170), (1250, 240), (1312, 330), (1300, 420),
-                (1290, 560), (1300, 660), (1220, 800), (900, 872), (700, 832), (400, 772), (200, 742), (126, 620),
-                (150, 548), (400, 535), (455, 300)],
-    "locks": [(335, 160), (500, 120), (640, 170), (700, 330), (870, 640), (880, 760), (690, 790), (760, 1000),
-              (780, 1300), (700, 1330), (600, 1060), (560, 800), (330, 790), (330, 640), (330, 360)],
-    "typewriter": [(60, 40), (1880, 30), (1900, 1500), (40, 1510)],
-    "lace": [(100, 70), (1820, 80), (1840, 780), (1000, 700), (80, 860)],
+    "ai_rack": [(36, 236), (1312, 228), (1322, 3790), (28, 3798)],
+    "laptop_a": [(20, 10), (460, 8), (470, 258), (512, 330), (502, 384), (20, 388), (14, 262), (22, 250)],
+    "laptop_b": [(500, 10), (1212, 110), (1150, 700), (1100, 880), (1060, 1000), (800, 1182), (720, 1200),
+                 (60, 872), (80, 800), (450, 690), (470, 500)],
+    "phone_a": [(70, 1800), (300, 320), (500, 230), (900, 270), (1160, 400), (1190, 600), (1060, 1100),
+                (810, 1960), (700, 2210), (400, 2210), (120, 2110), (60, 1950)],
+    "phone_b": [(90, 760), (250, 620), (1150, 90), (1310, 80), (1410, 250), (1460, 480), (800, 1080),
+                (560, 1145), (200, 1052), (80, 900)],
+    "server_a": [(110, 2), (1010, 2), (1010, 205), (110, 205)],
+    "server_b": [(186, 186), (694, 186), (722, 240), (732, 1152), (168, 1152), (160, 240)],
+    "lock_keyed": [(345, 600), (350, 260), (420, 165), (520, 140), (620, 180), (660, 300), (660, 590), (860, 600),
+                   (870, 790), (330, 795)],
+    "lock_combo": [(1000, 620), (1020, 250), (1100, 120), (1240, 90), (1370, 140), (1440, 260), (1450, 610),
+                   (1570, 620), (1560, 1620), (960, 1630), (950, 640)],
+    "lock_red": [(60, 1350), (80, 1150), (150, 1060), (260, 1040), (350, 1080), (400, 1200), (420, 1270),
+                 (700, 1330), (780, 1600), (500, 1720), (150, 1600), (60, 1450)],
 }
 
 
@@ -165,7 +171,7 @@ def print_grain(im, rng, amount=5):
     return Image.fromarray(np.clip(a + noise, 0, 255).astype(np.uint8))
 
 
-def cut_piece(src, poly, scale, rng, border=0, paper=(247, 244, 236), mask_fn=None, flip=False):
+def cut_piece(src, poly, scale, rng, border=0, paper=(247, 244, 236), flip=False):
     """Return an RGBA clipping: the photo inside the scissor line, optionally a white paper margin outside it."""
     pad = border + 12
     xs, ys = [p[0] for p in poly], [p[1] for p in poly]
@@ -175,16 +181,11 @@ def cut_piece(src, poly, scale, rng, border=0, paper=(247, 244, 236), mask_fn=No
                (max(-box[0], 0), max(-box[1], 0)))
     sx, sy = scale if isinstance(scale, tuple) else (scale, scale)
     size = (max(1, round(crop.width * sx)), max(1, round(crop.height * sy)))
-    key = mask_fn(crop).resize(size, Image.LANCZOS) if mask_fn is not None else None
     crop = crop.resize(size, Image.LANCZOS)
     local = [((x - box[0]) * sx, (y - box[1]) * sy) for x, y in poly]
     inner_line = scissor_line(local, rng)
     inner = poly_mask(size, inner_line)
-    if mask_fn is not None:
-        inner = ImageChops.multiply(inner, key)
-    if border and mask_fn is not None:
-        outer = inner.filter(ImageFilter.MaxFilter(2 * border + 1))
-    elif border:
+    if border:
         outer = poly_mask(size, scissor_line(offset_poly(local, border), rng, jitter=1.1))
     else:
         outer = inner
@@ -200,16 +201,6 @@ def cut_piece(src, poly, scale, rng, border=0, paper=(247, 244, 236), mask_fn=No
     if flip:
         out = out.transpose(Image.FLIP_LEFT_RIGHT)
     return out
-
-
-def lace_key(crop):
-    """Keep the yellow lace, drop the black shoe leather behind it."""
-    hsv = np.asarray(crop.convert("HSV")).astype(np.int16)
-    h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-    m = Image.fromarray((((h > 20) & (h < 50) & (s > 90) & (v > 80)) * 255).astype(np.uint8))
-    m = m.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MinFilter(5))
-    m = m.filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(15)).filter(ImageFilter.MaxFilter(15))
-    return m.filter(ImageFilter.GaussianBlur(1.2))
 
 
 def paste(canvas, piece, center, angle, lift=1.0):
@@ -299,68 +290,235 @@ def label(text, size, rng, paper=(246, 242, 228)):
 
 
 # ---- layouts --------------------------------------------------------------------------------------------
+# ---- ink and pencil ----------------------------------------------------------------------------------
+def catmull(points, n=14):
+    """A smooth path through hand-placed points, the way a hand draws through them."""
+    pts = [points[0]] + list(points) + [points[-1]]
+    out = []
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+        for k in range(n):
+            t = k / n
+            out.append(tuple(0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t * t
+                                   + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in (0, 1)))
+    out.append(points[-1])
+    return out
+
+
+def pencil(layer, points, rng, width=5.0, passes=2, ink=(34, 32, 36), alpha=215, wobble=1.6):
+    """Draw a line the way a marker does: a little off the intended path, pressing harder in the middle,
+    gone over a second time slightly to one side."""
+    d = ImageDraw.Draw(layer)
+    for p in range(passes):
+        path = catmull([(x + rng.uniform(-wobble, wobble) * (p + 1), y + rng.uniform(-wobble, wobble) * (p + 1))
+                        for x, y in points])
+        drift_x = drift_y = 0.0
+        n = len(path)
+        a = alpha if p == 0 else int(alpha * 0.55)
+        for i in range(n - 1):
+            drift_x = max(-2.5, min(2.5, drift_x + rng.uniform(-0.45, 0.45)))
+            drift_y = max(-2.5, min(2.5, drift_y + rng.uniform(-0.45, 0.45)))
+            t = i / max(n - 1, 1)
+            w = width * (0.55 + 0.6 * math.sin(math.pi * t)) * rng.uniform(0.85, 1.12) * (1 if p == 0 else 0.7)
+            x0, y0 = path[i][0] + drift_x, path[i][1] + drift_y
+            x1, y1 = path[i + 1][0] + drift_x, path[i + 1][1] + drift_y
+            d.line([(x0, y0), (x1, y1)], fill=ink + (a,), width=max(1, int(round(w))))
+            r = w / 2
+            d.ellipse([x1 - r, y1 - r, x1 + r, y1 + r], fill=ink + (a,))
+
+
+def hand(layer, wrist, direction, rng, size=26, width=4.0):
+    """A crude open hand: a small palm and five splayed fingers, reaching along direction (radians)."""
+    cx = wrist[0] + math.cos(direction) * size * 0.35
+    cy = wrist[1] + math.sin(direction) * size * 0.35
+    palm = [(cx + math.cos(t) * size * 0.32 + rng.uniform(-1.5, 1.5), cy + math.sin(t) * size * 0.28 + rng.uniform(-1.5, 1.5))
+            for t in np.linspace(0, 2 * math.pi, 7)]
+    pencil(layer, palm, rng, width=width * 0.8, passes=1)
+    for k, spread in enumerate((-1.25, -0.55, -0.15, 0.25, 0.7)):
+        a = direction + spread * 0.75 + rng.uniform(-0.08, 0.08)
+        length = size * (0.55 if k == 0 else rng.uniform(0.8, 1.0))
+        bx, by = cx + math.cos(a) * size * 0.28, cy + math.sin(a) * size * 0.28
+        bend = a + rng.uniform(-0.25, 0.25)
+        mx, my = bx + math.cos(a) * length * 0.55, by + math.sin(a) * length * 0.55
+        ex, ey = mx + math.cos(bend) * length * 0.5, my + math.sin(bend) * length * 0.5
+        pencil(layer, [(bx, by), (mx, my), (ex, ey)], rng, width=width * 0.75, passes=1)
+
+
+def eyes(layer, center, spacing, look, rng, r=11):
+    """Two scribbled eyes with pupils turned towards look (a point), and heavy slanted brows."""
+    for side in (-1, 1):
+        ex, ey = center[0] + side * spacing / 2, center[1]
+        ring = [(ex + math.cos(t) * r * rng.uniform(0.9, 1.1), ey + math.sin(t) * r * 0.85 * rng.uniform(0.9, 1.1))
+                for t in np.linspace(0, 2 * math.pi * 1.15, 9)]
+        d = ImageDraw.Draw(layer)
+        d.ellipse([ex - r, ey - r * 0.85, ex + r, ey + r * 0.85], fill=(246, 242, 228, 235))
+        pencil(layer, ring, rng, width=3.2, passes=2)
+        a = math.atan2(look[1] - ey, look[0] - ex)
+        px, py = ex + math.cos(a) * r * 0.5, ey + math.sin(a) * r * 0.4
+        d.ellipse([px - r * 0.28, py - r * 0.28, px + r * 0.28, py + r * 0.28], fill=(25, 23, 26, 240))
+        # brows high at the outside and low at the inside: a scowl
+        pencil(layer, [(ex + side * r * 1.25, ey - r * 1.55), (ex - side * r * 1.05, ey - r * 0.55)], rng, width=6.5, passes=2)
+
+
+def mouth(layer, center, width, rng):
+    """A crude grimace: a pale scribbled mouth with a zigzag of teeth across it."""
+    x0, x1, y = center[0] - width / 2, center[0] + width / 2, center[1]
+    ImageDraw.Draw(layer).ellipse([x0, y - 10, x1, y + 10], fill=(246, 242, 228, 235))
+    rim = [(center[0] + math.cos(t) * width / 2 * rng.uniform(0.95, 1.05), y + math.sin(t) * 10 * rng.uniform(0.9, 1.1))
+           for t in np.linspace(0, 2 * math.pi * 1.1, 10)]
+    pencil(layer, rim, rng, width=4, passes=2)
+    n = 7
+    teeth = [(x0 + 4 + (width - 8) * i / (n - 1), y + (6 if i % 2 else -6) + rng.uniform(-1.5, 1.5)) for i in range(n)]
+    pencil(layer, teeth, rng, width=3, passes=1)
+
+
+def dotted(layer, points, rng, gap=11.0, ink=(28, 30, 40)):
+    """A dotted line inked by hand: dots and short dashes that drift in size and spacing."""
+    path = catmull(points, n=40)
+    d = ImageDraw.Draw(layer)
+    acc, nxt = 0.0, rng.uniform(0, gap)
+    for (x0, y0), (x1, y1) in zip(path, path[1:]):
+        seg = math.hypot(x1 - x0, y1 - y0)
+        while acc + seg >= nxt:
+            t = (nxt - acc) / seg if seg else 0
+            x, y = x0 + (x1 - x0) * t + rng.uniform(-0.8, 0.8), y0 + (y1 - y0) * t + rng.uniform(-0.8, 0.8)
+            r = rng.uniform(1.8, 3.0)
+            if rng.random() < 0.3:
+                a = math.atan2(y1 - y0, x1 - x0)
+                L = rng.uniform(3, 6)
+                d.line([(x - math.cos(a) * L, y - math.sin(a) * L), (x + math.cos(a) * L, y + math.sin(a) * L)],
+                       fill=ink + (int(rng.uniform(170, 230)),), width=int(round(r * 1.4)))
+            else:
+                d.ellipse([x - r, y - r, x + r, y + r], fill=ink + (int(rng.uniform(170, 230)),))
+            nxt += gap * rng.uniform(0.8, 1.25)
+        acc += seg
+    return path
+
+
+def ink_down(canvas, layer, rng):
+    """Lay an ink or pencil layer onto the board with paper tooth showing through."""
+    a = np.asarray(layer).astype(np.float32)
+    tooth = np.random.default_rng(rng.randrange(1 << 30)).uniform(0.72, 1.0, a.shape[:2])
+    a[..., 3] *= tooth
+    lay = Image.fromarray(a.clip(0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.45))
+    canvas.paste(lay, (0, 0), lay)
+
+
+def local_to_canvas(center, angle, u, v):
+    """Where a point (u, v) measured from a clipping's centre lands after paste() rotates it by angle."""
+    a = math.radians(angle)
+    return (center[0] + u * math.cos(a) + v * math.sin(a), center[1] - u * math.sin(a) + v * math.cos(a))
+
+
+# ---- layout ---------------------------------------------------------------------------------------------
+LAYOUTS = {
+    # piece: (cx, cy, angle, scale)
+    "a": dict(board="kraft", diffie=(612, 600, -3.5, 0.68), hellman=(1000, 598, 4, 1.62), earth=(808, 230, -5, 0.25),
+              quantum=(250, 462, -13, 0.24), ai_rack=(1362, 462, 12, 0.122),
+              laptop_a=(318, 92, 6, 0.42), phone_a=(100, 200, -12, 0.07), server_a=(452, 300, -4, 0.2),
+              laptop_b=(1300, 105, -5, 0.19), phone_b=(1510, 200, 10, 0.1), server_b=(1150, 300, 5, 0.15)),
+    "b": dict(board="cork", diffie=(605, 600, 2.5, 0.68), hellman=(1005, 598, -3, 1.62), earth=(805, 230, 4, 0.25),
+              quantum=(1352, 462, 13, 0.24), ai_rack=(245, 462, -12, 0.122),
+              laptop_a=(1290, 95, -5, 0.42), phone_a=(1505, 200, 12, 0.07), server_a=(1150, 300, 4, 0.2),
+              laptop_b=(320, 105, 5, 0.19), phone_b=(95, 200, -10, 0.1), server_b=(452, 300, -5, 0.15)),
+    "c": dict(board="paper", diffie=(612, 600, -2, 0.68), hellman=(1000, 598, 3, 1.62), earth=(806, 228, -3, 0.25),
+              quantum=(235, 470, -15, 0.25), ai_rack=(1370, 470, 14, 0.128),
+              laptop_a=(330, 85, 5, 0.4), phone_a=(95, 190, -10, 0.065), server_a=(460, 290, -3, 0.19),
+              laptop_b=(1290, 100, -6, 0.18), phone_b=(1510, 195, 9, 0.095), server_b=(1145, 292, 4, 0.14)),
+}
+
+
 def build(cache, variant, seed):
     rng = random.Random(seed)
     src = {k: fetch(cache, k) for k in SOURCES}
-    bg = {"a": "kraft", "b": "cork", "c": "paper"}[variant]
-    canvas = board(bg, rng).convert("RGB")
+    L = LAYOUTS[variant]
+    canvas = board(L["board"], rng).convert("RGB")
 
-    earth_r = 856
-    earth_poly = [(956 + (earth_r + 26) * math.cos(t), 956 + (earth_r + 26) * math.sin(t))
-                  for t in np.linspace(0, 2 * math.pi, 46, endpoint=False)]
-    earth_poly = [(x + rng.uniform(-8, 8), y + rng.uniform(-8, 8)) for x, y in earth_poly]
-
-    if variant == "a":
-        L = dict(type=(1400, 112, 6, 0.135), locks=(140, 118, -14, 0.17), diffie=(612, 590, -3.5, 0.68),
-                 hellman=(1000, 588, 4, 1.62), earth=(808, 222, -6, 0.262), quantum=(395, 655, 14, 0.2),
-                 rack=(1215, 668, -12, 0.14), shoes_a=(545, 776, 4, 0.155), shoes_b=(1045, 782, -3, 0.2),
-                 lace=(808, 752, -5, 0.29))
-    elif variant == "b":
-        L = dict(type=(195, 112, -8, 0.125), locks=(1470, 110, 12, 0.16), diffie=(600, 592, 2.5, 0.68),
-                 hellman=(1005, 590, -3, 1.62), earth=(800, 220, 5, 0.262), quantum=(1210, 655, -14, 0.2),
-                 rack=(390, 668, 12, 0.14), shoes_a=(545, 778, -3, 0.155), shoes_b=(1045, 782, 3, 0.2),
-                 lace=(800, 752, 4, 0.29))
-    else:
-        L = dict(type=(1420, 690, 7, 0.115), locks=(150, 700, -10, 0.16), diffie=(615, 592, -2, 0.68),
-                 hellman=(1000, 590, 3, 1.62), earth=(808, 220, -3, 0.262), quantum=(250, 300, 9, 0.2),
-                 rack=(1360, 300, -8, 0.14), shoes_a=(545, 778, 3, 0.155), shoes_b=(1045, 782, -2, 0.2),
-                 lace=(806, 752, -3, 0.29))
-
-    def put(key, srckey=None, border=0, flip=False, lift=1.0, mask_fn=None, poly=None):
+    def piece(key, srckey=None, border=0, poly=None):
         cx, cy, ang, sc = L[key]
-        piece = cut_piece(src[srckey or key], poly or POLY[srckey or key], sc, rng, border=border, flip=flip,
-                          mask_fn=mask_fn)
-        paste(canvas, piece, (cx, cy), ang, lift)
+        return cut_piece(src[srckey or key], poly or POLY[srckey or key], sc, rng, border=border)
 
-    put("type", "typewriter", border=0, lift=0.8)
-    put("locks", border=6, lift=0.9)
+    def put(key, srckey=None, border=0, poly=None, lift=1.0):
+        cx, cy, ang, sc = L[key]
+        p = piece(key, srckey, border, poly)
+        paste(canvas, p, (cx, cy), ang, lift)
+        return p.size
+
+    # 1. the traffic: inked dotted lines first, so the devices and the Earth sit on top of their ends
+    earth_c = L["earth"][:2]
+    devices = ["laptop_a", "phone_a", "server_a", "laptop_b", "phone_b", "server_b"]
+    ink = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    lines = []
+    for k in devices:
+        x, y = L[k][:2]
+        mx, my = (x + earth_c[0]) / 2, (y + earth_c[1]) / 2
+        bow = rng.uniform(-30, 30)
+        lines.append(dotted(ink, [(x, y), (mx + bow * 0.3, my + bow), earth_c], rng))
+    pairs = [("laptop_a", "phone_a"), ("laptop_a", "server_a"), ("laptop_b", "phone_b"), ("laptop_b", "server_b"),
+             ("laptop_a", "laptop_b")]
+    for a, b in pairs:
+        (x0, y0), (x1, y1) = L[a][:2], L[b][:2]
+        lift_y = -70 if (a, b) == ("laptop_a", "laptop_b") else rng.uniform(-25, 25)
+        lines.append(dotted(ink, [(x0, y0), ((x0 + x1) / 2, (y0 + y1) / 2 + lift_y), (x1, y1)], rng))
+    ink_down(canvas, ink, rng)
+
+    for k in devices:
+        put(k, border=5, lift=0.9)
+
+    # padlocks sit on the lines, part-way along, each one a different lock from the same photograph
+    lock_spots = [(lines[0], 0.45, "lock_keyed", 0.07), (lines[3], 0.5, "lock_combo", 0.05),
+                  (lines[10], 0.5, "lock_keyed", 0.065), (lines[5], 0.45, "lock_red", 0.065),
+                  (lines[7], 0.55, "lock_combo", 0.05)]
+    for path, t, which, sc in lock_spots:
+        x, y = path[int(len(path) * t)]
+        p = cut_piece(src["locks"], POLY[which], sc, rng, border=3)
+        paste(canvas, p, (x, y), rng.uniform(-14, 14), lift=0.7)
+
+    # 2. the Earth and the two people holding it up
+    earth_r = 856
+    earth_poly = [(956 + (earth_r + 26) * math.cos(t) + rng.uniform(-8, 8),
+                   956 + (earth_r + 26) * math.sin(t) + rng.uniform(-8, 8))
+                  for t in np.linspace(0, 2 * math.pi, 46, endpoint=False)]
     put("diffie", border=7)
     put("hellman", border=6)
     put("earth", border=8, poly=earth_poly, lift=1.4)
-    put("quantum", border=6, lift=1.2)
-    put("rack", border=6, lift=1.2)
-    put("shoes_a", border=5, flip=True)
-    put("shoes_b", border=5)
-    put("lace", border=3, mask_fn=lace_key, lift=1.3)
 
-    labels = {
-        "a": [("WHITFIELD DIFFIE", 18, (440, 425), -5), ("MARTIN HELLMAN", 18, (1190, 420), 4),
-              ("New Directions in Cryptography, 1976", 15, (1350, 250), 4), ("quantum computer", 16, (230, 812), 5),
-              ("AI data center", 16, (1385, 816), -4)],
-        "b": [("WHITFIELD DIFFIE", 18, (445, 420), 4), ("MARTIN HELLMAN", 18, (1185, 425), -3),
-              ("New Directions in Cryptography, 1976", 15, (245, 250), -4), ("quantum computer", 16, (1370, 812), -5),
-              ("AI data center", 16, (230, 816), 4)],
-        "c": [("WHITFIELD DIFFIE", 18, (440, 425), -3), ("MARTIN HELLMAN", 18, (1185, 420), 3),
-              ("New Directions in Cryptography, 1976", 15, (1380, 800), 5), ("quantum computer", 16, (250, 520), 4),
-              ("AI data center", 16, (1365, 520), -3)],
-    }[variant]
+    # 3. the two machines, leaning in, with pencil limbs and eyes drawn over the collage
+    pencil_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    left_hands, right_hands = [(470, 450), (464, 540)], [(1168, 450), (1176, 545)]
+    targets = {"quantum": left_hands, "ai_rack": right_hands}
+    if variant == "b":
+        targets = {"quantum": right_hands, "ai_rack": left_hands}
+    for key in ("quantum", "ai_rack"):
+        cx, cy, ang, sc = L[key]
+        w, h = put(key, border=6, lift=1.3)
+        inward = 1 if cx < W / 2 else -1
+        for i, (tx, ty) in enumerate(targets[key]):
+            sx, sy = local_to_canvas((cx, cy), ang, inward * w * 0.36, -h * (0.2 - 0.1 * i))
+            elbow = ((sx + tx) / 2 + rng.uniform(-10, 10), (sy + ty) / 2 - 10 + rng.uniform(-6, 6))
+            pencil(pencil_layer, [(sx, sy), elbow, (tx, ty)], rng, width=10)
+            hand(pencil_layer, (tx, ty), math.atan2(ty - elbow[1], tx - elbow[0]), rng, size=46, width=6)
+        for j, side in enumerate((-1, 1)):
+            hx, hy = local_to_canvas((cx, cy), ang, side * w * 0.2, h * 0.44)
+            stride = (1 if (j == 0) else -0.6) * inward
+            knee = (hx + stride * 34 + rng.uniform(-6, 6), hy + 62 + rng.uniform(-6, 6))
+            foot = (knee[0] - stride * 12 + rng.uniform(-6, 6), min(H - 16, knee[1] + 66))
+            pencil(pencil_layer, [(hx, hy), knee, foot], rng, width=10)
+            pencil(pencil_layer, [foot, (foot[0] + inward * 34, foot[1] + rng.uniform(-3, 3))], rng, width=9)
+        ex, ey = local_to_canvas((cx, cy), ang, inward * w * 0.04, -h * 0.33)
+        eyes(pencil_layer, (ex, ey), w * 0.4, (W / 2, 520), rng, r=20)
+        mx, my = local_to_canvas((cx, cy), ang, inward * w * 0.04, -h * 0.22)
+        mouth(pencil_layer, (mx, my), w * 0.36, rng)
+    ink_down(canvas, pencil_layer, rng)
+
+    labels = [("WHITFIELD DIFFIE", 18, (600, 742), -3), ("MARTIN HELLMAN", 18, (1010, 742), 3),
+              ("New Directions in Cryptography, 1976", 15, (806, 812), -1)]
+    qx, ax = L["quantum"][0], L["ai_rack"][0]
+    labels += [("quantum computer", 16, (qx + (-70 if qx < W / 2 else 70), 812), 4 if qx < W / 2 else -4),
+               ("AI data center", 16, (ax + (70 if ax > W / 2 else -70), 812), -4 if ax > W / 2 else 4)]
     for text, size, c, ang in labels:
         paste(canvas, label(text, size, rng), c, ang, lift=0.6)
-
-    tapes = {"a": [((805, 22), 120, -10), ((1395, 22), 90, 18)],
-             "b": [((800, 26), 120, 8), ((200, 22), 90, -14)],
-             "c": [((805, 18), 120, 4), ((1420, 610), 90, -20)]}[variant]
-    for c, length, ang in tapes:
+    for c, length, ang in (((808, 18), 120, -8), ((L["laptop_a"][0] + 40, L["laptop_a"][1] - 52), 80, 14)):
         tape(canvas, c, length, ang, rng)
     return canvas
 
@@ -368,20 +526,19 @@ def build(cache, variant, seed):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--cache", required=True, help="directory for the downloaded source photographs")
-    ap.add_argument("--out", required=True, help="directory for hero.jpg and thumb.jpg")
+    ap.add_argument("--out", required=True, help="directory for the JPEGs")
     ap.add_argument("--variant", default="a", choices="abc")
     ap.add_argument("--seed", type=int, default=1976)
     ap.add_argument("--name", default="hero", help="file stem: <name>.jpg and, for hero, thumb.jpg")
     a = ap.parse_args()
     img = build(a.cache, a.variant, a.seed)
     os.makedirs(a.out, exist_ok=True)
-    hero = os.path.join(a.out, f"{a.name}.jpg")
-    img.save(hero, quality=84, optimize=True, progressive=True)
+    path = os.path.join(a.out, f"{a.name}.jpg")
+    img.save(path, quality=84, optimize=True, progressive=True)
     if a.name == "hero":
-        # thumb: 1200x630 (1.905:1) from the 1600x840 (1.905:1) hero
         img.resize((1200, 630), Image.LANCZOS).save(os.path.join(a.out, "thumb.jpg"), quality=86, optimize=True,
                                                     progressive=True)
-    print(hero, os.path.getsize(hero))
+    print(path, os.path.getsize(path))
 
 
 if __name__ == "__main__":

@@ -25,8 +25,9 @@ SECURITY = SITE + "security/"
 # hero/CREDITS.md): hero.jpg (1600x840) on the page, thumb.jpg (1200x630) as the link preview.
 HERO_IMG, HERO_W, HERO_H, THUMB = "hero.jpg", 1600, 840, "thumb.jpg"
 HERO_ALT = ("Collage of photographs cut out and pasted on brown paper: Whitfield Diffie and Martin Hellman hold up a "
-            "photograph of the Earth on their heads, while a quantum computer and a server rack stand by their shoes, "
-            "which a yellow shoelace ties together.")
+            "photograph of the Earth, ringed by cut-out laptops, phones and servers joined by inked dotted lines with "
+            "padlocks on them, while a quantum computer and an AI data-center rack, given pencil-drawn arms, legs and "
+            "scowling eyes, close in on them from both sides with hands outstretched.")
 
 
 def hero_img():
@@ -740,15 +741,17 @@ def build():
   <div class="wrap">
     <p><small><b>Image credits.</b> The collage at the top is cut from these photographs, all on Wikimedia Commons:
     <a href="https://commons.wikimedia.org/wiki/File:Whitfield_Diffie_Royal_Society.jpg">Whitfield Diffie</a> by Duncan.Hull (CC BY-SA 4.0);
-    <a href="https://commons.wikimedia.org/wiki/File:Martin-Hellman.jpg">Martin Hellman</a> by .:Ajvol:. (CC BY-SA 3.0);
+    <a href="https://commons.wikimedia.org/wiki/File:Martin-Hellman.jpg">Martin Hellman</a> by .:Ajvol:. on English Wikipedia (CC BY-SA 3.0);
     <a href="https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg">The Blue Marble</a> by NASA, Apollo 17 crew (public domain);
     <a href="https://commons.wikimedia.org/wiki/File:IBM_Quantum_System_One.jpg">IBM Quantum System One</a> by OJB Quantum (CC BY 4.0);
-    <a href="https://commons.wikimedia.org/wiki/File:Server_Rack_(54126210834).jpg">Server Rack</a> by Tony Webster (CC BY 2.0);
-    <a href="https://commons.wikimedia.org/wiki/File:Dark_brown_Loake_Aldwych_oxfords.jpg">Loake Aldwych oxfords</a> by Nick-D (CC BY-SA 4.0);
-    <a href="https://commons.wikimedia.org/wiki/File:Acorn_captoes_side.JPG">Acorn captoes</a> by ASuitableWardrobe (CC BY 3.0);
-    <a href="https://commons.wikimedia.org/wiki/File:Knoten_001_2024_02_20.jpg">shoelace knot</a> by Friedrich Haag (CC BY-SA 4.0);
-    <a href="https://commons.wikimedia.org/wiki/File:Three_padlocks.jpg">Three padlocks</a> by Mx. Granger (CC0);
-    <a href="https://commons.wikimedia.org/wiki/File:Underwood_Standard_Typewriter_No._5_(colored).jpg">Underwood No. 5 advertisement</a>, author unknown (public domain).
+    <a href="https://commons.wikimedia.org/wiki/File:Nvidia_DGX_GB200.jpg">AI accelerator rack</a> by Pokiiri (CC BY-SA 4.0);
+    <a href="https://commons.wikimedia.org/wiki/File:PowerBook_G4_12_white.jpg">PowerBook G4</a> by grmwnr (public domain);
+    <a href="https://commons.wikimedia.org/wiki/File:IBM_Thinkpad_R51.jpg">IBM ThinkPad R51</a> by André Karwath (CC BY-SA 4.0);
+    <a href="https://commons.wikimedia.org/wiki/File:Microsoft-Sharp-Kin-Two-Phone.jpg">Kin Two phone</a> by Evan-Amos (public domain);
+    <a href="https://commons.wikimedia.org/wiki/File:IPhone_4_-_noscreen.jpg">iPhone 4</a> by Yutaka Tsutano, screen removed by Kyro (CC BY 2.0);
+    <a href="https://commons.wikimedia.org/wiki/File:Dell_PowerEdge_2950.jpg">Dell PowerEdge 2950</a> by Inspiredbymetal (public domain);
+    <a href="https://commons.wikimedia.org/wiki/File:HP_Proliant_ML350T_G4.jpg">HP ProLiant ML350</a> by Guam (CC BY 2.5);
+    <a href="https://commons.wikimedia.org/wiki/File:Three_padlocks.jpg">Three padlocks</a> by Mx. Granger (CC0).
     The collage is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; the list with titles and the script that cuts it are in <a href="https://github.com/USAREUR-AF/goatdocs/tree/main/docs/goat/quantum-and-llms/hero">hero/</a>.</small></p>
   </div>
 </section>
