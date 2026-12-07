@@ -69,6 +69,11 @@ jobs:
           NO_MKDOCS_2_WARNING: "1"
         run: mkdocs build --clean
 
+      # Every hand-built page under docs/goat is served as itself, not as a
+      # generated directory listing written over it.
+      - name: check the hand-built pages are served as themselves
+        run: python3 -I .github/pages/check-hand-pages.py site
+
       # The splash-page skill's own page is written by a script from the skill's
       # files: it is current, its numbers match the tree, its pictures exist.
       - name: check the splash-page page against the skill
