@@ -1,9 +1,9 @@
 """Shared page shell and SVG builder for the goatdocs crypto explainers (diffie-hellman, elliptic-curves,
 quantum-and-llms).
 
-The page CSS is the hybrid-encryption page's own stylesheet, copied here as page.css and goat-tree.css, plus
-the few classes these pages add (EXTRA_CSS). The top bar is the design system's sitenav
-(docs/design-system/sitenav.css). Figures use classes only, so light and dark both follow the page tokens.
+The page CSS is the hybrid-encryption page's own stylesheet, copied here as page.css, plus
+the few classes these pages add (EXTRA_CSS). The navigation is the design system's site bar
+(docs/design-system/sitebar.py), filled in by write_or_check(). Figures use classes only, so light and dark both follow the page tokens.
 Every label is measured with font-metrics.json (the widest advance of each character across the font stack,
 plus 6 % headroom) before it is placed; render() refuses a figure whose labels overlap or leave the canvas.
 Standard library only.
@@ -14,8 +14,10 @@ import math
 import os
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "design-system"))
+import sitebar  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
-GOAT_TREE_CSS = open(os.path.join(HERE, "goat-tree.css")).read()
 PAGE_CSS = open(os.path.join(HERE, "page.css")).read()
 _METRICS = json.load(open(os.path.join(HERE, "font-metrics.json")))
 _SAFETY = 1.06
@@ -75,7 +77,9 @@ svg .hit { fill: transparent; stroke: none; }
 """
 
 def write_or_check(path, out):
-    """Write the page, or with --check fail when the committed page differs from what this script writes."""
+    """Write the page, or with --check fail when the committed page differs from what this script writes.
+    The site bar, "On this page" row and pager come from the design system's sitebar.py."""
+    out = sitebar.apply(out, sitebar.page_of(path))
     if "--check" in sys.argv:
         with open(path, encoding="utf-8") as fh:
             if fh.read() != out:
@@ -211,29 +215,7 @@ def figure(svg, caption=None, extra=""):
     return f'<figure{extra}><div class="sheet">{svg.render()}</div>{cap}</figure>'
 
 
-GOAT_TREE_NAV = ('<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/">'
-                 '<span aria-hidden="true">&larr;</span> All goat pages</a></nav>')
-
-
-SITENAV_HEAD = ('<link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>\n'
-                '<link rel="stylesheet" href="../../design-system/sitenav.css">\n'
-                '<script src="../../design-system/sitenav.js" defer></script>\n')
-SITENAV_BRAND = '<a class="sitenav__brand" href="../" aria-label="goat"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M24 22L12 18L6 28L10 40L18 44"/><path d="M40 22L52 18L58 28L54 40L46 44"/><path d="M24 22L26 38L32 48L38 38L40 22"/><path d="M28 30h2M34 30h2"/></svg><span>goat</span></a>'
-SITENAV_GH = '<a class="sitenav__gh" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>'
-
-
-def sitenav(sections, site):
-    """The design system's top bar: (href, label) pairs for this page's sections, then for other pages."""
-    sec = "".join(f'<a class="sitenav__link" href="{h}">{esc(t)}</a>' for h, t in sections)
-    oth = "".join(f'<a class="sitenav__link" href="{h}">{esc(t)}</a>' for h, t in site)
-    return (f'{GOAT_TREE_NAV}\n<header class="sitenav" style="--sitenav-max: 760px; --sitenav-pad: 20px">\n'
-            f'  <div class="sitenav__bar">\n    {SITENAV_BRAND}\n    <div class="sitenav__links">\n'
-            f'      <nav class="sitenav__sections" aria-label="On this page">{sec}</nav>\n'
-            f'      <nav class="sitenav__site" aria-label="Other pages">{oth}</nav>\n'
-            f'    </div>\n    {SITENAV_GH}\n  </div>\n</header>')
-
-
-def page(title, description, body, script="", search="", nav=GOAT_TREE_NAV, head=""):
+def page(title, description, body, script="", search="", head=""):
     js = f"<script>\n{script}\n</script>" if script else ""
     return f"""<!doctype html>
 <html lang="en">
@@ -242,12 +224,13 @@ def page(title, description, body, script="", search="", nav=GOAT_TREE_NAV, head
 {head}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<style>{GOAT_TREE_CSS}</style>
 <style>{PAGE_CSS}{_theme_overrides(PAGE_CSS)}{EXTRA_CSS}</style>
-{SITENAV_HEAD}</head>
+<!-- sitebar:head --><!-- /sitebar:head -->
+</head>
 <body>
-{nav}
+<!-- sitebar:top --><!-- /sitebar:top -->
 {body}
+<!-- sitebar:pager --><!-- /sitebar:pager -->
 <footer>
   <div class="wrap">
     <p><a href="../">goat</a><a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/">Hybrid encryption</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>

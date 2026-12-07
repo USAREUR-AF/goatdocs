@@ -20,6 +20,9 @@ import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+
+sys.path.insert(0, os.path.join(ROOT, "docs", "design-system"))
+import sitebar  # noqa: E402
 SKILL = os.path.join(ROOT, ".claude", "skills", "splash-page")
 ASSETS = os.path.join(SKILL, "templates", "site", "assets")
 OUT = os.path.join(HERE, "index.html")
@@ -95,7 +98,7 @@ def render():
 
 def main():
     check = "--check" in sys.argv[1:]
-    page = render()
+    page = sitebar.apply(render(), "goat/splash-page/")
     bad = 0
     if check:
         if not os.path.exists(OUT) or read(OUT) != page:

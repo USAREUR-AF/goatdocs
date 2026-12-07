@@ -1,0 +1,166 @@
+/* sitebar: the one navigation of every goat page goatdocs serves. The markup is written by sitebar.py
+   (never by hand); README.md, SITE BAR, holds the rules. The site bar never changes between pages: its
+   own palette, width, type and items are fixed here, so it looks the same over every page's palette.
+   The face is Geist, self-hosted beside this file. */
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/geist-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* The palette: the goat pages' field-map colors, light and dark, following the system and a page's data-theme. */
+.sitebar, .sitebar-pager, .sitebar-related {
+  --sb-paper: #f6f7f0; --sb-panel: #ffffff; --sb-ink: #1b2118; --sb-quiet: #525a4a; --sb-rule: #d3d6c4;
+  --sb-accent: #1c6a3d; --sb-hover: #e9ecdd; --sb-shadow: 0 10px 30px rgba(27, 33, 24, .14), 0 1px 3px rgba(27, 33, 24, .08);
+  --sb-font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sb-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sb-max: 1200px; --sb-pad: 24px; --sb-h: 56px; --sb-row: 40px;
+  font-family: var(--sb-font); -webkit-font-smoothing: antialiased; color: var(--sb-ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.sitebar, .sitebar-pager, .sitebar-related) {
+    --sb-paper: #12160f; --sb-panel: #1a2016; --sb-ink: #e6e9da; --sb-quiet: #a7ae98; --sb-rule: #2f3728;
+    --sb-accent: #74cf93; --sb-hover: #232b1e; --sb-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4); }
+}
+:root[data-theme="dark"] :is(.sitebar, .sitebar-pager, .sitebar-related) {
+  --sb-paper: #12160f; --sb-panel: #1a2016; --sb-ink: #e6e9da; --sb-quiet: #a7ae98; --sb-rule: #2f3728;
+  --sb-accent: #74cf93; --sb-hover: #232b1e; --sb-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4); }
+
+/* resets at zero specificity, so every rule below wins over them and over nothing else */
+:where(.sitebar, .sitebar-pager, .sitebar-related) :where(*, *::before, *::after) { box-sizing: border-box; }
+:where(.sitebar, .sitebar-related) :where(ul) { list-style: none; margin: 0; padding: 0; }
+:where(.sitebar) :where(a, button) { font: inherit; color: inherit; text-decoration: none; letter-spacing: inherit; }
+:where(.sitebar) :where(button) { background: none; border: 0; margin: 0; padding: 0; cursor: pointer; }
+:where(.sitebar) :where(svg) { flex: none; }
+/* what a page's own a and button rules most often set, undone at class strength */
+.sitebar a, .sitebar button, .sitebar-pager a, .sitebar-related a { text-decoration: none; }
+.sitebar button { background: none; border: 0; box-shadow: none; text-transform: none; min-height: 0; }
+.sitebar ul, .sitebar-related ul { margin: 0; }
+.sitebar li, .sitebar-related li { margin: 0; padding: 0; list-style: none; }
+
+/* ---- the bar ---- */
+.sitebar { position: sticky; top: 0; z-index: 60; background: var(--sb-paper); border-bottom: 1px solid var(--sb-rule);
+  font-size: 15px; font-weight: 500; line-height: 1; letter-spacing: -0.005em; }
+.sitebar__bar { position: relative; z-index: 2; display: flex; align-items: center; gap: 8px; max-width: var(--sb-max); height: var(--sb-h); margin: 0 auto; padding: 0 var(--sb-pad); }
+.sitebar .sitebar__brand { display: flex; align-items: center; gap: 10px; height: 40px; padding-right: 20px; margin-right: 8px;
+  font: 700 17px/1 var(--sb-mono); letter-spacing: -0.01em; white-space: nowrap; color: var(--sb-ink); }
+.sitebar__brand svg { width: 26px; height: 26px; color: var(--sb-accent); }
+.sitebar__nav { flex: 1 1 auto; min-width: 0; height: 100%; }
+.sitebar__list { display: flex; align-items: stretch; gap: 4px; height: 100%; }
+.sitebar__item { position: relative; display: flex; align-items: stretch; }
+.sitebar__top { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap;
+  color: var(--sb-quiet); border-radius: 6px; transition: color 90ms ease, background-color 90ms ease; }
+.sitebar__top:hover, .sitebar__top[aria-expanded="true"] { color: var(--sb-ink); }
+.sitebar__top[aria-current="page"], .sitebar__group[data-current] > .sitebar__top { color: var(--sb-ink); }
+.sitebar__top[aria-current="page"]::after, .sitebar__group[data-current] > .sitebar__top::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--sb-accent); border-radius: 2px 2px 0 0; }
+.sitebar__chev { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform 120ms ease; opacity: .8; }
+.sitebar__top[aria-expanded="true"] .sitebar__chev { transform: rotate(180deg); }
+
+/* a group's menu */
+.sitebar__menu { position: absolute; top: calc(100% - 4px); left: 0; min-width: 248px; padding: 6px;
+  background: var(--sb-panel); border: 1px solid var(--sb-rule); border-radius: 10px; box-shadow: var(--sb-shadow); display: none; }
+.sitebar__top[aria-expanded="true"] + .sitebar__menu { display: block; }
+.sitebar__menu a { position: relative; display: block; padding: 10px 12px 10px 14px; border-radius: 6px; white-space: nowrap;
+  font-size: 15px; font-weight: 450; line-height: 1.2; color: var(--sb-ink); }
+.sitebar__menu a:hover { background: var(--sb-hover); }
+.sitebar__menu a[aria-current="page"] { font-weight: 600; color: var(--sb-accent); }
+.sitebar__menu a[aria-current="page"]::before { content: ""; position: absolute; left: 4px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--sb-accent); }
+
+.sitebar__gh { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 4px 0 12px; margin-left: auto; white-space: nowrap; color: var(--sb-quiet); }
+.sitebar__gh:hover { color: var(--sb-ink); }
+.sitebar__gh svg { width: 18px; height: 18px; fill: currentColor; }
+
+.sitebar .sitebar__toggle { display: none; align-items: center; gap: 10px; height: 40px; padding: 0 12px; margin-left: auto;
+  border: 1px solid var(--sb-rule); border-radius: 8px; font-weight: 600; white-space: nowrap; }
+.sitebar__burger, .sitebar__burger::before, .sitebar__burger::after { display: block; width: 16px; height: 2px; border-radius: 1px; background: currentColor; transition: transform 120ms ease, opacity 120ms ease; }
+.sitebar__burger { position: relative; }
+.sitebar__burger::before, .sitebar__burger::after { content: ""; position: absolute; left: 0; }
+.sitebar__burger::before { top: -5px; } .sitebar__burger::after { top: 5px; }
+.sitebar__toggle[aria-expanded="true"] .sitebar__burger { background: transparent; }
+.sitebar__toggle[aria-expanded="true"] .sitebar__burger::before { transform: translateY(5px) rotate(45deg); }
+.sitebar__toggle[aria-expanded="true"] .sitebar__burger::after { transform: translateY(-5px) rotate(-45deg); }
+
+.sitebar a:focus-visible, .sitebar button:focus-visible, .sitebar-pager a:focus-visible, .sitebar-related a:focus-visible {
+  outline: 2px solid var(--sb-accent); outline-offset: 2px; border-radius: 6px; }
+.sitebar__menu a:focus-visible, .sitebar__top:focus-visible { outline-offset: -2px; }
+
+/* ---- "On this page": the same slim row under the bar on every long page ---- */
+.sitebar__page { position: relative; z-index: 1; border-top: 1px solid var(--sb-rule); }
+.sitebar__pagein { display: flex; align-items: center; gap: 20px; max-width: var(--sb-max); height: var(--sb-row); margin: 0 auto; padding: 0 var(--sb-pad); }
+.sitebar__pagelabel { flex: none; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sb-quiet); white-space: nowrap; }
+.sitebar__pagelinks { display: flex; align-items: stretch; gap: 22px; height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none;
+  overscroll-behavior-x: contain; scroll-snap-type: x proximity;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); padding-right: 28px; }
+.sitebar__pagelinks::-webkit-scrollbar { display: none; }
+.sitebar__pagelinks a { position: relative; display: flex; align-items: center; flex: none; font-size: 14px; white-space: nowrap; scroll-snap-align: start;
+  color: var(--sb-quiet); }
+.sitebar__pagelinks a:hover { color: var(--sb-ink); }
+.sitebar__pagelinks a[aria-current] { color: var(--sb-ink); }
+.sitebar__pagelinks a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--sb-accent); border-radius: 2px 2px 0 0; }
+.sitebar__pagelinks a:focus-visible { outline-offset: -2px; }
+
+html:has(.sitebar) { scroll-padding-top: calc(56px + 16px); }
+html:has(.sitebar__page) { scroll-padding-top: calc(56px + 40px + 16px); }
+
+/* ---- phones and narrow windows: one Menu button opens the same structure ---- */
+@media (max-width: 899px) {
+  .sitebar { --sb-pad: 16px; --sb-h: 56px; }
+  .sitebar .sitebar__toggle { display: flex; }
+  .sitebar__gh { margin-left: 0; padding: 0 8px; }
+  .sitebar__gh span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sitebar__gh svg { width: 22px; height: 22px; }
+  .sitebar__nav { display: none; position: absolute; left: 0; right: 0; top: var(--sb-h); height: auto; max-height: calc(100vh - var(--sb-h));
+    max-height: calc(100dvh - var(--sb-h)); overflow-y: auto; background: var(--sb-paper); border-bottom: 1px solid var(--sb-rule); box-shadow: var(--sb-shadow); }
+  .sitebar[data-open] .sitebar__nav { display: block; }
+  .sitebar__list { flex-direction: column; gap: 0; padding: 8px var(--sb-pad) 16px; height: auto; }
+  .sitebar__item { flex-direction: column; border-bottom: 1px solid var(--sb-rule); }
+  .sitebar__item:last-child { border-bottom: 0; }
+  .sitebar__top { justify-content: space-between; height: 52px; padding: 0 4px; font-size: 16px; font-weight: 600; color: var(--sb-ink); }
+  .sitebar__top[aria-current="page"]::after, .sitebar__group[data-current] > .sitebar__top::after { left: 4px; right: auto; width: 24px; bottom: 6px; }
+  .sitebar__menu { position: static; min-width: 0; padding: 0 0 10px; border: 0; box-shadow: none; background: none; }
+  .sitebar__menu a { padding: 12px 12px 12px 18px; font-size: 16px; }
+}
+@media (max-width: 599px) {
+  .sitebar__pagelabel { display: none; }
+}
+
+/* ---- previous / next within a group, at the end of every page in one ---- */
+.sitebar-pager { display: grid; grid-template-columns: 1fr auto 1fr; align-items: stretch; gap: 16px; max-width: var(--sb-max);
+  margin: 56px auto 0; padding: 24px var(--sb-pad); border-top: 1px solid var(--sb-rule); font-size: 15px; line-height: 1.3; }
+.sitebar-pager a { text-decoration: none; color: var(--sb-ink); }
+.sitebar-pager__prev, .sitebar-pager__next { display: flex; flex-direction: column; justify-content: center; gap: 6px; min-height: 72px; padding: 14px 18px;
+  border: 1px solid var(--sb-rule); border-radius: 10px; background: var(--sb-paper); transition: border-color 90ms ease; }
+span.sitebar-pager__prev, span.sitebar-pager__next { visibility: hidden; }
+.sitebar-pager__next { text-align: right; }
+.sitebar-pager__prev span, .sitebar-pager__next span { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sb-quiet); }
+.sitebar-pager__prev span::before { content: "\2190\00a0"; } .sitebar-pager__next span::after { content: "\00a0\2192"; }
+.sitebar-pager__prev strong, .sitebar-pager__next strong { font-size: 17px; font-weight: 600; }
+a.sitebar-pager__prev:hover, a.sitebar-pager__next:hover { border-color: var(--sb-accent); }
+.sitebar-pager__group { align-self: center; padding: 8px 14px; font-weight: 600; white-space: nowrap; border-radius: 999px; }
+.sitebar-pager__group span { font-weight: 450; color: var(--sb-quiet); margin-left: 4px; }
+.sitebar-pager__group:hover { background: var(--sb-hover); }
+@media (max-width: 599px) {
+  .sitebar-pager { grid-template-columns: 1fr 1fr; padding: 20px 16px; }
+  .sitebar-pager__group { grid-column: 1 / -1; grid-row: 1; justify-self: center; }
+  .sitebar-pager__prev strong, .sitebar-pager__next strong { font-size: 15px; }
+}
+
+/* ---- "Related explainers": linked pages inside a page's body; it takes the width of the column it sits in ---- */
+.sitebar-related { margin: 36px 0 8px; padding: 0; text-align: left; }
+.sitebar-related h2 { margin: 0 0 12px; font: 600 12px/1.2 var(--sb-font); letter-spacing: .06em; text-transform: uppercase; color: var(--sb-quiet); }
+.sitebar-related ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.sitebar-related a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 16px; border: 1px solid var(--sb-rule); border-radius: 10px;
+  background: var(--sb-paper); text-decoration: none; color: var(--sb-ink); transition: border-color 90ms ease; }
+.sitebar-related a:hover { border-color: var(--sb-accent); }
+.sitebar-related strong { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.sitebar-related strong::after { content: "\00a0\2192"; color: var(--sb-accent); }
+.sitebar-related span { font-size: 14px; line-height: 1.4; color: var(--sb-quiet); }
+
+@media (prefers-reduced-motion: reduce) { .sitebar *, .sitebar-pager *, .sitebar-related * { transition: none; } }
+@media print { .sitebar { position: static; } .sitebar__nav, .sitebar__toggle, .sitebar__gh, .sitebar__page, .sitebar-pager { display: none; } }

@@ -22,6 +22,9 @@ import urllib.parse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+
+sys.path.insert(0, os.path.join(ROOT, "docs", "design-system"))
+import sitebar  # noqa: E402
 SKILL = os.path.join(ROOT, ".claude", "skills", "splash-page")
 OUT = os.path.join(HERE, "index.html")
 HEAD = "<!-- Written by docs/goat/pages/build.py from page.html and catalog.json; edit those, then run the script. -->\n"
@@ -97,7 +100,7 @@ def render(cat):
 
 def main():
     cat = json.loads(read(HERE, "catalog.json"))
-    page = render(cat)
+    page = sitebar.apply(render(cat), "goat/pages/")
     bad = []
     if "--check" in sys.argv[1:]:
         if not os.path.exists(OUT) or read(OUT) != page:
@@ -113,7 +116,7 @@ def main():
         if not p["tagline"]:
             bad.append(f"{p['slug']}: no tagline in catalog.json")
         if p.get("tree") is False:
-            bad.append(f"{p['slug']}: no goat-tree strip linking to this catalogue (splash-page skill, section 3)")
+            bad.append(f"{p['slug']}: no goat-tree strip or site bar linking to this catalogue (splash-page skill, section 3)")
         for scheme in ("light", "dark"):
             if not os.path.exists(os.path.join(HERE, "shots", f"{p['slug']}-{scheme}.jpg")):
                 bad.append(f"shots/{p['slug']}-{scheme}.jpg is missing")

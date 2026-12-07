@@ -13,7 +13,7 @@ from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "crypto-kit"))
-from kit import write_or_check, sitenav, Svg, figure, page, sup, esc, f  # noqa: E402
+from kit import write_or_check, Svg, figure, page, sup, esc, f  # noqa: E402
 
 HYBRID = "https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/"
 DH = "../diffie-hellman/"
@@ -33,8 +33,6 @@ def hero_img():
     return f'<img src="{HERO_IMG}" width="{HERO_W}" height="{HERO_H}" alt="{esc(HERO_ALT)}">'
 
 
-NAV = sitenav([("#problems", "The two problems"), ("#shor", "Shor"), ("#llm", "AI models"), ("#hndl", "Harvest now"), ("#estimates", "Estimates"), ("#sources", "Sources")],
-             [("../diffie-hellman/", "Diffie-Hellman"), ("../elliptic-curves/", "Elliptic curves"), ("../hybrid-encryption/", "Hybrid encryption"), ("../security/", "goat security")])
 
 # ---- the numbers ----------------------------------------------------------------------------------------
 # hero: a toy RSA modulus
@@ -733,6 +731,7 @@ def build():
     <h2>Where this goes</h2>
     <p><a href="{HYBRID}">Hybrid encryption: one message, encrypted once, readable by many people</a>: the envelope, and how X25519 and ML-KEM-768 are combined.</p>
     <p><a href="{DH}">Diffie-Hellman: agreeing on a secret in public</a> and <a href="{EC}">Elliptic-curve cryptography, and why it is called that</a>: the discrete-logarithm systems this page is about.</p>
+    <p><a href="{SECURITY}#quantum">goat security: hard to get into, easy to rebuild</a>: what goat does about the quantum threat today, with the status of each part.</p>
   </div>
 </section>
 """
@@ -746,7 +745,7 @@ def build():
             f'<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{esc(HERO_ALT)}">\n'
             f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{esc(title)}">\n'
             f'<meta name="twitter:description" content="{esc(desc)}">\n<meta name="twitter:image" content="{thumb}">\n')
-    out = page(title, desc, body, nav=NAV, head=head,
+    out = page(title, desc, body, head=head,
                search="A two-part explainer of why the mathematics under RSA, Diffie-Hellman and elliptic curves is under threat. "
                       "A short plain-language story for anyone, under a comic of Diffie and Hellman holding up the internet, "
                       "then the detailed version: factoring 21 and 15 by period finding, the quantum measurement spikes, "

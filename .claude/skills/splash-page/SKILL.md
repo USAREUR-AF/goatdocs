@@ -44,16 +44,21 @@ The first screen is the whole pitch. Above it, on every page, is the goat-tree s
 `<nav class="goat-tree">` with "← All goat pages" linking to
 https://usareur-af.github.io/goatdocs/goat/pages/, the catalogue, so a reader exploring one page
 can reach all of them. It is the body's first element after the skip link, in the template's
-markup and CSS word for word; it takes its colors from the page, so it fits any palette. The
-catalogue itself carries "↑ goat" in its place.
+markup and CSS word for word; it takes its colors from the page, so it fits any palette. A page
+goatdocs serves carries neither the strip nor this top bar: it carries goatdocs' site bar, whose
+"All pages" link does the strip's job (see below).
 
 Under it is **the top bar**, the design system's sitenav: `assets/sitenav.css`, `assets/sitenav.js`
 and `assets/fonts/` in the template, a copy of goatdocs `docs/design-system/` (its README,
 SITE NAVIGATION, holds the rules and the markup; never edit the copy). The wordmark, then this
 page's sections (links to an `#id`, at most six, short labels), then other pages if any, then
-GitHub. The section in view is underlined; on a phone the links scroll sideways on a second row. A
-goatdocs sub-page links goatdocs' own copy (`../../design-system/`) and lists goat among its other
-pages; the scaffold writes both. Then, top to bottom, left column:
+GitHub. The section in view is underlined; on a phone the links scroll sideways on a second row.
+
+A goatdocs sub-page (`docs/goat/<slug>/`) uses **the site bar** instead, goatdocs
+`docs/design-system/sitebar.py` (README, SITE BAR): the same bar on every goatdocs page, never
+changed per page. The scaffold leaves its three marker pairs in the page; the page gets a row in
+`PAGES` and a place in one group of `GROUPS`, and `sitebar.py --write` fills them. Then, top to
+bottom, left column:
 
 1. **Prompt line**: `>_ <a command that names what the stage shows>` with a blinking cursor.
 2. **Wordmark**: the repository name in heavy monospace. One word where the name allows.
@@ -104,7 +109,8 @@ domain in the United States. Part of goat." linked to goatcore.
 | The page never scrolls sideways at 1440 or 390 px | `fitcheck.py` |
 | No placeholder survives | `build.py` |
 | The top bar's `sitenav.css` and `sitenav.js` equal goatdocs `docs/design-system/` | goatdocs `docs/goat/splash-page/build.py --check` |
-| The goat-tree strip is on the page and links to the catalogue | goatdocs `docs/goat/pages/collect.py` records it from each live page; `build.py --check` fails while any page lacks it |
+| The goat-tree strip (or, on a goatdocs page, the site bar) is on the page and links to the catalogue | goatdocs `docs/goat/pages/collect.py` records it from each live page; `build.py --check` fails while any page lacks it |
+| A goatdocs page's site bar is the canonical one | goatdocs `docs/design-system/sitebar.py --check` |
 | Figures and captures are copied from the tree into `assets/from-tree/` (git-ignored), never committed twice | `build.py` `FROM_TREE` |
 | A status tile shows the least-built status (Built, Written, Designed) of what it names, read from the file the README is written from | `build.py` (copy `check_agentic` from goat-processors `site/build.py`) |
 

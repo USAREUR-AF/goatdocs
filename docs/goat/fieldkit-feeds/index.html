@@ -301,26 +301,22 @@ figure.system { margin-top: 44px; }
 @media (prefers-reduced-motion: reduce) { .f-pk { display: none; } }
 .hero h1.wordmark { font-size: clamp(2.5rem, 4.6vw, 3.9rem); line-height: 1.02; }
 </style>
-<style>/* goat-tree: the same strip on every goat landing page, back to the catalogue of them all */
-.goat-tree{font:600 13px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;padding:7px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent)}
-.goat-tree a{color:inherit;text-decoration:none}.goat-tree a:hover,.goat-tree a:focus-visible{text-decoration:underline;text-underline-offset:3px}
-@media print{.goat-tree{display:none}}</style>
-<link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../design-system/sitenav.css">
-<script src="../../design-system/sitenav.js" defer></script>
+<!-- sitebar:head --><link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../design-system/sitebar.css">
+<script src="../../design-system/sitebar.js" defer></script>
+<noscript><style>.sitebar__group:hover>.sitebar__menu,.sitebar__group:focus-within>.sitebar__menu{display:block}@media (max-width:899px){.sitebar__toggle{display:none!important}.sitebar__nav{display:block;position:static;overflow-x:auto;box-shadow:none;border:0}.sitebar__list{flex-direction:row;padding:0}.sitebar__item{border:0}.sitebar__group>.sitebar__menu{display:none!important}}</style></noscript><!-- /sitebar:head -->
 </head>
 <body>
 <a class="skip" href="#content">Skip to the content</a>
-<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/"><span aria-hidden="true">&larr;</span> All goat pages</a></nav>
-<header class="sitenav" style="--sitenav-pad: 20px">
-  <div class="sitenav__bar">
-    <a class="sitenav__brand" href="../" aria-label="goat"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M24 22L12 18L6 28L10 40L18 44"/><path d="M40 22L52 18L58 28L54 40L46 44"/><path d="M24 22L26 38L32 48L38 38L40 22"/><path d="M28 30h2M34 30h2"/></svg><span>goat</span></a>
-    <div class="sitenav__links">
-      <nav class="sitenav__sections" aria-label="On this page"><a class="sitenav__link" href="#how">How it works</a><a class="sitenav__link" href="#screens">Screens</a><a class="sitenav__link" href="#runs">What runs</a><a class="sitenav__link" href="#numbers">Numbers</a></nav>
-    </div>
-    <a class="sitenav__gh" href="https://github.com/USAREUR-AF/goatstuff/tree/main/ops/serve/goat-feeds"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+<!-- sitebar:top --><header class="sitebar">
+  <div class="sitebar__bar">
+    <a class="sitebar__brand" href="../"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" aria-hidden="true"><path d="M24 22L12 18L6 28L10 40L18 44"/><path d="M40 22L52 18L58 28L54 40L46 44"/><path d="M24 22L26 38L32 48L38 38L40 22"/></svg><span>goat</span></a>
+    <button class="sitebar__toggle" type="button" aria-expanded="false" aria-controls="sitebar-nav"><span class="sitebar__burger" aria-hidden="true"></span>Menu</button>
+    <nav class="sitebar__nav" id="sitebar-nav" aria-label="goat pages"><ul class="sitebar__list"><li class="sitebar__item"><a class="sitebar__top" href="../">Overview</a></li><li class="sitebar__item sitebar__group"><button class="sitebar__top" type="button" aria-expanded="false" aria-controls="sitebar-m1">Security<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__menu" id="sitebar-m1"><li><a href="../security/">Security</a></li><li><a href="../sec4laymen/">Security in plain words</a></li><li><a href="../hybrid-encryption/">Hybrid encryption</a></li><li><a href="../diffie-hellman/">Diffie-Hellman</a></li><li><a href="../elliptic-curves/">Elliptic curves</a></li><li><a href="../quantum-and-llms/">Quantum and AI threats</a></li><li><a href="../security/notes/">Security notes and sources</a></li></ul></li><li class="sitebar__item sitebar__group" data-current><button class="sitebar__top" type="button" aria-expanded="false" aria-controls="sitebar-m2">Components<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__menu" id="sitebar-m2"><li><a href="../goatbuilder/">goatbuilder</a></li><li><a href="../goat-cli/">goat command line</a></li><li><a href="../panoscope/">panoscope</a></li><li><a href="./" aria-current="page">Fieldkit feeds</a></li><li><a href="../industry/">For industry</a></li></ul></li><li class="sitebar__item sitebar__group"><button class="sitebar__top" type="button" aria-expanded="false" aria-controls="sitebar-m3">Guides<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__menu" id="sitebar-m3"><li><a href="../../hello-galaxy/">Hello Galaxy tutorial</a></li><li><a href="../splash-page/">Landing pages</a></li></ul></li><li class="sitebar__item"><a class="sitebar__top" href="../pages/">All pages</a></li></ul></nav>
+    <a class="sitebar__gh" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
   </div>
-</header>
+  <nav class="sitebar__page" aria-label="On this page"><div class="sitebar__pagein"><span class="sitebar__pagelabel">On this page</span><div class="sitebar__pagelinks"><a href="#how">How it works</a><a href="#screens">Screens</a><a href="#runs">What runs</a><a href="#numbers">Numbers</a></div></div></nav>
+</header><!-- /sitebar:top -->
 
 <main id="content">
 <div class="hero" id="top">
@@ -506,6 +502,7 @@ ok  	github.com/usareur-af/goatstuff/ops/serve/goat-feeds</pre>
 </section>
 </main>
 
+<!-- sitebar:pager --><nav class="sitebar-pager" aria-label="Components pages"><a class="sitebar-pager__prev" href="../panoscope/" rel="prev"><span>Previous</span><strong>panoscope</strong></a><a class="sitebar-pager__group" href="../#parts">Components <span>4 of 5</span></a><a class="sitebar-pager__next" href="../industry/" rel="next"><span>Next</span><strong>For industry</strong></a></nav><!-- /sitebar:pager -->
 <footer>
   <div class="wrap">
     <div>

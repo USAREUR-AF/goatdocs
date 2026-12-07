@@ -79,6 +79,11 @@ jobs:
       - name: check every hand-built page is in the list and the catalogue
         run: python3 -I .github/pages/check-catalogue-lists.py
 
+      # One navigation: every goat page carries the design system's site bar, and the bar never
+      # changes between pages (docs/design-system/sitebar.py; README, SITE BAR).
+      - name: check every goat page carries the one site bar
+        run: python3 -I docs/design-system/sitebar.py --check
+
       # The splash-page skill's own page is written by a script from the skill's
       # files: it is current, its numbers match the tree, its pictures exist.
       - name: check the splash-page page against the skill

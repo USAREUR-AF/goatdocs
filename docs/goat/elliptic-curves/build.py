@@ -12,10 +12,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "crypto-kit"))
 sys.path.insert(0, HERE)
-from kit import write_or_check, sitenav, Svg, figure, page, esc, f  # noqa: E402
+from kit import write_or_check, Svg, figure, page, esc, f  # noqa: E402
 import ecmath as M  # noqa: E402
 
 HYBRID = "https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/"
+SECURITY = "https://usareur-af.github.io/goatdocs/goat/security/"
 DH = "../diffie-hellman/"
 
 
@@ -406,6 +407,7 @@ def build():
     <h2>Where this goes</h2>
     <p><a href="{DH}">Diffie-Hellman: agreeing on a secret in public</a>: the exchange that ECDH runs on a curve, worked with small numbers.</p>
     <p><a href="{HYBRID}">Hybrid encryption: one message, encrypted once, readable by many people</a>: how X25519 and P-256 lock a content key for each reader.</p>
+    <p><a href="{SECURITY}">goat security: hard to get into, easy to rebuild</a>: where goat uses Curve25519: in its mesh tunnels and in the data it seals for named readers.</p>
   </div>
 </section>
 """
@@ -416,8 +418,6 @@ def build():
                "What an elliptic curve is, why it is named after the ellipse, how points are added, the same curve over a "
                "finite field, scalar multiplication and the discrete logarithm, key sizes against RSA, Curve25519 and P-256, "
                "and ECDH.", body, script,
-               nav=sitenav([("#curve", "The curve"), ("#name", "The name"), ("#add", "Adding points"), ("#sizes", "Key sizes"), ("#ecdh", "ECDH"), ("#quantum", "Quantum")],
-                           [("../diffie-hellman/", "Diffie-Hellman"), ("../quantum-and-llms/", "Quantum threat"), ("../hybrid-encryption/", "Hybrid encryption"), ("../security/", "goat security")]),
                search="An illustrated explainer of elliptic-curve cryptography and the origin of its name in elliptic integrals. The reader drags two points on a plotted curve to see chord-and-tangent addition, then sees the curve mod 97 as a scatter of points, scalar multiplication, a key-size chart against RSA, Curve25519 and P-256, and elliptic-curve Diffie-Hellman. Line figures on a pale sheet, light and dark.")
     write_or_check(os.path.join(HERE, "index.html"), out)
 

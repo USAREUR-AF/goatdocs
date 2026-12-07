@@ -120,7 +120,9 @@ def main():
             "lede": first(r'<p class="(?:lede|sentence)"[^>]*>(.*?)</p>', page),
             "numbers": numbers(page),
             "measured": len(re.findall(r"data-measure=", page)),
-            "tree": bool(re.search(r'<nav class="goat-tree"[^>]*><a href="https://usareur-af\.github\.io/goatdocs/goat/pages/"', page)),
+            # the goat-tree strip, or on a goatdocs page the site bar, whose "All pages" link reaches the catalogue
+            "tree": bool(re.search(r'<nav class="goat-tree"[^>]*><a href="https://usareur-af\.github\.io/goatdocs/goat/pages/"', page)
+                         or re.search(r'<header class="sitebar">.*?>All pages</a>', page, re.S)),
         })
         rows.append(p)
         print(f"{p['slug']}: " + " | ".join(f"{c['n']} {c['l'][:28]}" for c in p["numbers"]))
