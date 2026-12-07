@@ -99,6 +99,11 @@ jobs:
       - name: check the cost calculator page against its defaults
         run: python3 -I docs/goat/cost-calculator/build.py --check
 
+      # The projections page is written from the same defaults.json and model.py: it is current, and every
+      # number on its charts is computed with the calculator's formulas.
+      - name: check the cost calculator projections against its defaults
+        run: python3 -I docs/goat/cost-calculator/projections/build.py --check
+
       # The plain-words security page is written by a script; its two times come from the
       # security page's run record, so the two pages cannot disagree.
       - name: check the sec4laymen page
