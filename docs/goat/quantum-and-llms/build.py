@@ -1079,7 +1079,10 @@ import re  # noqa: E402
 
 SECTION_IDS = {1: "jobs", 2: "problems", 3: "shor", 4: "grover", 5: "qec", 6: "small", 7: "week", 8: "weakened",
                9: "hybrid", 10: "estimates", 11: "hndl", 12: "goat", 13: "known"}
-PULL_OUT = {"galactic", "Nothing in the world", "strategic call", "Confidence in cryptography"}   # pull quotes set wide
+# wide screens: each pair of passages sits side by side, matched by how the first and second begin
+PAIRS = (("<p>The first job is <strong>key exchange</strong>", "<p>The second job is <strong>signatures</strong>"),
+         ("<p><strong>Factoring.</strong>", "<p><strong>The discrete logarithm.</strong>"))
+WEIGH = "<ul><li><strong>Shown in public:</strong>"   # the claims sorted by weight: a grid of short blocks
 FIELDS = ("What is drawn:", "The one finding:", "Labels:", "Caption:", "Note for the builder:", "Rule for the builder:",
           "Do not draw:", "Keep the current", "Title on the figure:", "Footnote for the caption:")
 
@@ -1153,8 +1156,7 @@ class Article:
             kick = '<p class="dc-k">From the record</p>'
             return (f'<figure class="pq dc">{kick}<blockquote><p>{q}</p></blockquote>'
                     f'<figcaption>{a}</figcaption></figure>')
-        out = " out" if kind == "pq" and any(k in words for k in PULL_OUT) else ""
-        return (f'<figure class="{kind}{out}"><blockquote><p>{q}</p></blockquote>'
+        return (f'<figure class="{kind}"><blockquote><p>{q}</p></blockquote>'
                 f'<figcaption>{a}</figcaption></figure>')
 
     def figure(self, lines):
@@ -1240,8 +1242,32 @@ class Article:
                 i += 1
         return out
 
+    @staticmethod
+    def wide_layout(bl):
+        """Placement on wide screens: pull quotes alternate between the right margin ("side") and the full content
+        width ("out"), a side quote only where text follows for it to sit beside and the text before it does not end in a
+        colon that leads into it; paired passages and the claims list
+        are marked so they set as columns. Phones show every block in one column, as before."""
+        out, prev, i = [], "side", 0
+        while i < len(bl):
+            kind, val = bl[i]
+            nxt = bl[i + 1] if i + 1 < len(bl) else ("", "")
+            if kind == "quote" and val.startswith('<figure class="pq'):
+                led_in = bool(out) and re.sub(r"(</p>|</div>|<aside.*)+$", "", out[-1][1]).endswith(":")
+                pos = prev = "side" if prev == "out" and nxt[0] == "p" and not led_in else "out"
+                out.append((kind, val.replace('<figure class="pq', f'<figure class="pq {pos}', 1)))
+            elif kind == "p" and nxt[0] == "p" and any(val.startswith(a) and nxt[1].startswith(b) for a, b in PAIRS):
+                out.append(("p", f'<div class="pair">{val}{nxt[1]}</div>'))
+                i += 1
+            elif kind == "list" and val.startswith(WEIGH):
+                out.append((kind, '<ul class="weigh">' + val[len("<ul>"):]))
+            else:
+                out.append((kind, val))
+            i += 1
+        return out
+
     def render(self, md, hero):
-        bl = self.blocks(md)
+        bl = self.wide_layout(self.blocks(md))
         title = bl[0][1]
         dek = re.sub(r"</?p>", "", bl[1][1])
         k = 2

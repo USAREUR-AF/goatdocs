@@ -82,7 +82,7 @@ figure .sheet { background: var(--panel); border: 0; border-top: 1px solid var(-
 figcaption { font: 400 14.5px/1.5 var(--sans); color: var(--quiet); margin-top: 12px; }
 figcaption b { color: var(--ink); font-weight: 600; }
 svg.viz { font-family: var(--sans); }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (max-width: 1023px) {
   figure.wide { width: min(860px, calc(100vw - 80px)); margin-left: 50%; transform: translateX(-50%); }
   figure.wide .sheet { padding: 28px 36px 20px; }
 }
@@ -100,9 +100,6 @@ svg.viz { font-family: var(--sans); }
 .pq blockquote p::after { content: "\201D"; color: var(--accent); }
 .pq figcaption { font: 600 13px/1.5 var(--sans); letter-spacing: .04em; color: var(--quiet); margin: 0; }
 .pq figcaption a { font-weight: 400; }
-@media (min-width: 1180px) {
-  .pq.out { margin-left: -120px; margin-right: -120px; padding-left: 120px; padding-right: 120px; }
-}
 
 /* ---- highlighted passages: a marker stroke ------------------------------------------------------- */
 mark.hl { color: inherit; background: linear-gradient(to bottom, transparent 52%, var(--mark) 52%, var(--mark) 92%, transparent 92%);
@@ -114,11 +111,6 @@ input.sn-tg { display: none; }
 .sn { display: none; font: 400 14px/1.5 var(--sans); color: var(--quiet); }
 .sn b { color: var(--ink); font-weight: 600; }
 input.sn-tg:checked + .sn { display: block; margin: 10px 0; padding: 10px 14px; background: var(--panel); border-left: 2px solid var(--accent); }
-@media (min-width: 1240px) {
-  .sn-ref { cursor: default; }
-  .sn, input.sn-tg:checked + .sn { display: block; float: right; clear: right; width: 220px; margin: 4px -270px 14px 0; padding: 0 0 0 12px;
-    background: none; border-left: 1px solid var(--rule); position: relative; }
-}
 
 /* ---- tables in the editorial style --------------------------------------------------------------- */
 .tw { border: 0; border-radius: 0; background: transparent !important; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule); }
@@ -216,7 +208,7 @@ svg .bgy { fill: var(--code-bg); stroke: var(--line); stroke-width: 1.5; } svg .
 
 .tw.dated td:first-child { white-space: nowrap; }
 .deep h3 { margin: 44px 0 12px; font-size: 23px; }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (max-width: 1023px) {
   .deep .tw { width: min(860px, calc(100vw - 80px)); margin-left: 50%; transform: translateX(-50%); }
 }
 /* phones: a figure keeps its labels at 11 px or more and scrolls sideways */
@@ -235,7 +227,6 @@ svg .bgy { fill: var(--code-bg); stroke: var(--line); stroke-width: 1.5; } svg .
 .pq.dc blockquote p::before { margin-left: 0; }
 .pq.dc figcaption { max-width: 36em; margin: 0 auto; letter-spacing: .02em; font-weight: 500; }
 @media (min-width: 760px) { .pq.dc blockquote p { font-size: 30px; } }
-@media (min-width: 1100px) { .pq.dc { margin-left: -90px; margin-right: -90px; } }
 
 /* ---- the dated record as a timeline -------------------------------------------------------------- */
 ol.tl { list-style: none; margin: 30px 0 34px; padding: 0; }
@@ -266,8 +257,83 @@ ol.tl details p { font: 400 15px/1.55 var(--sans); margin: 8px 0 0; padding: 12p
 .ast { color: var(--accent); font-weight: 600; }
 .noted { position: relative; }
 .ast-note { display: block; font: 400 13.5px/1.5 var(--sans); color: var(--quiet); margin: -6px 0 18px; }
-@media (min-width: 1240px) {
-  .ast-note { position: absolute; top: 4px; right: -270px; width: 220px; margin: 0; padding-left: 12px; border-left: 1px solid var(--rule); }
+
+/* ---- wide screens: a reading column with a margin beside it --------------------------------------------
+   From 1024 px the content is one grid of up to about 1300 px: a reading column of at most 650 px (about 70
+   characters), a gap, and a right margin of 260 to 300 px. The margin carries the sidenotes, the asterisk notes
+   and every other pull quote. Figures, tables, the timeline, paired passages, section openers and the other pull
+   quotes break out across the column and the margin together. From 1200 px a 180 px gutter on the left is kept
+   for the site's page-contents list; where the list itself is present (html:has(.sitebar-toc)), the site sheet
+   makes that room and the gutter is not added twice. Widths are measured from each section, never from the
+   window, so the layout holds whatever room the site leaves it. Phones and tablets keep the single column. */
+@media (min-width: 1024px) {
+  :root { --pad: 32px; --gut: 0px; --text: 650px; --gap: 48px; --side: 260px; --out: calc(-1 * (var(--gap) + var(--side))); }
+  :is(.hero, .story, .deep, #image-credits) .wrap { box-sizing: border-box; display: flow-root;
+    max-width: calc(2 * var(--pad) + var(--gut) + var(--text) + var(--gap) + var(--side));
+    padding-left: calc(var(--pad) + var(--gut)); padding-right: calc(var(--pad) + var(--gap) + var(--side)); }
+
+  /* title block and hero across the full content width */
+  .hero .wrap, .deep-open .wrap { padding-right: var(--pad); }
+  .hero h1 { font-size: 78px; max-width: 14em; }
+  .hero .lede { font-size: 26px; max-width: 34em; }
+  .hero-art { box-sizing: border-box; max-width: calc(2 * var(--pad) + var(--gut) + var(--text) + var(--gap) + var(--side));
+    padding-left: calc(var(--pad) + var(--gut)); padding-right: var(--pad); }
+  .deep-open h2 { font-size: 52px; max-width: 16em; }
+  .deep-open p { max-width: 36em; }
+
+  /* section openers: a large numeral and the heading across the width */
+  .num, section:not(.deep-open):not(.story) > .wrap > h2 { margin-right: var(--out); clear: both; }
+  .num b { font-size: 112px; }
+  section:not(.deep-open):not(.story) > .wrap > h2 { font-size: 46px; line-height: 1.1; max-width: 21em; margin-bottom: 30px; text-wrap: balance; }
+  section.end > .wrap > h2 { font-size: 32px; }
+
+  /* breakouts: column and margin together */
+  figure:not(.side):not(.iq), .tw, ol.tl, .pair, ul.weigh { clear: both; }
+  figure:not(.side):not(.iq), figure.wide, .tw, .deep .tw, ol.tl, .pair, .deep ul.weigh { width: auto; margin-left: 0; margin-right: var(--out); transform: none; }
+  figure .sheet, figure.wide .sheet { padding: 30px 36px 22px; }
+  figure .sheet svg.viz { max-width: 880px; margin: 0 auto; }
+  figure > figcaption { max-width: 58em; }
+
+  /* margin notes */
+  .sn-ref { cursor: default; }
+  .sn, input.sn-tg:checked + .sn { display: block; float: right; clear: right; box-sizing: border-box; width: var(--side);
+    margin: 4px var(--out) 14px 0; padding: 0 0 0 14px; background: none; border-left: 1px solid var(--rule); position: relative; }
+  .ast-note { position: absolute; top: 4px; right: var(--out); box-sizing: border-box; width: var(--side); margin: 0;
+    padding-left: 14px; border-left: 1px solid var(--rule); }
+
+  /* pull quotes, alternating: in the margin beside the text ... */
+  figure.pq.side { float: right; clear: right; box-sizing: border-box; width: var(--side); margin: 8px var(--out) 22px 0;
+    padding: 18px 0 16px; text-align: left; border-top: 2px solid var(--accent); border-bottom: 1px solid var(--rule); }
+  .pq.side blockquote p { font-size: 25px; line-height: 1.3; max-width: none; margin: 0 0 12px; }
+  .pq.side blockquote p::before { margin-left: -.42em; }
+  .pq.side figcaption { font-size: 12.5px; max-width: none; margin: 0; }
+  .pq.side.dc { border-top-color: var(--asym); }
+  .pq.side.dc::before, .pq.side.dc::after { display: none; }
+  .pq.side.dc blockquote p { font-size: 22px; line-height: 1.36; }
+  /* ... and across the full width */
+  figure.pq.out { margin-top: 64px; margin-bottom: 64px; padding: 34px 0 30px; }
+  .pq.out:not(.dc) blockquote p { font-size: 46px; line-height: 1.18; max-width: 19em; }
+  .pq.out.dc blockquote p { font-size: 34px; max-width: 25em; }
+  .pq.out.dc figcaption { max-width: 44em; }
+
+  /* paired passages: two columns with a rule between */
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--gap) / 2); }
+  .pair > * { margin-top: 0; }
+  .pair > * + * { padding-left: calc(var(--gap) / 2); border-left: 1px solid var(--rule); }
+  .pair .sn-ref { cursor: pointer; }
+  .pair .sn { display: none; }
+  .pair input.sn-tg:checked + .sn { display: block; float: none; width: auto; margin: 10px 0; padding: 10px 14px; background: var(--panel);
+    border-left: 2px solid var(--accent); }
+  .deep ul.weigh { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px var(--gap); padding: 0; list-style: none; }
+  .deep ul.weigh li { margin: 0; padding: 12px 0 0; border-top: 2px solid var(--line); font-size: 18px; line-height: 1.55; }
+  .deep ul.weigh li:nth-child(1) { border-top-color: var(--sym); }
+  .deep ul.weigh li:nth-child(2) { border-top-color: var(--asym); }
+
+  /* the timeline: what happened in the column, its status in the margin */
+  ol.tl .e { display: grid; grid-template-columns: minmax(0, 1fr) var(--side); column-gap: var(--gap); align-content: start; }
+  ol.tl .e > * { grid-column: 1; }
+  ol.tl .e > .tg { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin: 3px 0 0 !important; }
+  ol.tl .e > .tg .tag { white-space: normal; border-radius: 10px; }
 }
 
 /* ---- figure 1: one log time axis, drawn wide (labels left) and narrow (labels above each row) ------ */
@@ -293,3 +359,5 @@ svg .icfa { fill: var(--sym); } svg .icfb { fill: var(--asym); } svg .icfq { fil
   figure .sheet svg.viz.gapn { display: block; min-width: 0; width: 100%; max-width: 480px; height: auto; }
 }
 svg .barh { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.5; stroke-dasharray: 5 4; }
+@media (min-width: 1200px) { html:not(:has(.sitebar-toc)) { --gut: 180px; } }
+@media (min-width: 1360px) { :root { --gap: 56px; --side: 300px; } }
