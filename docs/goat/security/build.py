@@ -64,7 +64,7 @@ STATUS = [
     ("Post-quantum key exchange between organizations", "designed"),
     ("Decoys on the data fabric, decoy credentials", "designed"),
     ("Secrets replaced as part of a rebuild", "designed"),
-    ("FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto), and for the simple boundary node's host. Today only the data router uses a validated module", "designed"),
+    ("FIPS 140-3 validated cryptography for the sign-in service (Ory), for grant encryption (grant-crypto) and for the simple boundary node's host; today only the data router uses a validated module", "designed"),
     ("Administration changes at a site that is cut off, merged when the link returns", "designed"),
     ("A severed site rejoins after it is built again and loaded from the hub", "designed"),
     ("A site built again from a checked export", "designed"),
@@ -144,7 +144,7 @@ def stage(rows, total, d, m, figs):
       <div class="site" aria-hidden="true">{figs.site_svg("")}</div>
       <div class="clock" aria-hidden="true"><span class="t" id="clk">{clock(total)}</span><span class="of"><b id="step">The whole site is built and checked</b><span id="clk-of">minutes:seconds of machine time</span></span></div>
       <div class="prog" aria-hidden="true"><span class="bar"><i id="pbar" style="width:100%"></i>{marks}</span></div>
-      <div class="stage-foot">One command builds the site; one command takes it down in {m["down"]}; the same command builds it again. Times measured on real machines.</div>
+      <div class="stage-foot">One command builds the site and builds it again; another takes it down. Times measured on real machines.</div>
     </div>'''
 
 

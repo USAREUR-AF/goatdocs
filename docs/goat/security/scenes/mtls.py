@@ -805,16 +805,16 @@ def html():
         "mtls", "Mutual TLS", "The data fabric checks both ends; the front door checks one",
         "mutual TLS (mTLS), TLS termination, client certificates, SPIFFE, FIPS 140-3",
         "With ordinary TLS only the server shows a certificate. The site learns who you are later, from a password.",
-        "With mutual TLS both ends show one, like two guards checking each other's pass. goat's data routers and partner links "
-        "require it. The web front door does not; the mesh tunnel under every link proves both machines' keys.",
-        "You can see where each connection is opened, and which ones prove who is on the other end.",
+        "With mutual TLS both ends show one. goat's data routers and partner links require it. The web front door does not; "
+        "the mesh tunnel under every link proves both machines' keys.",
+        None,
         [("in use", "Data router: a client certificate on every link, access by the certificate's name"),
          ("in use", "Front door: the web proxy (Traefik) opens TLS and asks for no client certificate; the person signs in after"),
          ("built", "Partner links: mutual TLS at an edge router that trusts only that partner's certificate authority"),
          ("built", "Sign-in with a US DoD smart card (CAC), and a client-certificate gate at the front door, both off by default"),
          ("designed", "Sign-in with the smart cards of other national and alliance PKIs"),
          ("in use", "A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects"),
-         ("designed", "FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto, <a href=\"../hybrid-encryption/#goat\">how that sealing works</a>), and for the simple boundary node's host. Today only the data router uses a validated module")],
+         ("designed", "FIPS 140-3 validated cryptography for the sign-in service (Ory), for grant encryption (grant-crypto, <a href=\"../hybrid-encryption/#goat\">how that sealing works</a>) and for the simple boundary node's host; today only the data router uses a validated module")],
         "{F1}", mark())
     w, n = figure_wide(), figure_narrow()
     more = ('    <figure class="full"><div class="frame">' + w[1] + "\n" + n[1] + '</div></figure>\n'

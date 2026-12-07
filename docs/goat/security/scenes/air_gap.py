@@ -93,11 +93,10 @@ def html():
     return scene(
         "air-gap", "The idea, taken to its limit", "An air gap is one more boundary",
         "air gap, network isolation, perimeter security, removable-media transfer",
-        "A system is cut off from every other network and called safe.",
-        "An air gap is one boundary with full trust inside, and it is crossed by hand with drives, laptops and updates. goat has no single line: every connection is sealed on its own, and a site can still run with no link.",
-        "Isolation when you need it, without betting everything on it.",
+        None,
+        "An air gap is one boundary with full trust inside, crossed by hand with drives, laptops and updates. goat has no single line: every connection is sealed on its own, and a site still runs with no link (<a href=\"#island\">Sites that stand alone</a>).",
+        None,
         [("in use", "nothing of a site is reachable from the public internet; every release is signed and verified"),
-         ("in use", "machines that have joined keep talking to each other with no link to any other site"),
          ("designed", "one signed bundle that carries a release to a site that is cut off")],
         figure_wide() + "\n" + figure_narrow(), mark())
 

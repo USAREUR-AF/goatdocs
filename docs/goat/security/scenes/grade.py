@@ -32,7 +32,7 @@ def html():
     <div class="mk-anchor" aria-hidden="true">{mark()}</div>
     <h2>Grade our work</h2>
     <p class="known"><i>Known as: coordinated vulnerability disclosure</i></p>
-    <p class="lead">If you work in security, read the design and try to break the argument. Everything on this page links to the document or the code behind it. If something is missing, weak or wrong, tell us privately through the security reporting process, and we will answer.</p>
+    <p class="lead">If you work in security, try to break the argument. Everything on this page links to the document or the code behind it. If something is missing, weak or wrong, tell us privately, and we will answer.</p>
     <ul>
       <li><b>How:</b> use the private report form of the repository. A report is visible only to the maintainers and to you. The <a href="{POLICY_URL}">security policy</a> states what happens next: an acknowledgement within 3 working days, and triage within 7.</li>
       <li><b>Most useful:</b> a gap in the design, a claim on this page that the code does not support, or a path we did not consider.</li>
