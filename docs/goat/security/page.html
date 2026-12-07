@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>goat security: hard to get into, easy to rebuild</title>
-<meta name="description" content="goat is hardened against intrusion at every connection, and built so that a whole site can be taken down and rebuilt from its declaration in minutes. This page shows the design in figures.">
+<meta name="description" content="Traffic between goat machines runs in encrypted, authenticated mesh tunnels, every connection to the data fabric checks a certificate at both ends, and a whole site can be taken down and built again from its declaration in minutes. This page shows the design in figures, with the status of each part.">
 <link rel="icon" href="{{ICON}}">
 <style>
 {{CSS}}
@@ -53,14 +53,14 @@ environments:
       <p class="prompt">&gt;_ goatbuilder standup zagros --site alpha<span class="cur" aria-hidden="true"></span></p>
       <h1 class="wordmark" id="name">security</h1>
       <p class="tagline">Hard to get into. Easy to rebuild.</p>
-      <p class="lede">goat is hardened against intrusion at every connection. It is also built so that a whole site can be taken down and rebuilt from its declaration in minutes. A rebuild is an ordinary, practiced operation here, not a painful reaction to a disaster, and it returns every machine to a known clean state.</p>
+      <p class="lede">Traffic between machines runs in encrypted, authenticated mesh tunnels, and every connection to the data fabric checks a certificate at both ends. Two hops have no encryption of their own yet: front door to web services, and web services to database; encrypting both is designed. The map under <a href="#mtls">Mutual TLS</a> shows every hop. A whole site can be taken down and built again from its declaration in minutes. A rebuild installs every machine again from its declaration, so programs and files left on a machine do not carry over. Replacing the site's secrets as part of a rebuild is designed, not built.</p>
       <div class="buttons">
         <a class="btn star" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>Star on GitHub</a>
         <a class="btn" href="#position">The idea, in figures</a>
         <a class="btn" href="#start">Try it</a>
       </div>
       <div class="cmd"><pre data-box="command"><span class="ln"><span class="dollar">$ </span><code id="c-start">./goatbuilder standup zagros <span class="w">--site</span> alpha <span class="w">--mock</span> "$WORK" <span class="w">--ack</span> "you" <span class="w">--yes</span></code></span></pre><button class="copy" type="button" data-copy="c-start">Copy</button></div>
-      <p class="under">A rehearsal of the build on the example in the repository. <a href="#start">Try it</a> has the lines that come before.</p>
+      <p class="under">A rehearsal of the build on the example in the repository. The faint text in the background is part of that example's declaration, <code>goatbuilder.yaml</code>: the goatnet zagros and its first site, alpha, which this command builds. <a href="#start">Try it</a> has the lines that come before.</p>
     </div>
 
     {{STAGE}}
@@ -113,23 +113,23 @@ environments:
     <h2>The ideas, each with its own figure</h2>
     <p class="sub">Each section below shows what is usual, what goat does, and what that changes for the person who runs it.</p>
     <div class="ideas">
-        <a class="idea" href="#air-gap">{{SCENE_MARK_AIR_GAP}}<b>Beyond the air gap</b><span>Isolation when you need it, without betting everything on it.</span></a>
-        <a class="idea" href="#custody">{{SCENE_MARK_CUSTODY}}<b>Your hardware</b><span>Nothing you need to protect is ever in someone else's building.</span></a>
-        <a class="idea" href="#join">{{MARK_OUTSIDE}}<b>Little to find</b><span>Your services are not listed where an outsider can look.</span></a>
-        <a class="idea" href="#silent">{{MARK_SILENT}}<b>A quiet protocol</b><span>A probe of your address gets no reply.</span></a>
-        <a class="idea" href="#zero-trust">{{MARK_ZERO_TRUST}}<b>Zero trust</b><span>Every connection is checked, and every rule is written down.</span></a>
-        <a class="idea" href="#readers">{{MARK_SEALED}}<b>Sealed data</b><span>A stolen server holds only sealed data.</span></a>
-        <a class="idea" href="#layers">{{SCENE_MARK_LAYERS}}<b>Three layers</b><span>Breaking one layer shows the next layer, not your data.</span></a>
-        <a class="idea" href="#mtls">{{SCENE_MARK_MTLS}}<b>Mutual TLS</b><span>Where each connection is opened, and who checks a certificate.</span></a>
-        <a class="idea" href="#chain">{{MARK_VERIFIED}}<b>Verified releases</b><span>A changed image is refused before it runs.</span></a>
-        <a class="idea" href="#self-documenting">{{SCENE_MARK_SELF_DOCUMENTING}}<b>Documents itself</b><span>Your evidence is current because it is the system.</span></a>
-        <a class="idea" href="#quantum">{{MARK_QUANTUM}}<b>Post-quantum</b><span>Traffic recorded today stays closed later.</span></a>
-        <a class="idea" href="#decoy">{{MARK_DECOY}}<b>Decoys</b><span>Touching a decoy raises an alarm.</span></a>
-        <a class="idea" href="#timing">{{SCENE_MARK_TIMING}}<b>A race of clocks</b><span>You are back on a known clean system sooner than intruders usually stay.</span></a>
-        <a class="idea" href="#rebuild">{{MARK_REBUILD}}<b>Rebuild</b><span>Every machine returns to a known clean state.</span></a>
-        <a class="idea" href="#island">{{MARK_ISLAND}}<b>Stands alone</b><span>A lost link does not stop a site.</span></a>
-        <a class="idea" href="#hub">{{MARK_HUB}}<b>A severed site</b><span>Cut from the others, it still works alone.</span></a>
-        <a class="idea" href="#boundary">{{SCENE_MARK_BOUNDARY}}<b>Across the edge</b><span>You choose what leaves, to whom, and through which one machine.</span></a>
+        <a class="idea" href="#air-gap">{{SCENE_MARK_AIR_GAP}}<b>Beyond the air gap</b></a>
+        <a class="idea" href="#custody">{{SCENE_MARK_CUSTODY}}<b>Your hardware</b></a>
+        <a class="idea" href="#join">{{MARK_OUTSIDE}}<b>Little to find</b></a>
+        <a class="idea" href="#silent">{{MARK_SILENT}}<b>A quiet protocol</b></a>
+        <a class="idea" href="#zero-trust">{{MARK_ZERO_TRUST}}<b>Zero trust</b></a>
+        <a class="idea" href="#readers">{{MARK_SEALED}}<b>Sealed data</b></a>
+        <a class="idea" href="#layers">{{SCENE_MARK_LAYERS}}<b>Three layers</b></a>
+        <a class="idea" href="#mtls">{{SCENE_MARK_MTLS}}<b>Mutual TLS</b></a>
+        <a class="idea" href="#chain">{{MARK_VERIFIED}}<b>Verified releases</b></a>
+        <a class="idea" href="#self-documenting">{{SCENE_MARK_SELF_DOCUMENTING}}<b>Documents itself</b></a>
+        <a class="idea" href="#quantum">{{MARK_QUANTUM}}<b>Post-quantum</b></a>
+        <a class="idea" href="#decoy">{{MARK_DECOY}}<b>Decoys</b></a>
+        <a class="idea" href="#timing">{{SCENE_MARK_TIMING}}<b>A race of clocks</b></a>
+        <a class="idea" href="#rebuild">{{MARK_REBUILD}}<b>Rebuild</b></a>
+        <a class="idea" href="#island">{{MARK_ISLAND}}<b>Stands alone</b></a>
+        <a class="idea" href="#hub">{{MARK_HUB}}<b>A severed site</b></a>
+        <a class="idea" href="#boundary">{{SCENE_MARK_BOUNDARY}}<b>Across the edge</b></a>
     </div>
   </div>
 </section>
@@ -145,11 +145,11 @@ environments:
       <p class="known"><i>Known as: overlay network, software-defined perimeter, attack surface reduction</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">Services have public addresses, protected by a filter and a login page. Anyone can find them and test them.</dd>
-        <dt>Here</dt><dd class="here">A goatnet has one public name, and it is used only to join. A relay behind the name passes the encrypted connection to the site and cannot read it.</dd>
+        <dt>Here</dt><dd class="here">A goatnet (one goat environment, with its own mesh, sign-in service, certificate authority and data fabric) has one public name, and it is used only to join. A relay behind the name passes the encrypted connection to the site and cannot read it.</dd>
         <dt>For you</dt><dd class="you">Only one name of yours is public, and it is used only to join.</dd>
       </dl>
       <ul class="ev">
-        <li><span class="status s-inuse">in use</span><span>"No host site has a public address." goatcore, decision record 1192</span></li>
+        <li><span class="status s-inuse">in use</span><span>"No host site has a public address." From goatcore's decision record <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md">that makes a public name on every relay the way into a goatnet</a></span></li>
       </ul>
     </div>
     <figure><div class="frame">{{FIG_JOIN}}</div></figure>
@@ -168,7 +168,7 @@ environments:
         <dt>For you</dt><dd class="you">An outside observer sees only encrypted packets, and your devices keep talking when the admitting service is unreachable.</dd>
       </dl>
       <ul class="ev">
-        <li><span class="status s-inuse">in use</span><span>"devices that have already joined keep talking" goatcore, decision record 0201</span></li>
+        <li><span class="status s-inuse">in use</span><span>"devices that have already joined keep talking" From goatcore's decision record <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/0201-enrollment-vs-mesh-op-separation.md">that keeps joining separate from the running mesh</a></span></li>
       </ul>
     </div>
     <figure><div class="frame">{{FIG_AFTER}}</div></figure>
@@ -204,7 +204,7 @@ environments:
       <p class="known"><i>Known as: zero trust architecture (ZTA), least privilege, mutual authentication, policy as code</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">A device inside the network is trusted because of where it is.</dd>
-        <dt>Here</dt><dd class="here">Every request passes four checks: who is asking, whether a declared rule allows the connection, what the role may do, and whether the identity is still good. With no rule there is no connection.</dd>
+        <dt>Here</dt><dd class="here">Every request is checked for who is asking and for a declared rule that allows the connection; with no rule there is no connection. Two more checks are built and off by default: a table of what each role may do, and whether the identity has been revoked or held for review.</dd>
         <dt>For you</dt><dd class="you">Access is written down in one place that you can read, review and change.</dd>
       </dl>
       <ul class="ev">
@@ -270,7 +270,7 @@ environments:
     <div class="say">
       <div class="mk-anchor" aria-hidden="true">{{MARK_QUANTUM}}</div>
       <p class="eyebrow">Post-quantum</p>
-      <h2>Traffic recorded today stays closed later</h2>
+      <h2>Data-fabric traffic recorded today stays closed later, where both ends support it</h2>
       <p class="known"><i>Known as: post-quantum cryptography (PQC), hybrid key exchange, harvest now, decrypt later</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">Encrypted traffic can be recorded now and kept. A future quantum computer could open what today's key exchange protects.</dd>
@@ -317,7 +317,7 @@ environments:
       <div class="say">
         <div class="mk-anchor" aria-hidden="true">{{MARK_REBUILD}}</div>
       <p class="eyebrow">Rebuild</p>
-        <h2>A rebuild returns every machine to a known clean state</h2>
+        <h2>A rebuild installs every machine again from its declaration</h2>
       <p class="known"><i>Known as: immutable infrastructure, infrastructure as code, cyber recovery</i></p>
         <dl>
           <dt>Usually</dt><dd class="usual">A compromised machine is cleaned in place, and the cleaning is trusted. A full rebuild takes days, so it is avoided.</dd>
@@ -347,7 +347,7 @@ environments:
       <div class="mk-anchor" aria-hidden="true">{{MARK_ISLAND}}</div>
       <p class="eyebrow">Sites that stand alone</p>
       <h2>Cut off, a site keeps working, and it can stay silent</h2>
-      <p class="known"><i>Known as: disconnected operations (DDIL), local-first, partition tolerance, emission control</i></p>
+      <p class="known"><i>Known as: disconnected operations (DDIL: denied, disrupted, intermittent or limited communications), local-first, partition tolerance, emission control</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">Sites depend on a long link to a central service. When the link fails they stop, and while it works it can be found, jammed or followed.</dd>
         <dt>Here</dt><dd class="here">Every site runs the same services and keeps working while it is cut off. A site that needs no link back does not have to transmit off-site at all.</dd>
@@ -372,7 +372,7 @@ environments:
       <p class="known"><i>Known as: isolation, containment, cyber recovery</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">A site that may be compromised stays connected, or it is shut down and its people lose their systems.</dd>
-        <dt>Here</dt><dd class="here">The hub can sever a site that it no longer trusts, and nothing that site writes then reaches any other site. The severed site keeps running locally, and rejoins only after it is built again and loaded from the hub.</dd>
+        <dt>Here</dt><dd class="here">The hub, one of the goatnet's own sites that holds administrative authority over the others (not a remote center), can sever a site that it no longer trusts, and nothing that site writes then reaches any other site. The severed site keeps running locally, and rejoins only after it is built again and loaded from the hub.</dd>
         <dt>For you</dt><dd class="you">You protect the other sites without switching off the severed one.</dd>
       </dl>
       <ul class="ev">

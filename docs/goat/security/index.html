@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>goat security: hard to get into, easy to rebuild</title>
-<meta name="description" content="goat is hardened against intrusion at every connection, and built so that a whole site can be taken down and rebuilt from its declaration in minutes. This page shows the design in figures.">
+<meta name="description" content="Traffic between goat machines runs in encrypted, authenticated mesh tunnels, every connection to the data fabric checks a certificate at both ends, and a whole site can be taken down and built again from its declaration in minutes. This page shows the design in figures, with the status of each part.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22 stroke=%22%231b5e7a%22 stroke-width=%224%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2232%22 cy=%2236%22 r=%2222%22/%3E%3Cpath d=%22M32 36V22M32 36l9 6M26 6h12M32 6v8%22/%3E%3C/svg%3E">
 <style>
 /* Layout: the goat pages' field-map sheet. A squared sheet in field olive; what is in use is
@@ -453,14 +453,14 @@ environments:
       <p class="prompt">&gt;_ goatbuilder standup zagros --site alpha<span class="cur" aria-hidden="true"></span></p>
       <h1 class="wordmark" id="name">security</h1>
       <p class="tagline">Hard to get into. Easy to rebuild.</p>
-      <p class="lede">goat is hardened against intrusion at every connection. It is also built so that a whole site can be taken down and rebuilt from its declaration in minutes. A rebuild is an ordinary, practiced operation here, not a painful reaction to a disaster, and it returns every machine to a known clean state.</p>
+      <p class="lede">Traffic between machines runs in encrypted, authenticated mesh tunnels, and every connection to the data fabric checks a certificate at both ends. Two hops have no encryption of their own yet: front door to web services, and web services to database; encrypting both is designed. The map under <a href="#mtls">Mutual TLS</a> shows every hop. A whole site can be taken down and built again from its declaration in minutes. A rebuild installs every machine again from its declaration, so programs and files left on a machine do not carry over. Replacing the site's secrets as part of a rebuild is designed, not built.</p>
       <div class="buttons">
         <a class="btn star" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>Star on GitHub</a>
         <a class="btn" href="#position">The idea, in figures</a>
         <a class="btn" href="#start">Try it</a>
       </div>
       <div class="cmd"><pre data-box="command"><span class="ln"><span class="dollar">$ </span><code id="c-start">./goatbuilder standup zagros <span class="w">--site</span> alpha <span class="w">--mock</span> "$WORK" <span class="w">--ack</span> "you" <span class="w">--yes</span></code></span></pre><button class="copy" type="button" data-copy="c-start">Copy</button></div>
-      <p class="under">A rehearsal of the build on the example in the repository. <a href="#start">Try it</a> has the lines that come before.</p>
+      <p class="under">A rehearsal of the build on the example in the repository. The faint text in the background is part of that example's declaration, <code>goatbuilder.yaml</code>: the goatnet zagros and its first site, alpha, which this command builds. <a href="#start">Try it</a> has the lines that come before.</p>
     </div>
 
     <div class="stage" role="img" aria-label="A drawing of a whole site that builds itself in 12 stages: checks before anything changes, 0 min 28 s; machines prepared, disks encrypted, 3 min 7 s; secrets and certificates created, 0 min 4 s; management services started, 4 min 2 s; sign-in services and the first account, 4 min 25 s; relays in a cloud, 8 min 32 s; machines join the mesh, 1 min 14 s; data router and workload identity, 1 min 37 s; dashboard placed behind sign-in, 1 min 34 s; the administrator signs in, 1 min 51 s; access rules, service identities, portal, alarm, 8 min 9 s; checks that prove the site works, 1 min 39 s. The whole build is 38 min 12 s of machine time, measured on real machines. The site is then taken down again in 5 min 54 s, and built again.">
@@ -992,23 +992,23 @@ environments:
     <h2>The ideas, each with its own figure</h2>
     <p class="sub">Each section below shows what is usual, what goat does, and what that changes for the person who runs it.</p>
     <div class="ideas">
-        <a class="idea" href="#air-gap"><svg class="mark mark-air-gap" viewBox="0 0 96 96" role="img" aria-label="Two banks with a gap between them, and one small plank laid across the gap."><path d="M6 40H34V86" class="mk"/><path d="M90 40H62V86" class="mk"/><path d="M38 60H58M38 74H58" class="mk mkd mkt"/><path d="M26 30H70" class="mka"/></svg><b>Beyond the air gap</b><span>Isolation when you need it, without betting everything on it.</span></a>
-        <a class="idea" href="#custody"><svg class="mark mark-custody" viewBox="0 0 96 96" role="img" aria-label="A box resting in a cradle, held from below."><path d="M10 40V64Q10 86 32 86H64Q86 86 86 64V40" class="mk"/><rect x="28" y="22" width="40" height="40" rx="6" class="mkf"/><circle cx="48" cy="42" r="6" class="mkfa"/></svg><b>Your hardware</b><span>Nothing you need to protect is ever in someone else's building.</span></a>
-        <a class="idea" href="#join"><svg class="mark mark-outside" viewBox="0 0 96 96" role="img" aria-label="A building with no door on the street. The way in runs under the ground."><path d="M8 58H88" class="mk"/><path d="M30 58V28L50 14L70 28V58" class="mk"/><path d="M8 80Q50 92 50 58" class="mka mkd"/><circle cx="50" cy="42" r="5" class="mkfa"/></svg><b>Little to find</b><span>Your services are not listed where an outsider can look.</span></a>
-        <a class="idea" href="#silent"><svg class="mark mark-silent" viewBox="0 0 96 96" role="img" aria-label="A signal sent toward a point, and no answer coming back."><circle cx="74" cy="48" r="9" class="mkf"/><path d="M12 48H24" class="mk"/><path d="M34 30Q46 48 34 66" class="mk"/><path d="M48 22Q64 48 48 74" class="mk mkd"/></svg><b>A quiet protocol</b><span>A probe of your address gets no reply.</span></a>
-        <a class="idea" href="#zero-trust"><svg class="mark mark-zero-trust" viewBox="0 0 96 96" role="img" aria-label="A line between two points, stopped at a gate in the middle."><circle cx="14" cy="48" r="7" class="mkf"/><circle cx="82" cy="48" r="7" class="mkf"/><path d="M23 48H36M60 48H73" class="mk"/><circle cx="48" cy="48" r="17" class="mka"/><path d="M48 39V57" class="mka"/></svg><b>Zero trust</b><span>Every connection is checked, and every rule is written down.</span></a>
-        <a class="idea" href="#readers"><svg class="mark mark-sealed" viewBox="0 0 96 96" role="img" aria-label="A closed box held on a tray. Its key is somewhere else."><path d="M10 78H66M10 78V68M66 78V68" class="mk"/><rect x="18" y="36" width="40" height="34" rx="6" class="mkf"/><circle cx="38" cy="50" r="4.5" class="mkfi"/><path d="M38 54V61" class="mk"/><circle cx="76" cy="20" r="7" class="mka"/><path d="M76 27V46M76 38H84M76 46H82" class="mka"/></svg><b>Sealed data</b><span>A stolen server holds only sealed data.</span></a>
-        <a class="idea" href="#layers"><svg class="mark mark-layers" viewBox="0 0 96 96" role="img" aria-label="Three rings around one filled center."><circle cx="48" cy="48" r="40" class="mk"/><circle cx="48" cy="48" r="27" class="mka"/><circle cx="48" cy="48" r="14" class="mk mkt"/><circle cx="48" cy="48" r="6" class="mkfa"/></svg><b>Three layers</b><span>Breaking one layer shows the next layer, not your data.</span></a>
-        <a class="idea" href="#mtls"><svg class="mark mark-mtls" viewBox="0 0 96 96" role="img" aria-label="Two certificates facing each other, with an arrow from each to the other."><rect x="6" y="28" width="30" height="40" rx="5" class="mk"/><rect x="60" y="28" width="30" height="40" rx="5" class="mka"/><path d="M42 40H54M49 35L54 40L49 45" class="mk mkt"/><path d="M54 56H42M47 51L42 56L47 61" class="mka mkt"/></svg><b>Mutual TLS</b><span>Where each connection is opened, and who checks a certificate.</span></a>
-        <a class="idea" href="#chain"><svg class="mark mark-verified" viewBox="0 0 96 96" role="img" aria-label="A stamp with a check mark."><path d="M48 10L80 28V66L48 86L16 66V28Z" class="mkf"/><path d="M33 49L44 60L64 36" class="mka"/></svg><b>Verified releases</b><span>A changed image is refused before it runs.</span></a>
-        <a class="idea" href="#self-documenting"><svg class="mark mark-self-documenting" viewBox="0 0 96 96" role="img" aria-label="A page with three ticked lines."><path d="M22 8H62L78 24V88H22Z" class="mkf"/><path d="M62 8V24H78" class="mk mkt"/><path d="M32 42l5 5l9 -10M32 60l5 5l9 -10M32 78l5 5l9 -10" class="mka mkt"/><path d="M54 44H68M54 62H68M54 80H68" class="mk mkt"/></svg><b>Documents itself</b><span>Your evidence is current because it is the system.</span></a>
-        <a class="idea" href="#quantum"><svg class="mark mark-quantum" viewBox="0 0 96 96" role="img" aria-label="A padlock with two shackles, one inside the other."><path d="M24 46V34a24 24 0 0 1 48 0V46" class="mk"/><path d="M36 46V36a12 12 0 0 1 24 0V46" class="mka"/><rect x="16" y="46" width="64" height="40" rx="6" class="mkf"/><circle cx="48" cy="64" r="5" class="mkfi"/></svg><b>Post-quantum</b><span>Traffic recorded today stays closed later.</span></a>
-        <a class="idea" href="#decoy"><svg class="mark mark-decoy" viewBox="0 0 96 96" role="img" aria-label="A door standing by itself, with nothing around it, and a bell that rings."><path d="M6 84H90" class="mk mkd"/><rect x="26" y="20" width="34" height="64" rx="4" class="mkf"/><circle cx="51" cy="54" r="3.5" class="mkfi"/><path d="M72 34h16l-2.5 -3.5v-5a5.5 5.5 0 0 0 -11 0v5z" class="mkfa"/><path d="M68 16q-4 6 -1 12M92 16q4 6 1 12" class="mka mkt"/></svg><b>Decoys</b><span>Touching a decoy raises an alarm.</span></a>
-        <a class="idea" href="#timing"><svg class="mark mark-timing" viewBox="0 0 96 96" role="img" aria-label="A clock face with a short hand and a long hand, and a mark at the start."><circle cx="48" cy="50" r="36" class="mk"/><path d="M48 50V26" class="mk"/><path d="M48 50L66 60" class="mka"/><path d="M40 6H56" class="mk"/><circle cx="48" cy="50" r="5" class="mkfa"/></svg><b>A race of clocks</b><span>You are back on a known clean system sooner than intruders usually stay.</span></a>
-        <a class="idea" href="#rebuild"><svg class="mark mark-rebuild" viewBox="0 0 96 96" role="img" aria-label="A dashed outline of a shape, the same shape drawn solid again, and a turning arrow between them."><rect x="10" y="50" width="30" height="30" rx="6" class="mk mkd"/><rect x="54" y="50" width="30" height="30" rx="6" class="mkf"/><path d="M25 40A24 24 0 0 1 66 30" class="mka"/><path d="M70 44L71 27L57 34Z" class="mkfa"/></svg><b>Rebuild</b><span>Every machine returns to a known clean state.</span></a>
-        <a class="idea" href="#island"><svg class="mark mark-island" viewBox="0 0 96 96" role="img" aria-label="A site inside its own ring. The link that leaves it is cut."><circle cx="40" cy="52" r="28" class="mka"/><rect x="27" y="39" width="26" height="26" rx="6" class="mkf"/><path d="M62 30L70 22M78 14L88 4" class="mk"/></svg><b>Stands alone</b><span>A lost link does not stop a site.</span></a>
-        <a class="idea" href="#hub"><svg class="mark mark-hub" viewBox="0 0 96 96" role="img" aria-label="A hub with three links. One link is ended, and the site at its end is still there."><circle cx="48" cy="26" r="12" class="mkf"/><path d="M38 36L20 62M48 38V62" class="mk"/><path d="M58 36L66 48" class="mk"/><path d="M58 54L74 44" class="mka"/><circle cx="18" cy="72" r="8" class="mkf"/><circle cx="48" cy="72" r="8" class="mkf"/><circle cx="78" cy="72" r="8" class="mkf"/></svg><b>A severed site</b><span>Cut from the others, it still works alone.</span></a>
-        <a class="idea" href="#boundary"><svg class="mark mark-boundary" viewBox="0 0 96 96" role="img" aria-label="A wall with two openings: through the wide one run two lines, through the narrow one runs a single arrow."><path d="M48 6V26M48 54V62M48 76V90" class="mk"/><path d="M24 35H72M24 45H72" class="mka"/><path d="M24 69H70M61 61L71 69L61 77" class="mka mkt"/></svg><b>Across the edge</b><span>You choose what leaves, to whom, and through which one machine.</span></a>
+        <a class="idea" href="#air-gap"><svg class="mark mark-air-gap" viewBox="0 0 96 96" role="img" aria-label="Two banks with a gap between them, and one small plank laid across the gap."><path d="M6 40H34V86" class="mk"/><path d="M90 40H62V86" class="mk"/><path d="M38 60H58M38 74H58" class="mk mkd mkt"/><path d="M26 30H70" class="mka"/></svg><b>Beyond the air gap</b></a>
+        <a class="idea" href="#custody"><svg class="mark mark-custody" viewBox="0 0 96 96" role="img" aria-label="A box resting in a cradle, held from below."><path d="M10 40V64Q10 86 32 86H64Q86 86 86 64V40" class="mk"/><rect x="28" y="22" width="40" height="40" rx="6" class="mkf"/><circle cx="48" cy="42" r="6" class="mkfa"/></svg><b>Your hardware</b></a>
+        <a class="idea" href="#join"><svg class="mark mark-outside" viewBox="0 0 96 96" role="img" aria-label="A building with no door on the street. The way in runs under the ground."><path d="M8 58H88" class="mk"/><path d="M30 58V28L50 14L70 28V58" class="mk"/><path d="M8 80Q50 92 50 58" class="mka mkd"/><circle cx="50" cy="42" r="5" class="mkfa"/></svg><b>Little to find</b></a>
+        <a class="idea" href="#silent"><svg class="mark mark-silent" viewBox="0 0 96 96" role="img" aria-label="A signal sent toward a point, and no answer coming back."><circle cx="74" cy="48" r="9" class="mkf"/><path d="M12 48H24" class="mk"/><path d="M34 30Q46 48 34 66" class="mk"/><path d="M48 22Q64 48 48 74" class="mk mkd"/></svg><b>A quiet protocol</b></a>
+        <a class="idea" href="#zero-trust"><svg class="mark mark-zero-trust" viewBox="0 0 96 96" role="img" aria-label="A line between two points, stopped at a gate in the middle."><circle cx="14" cy="48" r="7" class="mkf"/><circle cx="82" cy="48" r="7" class="mkf"/><path d="M23 48H36M60 48H73" class="mk"/><circle cx="48" cy="48" r="17" class="mka"/><path d="M48 39V57" class="mka"/></svg><b>Zero trust</b></a>
+        <a class="idea" href="#readers"><svg class="mark mark-sealed" viewBox="0 0 96 96" role="img" aria-label="A closed box held on a tray. Its key is somewhere else."><path d="M10 78H66M10 78V68M66 78V68" class="mk"/><rect x="18" y="36" width="40" height="34" rx="6" class="mkf"/><circle cx="38" cy="50" r="4.5" class="mkfi"/><path d="M38 54V61" class="mk"/><circle cx="76" cy="20" r="7" class="mka"/><path d="M76 27V46M76 38H84M76 46H82" class="mka"/></svg><b>Sealed data</b></a>
+        <a class="idea" href="#layers"><svg class="mark mark-layers" viewBox="0 0 96 96" role="img" aria-label="Three rings around one filled center."><circle cx="48" cy="48" r="40" class="mk"/><circle cx="48" cy="48" r="27" class="mka"/><circle cx="48" cy="48" r="14" class="mk mkt"/><circle cx="48" cy="48" r="6" class="mkfa"/></svg><b>Three layers</b></a>
+        <a class="idea" href="#mtls"><svg class="mark mark-mtls" viewBox="0 0 96 96" role="img" aria-label="Two certificates facing each other, with an arrow from each to the other."><rect x="6" y="28" width="30" height="40" rx="5" class="mk"/><rect x="60" y="28" width="30" height="40" rx="5" class="mka"/><path d="M42 40H54M49 35L54 40L49 45" class="mk mkt"/><path d="M54 56H42M47 51L42 56L47 61" class="mka mkt"/></svg><b>Mutual TLS</b></a>
+        <a class="idea" href="#chain"><svg class="mark mark-verified" viewBox="0 0 96 96" role="img" aria-label="A stamp with a check mark."><path d="M48 10L80 28V66L48 86L16 66V28Z" class="mkf"/><path d="M33 49L44 60L64 36" class="mka"/></svg><b>Verified releases</b></a>
+        <a class="idea" href="#self-documenting"><svg class="mark mark-self-documenting" viewBox="0 0 96 96" role="img" aria-label="A page with three ticked lines."><path d="M22 8H62L78 24V88H22Z" class="mkf"/><path d="M62 8V24H78" class="mk mkt"/><path d="M32 42l5 5l9 -10M32 60l5 5l9 -10M32 78l5 5l9 -10" class="mka mkt"/><path d="M54 44H68M54 62H68M54 80H68" class="mk mkt"/></svg><b>Documents itself</b></a>
+        <a class="idea" href="#quantum"><svg class="mark mark-quantum" viewBox="0 0 96 96" role="img" aria-label="A padlock with two shackles, one inside the other."><path d="M24 46V34a24 24 0 0 1 48 0V46" class="mk"/><path d="M36 46V36a12 12 0 0 1 24 0V46" class="mka"/><rect x="16" y="46" width="64" height="40" rx="6" class="mkf"/><circle cx="48" cy="64" r="5" class="mkfi"/></svg><b>Post-quantum</b></a>
+        <a class="idea" href="#decoy"><svg class="mark mark-decoy" viewBox="0 0 96 96" role="img" aria-label="A door standing by itself, with nothing around it, and a bell that rings."><path d="M6 84H90" class="mk mkd"/><rect x="26" y="20" width="34" height="64" rx="4" class="mkf"/><circle cx="51" cy="54" r="3.5" class="mkfi"/><path d="M72 34h16l-2.5 -3.5v-5a5.5 5.5 0 0 0 -11 0v5z" class="mkfa"/><path d="M68 16q-4 6 -1 12M92 16q4 6 1 12" class="mka mkt"/></svg><b>Decoys</b></a>
+        <a class="idea" href="#timing"><svg class="mark mark-timing" viewBox="0 0 96 96" role="img" aria-label="A clock face with a short hand and a long hand, and a mark at the start."><circle cx="48" cy="50" r="36" class="mk"/><path d="M48 50V26" class="mk"/><path d="M48 50L66 60" class="mka"/><path d="M40 6H56" class="mk"/><circle cx="48" cy="50" r="5" class="mkfa"/></svg><b>A race of clocks</b></a>
+        <a class="idea" href="#rebuild"><svg class="mark mark-rebuild" viewBox="0 0 96 96" role="img" aria-label="A dashed outline of a shape, the same shape drawn solid again, and a turning arrow between them."><rect x="10" y="50" width="30" height="30" rx="6" class="mk mkd"/><rect x="54" y="50" width="30" height="30" rx="6" class="mkf"/><path d="M25 40A24 24 0 0 1 66 30" class="mka"/><path d="M70 44L71 27L57 34Z" class="mkfa"/></svg><b>Rebuild</b></a>
+        <a class="idea" href="#island"><svg class="mark mark-island" viewBox="0 0 96 96" role="img" aria-label="A site inside its own ring. The link that leaves it is cut."><circle cx="40" cy="52" r="28" class="mka"/><rect x="27" y="39" width="26" height="26" rx="6" class="mkf"/><path d="M62 30L70 22M78 14L88 4" class="mk"/></svg><b>Stands alone</b></a>
+        <a class="idea" href="#hub"><svg class="mark mark-hub" viewBox="0 0 96 96" role="img" aria-label="A hub with three links. One link is ended, and the site at its end is still there."><circle cx="48" cy="26" r="12" class="mkf"/><path d="M38 36L20 62M48 38V62" class="mk"/><path d="M58 36L66 48" class="mk"/><path d="M58 54L74 44" class="mka"/><circle cx="18" cy="72" r="8" class="mkf"/><circle cx="48" cy="72" r="8" class="mkf"/><circle cx="78" cy="72" r="8" class="mkf"/></svg><b>A severed site</b></a>
+        <a class="idea" href="#boundary"><svg class="mark mark-boundary" viewBox="0 0 96 96" role="img" aria-label="A wall with two openings: through the wide one run two lines, through the narrow one runs a single arrow."><path d="M48 6V26M48 54V62M48 76V90" class="mk"/><path d="M24 35H72M24 45H72" class="mka"/><path d="M24 69H70M61 61L71 69L61 77" class="mka mkt"/></svg><b>Across the edge</b></a>
     </div>
   </div>
 </section>
@@ -1157,11 +1157,11 @@ environments:
       <p class="known"><i>Known as: overlay network, software-defined perimeter, attack surface reduction</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">Services have public addresses, protected by a filter and a login page. Anyone can find them and test them.</dd>
-        <dt>Here</dt><dd class="here">A goatnet has one public name, and it is used only to join. A relay behind the name passes the encrypted connection to the site and cannot read it.</dd>
+        <dt>Here</dt><dd class="here">A goatnet (one goat environment, with its own mesh, sign-in service, certificate authority and data fabric) has one public name, and it is used only to join. A relay behind the name passes the encrypted connection to the site and cannot read it.</dd>
         <dt>For you</dt><dd class="you">Only one name of yours is public, and it is used only to join.</dd>
       </dl>
       <ul class="ev">
-        <li><span class="status s-inuse">in use</span><span>"No host site has a public address." goatcore, decision record 1192</span></li>
+        <li><span class="status s-inuse">in use</span><span>"No host site has a public address." From goatcore's decision record <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md">that makes a public name on every relay the way into a goatnet</a></span></li>
       </ul>
       <p class="incode"><a href="notes/#code-no-site-has-a-public-address">in the code</a></p>
     </div>
@@ -1222,7 +1222,7 @@ environments:
         <dt>For you</dt><dd class="you">An outside observer sees only encrypted packets, and your devices keep talking when the admitting service is unreachable.</dd>
       </dl>
       <ul class="ev">
-        <li><span class="status s-inuse">in use</span><span>"devices that have already joined keep talking" goatcore, decision record 0201</span></li>
+        <li><span class="status s-inuse">in use</span><span>"devices that have already joined keep talking" From goatcore's decision record <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/0201-enrollment-vs-mesh-op-separation.md">that keeps joining separate from the running mesh</a></span></li>
       </ul>
       <p class="incode"><a href="notes/#code-machines-connect-directly-a-relay-is-a-fallback">in the code</a></p>
     </div>
@@ -1315,7 +1315,7 @@ environments:
       <p class="known"><i>Known as: zero trust architecture (ZTA), least privilege, mutual authentication, policy as code</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">A device inside the network is trusted because of where it is.</dd>
-        <dt>Here</dt><dd class="here">Every request passes four checks: who is asking, whether a declared rule allows the connection, what the role may do, and whether the identity is still good. With no rule there is no connection.</dd>
+        <dt>Here</dt><dd class="here">Every request is checked for who is asking and for a declared rule that allows the connection; with no rule there is no connection. Two more checks are built and off by default: a table of what each role may do, and whether the identity has been revoked or held for review.</dd>
         <dt>For you</dt><dd class="you">Access is written down in one place that you can read, review and change.</dd>
       </dl>
       <ul class="ev">
@@ -1324,7 +1324,7 @@ environments:
       </ul>
       <p class="incode"><a href="notes/#code-no-connection-without-a-declared-rule">in the code</a></p>
     </div>
-    <figure><div class="frame"><svg id="fig-identity" class="viz" viewBox="8 0 464 538" role="img" aria-label="A request from a person, a machine or a workload passes four checks before it reaches a service. One: who is asking; the identity is proven, each kind in its own way. Two: is there a declared rule; with no rule there is no connection, and a position on the network grants nothing. Three: may this role do this; a declared table of roles is enforced. Four: is the identity still in good standing, meaning not revoked and not held for review. A request that fails one check stops there.">
+    <figure><div class="frame"><svg id="fig-identity" class="viz" viewBox="8 0 464 538" role="img" aria-label="Four checks between a request and a service. One: who is asking; the identity is proven, each kind in its own way. Two: is there a declared rule; with no rule there is no connection, and a position on the network grants nothing. Checks one and two are in use. Three: may this role do this, by a declared table of roles. Four: is the identity still in good standing, meaning not revoked and not held for review. Checks three and four are built and off by default. A request that fails one check stops there.">
 <rect x="16" y="16" width="144" height="58" rx="8" class="bx"/>
 <text x="88.0" y="42.0" text-anchor="middle" class="t" font-size="15" font-weight="700">a person</text>
 <text x="88.0" y="62.0" text-anchor="middle" class="tq" font-size="14">signs in</text>
@@ -1358,14 +1358,14 @@ environments:
 <circle cx="44" cy="301" r="14" class="fa"/>
 <text x="44" y="306" text-anchor="middle" class="ton" font-size="15" font-weight="700">3</text>
 <text x="70" y="297" class="t" font-size="15" font-weight="700">May this role do this?</text>
-<text x="70" y="316" class="tq" font-size="14">a declared table of roles, enforced</text>
+<text x="70" y="316" class="tq" font-size="14">a declared table of roles: built, off by default</text>
 <path d="M240 332L240 346" class="lna"/>
 <path d="M240 346L235.0 336.0L245.0 336.0Z" class="fa"/>
 <rect x="16" y="348" width="448" height="62" rx="8" class="bxa"/>
 <circle cx="44" cy="379" r="14" class="fa"/>
 <text x="44" y="384" text-anchor="middle" class="ton" font-size="15" font-weight="700">4</text>
 <text x="70" y="375" class="t" font-size="15" font-weight="700">Still in good standing?</text>
-<text x="70" y="394" class="tq" font-size="14">not revoked, not held for review</text>
+<text x="70" y="394" class="tq" font-size="14">not revoked or held: built, off by default</text>
 <path d="M240 410L240 428" class="lna"/>
 <path d="M240 428L235.0 418.0L245.0 418.0Z" class="fa"/>
 <rect x="16" y="430" width="448" height="46" rx="8" class="bxk"/>
@@ -1451,7 +1451,7 @@ environments:
       </ul>
       <p class="incode"><a href="notes/#code-three-layers-of-encryption-each-with-its-own-key">in the code</a></p>
     </div>
-    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 743" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. Opening it takes all three keys, and each is held by a different party." font-family="var(--sans)">
+    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 743" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two." font-family="var(--sans)">
 <defs><marker id="ly-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <circle cx="296.0" cy="330.0" r="270" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
 <circle cx="296.0" cy="330.0" r="206" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2.4"/>
@@ -1518,9 +1518,9 @@ environments:
 <rect x="672.0" y="675.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
 <text x="702.8" y="689.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
 <text x="743.6" y="690.2" font-size="13.5" fill="var(--quiet)">for the data sets an owner seals</text>
-<text x="24.0" y="725.0" font-size="16" fill="var(--quiet)">Opening a message takes all three keys, and each is held by a different party.</text>
+<text x="24.0" y="725.0" font-size="16" fill="var(--quiet)">With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two.</text>
 </svg>
-<svg class="viz narrow" viewBox="0 0 464 1211" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. Opening it takes all three keys, and each is held by a different party." font-family="var(--sans)">
+<svg class="viz narrow" viewBox="0 0 464 1211" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two." font-family="var(--sans)">
 <defs><marker id="lyn-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <circle cx="232.0" cy="222.0" r="212" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
 <circle cx="232.0" cy="222.0" r="162" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2.4"/>
@@ -1584,8 +1584,9 @@ environments:
 <rect x="58.0" y="1113.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
 <text x="88.8" y="1127.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
 <text x="129.6" y="1128.2" font-size="13.5" fill="var(--quiet)">for the data sets an owner seals</text>
-<text x="14.0" y="1172.7" font-size="15" fill="var(--quiet)">Opening a message takes all three keys,</text>
-<text x="14.0" y="1193.4" font-size="15" fill="var(--quiet)">and each is held by a different party.</text>
+<text x="14.0" y="1172.7" font-size="15" fill="var(--quiet)">With grant encryption turned on, opening a</text>
+<text x="14.0" y="1193.4" font-size="15" fill="var(--quiet)">message takes all three keys, each held by a</text>
+<text x="14.0" y="1214.1" font-size="15" fill="var(--quiet)">different party; without it, two.</text>
 </svg></div></figure>
   </div>
 </section>
@@ -1820,7 +1821,7 @@ environments:
       </ul>
       <p class="incode"><a href="notes/#code-a-client-certificate-required-on-every-link-to-a">in the code</a></p>
     </div>
-    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 2125" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key." font-family="var(--sans)">
+    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 2191" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key." font-family="var(--sans)">
 <defs><marker id="mtm-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="24.0" y="34.0" font-size="20" font-weight="700" fill="var(--ink)">Where each connection&#x27;s encryption is opened, and where a certificate is checked</text>
 <rect x="230.0" y="62.0" width="620.0" height="428.0" rx="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
@@ -1959,113 +1960,118 @@ environments:
 <text x="656.4" y="952.7" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
 <text x="704.8" y="953.2" font-size="13.5" fill="var(--quiet)">TLS from Traefik to each service, which</text>
 <text x="704.8" y="971.8" font-size="13.5" fill="var(--quiet)">presents a certificate Traefik verifies;</text>
-<text x="704.8" y="990.5" font-size="13.5" fill="var(--quiet)">mutual where the service acts on identity</text>
-<circle cx="38.0" cy="1045.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="38.0" y="1050.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
-<text x="62.0" y="1051.0" font-size="17" font-weight="700" fill="var(--ink)">Web services to database</text>
-<text x="62.0" y="1077.0" font-size="15" fill="var(--ink)">No encryption on this hop (sslmode=disable). The services</text>
-<text x="62.0" y="1097.7" font-size="15" fill="var(--ink)">reach the database on the same machine&#x27;s container network</text>
-<text x="62.0" y="1118.4" font-size="15" fill="var(--ink)">and log in with a password, the only check on this hop; peer</text>
-<text x="62.0" y="1139.1" font-size="15" fill="var(--ink)">sites also copy the database between machines. What limits</text>
-<text x="62.0" y="1159.8" font-size="15" fill="var(--ink)">exposure today: on one machine, the traffic stays on that</text>
-<text x="62.0" y="1180.5" font-size="15" fill="var(--ink)">machine; between machines, the WireGuard tunnel encrypts it</text>
-<text x="62.0" y="1201.2" font-size="15" fill="var(--ink)">when it is sent to a mesh address. Neither is encryption of</text>
-<text x="62.0" y="1221.9" font-size="15" fill="var(--ink)">the database connection itself.</text>
-<path d="M63 1246.6 V1305.0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="74.0" y="1258.6" font-size="15" font-weight="700" fill="var(--ink)">Every database connection should be encrypted and the</text>
-<text x="74.0" y="1279.3" font-size="15" font-weight="700" fill="var(--ink)">server verified; today none is, and a password is the only</text>
-<text x="74.0" y="1300.0" font-size="15" font-weight="700" fill="var(--ink)">check.</text>
-<rect x="62.0" y="1313.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="92.8" y="1327.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="133.6" y="1328.2" font-size="13.5" fill="var(--quiet)">no TLS to the database; a password is the only</text>
-<text x="133.6" y="1346.8" font-size="13.5" fill="var(--quiet)">check</text>
-<rect x="62.0" y="1357.7" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="89.0" y="1371.7" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="126.0" y="1372.2" font-size="13.5" fill="var(--quiet)">a standby copy over the site&#x27;s own network,</text>
-<text x="126.0" y="1390.8" font-size="13.5" fill="var(--quiet)">unencrypted, where a site pairs two management</text>
-<text x="126.0" y="1409.5" font-size="13.5" fill="var(--quiet)">machines</text>
-<rect x="62.0" y="1419.7" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="100.4" y="1433.7" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="148.8" y="1434.2" font-size="13.5" fill="var(--quiet)">TLS on every database connection, same machine</text>
-<text x="148.8" y="1452.8" font-size="13.5" fill="var(--quiet)">or not: sslmode=verify-full and a client</text>
-<text x="148.8" y="1471.5" font-size="13.5" fill="var(--quiet)">certificate</text>
-<circle cx="594.0" cy="1045.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="594.0" y="1050.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
-<text x="618.0" y="1051.0" font-size="17" font-weight="700" fill="var(--ink)">Program to data router</text>
-<text x="618.0" y="1077.0" font-size="15" fill="var(--ink)">Mutual TLS, required. The router accepts only a certificate</text>
-<text x="618.0" y="1097.7" font-size="15" fill="var(--ink)">that chains to goat&#x27;s own authority, and on the one-box lite</text>
-<text x="618.0" y="1118.4" font-size="15" fill="var(--ink)">preset (goatlite) also to SPIRE. Its access rules then read</text>
-<text x="618.0" y="1139.1" font-size="15" fill="var(--ink)">the certificate&#x27;s name. On the lite preset a name reads and</text>
-<text x="618.0" y="1159.8" font-size="15" fill="var(--ink)">writes only what it is granted, and a valid certificate with</text>
-<text x="618.0" y="1180.5" font-size="15" fill="var(--ink)">no grant gets nothing; under the role&#x27;s default model any</text>
-<text x="618.0" y="1201.2" font-size="15" fill="var(--ink)">valid certificate may read.</text>
-<path d="M619 1225.9 V1263.6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="630.0" y="1237.9" font-size="15" font-weight="700" fill="var(--ink)">No certificate from goat&#x27;s authority, no connection; the</text>
-<text x="630.0" y="1258.6" font-size="15" font-weight="700" fill="var(--ink)">certificate&#x27;s name decides what may be read or written.</text>
-<rect x="618.0" y="1272.3" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="648.8" y="1286.3" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="38.0" cy="1520.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="38.0" y="1525.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
-<text x="62.0" y="1526.7" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
-<text x="62.0" y="1552.7" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites: join-node</text>
-<text x="62.0" y="1573.4" font-size="15" fill="var(--ink)">refuses a joining site whose router dials no other router.</text>
-<text x="62.0" y="1594.1" font-size="15" fill="var(--ink)">Each router presents its certificate, named goat-zenoh-</text>
-<text x="62.0" y="1614.8" font-size="15" fill="var(--ink)">router, and the other checks it. The link runs inside the</text>
-<text x="62.0" y="1635.5" font-size="15" fill="var(--ink)">mesh tunnel. A single site has no such link.</text>
-<path d="M63 1660.1999999999998 V1697.9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="74.0" y="1672.2" font-size="15" font-weight="700" fill="var(--ink)">Two locks: the mesh tunnel between the machines, and</text>
-<text x="74.0" y="1692.9" font-size="15" font-weight="700" fill="var(--ink)">inside it each router proves its certificate.</text>
-<rect x="62.0" y="1706.6" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="92.8" y="1720.6" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="133.6" y="1721.1" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more sites</text>
-<circle cx="594.0" cy="1520.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="594.0" y="1525.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
-<text x="618.0" y="1526.7" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
-<text x="618.0" y="1552.7" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each partner. It</text>
-<text x="618.0" y="1573.4" font-size="15" fill="var(--ink)">trusts only that partner&#x27;s certificate authority and accepts</text>
-<text x="618.0" y="1594.1" font-size="15" fill="var(--ink)">one exact certificate name; an expired certificate closes</text>
-<text x="618.0" y="1614.8" font-size="15" fill="var(--ink)">the session. Inward, it presents our own certificate.</text>
-<path d="M619 1639.4999999999998 V1677.2" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="630.0" y="1651.5" font-size="15" font-weight="700" fill="var(--ink)">A partner is trusted only at its own door: one edge</text>
-<text x="630.0" y="1672.2" font-size="15" font-weight="700" fill="var(--ink)">router, that partner&#x27;s authority alone, one exact name.</text>
-<rect x="618.0" y="1685.9" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="645.0" y="1699.9" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="682.0" y="1700.4" font-size="13.5" fill="var(--quiet)">set up for each partner by goatbuilder</text>
-<text x="682.0" y="1719.0" font-size="13.5" fill="var(--quiet)">federate</text>
-<circle cx="38.0" cy="1771.6" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="38.0" y="1776.8" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
-<text x="62.0" y="1777.6" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
-<text x="62.0" y="1803.6" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine makes its own key pair,</text>
-<text x="62.0" y="1824.3" font-size="15" fill="var(--ink)">both ends prove their keys on every tunnel, and every packet</text>
-<text x="62.0" y="1845.0" font-size="15" fill="var(--ink)">is encrypted and authenticated. A machine joins with a one-</text>
-<text x="62.0" y="1865.7" font-size="15" fill="var(--ink)">use key that lasts an hour, and access rules decide which</text>
-<text x="62.0" y="1886.4" font-size="15" fill="var(--ink)">ports one machine may reach on another; there is no allow-</text>
-<text x="62.0" y="1907.1" font-size="15" fill="var(--ink)">all rule. A relay, used when two machines cannot reach each</text>
-<text x="62.0" y="1927.8" font-size="15" fill="var(--ink)">other, wraps the packets in its own TLS, admits by token,</text>
-<text x="62.0" y="1948.5" font-size="15" fill="var(--ink)">and cannot read them.</text>
-<path d="M63 1973.1999999999998 V2010.9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="74.0" y="1985.2" font-size="15" font-weight="700" fill="var(--ink)">Between machines, every packet is sealed with keys only</text>
-<text x="74.0" y="2005.9" font-size="15" font-weight="700" fill="var(--ink)">the two machines hold, whatever network carries it.</text>
-<rect x="62.0" y="2019.6" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="92.8" y="2033.6" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="62.0" y="2045.6" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="89.0" y="2059.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="126.0" y="2060.1" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange for the tunnels,</text>
-<text x="126.0" y="2078.7" font-size="13.5" fill="var(--quiet)">switched off fleet-wide</text>
-<circle cx="594.0" cy="1771.6" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="594.0" y="1776.8" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
-<text x="618.0" y="1777.6" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
-<text x="618.0" y="1803.6" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys on the</text>
-<text x="618.0" y="1824.3" font-size="15" fill="var(--ink)">administrators&#x27; list, from the site&#x27;s network or the mesh.</text>
-<text x="618.0" y="1845.0" font-size="15" fill="var(--ink)">No certificate is involved.</text>
-<path d="M619 1869.6999999999998 V1928.1" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="630.0" y="1881.7" font-size="15" font-weight="700" fill="var(--ink)">Only someone holding a private key on the administrators&#x27;</text>
-<text x="630.0" y="1902.4" font-size="15" font-weight="700" fill="var(--ink)">list can log in, whichever network the connection comes</text>
-<text x="630.0" y="1923.1" font-size="15" font-weight="700" fill="var(--ink)">over.</text>
-<rect x="618.0" y="1936.8" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="648.8" y="1950.8" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="704.8" y="990.5" font-size="13.5" fill="var(--quiet)">mutual where the service acts on identity; the</text>
+<text x="704.8" y="1009.1" font-size="13.5" fill="var(--quiet)">decision that every hop is encrypted and</text>
+<text x="704.8" y="1027.7" font-size="13.5" fill="var(--quiet)">authenticated (proposed: goatcore #2690)</text>
+<circle cx="38.0" cy="1075.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="38.0" y="1080.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
+<text x="62.0" y="1081.7" font-size="17" font-weight="700" fill="var(--ink)">Web services to database</text>
+<text x="62.0" y="1107.7" font-size="15" fill="var(--ink)">No encryption on this hop (sslmode=disable). The services</text>
+<text x="62.0" y="1128.4" font-size="15" fill="var(--ink)">reach the database on the same machine&#x27;s container network</text>
+<text x="62.0" y="1149.1" font-size="15" fill="var(--ink)">and log in with a password, the only check on this hop; peer</text>
+<text x="62.0" y="1169.8" font-size="15" fill="var(--ink)">sites also copy the database between machines. What limits</text>
+<text x="62.0" y="1190.5" font-size="15" fill="var(--ink)">exposure today: on one machine, the traffic stays on that</text>
+<text x="62.0" y="1211.2" font-size="15" fill="var(--ink)">machine; between machines, the WireGuard tunnel encrypts it</text>
+<text x="62.0" y="1231.9" font-size="15" fill="var(--ink)">when it is sent to a mesh address. Neither is encryption of</text>
+<text x="62.0" y="1252.6" font-size="15" fill="var(--ink)">the database connection itself.</text>
+<path d="M63 1277.2999999999997 V1335.7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="74.0" y="1289.3" font-size="15" font-weight="700" fill="var(--ink)">Every database connection should be encrypted and the</text>
+<text x="74.0" y="1310.0" font-size="15" font-weight="700" fill="var(--ink)">server verified; today none is, and a password is the only</text>
+<text x="74.0" y="1330.7" font-size="15" font-weight="700" fill="var(--ink)">check.</text>
+<rect x="62.0" y="1344.4" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="92.8" y="1358.4" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="133.6" y="1358.9" font-size="13.5" fill="var(--quiet)">no TLS to the database; a password is the only</text>
+<text x="133.6" y="1377.5" font-size="13.5" fill="var(--quiet)">check</text>
+<rect x="62.0" y="1388.4" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="89.0" y="1402.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="126.0" y="1402.9" font-size="13.5" fill="var(--quiet)">a standby copy over the site&#x27;s own network,</text>
+<text x="126.0" y="1421.5" font-size="13.5" fill="var(--quiet)">unencrypted, where a site pairs two management</text>
+<text x="126.0" y="1440.2" font-size="13.5" fill="var(--quiet)">machines</text>
+<rect x="62.0" y="1450.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="100.4" y="1464.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="148.8" y="1464.9" font-size="13.5" fill="var(--quiet)">TLS on every database connection, same machine</text>
+<text x="148.8" y="1483.5" font-size="13.5" fill="var(--quiet)">or not: sslmode=verify-full and a client</text>
+<text x="148.8" y="1502.2" font-size="13.5" fill="var(--quiet)">certificate; the decision that every hop is</text>
+<text x="148.8" y="1520.8" font-size="13.5" fill="var(--quiet)">encrypted and authenticated (proposed:</text>
+<text x="148.8" y="1539.4" font-size="13.5" fill="var(--quiet)">goatcore #2690)</text>
+<circle cx="594.0" cy="1075.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="594.0" y="1080.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
+<text x="618.0" y="1081.7" font-size="17" font-weight="700" fill="var(--ink)">Program to data router</text>
+<text x="618.0" y="1107.7" font-size="15" fill="var(--ink)">Mutual TLS, required. The router accepts only a certificate</text>
+<text x="618.0" y="1128.4" font-size="15" fill="var(--ink)">that chains to goat&#x27;s own authority, and on goatlite (the</text>
+<text x="618.0" y="1149.1" font-size="15" fill="var(--ink)">lite preset: a first goatnet on one machine, from one file,</text>
+<text x="618.0" y="1169.8" font-size="15" fill="var(--ink)">never for production) also to SPIRE. Its access rules then</text>
+<text x="618.0" y="1190.5" font-size="15" fill="var(--ink)">read the certificate&#x27;s name. On the lite preset a name reads</text>
+<text x="618.0" y="1211.2" font-size="15" fill="var(--ink)">and writes only what it is granted, and a valid certificate</text>
+<text x="618.0" y="1231.9" font-size="15" fill="var(--ink)">with no grant gets nothing; under the role&#x27;s default model</text>
+<text x="618.0" y="1252.6" font-size="15" fill="var(--ink)">any valid certificate may read.</text>
+<path d="M619 1277.2999999999997 V1315.0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="630.0" y="1289.3" font-size="15" font-weight="700" fill="var(--ink)">No certificate from goat&#x27;s authority, no connection; the</text>
+<text x="630.0" y="1310.0" font-size="15" font-weight="700" fill="var(--ink)">certificate&#x27;s name decides what may be read or written.</text>
+<rect x="618.0" y="1323.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="648.8" y="1337.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<circle cx="38.0" cy="1587.4" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="38.0" y="1592.6" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
+<text x="62.0" y="1593.4" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
+<text x="62.0" y="1619.4" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites: join-node</text>
+<text x="62.0" y="1640.1" font-size="15" fill="var(--ink)">refuses a joining site whose router dials no other router.</text>
+<text x="62.0" y="1660.8" font-size="15" fill="var(--ink)">Each router presents its certificate, named goat-zenoh-</text>
+<text x="62.0" y="1681.5" font-size="15" fill="var(--ink)">router, and the other checks it. The link runs inside the</text>
+<text x="62.0" y="1702.2" font-size="15" fill="var(--ink)">mesh tunnel. A single site has no such link.</text>
+<path d="M63 1726.8999999999996 V1764.6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="74.0" y="1738.9" font-size="15" font-weight="700" fill="var(--ink)">Two locks: the mesh tunnel between the machines, and</text>
+<text x="74.0" y="1759.6" font-size="15" font-weight="700" fill="var(--ink)">inside it each router proves its certificate.</text>
+<rect x="62.0" y="1773.3" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="92.8" y="1787.3" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="133.6" y="1787.8" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more sites</text>
+<circle cx="594.0" cy="1587.4" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="594.0" y="1592.6" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
+<text x="618.0" y="1593.4" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
+<text x="618.0" y="1619.4" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each partner. It</text>
+<text x="618.0" y="1640.1" font-size="15" fill="var(--ink)">trusts only that partner&#x27;s certificate authority and accepts</text>
+<text x="618.0" y="1660.8" font-size="15" fill="var(--ink)">one exact certificate name; an expired certificate closes</text>
+<text x="618.0" y="1681.5" font-size="15" fill="var(--ink)">the session. Inward, it presents our own certificate.</text>
+<path d="M619 1706.1999999999996 V1743.9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="630.0" y="1718.2" font-size="15" font-weight="700" fill="var(--ink)">A partner is trusted only at its own door: one edge</text>
+<text x="630.0" y="1738.9" font-size="15" font-weight="700" fill="var(--ink)">router, that partner&#x27;s authority alone, one exact name.</text>
+<rect x="618.0" y="1752.6" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="645.0" y="1766.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="682.0" y="1767.1" font-size="13.5" fill="var(--quiet)">set up for each partner by goatbuilder</text>
+<text x="682.0" y="1785.7" font-size="13.5" fill="var(--quiet)">federate</text>
+<circle cx="38.0" cy="1838.3" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="38.0" y="1843.5" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
+<text x="62.0" y="1844.3" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
+<text x="62.0" y="1870.3" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine makes its own key pair,</text>
+<text x="62.0" y="1891.0" font-size="15" fill="var(--ink)">both ends prove their keys on every tunnel, and every packet</text>
+<text x="62.0" y="1911.7" font-size="15" fill="var(--ink)">is encrypted and authenticated. A machine joins with a one-</text>
+<text x="62.0" y="1932.4" font-size="15" fill="var(--ink)">use key that lasts an hour, and access rules decide which</text>
+<text x="62.0" y="1953.1" font-size="15" fill="var(--ink)">ports one machine may reach on another; there is no allow-</text>
+<text x="62.0" y="1973.8" font-size="15" fill="var(--ink)">all rule. A relay, used when two machines cannot reach each</text>
+<text x="62.0" y="1994.5" font-size="15" fill="var(--ink)">other, wraps the packets in its own TLS, admits by token,</text>
+<text x="62.0" y="2015.2" font-size="15" fill="var(--ink)">and cannot read them.</text>
+<path d="M63 2039.8999999999996 V2077.6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="74.0" y="2051.9" font-size="15" font-weight="700" fill="var(--ink)">Between machines, every packet is sealed with keys only</text>
+<text x="74.0" y="2072.6" font-size="15" font-weight="700" fill="var(--ink)">the two machines hold, whatever network carries it.</text>
+<rect x="62.0" y="2086.3" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="92.8" y="2100.3" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<rect x="62.0" y="2112.3" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="89.0" y="2126.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="126.0" y="2126.8" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange for the tunnels,</text>
+<text x="126.0" y="2145.4" font-size="13.5" fill="var(--quiet)">switched off fleet-wide</text>
+<circle cx="594.0" cy="1838.3" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="594.0" y="1843.5" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
+<text x="618.0" y="1844.3" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
+<text x="618.0" y="1870.3" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys on the</text>
+<text x="618.0" y="1891.0" font-size="15" fill="var(--ink)">administrators&#x27; list, from the site&#x27;s network or the mesh.</text>
+<text x="618.0" y="1911.7" font-size="15" fill="var(--ink)">No certificate is involved.</text>
+<path d="M619 1936.3999999999996 V1994.8" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="630.0" y="1948.4" font-size="15" font-weight="700" fill="var(--ink)">Only someone holding a private key on the administrators&#x27;</text>
+<text x="630.0" y="1969.1" font-size="15" font-weight="700" fill="var(--ink)">list can log in, whichever network the connection comes</text>
+<text x="630.0" y="1989.8" font-size="15" font-weight="700" fill="var(--ink)">over.</text>
+<rect x="618.0" y="2003.5" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="648.8" y="2017.5" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
 </svg>
-<svg class="viz narrow" viewBox="0 0 464 4276" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key." font-family="var(--sans)">
+<svg class="viz narrow" viewBox="0 0 464 4404" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key." font-family="var(--sans)">
 <defs><marker id="mtmn-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="14.0" y="30.0" font-size="19" font-weight="700" fill="var(--ink)">Where each connection&#x27;s encryption</text>
 <text x="14.0" y="54.7" font-size="19" font-weight="700" fill="var(--ink)">is opened, and where a certificate</text>
@@ -2212,136 +2218,143 @@ environments:
 <text x="132.8" y="1913.0" font-size="13.5" fill="var(--quiet)">TLS from Traefik to each service,</text>
 <text x="132.8" y="1931.6" font-size="13.5" fill="var(--quiet)">which presents a certificate Traefik</text>
 <text x="132.8" y="1950.3" font-size="13.5" fill="var(--quiet)">verifies; mutual where the service</text>
-<text x="132.8" y="1968.9" font-size="13.5" fill="var(--quiet)">acts on identity</text>
-<circle cx="22.0" cy="2015.5" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="2020.7" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
-<text x="46.0" y="2021.5" font-size="17" font-weight="700" fill="var(--ink)">Web services to database</text>
-<path d="M46 2043.4999999999998 H106" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<text x="46.0" y="2077.5" font-size="15" fill="var(--ink)">No encryption on this hop (sslmode=disable). The</text>
-<text x="46.0" y="2098.2" font-size="15" fill="var(--ink)">services reach the database on the same machine&#x27;s</text>
-<text x="46.0" y="2118.9" font-size="15" fill="var(--ink)">container network and log in with a password, the</text>
-<text x="46.0" y="2139.6" font-size="15" fill="var(--ink)">only check on this hop; peer sites also copy the</text>
-<text x="46.0" y="2160.3" font-size="15" fill="var(--ink)">database between machines. What limits exposure</text>
-<text x="46.0" y="2181.0" font-size="15" fill="var(--ink)">today: on one machine, the traffic stays on that</text>
-<text x="46.0" y="2201.7" font-size="15" fill="var(--ink)">machine; between machines, the WireGuard tunnel</text>
-<text x="46.0" y="2222.4" font-size="15" fill="var(--ink)">encrypts it when it is sent to a mesh address.</text>
-<text x="46.0" y="2243.1" font-size="15" fill="var(--ink)">Neither is encryption of the database connection</text>
-<text x="46.0" y="2263.8" font-size="15" fill="var(--ink)">itself.</text>
-<path d="M47 2288.5 V2346.9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="2300.5" font-size="15" font-weight="700" fill="var(--ink)">Every database connection should be encrypted</text>
-<text x="58.0" y="2321.2" font-size="15" font-weight="700" fill="var(--ink)">and the server verified; today none is, and a</text>
-<text x="58.0" y="2341.9" font-size="15" font-weight="700" fill="var(--ink)">password is the only check.</text>
-<rect x="46.0" y="2355.6" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="2369.6" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="117.6" y="2370.1" font-size="13.5" fill="var(--quiet)">no TLS to the database; a password</text>
-<text x="117.6" y="2388.7" font-size="13.5" fill="var(--quiet)">is the only check</text>
-<rect x="46.0" y="2399.6" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="73.0" y="2413.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="110.0" y="2414.1" font-size="13.5" fill="var(--quiet)">a standby copy over the site&#x27;s own</text>
-<text x="110.0" y="2432.7" font-size="13.5" fill="var(--quiet)">network, unencrypted, where a site</text>
-<text x="110.0" y="2451.4" font-size="13.5" fill="var(--quiet)">pairs two management machines</text>
-<rect x="46.0" y="2461.6" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="84.4" y="2475.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="132.8" y="2476.1" font-size="13.5" fill="var(--quiet)">TLS on every database connection,</text>
-<text x="132.8" y="2494.7" font-size="13.5" fill="var(--quiet)">same machine or not: sslmode=verify-</text>
-<text x="132.8" y="2513.4" font-size="13.5" fill="var(--quiet)">full and a client certificate</text>
-<circle cx="22.0" cy="2560.6" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="2565.8" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
-<text x="46.0" y="2566.6" font-size="17" font-weight="700" fill="var(--ink)">Program to data router</text>
-<path d="M46 2588.6 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(120.0 2588.6) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(150.0 2588.6) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="46.0" y="2622.6" font-size="15" fill="var(--ink)">Mutual TLS, required. The router accepts only a</text>
-<text x="46.0" y="2643.3" font-size="15" fill="var(--ink)">certificate that chains to goat&#x27;s own authority,</text>
-<text x="46.0" y="2664.0" font-size="15" fill="var(--ink)">and on the one-box lite preset (goatlite) also to</text>
-<text x="46.0" y="2684.7" font-size="15" fill="var(--ink)">SPIRE. Its access rules then read the</text>
-<text x="46.0" y="2705.4" font-size="15" fill="var(--ink)">certificate&#x27;s name. On the lite preset a name</text>
-<text x="46.0" y="2726.1" font-size="15" fill="var(--ink)">reads and writes only what it is granted, and a</text>
-<text x="46.0" y="2746.8" font-size="15" fill="var(--ink)">valid certificate with no grant gets nothing;</text>
-<text x="46.0" y="2767.5" font-size="15" fill="var(--ink)">under the role&#x27;s default model any valid</text>
-<text x="46.0" y="2788.2" font-size="15" fill="var(--ink)">certificate may read.</text>
-<path d="M47 2812.9 V2871.3" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="2824.9" font-size="15" font-weight="700" fill="var(--ink)">No certificate from goat&#x27;s authority, no</text>
-<text x="58.0" y="2845.6" font-size="15" font-weight="700" fill="var(--ink)">connection; the certificate&#x27;s name decides what</text>
-<text x="58.0" y="2866.3" font-size="15" font-weight="700" fill="var(--ink)">may be read or written.</text>
-<rect x="46.0" y="2880.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="2894.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="22.0" cy="2943.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="2948.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
-<text x="46.0" y="2949.0" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
-<path d="M46 2971.0 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(120.0 2971.0) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(150.0 2971.0) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="46.0" y="3005.0" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites:</text>
-<text x="46.0" y="3025.7" font-size="15" fill="var(--ink)">join-node refuses a joining site whose router</text>
-<text x="46.0" y="3046.4" font-size="15" fill="var(--ink)">dials no other router. Each router presents its</text>
-<text x="46.0" y="3067.1" font-size="15" fill="var(--ink)">certificate, named goat-zenoh-router, and the</text>
-<text x="46.0" y="3087.8" font-size="15" fill="var(--ink)">other checks it. The link runs inside the mesh</text>
-<text x="46.0" y="3108.5" font-size="15" fill="var(--ink)">tunnel. A single site has no such link.</text>
-<path d="M47 3133.2 V3191.6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="3145.2" font-size="15" font-weight="700" fill="var(--ink)">Two locks: the mesh tunnel between the machines,</text>
-<text x="58.0" y="3165.9" font-size="15" font-weight="700" fill="var(--ink)">and inside it each router proves its</text>
-<text x="58.0" y="3186.6" font-size="15" font-weight="700" fill="var(--ink)">certificate.</text>
-<rect x="46.0" y="3200.3" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="3214.3" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="117.6" y="3214.8" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more</text>
-<text x="117.6" y="3233.4" font-size="13.5" fill="var(--quiet)">sites</text>
-<circle cx="22.0" cy="3281.3" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="3286.5" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
-<text x="46.0" y="3287.3" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
-<path d="M46 3309.2999999999997 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(120.0 3309.3) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(150.0 3309.3) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="46.0" y="3343.3" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each</text>
-<text x="46.0" y="3364.0" font-size="15" fill="var(--ink)">partner. It trusts only that partner&#x27;s certificate</text>
-<text x="46.0" y="3384.7" font-size="15" fill="var(--ink)">authority and accepts one exact certificate name;</text>
-<text x="46.0" y="3405.4" font-size="15" fill="var(--ink)">an expired certificate closes the session. Inward,</text>
-<text x="46.0" y="3426.1" font-size="15" fill="var(--ink)">it presents our own certificate.</text>
-<path d="M47 3450.7999999999997 V3509.2" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="3462.8" font-size="15" font-weight="700" fill="var(--ink)">A partner is trusted only at its own door: one</text>
-<text x="58.0" y="3483.5" font-size="15" font-weight="700" fill="var(--ink)">edge router, that partner&#x27;s authority alone, one</text>
-<text x="58.0" y="3504.2" font-size="15" font-weight="700" fill="var(--ink)">exact name.</text>
-<rect x="46.0" y="3517.9" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="73.0" y="3531.9" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="110.0" y="3532.4" font-size="13.5" fill="var(--quiet)">set up for each partner by</text>
-<text x="110.0" y="3551.0" font-size="13.5" fill="var(--quiet)">goatbuilder federate</text>
-<circle cx="22.0" cy="3598.9" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="3604.1" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
-<text x="46.0" y="3604.9" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
-<path d="M46 3626.8999999999996 H106" fill="none" stroke="var(--accent-soft)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/>
-<path d="M46 3626.8999999999996 H106" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 4"/>
-<text x="46.0" y="3660.9" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine makes its own key</text>
-<text x="46.0" y="3681.6" font-size="15" fill="var(--ink)">pair, both ends prove their keys on every tunnel,</text>
-<text x="46.0" y="3702.3" font-size="15" fill="var(--ink)">and every packet is encrypted and authenticated. A</text>
-<text x="46.0" y="3723.0" font-size="15" fill="var(--ink)">machine joins with a one-use key that lasts an</text>
-<text x="46.0" y="3743.7" font-size="15" fill="var(--ink)">hour, and access rules decide which ports one</text>
-<text x="46.0" y="3764.4" font-size="15" fill="var(--ink)">machine may reach on another; there is no allow-</text>
-<text x="46.0" y="3785.1" font-size="15" fill="var(--ink)">all rule. A relay, used when two machines cannot</text>
-<text x="46.0" y="3805.8" font-size="15" fill="var(--ink)">reach each other, wraps the packets in its own</text>
-<text x="46.0" y="3826.5" font-size="15" fill="var(--ink)">TLS, admits by token, and cannot read them.</text>
-<path d="M47 3851.2 V3909.6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="3863.2" font-size="15" font-weight="700" fill="var(--ink)">Between machines, every packet is sealed with</text>
-<text x="58.0" y="3883.9" font-size="15" font-weight="700" fill="var(--ink)">keys only the two machines hold, whatever</text>
-<text x="58.0" y="3904.6" font-size="15" font-weight="700" fill="var(--ink)">network carries it.</text>
-<rect x="46.0" y="3918.3" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="3932.3" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="46.0" y="3944.3" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="73.0" y="3958.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="110.0" y="3958.8" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange for the</text>
-<text x="110.0" y="3977.4" font-size="13.5" fill="var(--quiet)">tunnels, switched off fleet-wide</text>
-<circle cx="22.0" cy="4025.3" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="4030.5" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
-<text x="46.0" y="4031.3" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
-<path d="M46 4053.2999999999997 H106" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
-<text x="46.0" y="4087.3" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys on</text>
-<text x="46.0" y="4108.0" font-size="15" fill="var(--ink)">the administrators&#x27; list, from the site&#x27;s network</text>
-<text x="46.0" y="4128.7" font-size="15" fill="var(--ink)">or the mesh. No certificate is involved.</text>
-<path d="M47 4153.4 V4211.8" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="4165.4" font-size="15" font-weight="700" fill="var(--ink)">Only someone holding a private key on the</text>
-<text x="58.0" y="4186.1" font-size="15" font-weight="700" fill="var(--ink)">administrators&#x27; list can log in, whichever</text>
-<text x="58.0" y="4206.8" font-size="15" font-weight="700" fill="var(--ink)">network the connection comes over.</text>
-<rect x="46.0" y="4220.5" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="4234.5" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="132.8" y="1968.9" font-size="13.5" fill="var(--quiet)">acts on identity; the decision that</text>
+<text x="132.8" y="1987.5" font-size="13.5" fill="var(--quiet)">every hop is encrypted and</text>
+<text x="132.8" y="2006.1" font-size="13.5" fill="var(--quiet)">authenticated (proposed: goatcore</text>
+<text x="132.8" y="2024.8" font-size="13.5" fill="var(--quiet)">#2690)</text>
+<circle cx="22.0" cy="2069.5" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="2074.7" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
+<text x="46.0" y="2075.5" font-size="17" font-weight="700" fill="var(--ink)">Web services to database</text>
+<path d="M46 2097.5 H106" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<text x="46.0" y="2131.5" font-size="15" fill="var(--ink)">No encryption on this hop (sslmode=disable). The</text>
+<text x="46.0" y="2152.2" font-size="15" fill="var(--ink)">services reach the database on the same machine&#x27;s</text>
+<text x="46.0" y="2172.9" font-size="15" fill="var(--ink)">container network and log in with a password, the</text>
+<text x="46.0" y="2193.6" font-size="15" fill="var(--ink)">only check on this hop; peer sites also copy the</text>
+<text x="46.0" y="2214.3" font-size="15" fill="var(--ink)">database between machines. What limits exposure</text>
+<text x="46.0" y="2235.0" font-size="15" fill="var(--ink)">today: on one machine, the traffic stays on that</text>
+<text x="46.0" y="2255.7" font-size="15" fill="var(--ink)">machine; between machines, the WireGuard tunnel</text>
+<text x="46.0" y="2276.4" font-size="15" fill="var(--ink)">encrypts it when it is sent to a mesh address.</text>
+<text x="46.0" y="2297.1" font-size="15" fill="var(--ink)">Neither is encryption of the database connection</text>
+<text x="46.0" y="2317.8" font-size="15" fill="var(--ink)">itself.</text>
+<path d="M47 2342.5 V2400.9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="58.0" y="2354.5" font-size="15" font-weight="700" fill="var(--ink)">Every database connection should be encrypted</text>
+<text x="58.0" y="2375.2" font-size="15" font-weight="700" fill="var(--ink)">and the server verified; today none is, and a</text>
+<text x="58.0" y="2395.9" font-size="15" font-weight="700" fill="var(--ink)">password is the only check.</text>
+<rect x="46.0" y="2409.6" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="76.8" y="2423.6" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="117.6" y="2424.1" font-size="13.5" fill="var(--quiet)">no TLS to the database; a password</text>
+<text x="117.6" y="2442.7" font-size="13.5" fill="var(--quiet)">is the only check</text>
+<rect x="46.0" y="2453.6" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="73.0" y="2467.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="110.0" y="2468.1" font-size="13.5" fill="var(--quiet)">a standby copy over the site&#x27;s own</text>
+<text x="110.0" y="2486.7" font-size="13.5" fill="var(--quiet)">network, unencrypted, where a site</text>
+<text x="110.0" y="2505.4" font-size="13.5" fill="var(--quiet)">pairs two management machines</text>
+<rect x="46.0" y="2515.6" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="84.4" y="2529.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="132.8" y="2530.1" font-size="13.5" fill="var(--quiet)">TLS on every database connection,</text>
+<text x="132.8" y="2548.7" font-size="13.5" fill="var(--quiet)">same machine or not: sslmode=verify-</text>
+<text x="132.8" y="2567.4" font-size="13.5" fill="var(--quiet)">full and a client certificate; the</text>
+<text x="132.8" y="2586.0" font-size="13.5" fill="var(--quiet)">decision that every hop is encrypted</text>
+<text x="132.8" y="2604.6" font-size="13.5" fill="var(--quiet)">and authenticated (proposed:</text>
+<text x="132.8" y="2623.2" font-size="13.5" fill="var(--quiet)">goatcore #2690)</text>
+<circle cx="22.0" cy="2668.6" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="2673.8" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
+<text x="46.0" y="2674.6" font-size="17" font-weight="700" fill="var(--ink)">Program to data router</text>
+<path d="M46 2696.6 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(120.0 2696.6) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
+<g transform="translate(150.0 2696.6) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="46.0" y="2730.6" font-size="15" fill="var(--ink)">Mutual TLS, required. The router accepts only a</text>
+<text x="46.0" y="2751.3" font-size="15" fill="var(--ink)">certificate that chains to goat&#x27;s own authority,</text>
+<text x="46.0" y="2772.0" font-size="15" fill="var(--ink)">and on goatlite (the lite preset: a first goatnet</text>
+<text x="46.0" y="2792.7" font-size="15" fill="var(--ink)">on one machine, from one file, never for</text>
+<text x="46.0" y="2813.4" font-size="15" fill="var(--ink)">production) also to SPIRE. Its access rules then</text>
+<text x="46.0" y="2834.1" font-size="15" fill="var(--ink)">read the certificate&#x27;s name. On the lite preset a</text>
+<text x="46.0" y="2854.8" font-size="15" fill="var(--ink)">name reads and writes only what it is granted, and</text>
+<text x="46.0" y="2875.5" font-size="15" fill="var(--ink)">a valid certificate with no grant gets nothing;</text>
+<text x="46.0" y="2896.2" font-size="15" fill="var(--ink)">under the role&#x27;s default model any valid</text>
+<text x="46.0" y="2916.9" font-size="15" fill="var(--ink)">certificate may read.</text>
+<path d="M47 2941.6 V3000.0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="58.0" y="2953.6" font-size="15" font-weight="700" fill="var(--ink)">No certificate from goat&#x27;s authority, no</text>
+<text x="58.0" y="2974.3" font-size="15" font-weight="700" fill="var(--ink)">connection; the certificate&#x27;s name decides what</text>
+<text x="58.0" y="2995.0" font-size="15" font-weight="700" fill="var(--ink)">may be read or written.</text>
+<rect x="46.0" y="3008.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="76.8" y="3022.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<circle cx="22.0" cy="3071.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="3076.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
+<text x="46.0" y="3077.7" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
+<path d="M46 3099.7 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(120.0 3099.7) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
+<g transform="translate(150.0 3099.7) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="46.0" y="3133.7" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites:</text>
+<text x="46.0" y="3154.4" font-size="15" fill="var(--ink)">join-node refuses a joining site whose router</text>
+<text x="46.0" y="3175.1" font-size="15" fill="var(--ink)">dials no other router. Each router presents its</text>
+<text x="46.0" y="3195.8" font-size="15" fill="var(--ink)">certificate, named goat-zenoh-router, and the</text>
+<text x="46.0" y="3216.5" font-size="15" fill="var(--ink)">other checks it. The link runs inside the mesh</text>
+<text x="46.0" y="3237.2" font-size="15" fill="var(--ink)">tunnel. A single site has no such link.</text>
+<path d="M47 3261.8999999999996 V3320.3" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="58.0" y="3273.9" font-size="15" font-weight="700" fill="var(--ink)">Two locks: the mesh tunnel between the machines,</text>
+<text x="58.0" y="3294.6" font-size="15" font-weight="700" fill="var(--ink)">and inside it each router proves its</text>
+<text x="58.0" y="3315.3" font-size="15" font-weight="700" fill="var(--ink)">certificate.</text>
+<rect x="46.0" y="3329.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="76.8" y="3343.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="117.6" y="3343.5" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more</text>
+<text x="117.6" y="3362.1" font-size="13.5" fill="var(--quiet)">sites</text>
+<circle cx="22.0" cy="3410.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="3415.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
+<text x="46.0" y="3416.0" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
+<path d="M46 3437.9999999999995 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(120.0 3438.0) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
+<g transform="translate(150.0 3438.0) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="46.0" y="3472.0" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each</text>
+<text x="46.0" y="3492.7" font-size="15" fill="var(--ink)">partner. It trusts only that partner&#x27;s certificate</text>
+<text x="46.0" y="3513.4" font-size="15" fill="var(--ink)">authority and accepts one exact certificate name;</text>
+<text x="46.0" y="3534.1" font-size="15" fill="var(--ink)">an expired certificate closes the session. Inward,</text>
+<text x="46.0" y="3554.8" font-size="15" fill="var(--ink)">it presents our own certificate.</text>
+<path d="M47 3579.4999999999995 V3637.9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="58.0" y="3591.5" font-size="15" font-weight="700" fill="var(--ink)">A partner is trusted only at its own door: one</text>
+<text x="58.0" y="3612.2" font-size="15" font-weight="700" fill="var(--ink)">edge router, that partner&#x27;s authority alone, one</text>
+<text x="58.0" y="3632.9" font-size="15" font-weight="700" fill="var(--ink)">exact name.</text>
+<rect x="46.0" y="3646.6" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="73.0" y="3660.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="110.0" y="3661.1" font-size="13.5" fill="var(--quiet)">set up for each partner by</text>
+<text x="110.0" y="3679.7" font-size="13.5" fill="var(--quiet)">goatbuilder federate</text>
+<circle cx="22.0" cy="3727.6" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="3732.8" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
+<text x="46.0" y="3733.6" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
+<path d="M46 3755.5999999999995 H106" fill="none" stroke="var(--accent-soft)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M46 3755.5999999999995 H106" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 4"/>
+<text x="46.0" y="3789.6" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine makes its own key</text>
+<text x="46.0" y="3810.3" font-size="15" fill="var(--ink)">pair, both ends prove their keys on every tunnel,</text>
+<text x="46.0" y="3831.0" font-size="15" fill="var(--ink)">and every packet is encrypted and authenticated. A</text>
+<text x="46.0" y="3851.7" font-size="15" fill="var(--ink)">machine joins with a one-use key that lasts an</text>
+<text x="46.0" y="3872.4" font-size="15" fill="var(--ink)">hour, and access rules decide which ports one</text>
+<text x="46.0" y="3893.1" font-size="15" fill="var(--ink)">machine may reach on another; there is no allow-</text>
+<text x="46.0" y="3913.8" font-size="15" fill="var(--ink)">all rule. A relay, used when two machines cannot</text>
+<text x="46.0" y="3934.5" font-size="15" fill="var(--ink)">reach each other, wraps the packets in its own</text>
+<text x="46.0" y="3955.2" font-size="15" fill="var(--ink)">TLS, admits by token, and cannot read them.</text>
+<path d="M47 3979.8999999999996 V4038.3" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="58.0" y="3991.9" font-size="15" font-weight="700" fill="var(--ink)">Between machines, every packet is sealed with</text>
+<text x="58.0" y="4012.6" font-size="15" font-weight="700" fill="var(--ink)">keys only the two machines hold, whatever</text>
+<text x="58.0" y="4033.3" font-size="15" font-weight="700" fill="var(--ink)">network carries it.</text>
+<rect x="46.0" y="4047.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="76.8" y="4061.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<rect x="46.0" y="4073.0" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="73.0" y="4087.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="110.0" y="4087.5" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange for the</text>
+<text x="110.0" y="4106.1" font-size="13.5" fill="var(--quiet)">tunnels, switched off fleet-wide</text>
+<circle cx="22.0" cy="4154.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="4159.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
+<text x="46.0" y="4160.0" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
+<path d="M46 4182.0 H106" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<text x="46.0" y="4216.0" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys on</text>
+<text x="46.0" y="4236.7" font-size="15" fill="var(--ink)">the administrators&#x27; list, from the site&#x27;s network</text>
+<text x="46.0" y="4257.4" font-size="15" fill="var(--ink)">or the mesh. No certificate is involved.</text>
+<path d="M47 4282.1 V4340.5" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="58.0" y="4294.1" font-size="15" font-weight="700" fill="var(--ink)">Only someone holding a private key on the</text>
+<text x="58.0" y="4314.8" font-size="15" font-weight="700" fill="var(--ink)">administrators&#x27; list can log in, whichever</text>
+<text x="58.0" y="4335.5" font-size="15" font-weight="700" fill="var(--ink)">network the connection comes over.</text>
+<rect x="46.0" y="4349.2" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="76.8" y="4363.2" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
 </svg></div></figure>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 921" role="img" aria-label="A handshake between a program and a data router, in seven steps from top to bottom. The program says hello with its half of a new key; the router answers with its half, and everything after that is encrypted. The router then asks for the program&#x27;s certificate, which is the step that makes the connection mutual, and sends its own certificate with a signature made with its private key. The program sends its certificate and signature. Then each side checks the other: the program checks that the router&#x27;s certificate chains to goat&#x27;s own authority; the router checks that the program&#x27;s certificate chains to a root in its bundle, goat&#x27;s own authority and on the lite preset (goatlite) also SPIRE, and its access rules read the certificate&#x27;s name." font-family="var(--sans)">
 <defs><marker id="mth-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
@@ -2616,7 +2629,7 @@ environments:
 <text x="14.0" y="1748.1" font-size="15" fill="var(--quiet)">partner&#x27;s root is kept off it: added there, that root</text>
 <text x="14.0" y="1768.8" font-size="15" fill="var(--quiet)">could issue any name the rules allow.</text>
 </svg></div></figure>
-    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 1727" role="img" aria-label="Which of goat&#x27;s encryption runs in a FIPS 140-3 validated module, in three columns. Validated: the encryption runs inside a module NIST has tested and certified, and the software cannot fall back to anything else. Data router (Zenoh, FIPS image). Protects every program&#x27;s link into the data fabric, and the links between sites. Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the default image, which is not validated. Closes the gap: nothing to close here; the deploy fails unless the router reports the module active. Status: in use. Installed, not yet claimed: a certified module is on the machine, but nothing forces its use or no certificate is recorded, so we do not count it. Partner network link (strongSwan IPsec). Protects data sent into a partner&#x27;s network through the partner&#x27;s own encrypted tunnel. A certified module is on the machine, but no certificate number is recorded, so we make no claim. Closes the gap: an operator records the module&#x27;s certificate number. Status: built, the setting is in place. Small computers (Raspberry Pi base image). Protects the small computer&#x27;s own connections: SSH, and programs that use the system library. A certified module is loaded beside the ordinary one and nothing forces its use; no certificate number is recorded. Closes the gap: make the certified module the only one programs can use, and record its number. Status: no change designed yet. Not validated: ordinary encryption libraries, or methods the standard does not approve. Mesh tunnels between machines (WireGuard). Protects every link between two machines; all other traffic rides inside it. Its encryption methods are not on the approved list, so no change of library can validate it. Closes the gap: no library can. A written waiver accepts it inside the mesh, provided data for another organization crosses a validated module at the boundary. Front door, sign-in and mesh control (Traefik, oauth2-proxy, Ory, NetBird, SPIRE). Protects browser sessions, sign-in, and the mesh&#x27;s setup and machine identities. Standard builds whose encryption library is not switched to its validated mode. Closes the gap: sign-in (Ory) built with Go&#x27;s validated module; nothing yet for the others. Status: designed. Programs, tools and the mesh relay (goat&#x27;s own software). Protects each program&#x27;s end of its link to the data router, and relayed mesh traffic. They use ordinary encryption libraries, so their end of each session is not validated. Closes the gap: none planned; by decision, the validated end of a session stays at the router. Front door to web services (Traefik to each service). Carries every request the front door passes on, sign-in included. Plain HTTP on one machine&#x27;s container network: no encryption on this hop. Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity. Status: designed, decided, not built. Web services to database (PostgreSQL). Carries what the web services store and read, sign-in records included. No encryption on this hop; the database checks a password only. Closes the gap: TLS on every database connection, checking the server&#x27;s name, with a client certificate. Status: designed, decided, not built. One session, two ends: a connection is only as validated as its weaker end; today a program talking to the data router is validated only at the router end. Designed, not built: Sign-in (Ory) built with Go&#x27;s validated encryption module. Encryption of data streams for the machines granted them (grant-crypto), on a validated module. The simple boundary node&#x27;s host on validated OpenSSL (Ubuntu Pro FIPS): real data may cross to another organization only over IPsec on a validated module." font-family="var(--sans)">
+    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 1816" role="img" aria-label="Which of goat&#x27;s encryption runs in a FIPS 140-3 validated module, in three columns. Validated: the encryption runs inside a module NIST has tested and certified, and the software cannot fall back to anything else. Data router (Zenoh, FIPS image). Protects every program&#x27;s link into the data fabric, and the links between sites. Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the default image, which is not validated. Closes the gap: nothing to close here; the deploy fails unless the router reports the module active. Status: in use. Installed, not yet claimed: a certified module is on the machine, but nothing forces its use or no certificate is recorded, so we do not count it. Partner network link (strongSwan IPsec). Protects data sent into a partner&#x27;s network through the partner&#x27;s own encrypted tunnel. A certified module is on the machine, but no certificate number is recorded, so we make no claim. Closes the gap: an operator records the module&#x27;s certificate number. Status: built, the setting is in place. Small computers (Raspberry Pi base image). Protects the small computer&#x27;s own connections: SSH, and programs that use the system library. A certified module is loaded beside the ordinary one and nothing forces its use; no certificate number is recorded. Closes the gap: make the certified module the only one programs can use, and record its number. Status: no change designed yet. Not validated: ordinary encryption libraries, or methods the standard does not approve. Mesh tunnels between machines (WireGuard). Protects every link between two machines; all other traffic rides inside it. Its encryption methods are not on the approved list, so no change of library can validate it. Closes the gap: no library can. A written waiver accepts it inside the mesh, provided data for another organization crosses a validated module at the boundary. Front door, sign-in and mesh control (Traefik, oauth2-proxy, Ory, NetBird, SPIRE). Protects browser sessions, sign-in, and the mesh&#x27;s setup and machine identities. Standard builds whose encryption library is not switched to its validated mode. Closes the gap: sign-in (Ory) built with Go&#x27;s validated module; nothing yet for the others. Status: designed. Programs, tools and the mesh relay (goat&#x27;s own software). Protects each program&#x27;s end of its link to the data router, and relayed mesh traffic. They use ordinary encryption libraries, so their end of each session is not validated. Closes the gap: none planned; by decision, the validated end of a session stays at the router. Front door to web services (Traefik to each service). Carries every request the front door passes on, sign-in included. Plain HTTP on one machine&#x27;s container network: no encryption on this hop. Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity. Status: designed, decided, not built. Web services to database (PostgreSQL). Carries what the web services store and read, sign-in records included. No encryption on this hop; the database checks a password only. Closes the gap: TLS on every database connection, checking the server&#x27;s name, with a client certificate. Status: designed, decided, not built. One session, two ends: a connection is only as validated as its weaker end; today a program talking to the data router is validated only at the router end. Designed, not built: Sign-in (Ory) built with Go&#x27;s validated encryption module. Encryption of data streams for the machines granted them (grant-crypto), on a validated module. The simple boundary node&#x27;s host on validated OpenSSL (Ubuntu Pro FIPS): real data may cross to another organization only over IPsec on a validated module." font-family="var(--sans)">
 <defs><marker id="mtf-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="24.0" y="34.0" font-size="20" font-weight="700" fill="var(--ink)">Which encryption runs in a FIPS 140-3 validated module</text>
 <rect x="24.0" y="63.0" width="14.0" height="14.0" rx="3" fill="var(--accent)" stroke="var(--ink)" stroke-width="1.2"/>
@@ -2634,7 +2647,7 @@ environments:
 <path d="M24 168.9 H1096" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="16.0" y="190.9" width="364.0" height="10.0" rx="3" fill="var(--accent)" stroke="none" stroke-width="0"/>
 <text x="24.0" y="230.9" font-size="18" font-weight="700" fill="var(--ink)">Validated</text>
-<rect x="24.0" y="248.9" width="348.0" height="326.3" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="24.0" y="248.9" width="348.0" height="344.1" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
 <path d="M38 502.2 H358" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="38.0" y="274.9" font-size="15.5" font-weight="700" fill="var(--ink)">Data router (Zenoh, FIPS image)</text>
 <text x="38.0" y="299.2" font-size="14.5" fill="var(--ink)">Protects every program&#x27;s link into the data</text>
@@ -2646,23 +2659,24 @@ environments:
 <text x="38.0" y="424.9" font-size="14.5" fill="var(--ink)">Closes the gap: nothing to close here; the</text>
 <text x="38.0" y="444.2" font-size="14.5" fill="var(--ink)">deploy fails unless the router reports the</text>
 <text x="38.0" y="463.4" font-size="14.5" fill="var(--ink)">module active.</text>
-<text x="38.0" y="517.7" font-size="13.5" fill="var(--quiet)">AWS-LC FIPS 3.1.0, CMVP certificates 5298 and</text>
-<text x="38.0" y="535.6" font-size="13.5" fill="var(--quiet)">5314; the X25519MLKEM768 key exchange runs</text>
-<text x="38.0" y="553.4" font-size="13.5" fill="var(--quiet)">inside the module</text>
+<text x="38.0" y="517.7" font-size="13.5" fill="var(--quiet)">AWS-LC FIPS 3.1.0, NIST CMVP (Cryptographic</text>
+<text x="38.0" y="535.6" font-size="13.5" fill="var(--quiet)">Module Validation Program) certificates 5298</text>
+<text x="38.0" y="553.4" font-size="13.5" fill="var(--quiet)">and 5314; the X25519MLKEM768 key exchange runs</text>
+<text x="38.0" y="571.2" font-size="13.5" fill="var(--quiet)">inside the module</text>
 <rect x="38.0" y="478.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
 <text x="68.8" y="492.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="24.0" y="603.2" font-size="15.0" font-weight="700" fill="var(--ink)">One session, two ends:</text>
-<text x="24.0" y="627.2" font-size="14.5" fill="var(--ink)">A connection is only as validated as its</text>
-<text x="24.0" y="646.5" font-size="14.5" fill="var(--ink)">weaker end; today a program talking to the</text>
-<text x="24.0" y="665.8" font-size="14.5" fill="var(--ink)">data router is validated only at the router</text>
-<text x="24.0" y="685.0" font-size="14.5" fill="var(--ink)">end.</text>
-<circle cx="68.0" cy="726.3" r="15" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
-<circle cx="328.0" cy="726.3" r="15" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.4"/>
-<path d="M84 726.3300000000004 H312" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="68.0" y="764.3" font-size="14.5" fill="var(--quiet)" text-anchor="middle">program</text>
-<text x="68.0" y="782.3" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">not validated</text>
-<text x="328.0" y="764.3" font-size="14.5" fill="var(--quiet)" text-anchor="middle">router</text>
-<text x="328.0" y="782.3" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">validated</text>
+<text x="24.0" y="621.0" font-size="15.0" font-weight="700" fill="var(--ink)">One session, two ends:</text>
+<text x="24.0" y="645.0" font-size="14.5" fill="var(--ink)">A connection is only as validated as its</text>
+<text x="24.0" y="664.3" font-size="14.5" fill="var(--ink)">weaker end; today a program talking to the</text>
+<text x="24.0" y="683.6" font-size="14.5" fill="var(--ink)">data router is validated only at the router</text>
+<text x="24.0" y="702.9" font-size="14.5" fill="var(--ink)">end.</text>
+<circle cx="68.0" cy="744.2" r="15" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
+<circle cx="328.0" cy="744.2" r="15" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.4"/>
+<path d="M84 744.1500000000004 H312" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="68.0" y="782.2" font-size="14.5" fill="var(--quiet)" text-anchor="middle">program</text>
+<text x="68.0" y="800.2" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">not validated</text>
+<text x="328.0" y="782.2" font-size="14.5" fill="var(--quiet)" text-anchor="middle">router</text>
+<text x="328.0" y="800.2" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">validated</text>
 <rect x="378.0" y="190.9" width="364.0" height="10.0" rx="3" fill="var(--accent-soft)" stroke="none" stroke-width="0"/>
 <text x="386.0" y="230.9" font-size="18" font-weight="700" fill="var(--ink)">Installed, not yet claimed</text>
 <rect x="386.0" y="248.9" width="348.0" height="269.9" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
@@ -2728,7 +2742,7 @@ environments:
 <text x="762.0" y="817.2" font-size="13.5" fill="var(--quiet)">mode is not set</text>
 <rect x="762.0" y="760.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
 <text x="800.4" y="774.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<rect x="748.0" y="853.0" width="348.0" height="246.4" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="748.0" y="853.0" width="348.0" height="264.2" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
 <path d="M762 1062.1 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="762.0" y="879.0" font-size="15.5" font-weight="700" fill="var(--ink)">Programs, tools and the mesh relay</text>
 <text x="762.0" y="899.3" font-size="15.5" font-weight="700" fill="var(--ink)">(goat&#x27;s own software)</text>
@@ -2739,39 +2753,44 @@ environments:
 <text x="762.0" y="1010.8" font-size="14.5" fill="var(--ink)">Closes the gap: none planned; by decision,</text>
 <text x="762.0" y="1030.0" font-size="14.5" fill="var(--ink)">the validated end of a session stays at the</text>
 <text x="762.0" y="1049.3" font-size="14.5" fill="var(--ink)">router.</text>
-<text x="762.0" y="1077.6" font-size="13.5" fill="var(--quiet)">aws-lc-rs without its FIPS feature, or ring</text>
-<rect x="748.0" y="1113.4" width="348.0" height="272.4" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M762 1348.5 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="762.0" y="1139.4" font-size="15.5" font-weight="700" fill="var(--ink)">Front door to web services (Traefik to</text>
-<text x="762.0" y="1159.7" font-size="15.5" font-weight="700" fill="var(--ink)">each service)</text>
-<text x="762.0" y="1184.0" font-size="14.5" fill="var(--ink)">Carries every request the front door passes</text>
-<text x="762.0" y="1203.3" font-size="14.5" fill="var(--ink)">on, sign-in included.</text>
-<text x="762.0" y="1227.6" font-size="14.5" fill="var(--ink)">Plain HTTP on one machine&#x27;s container</text>
-<text x="762.0" y="1246.9" font-size="14.5" fill="var(--ink)">network: no encryption on this hop.</text>
-<text x="762.0" y="1271.1" font-size="14.5" fill="var(--ink)">Closes the gap: TLS from Traefik to each</text>
-<text x="762.0" y="1290.4" font-size="14.5" fill="var(--ink)">service with a certificate Traefik verifies,</text>
-<text x="762.0" y="1309.7" font-size="14.5" fill="var(--ink)">mutual where the service acts on identity.</text>
-<text x="762.0" y="1364.0" font-size="13.5" fill="var(--quiet)">plain HTTP or h2c today</text>
-<rect x="762.0" y="1325.0" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="800.4" y="1339.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="848.8" y="1339.5" font-size="13.5" fill="var(--quiet)">decided, not built</text>
-<rect x="748.0" y="1399.8" width="348.0" height="305.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M762 1614.6 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="762.0" y="1425.8" font-size="15.5" font-weight="700" fill="var(--ink)">Web services to database (PostgreSQL)</text>
-<text x="762.0" y="1450.1" font-size="14.5" fill="var(--ink)">Carries what the web services store and read,</text>
-<text x="762.0" y="1469.4" font-size="14.5" fill="var(--ink)">sign-in records included.</text>
-<text x="762.0" y="1493.7" font-size="14.5" fill="var(--ink)">No encryption on this hop; the database</text>
-<text x="762.0" y="1513.0" font-size="14.5" fill="var(--ink)">checks a password only.</text>
-<text x="762.0" y="1537.2" font-size="14.5" fill="var(--ink)">Closes the gap: TLS on every database</text>
-<text x="762.0" y="1556.5" font-size="14.5" fill="var(--ink)">connection, checking the server&#x27;s name, with</text>
-<text x="762.0" y="1575.8" font-size="14.5" fill="var(--ink)">a client certificate.</text>
-<text x="762.0" y="1630.1" font-size="13.5" fill="var(--quiet)">today sslmode=disable and a scram-sha-256</text>
-<text x="762.0" y="1647.9" font-size="13.5" fill="var(--quiet)">password; designed: sslmode=verify-full.</text>
-<text x="762.0" y="1665.7" font-size="13.5" fill="var(--quiet)">Between two machines the connection rides the</text>
-<text x="762.0" y="1683.6" font-size="13.5" fill="var(--quiet)">mesh tunnel</text>
-<rect x="762.0" y="1591.1" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="800.4" y="1605.1" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="848.8" y="1605.6" font-size="13.5" fill="var(--quiet)">decided, not built</text>
+<text x="762.0" y="1077.6" font-size="13.5" fill="var(--quiet)">the Rust cryptography libraries aws-lc-rs</text>
+<text x="762.0" y="1095.4" font-size="13.5" fill="var(--quiet)">(without its FIPS feature) or ring</text>
+<rect x="748.0" y="1131.2" width="348.0" height="308.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M762 1366.3 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="762.0" y="1157.2" font-size="15.5" font-weight="700" fill="var(--ink)">Front door to web services (Traefik to</text>
+<text x="762.0" y="1177.5" font-size="15.5" font-weight="700" fill="var(--ink)">each service)</text>
+<text x="762.0" y="1201.8" font-size="14.5" fill="var(--ink)">Carries every request the front door passes</text>
+<text x="762.0" y="1221.1" font-size="14.5" fill="var(--ink)">on, sign-in included.</text>
+<text x="762.0" y="1245.4" font-size="14.5" fill="var(--ink)">Plain HTTP on one machine&#x27;s container</text>
+<text x="762.0" y="1264.7" font-size="14.5" fill="var(--ink)">network: no encryption on this hop.</text>
+<text x="762.0" y="1289.0" font-size="14.5" fill="var(--ink)">Closes the gap: TLS from Traefik to each</text>
+<text x="762.0" y="1308.2" font-size="14.5" fill="var(--ink)">service with a certificate Traefik verifies,</text>
+<text x="762.0" y="1327.5" font-size="14.5" fill="var(--ink)">mutual where the service acts on identity.</text>
+<text x="762.0" y="1381.8" font-size="13.5" fill="var(--quiet)">plain HTTP or h2c today. The fix: the decision</text>
+<text x="762.0" y="1399.6" font-size="13.5" fill="var(--quiet)">that every hop is encrypted and authenticated</text>
+<text x="762.0" y="1417.5" font-size="13.5" fill="var(--quiet)">(proposed: goatcore #2690)</text>
+<rect x="762.0" y="1342.8" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="800.4" y="1356.8" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="848.8" y="1357.3" font-size="13.5" fill="var(--quiet)">decided, not built</text>
+<rect x="748.0" y="1453.3" width="348.0" height="341.2" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M762 1668.1 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="762.0" y="1479.3" font-size="15.5" font-weight="700" fill="var(--ink)">Web services to database (PostgreSQL)</text>
+<text x="762.0" y="1503.6" font-size="14.5" fill="var(--ink)">Carries what the web services store and read,</text>
+<text x="762.0" y="1522.8" font-size="14.5" fill="var(--ink)">sign-in records included.</text>
+<text x="762.0" y="1547.1" font-size="14.5" fill="var(--ink)">No encryption on this hop; the database</text>
+<text x="762.0" y="1566.4" font-size="14.5" fill="var(--ink)">checks a password only.</text>
+<text x="762.0" y="1590.7" font-size="14.5" fill="var(--ink)">Closes the gap: TLS on every database</text>
+<text x="762.0" y="1610.0" font-size="14.5" fill="var(--ink)">connection, checking the server&#x27;s name, with</text>
+<text x="762.0" y="1629.3" font-size="14.5" fill="var(--ink)">a client certificate.</text>
+<text x="762.0" y="1683.6" font-size="13.5" fill="var(--quiet)">today sslmode=disable and a scram-sha-256</text>
+<text x="762.0" y="1701.4" font-size="13.5" fill="var(--quiet)">password; designed: sslmode=verify-full.</text>
+<text x="762.0" y="1719.2" font-size="13.5" fill="var(--quiet)">Between two machines the connection rides the</text>
+<text x="762.0" y="1737.0" font-size="13.5" fill="var(--quiet)">mesh tunnel. The fix: the decision that every</text>
+<text x="762.0" y="1754.8" font-size="13.5" fill="var(--quiet)">hop is encrypted and authenticated (proposed:</text>
+<text x="762.0" y="1772.7" font-size="13.5" fill="var(--quiet)">goatcore #2690)</text>
+<rect x="762.0" y="1644.6" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="800.4" y="1658.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="848.8" y="1659.1" font-size="13.5" fill="var(--quiet)">decided, not built</text>
 <text x="24.0" y="911.4" font-size="16.0" font-weight="700" fill="var(--ink)">Designed, not built</text>
 <rect x="24.0" y="925.4" width="710.0" height="39.3" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
 <text x="38.0" y="949.4" font-size="14.5" fill="var(--ink)">Sign-in (Ory) built with Go&#x27;s validated encryption module.</text>
@@ -2782,7 +2801,7 @@ environments:
 <text x="38.0" y="1067.2" font-size="14.5" fill="var(--ink)">The simple boundary node&#x27;s host on validated OpenSSL (Ubuntu Pro FIPS): real data may</text>
 <text x="38.0" y="1086.5" font-size="14.5" fill="var(--ink)">cross to another organization only over IPsec on a validated module.</text>
 </svg>
-<svg class="viz narrow" viewBox="0 0 464 3232" role="img" aria-label="Which of goat&#x27;s encryption runs in a FIPS 140-3 validated module, in three columns. Validated: the encryption runs inside a module NIST has tested and certified, and the software cannot fall back to anything else. Data router (Zenoh, FIPS image). Protects every program&#x27;s link into the data fabric, and the links between sites. Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the default image, which is not validated. Closes the gap: nothing to close here; the deploy fails unless the router reports the module active. Status: in use. Installed, not yet claimed: a certified module is on the machine, but nothing forces its use or no certificate is recorded, so we do not count it. Partner network link (strongSwan IPsec). Protects data sent into a partner&#x27;s network through the partner&#x27;s own encrypted tunnel. A certified module is on the machine, but no certificate number is recorded, so we make no claim. Closes the gap: an operator records the module&#x27;s certificate number. Status: built, the setting is in place. Small computers (Raspberry Pi base image). Protects the small computer&#x27;s own connections: SSH, and programs that use the system library. A certified module is loaded beside the ordinary one and nothing forces its use; no certificate number is recorded. Closes the gap: make the certified module the only one programs can use, and record its number. Status: no change designed yet. Not validated: ordinary encryption libraries, or methods the standard does not approve. Mesh tunnels between machines (WireGuard). Protects every link between two machines; all other traffic rides inside it. Its encryption methods are not on the approved list, so no change of library can validate it. Closes the gap: no library can. A written waiver accepts it inside the mesh, provided data for another organization crosses a validated module at the boundary. Front door, sign-in and mesh control (Traefik, oauth2-proxy, Ory, NetBird, SPIRE). Protects browser sessions, sign-in, and the mesh&#x27;s setup and machine identities. Standard builds whose encryption library is not switched to its validated mode. Closes the gap: sign-in (Ory) built with Go&#x27;s validated module; nothing yet for the others. Status: designed. Programs, tools and the mesh relay (goat&#x27;s own software). Protects each program&#x27;s end of its link to the data router, and relayed mesh traffic. They use ordinary encryption libraries, so their end of each session is not validated. Closes the gap: none planned; by decision, the validated end of a session stays at the router. Front door to web services (Traefik to each service). Carries every request the front door passes on, sign-in included. Plain HTTP on one machine&#x27;s container network: no encryption on this hop. Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity. Status: designed, decided, not built. Web services to database (PostgreSQL). Carries what the web services store and read, sign-in records included. No encryption on this hop; the database checks a password only. Closes the gap: TLS on every database connection, checking the server&#x27;s name, with a client certificate. Status: designed, decided, not built. One session, two ends: a connection is only as validated as its weaker end; today a program talking to the data router is validated only at the router end. Designed, not built: Sign-in (Ory) built with Go&#x27;s validated encryption module. Encryption of data streams for the machines granted them (grant-crypto), on a validated module. The simple boundary node&#x27;s host on validated OpenSSL (Ubuntu Pro FIPS): real data may cross to another organization only over IPsec on a validated module." font-family="var(--sans)">
+<svg class="viz narrow" viewBox="0 0 464 3342" role="img" aria-label="Which of goat&#x27;s encryption runs in a FIPS 140-3 validated module, in three columns. Validated: the encryption runs inside a module NIST has tested and certified, and the software cannot fall back to anything else. Data router (Zenoh, FIPS image). Protects every program&#x27;s link into the data fabric, and the links between sites. Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the default image, which is not validated. Closes the gap: nothing to close here; the deploy fails unless the router reports the module active. Status: in use. Installed, not yet claimed: a certified module is on the machine, but nothing forces its use or no certificate is recorded, so we do not count it. Partner network link (strongSwan IPsec). Protects data sent into a partner&#x27;s network through the partner&#x27;s own encrypted tunnel. A certified module is on the machine, but no certificate number is recorded, so we make no claim. Closes the gap: an operator records the module&#x27;s certificate number. Status: built, the setting is in place. Small computers (Raspberry Pi base image). Protects the small computer&#x27;s own connections: SSH, and programs that use the system library. A certified module is loaded beside the ordinary one and nothing forces its use; no certificate number is recorded. Closes the gap: make the certified module the only one programs can use, and record its number. Status: no change designed yet. Not validated: ordinary encryption libraries, or methods the standard does not approve. Mesh tunnels between machines (WireGuard). Protects every link between two machines; all other traffic rides inside it. Its encryption methods are not on the approved list, so no change of library can validate it. Closes the gap: no library can. A written waiver accepts it inside the mesh, provided data for another organization crosses a validated module at the boundary. Front door, sign-in and mesh control (Traefik, oauth2-proxy, Ory, NetBird, SPIRE). Protects browser sessions, sign-in, and the mesh&#x27;s setup and machine identities. Standard builds whose encryption library is not switched to its validated mode. Closes the gap: sign-in (Ory) built with Go&#x27;s validated module; nothing yet for the others. Status: designed. Programs, tools and the mesh relay (goat&#x27;s own software). Protects each program&#x27;s end of its link to the data router, and relayed mesh traffic. They use ordinary encryption libraries, so their end of each session is not validated. Closes the gap: none planned; by decision, the validated end of a session stays at the router. Front door to web services (Traefik to each service). Carries every request the front door passes on, sign-in included. Plain HTTP on one machine&#x27;s container network: no encryption on this hop. Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity. Status: designed, decided, not built. Web services to database (PostgreSQL). Carries what the web services store and read, sign-in records included. No encryption on this hop; the database checks a password only. Closes the gap: TLS on every database connection, checking the server&#x27;s name, with a client certificate. Status: designed, decided, not built. One session, two ends: a connection is only as validated as its weaker end; today a program talking to the data router is validated only at the router end. Designed, not built: Sign-in (Ory) built with Go&#x27;s validated encryption module. Encryption of data streams for the machines granted them (grant-crypto), on a validated module. The simple boundary node&#x27;s host on validated OpenSSL (Ubuntu Pro FIPS): real data may cross to another organization only over IPsec on a validated module." font-family="var(--sans)">
 <defs><marker id="mtfn-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="14.0" y="30.0" font-size="19" font-weight="700" fill="var(--ink)">Which encryption runs in a FIPS 140-3</text>
 <text x="14.0" y="54.7" font-size="19" font-weight="700" fill="var(--ink)">validated module</text>
@@ -2800,7 +2819,7 @@ environments:
 <path d="M8 293.2 H456" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="8.0" y="305.2" width="448.0" height="8.0" rx="3" fill="var(--accent)" stroke="none" stroke-width="0"/>
 <text x="14.0" y="333.2" font-size="17" font-weight="700" fill="var(--ink)">Validated</text>
-<rect x="8.0" y="349.2" width="448.0" height="276.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="8.0" y="349.2" width="448.0" height="295.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
 <path d="M22 568.8 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="22.0" y="375.2" font-size="16" font-weight="700" fill="var(--ink)">Data router (Zenoh, FIPS image)</text>
 <text x="22.0" y="400.1" font-size="15" fill="var(--ink)">Protects every program&#x27;s link into the data fabric,</text>
@@ -2810,133 +2829,139 @@ environments:
 <text x="22.0" y="484.9" font-size="15" fill="var(--ink)">gets the default image, which is not validated.</text>
 <text x="22.0" y="509.9" font-size="15" fill="var(--ink)">Closes the gap: nothing to close here; the deploy</text>
 <text x="22.0" y="529.8" font-size="15" fill="var(--ink)">fails unless the router reports the module active.</text>
-<text x="22.0" y="584.8" font-size="14" fill="var(--quiet)">AWS-LC FIPS 3.1.0, CMVP certificates 5298 and 5314; the</text>
-<text x="22.0" y="603.3" font-size="14" fill="var(--quiet)">X25519MLKEM768 key exchange runs inside the module</text>
+<text x="22.0" y="584.8" font-size="14" fill="var(--quiet)">AWS-LC FIPS 3.1.0, NIST CMVP (Cryptographic Module</text>
+<text x="22.0" y="603.3" font-size="14" fill="var(--quiet)">Validation Program) certificates 5298 and 5314; the</text>
+<text x="22.0" y="621.8" font-size="14" fill="var(--quiet)">X25519MLKEM768 key exchange runs inside the module</text>
 <rect x="22.0" y="545.8" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
 <text x="52.8" y="559.8" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="14.0" y="651.8" font-size="15.5" font-weight="700" fill="var(--ink)">One session, two ends:</text>
-<text x="14.0" y="675.8" font-size="15" fill="var(--ink)">A connection is only as validated as its weaker end;</text>
-<text x="14.0" y="695.7" font-size="15" fill="var(--ink)">today a program talking to the data router is</text>
-<text x="14.0" y="715.7" font-size="15" fill="var(--ink)">validated only at the router end.</text>
-<circle cx="58.0" cy="757.6" r="15" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
-<circle cx="406.0" cy="757.6" r="15" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.4"/>
-<path d="M74 757.61 H390" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="58.0" y="795.6" font-size="15" fill="var(--quiet)" text-anchor="middle">program</text>
-<text x="58.0" y="813.6" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">not validated</text>
-<text x="406.0" y="795.6" font-size="15" fill="var(--quiet)" text-anchor="middle">router</text>
-<text x="406.0" y="813.6" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">validated</text>
-<rect x="8.0" y="841.6" width="448.0" height="8.0" rx="3" fill="var(--accent-soft)" stroke="none" stroke-width="0"/>
-<text x="14.0" y="869.6" font-size="17" font-weight="700" fill="var(--ink)">Installed, not yet claimed</text>
-<rect x="8.0" y="885.6" width="448.0" height="276.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 1105.2 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="911.6" font-size="16" font-weight="700" fill="var(--ink)">Partner network link (strongSwan IPsec)</text>
-<text x="22.0" y="936.6" font-size="15" fill="var(--ink)">Protects data sent into a partner&#x27;s network through</text>
-<text x="22.0" y="956.5" font-size="15" fill="var(--ink)">the partner&#x27;s own encrypted tunnel.</text>
-<text x="22.0" y="981.5" font-size="15" fill="var(--ink)">A certified module is on the machine, but no</text>
-<text x="22.0" y="1001.4" font-size="15" fill="var(--ink)">certificate number is recorded, so we make no</text>
-<text x="22.0" y="1021.4" font-size="15" fill="var(--ink)">claim.</text>
-<text x="22.0" y="1046.3" font-size="15" fill="var(--ink)">Closes the gap: an operator records the module&#x27;s</text>
-<text x="22.0" y="1066.3" font-size="15" fill="var(--ink)">certificate number.</text>
-<text x="22.0" y="1121.2" font-size="14" fill="var(--quiet)">Ubuntu Pro fips-updates; the setting is</text>
-<text x="22.0" y="1139.7" font-size="14" fill="var(--quiet)">peering_edge_cmvp_certificate</text>
-<rect x="22.0" y="1082.2" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="49.0" y="1096.2" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="86.0" y="1096.7" font-size="14" fill="var(--quiet)">the setting is in place</text>
-<rect x="8.0" y="1176.2" width="448.0" height="295.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 1395.8 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="1202.2" font-size="16" font-weight="700" fill="var(--ink)">Small computers (Raspberry Pi base image)</text>
-<text x="22.0" y="1227.1" font-size="15" fill="var(--ink)">Protects the small computer&#x27;s own connections: SSH,</text>
-<text x="22.0" y="1247.1" font-size="15" fill="var(--ink)">and programs that use the system library.</text>
-<text x="22.0" y="1272.0" font-size="15" fill="var(--ink)">A certified module is loaded beside the ordinary</text>
-<text x="22.0" y="1292.0" font-size="15" fill="var(--ink)">one and nothing forces its use; no certificate</text>
-<text x="22.0" y="1311.9" font-size="15" fill="var(--ink)">number is recorded.</text>
-<text x="22.0" y="1336.9" font-size="15" fill="var(--ink)">Closes the gap: make the certified module the only</text>
-<text x="22.0" y="1356.8" font-size="15" fill="var(--ink)">one programs can use, and record its number.</text>
-<text x="22.0" y="1411.8" font-size="14" fill="var(--quiet)">OpenSSL 3.5.9 FIPS provider beside the default</text>
-<text x="22.0" y="1430.3" font-size="14" fill="var(--quiet)">provider, no default_properties; SSH limited to</text>
-<text x="22.0" y="1448.7" font-size="14" fill="var(--quiet)">approved methods</text>
-<text x="22.0" y="1387.3" font-size="14" fill="var(--quiet)" font-style="italic">no change designed yet</text>
-<rect x="8.0" y="1497.2" width="448.0" height="8.0" rx="3" fill="var(--rule)" stroke="none" stroke-width="0"/>
-<text x="14.0" y="1525.2" font-size="17" font-weight="700" fill="var(--ink)">Not validated</text>
-<rect x="8.0" y="1541.2" width="448.0" height="252.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 1754.8 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="1567.2" font-size="16" font-weight="700" fill="var(--ink)">Mesh tunnels between machines (WireGuard)</text>
-<text x="22.0" y="1592.2" font-size="15" fill="var(--ink)">Protects every link between two machines; all other</text>
-<text x="22.0" y="1612.1" font-size="15" fill="var(--ink)">traffic rides inside it.</text>
-<text x="22.0" y="1637.1" font-size="15" fill="var(--ink)">Its encryption methods are not on the approved</text>
-<text x="22.0" y="1657.0" font-size="15" fill="var(--ink)">list, so no change of library can validate it.</text>
-<text x="22.0" y="1682.0" font-size="15" fill="var(--ink)">Closes the gap: no library can. A written waiver</text>
-<text x="22.0" y="1701.9" font-size="15" fill="var(--ink)">accepts it inside the mesh, provided data for</text>
-<text x="22.0" y="1721.9" font-size="15" fill="var(--ink)">another organization crosses a validated module at</text>
-<text x="22.0" y="1741.8" font-size="15" fill="var(--ink)">the boundary.</text>
-<text x="22.0" y="1770.8" font-size="14" fill="var(--quiet)">ChaCha20-Poly1305, Curve25519, BLAKE2s</text>
-<rect x="8.0" y="1807.2" width="448.0" height="277.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 2027.8 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="1833.2" font-size="16" font-weight="700" fill="var(--ink)">Front door, sign-in and mesh control (Traefik,</text>
-<text x="22.0" y="1854.2" font-size="16" font-weight="700" fill="var(--ink)">oauth2-proxy, Ory, NetBird, SPIRE)</text>
-<text x="22.0" y="1879.1" font-size="15" fill="var(--ink)">Protects browser sessions, sign-in, and the mesh&#x27;s</text>
-<text x="22.0" y="1899.1" font-size="15" fill="var(--ink)">setup and machine identities.</text>
-<text x="22.0" y="1924.0" font-size="15" fill="var(--ink)">Standard builds whose encryption library is not</text>
-<text x="22.0" y="1944.0" font-size="15" fill="var(--ink)">switched to its validated mode.</text>
-<text x="22.0" y="1968.9" font-size="15" fill="var(--ink)">Closes the gap: sign-in (Ory) built with Go&#x27;s</text>
-<text x="22.0" y="1988.9" font-size="15" fill="var(--ink)">validated module; nothing yet for the others.</text>
-<text x="22.0" y="2043.8" font-size="14" fill="var(--quiet)">Go crypto/tls in the upstream images; Go&#x27;s FIPS mode is</text>
-<text x="22.0" y="2062.3" font-size="14" fill="var(--quiet)">not set</text>
-<rect x="22.0" y="2004.8" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="60.4" y="2018.8" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<rect x="8.0" y="2098.8" width="448.0" height="233.1" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 2293.4 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="2124.8" font-size="16" font-weight="700" fill="var(--ink)">Programs, tools and the mesh relay (goat&#x27;s own</text>
-<text x="22.0" y="2145.8" font-size="16" font-weight="700" fill="var(--ink)">software)</text>
-<text x="22.0" y="2170.7" font-size="15" fill="var(--ink)">Protects each program&#x27;s end of its link to the data</text>
-<text x="22.0" y="2190.7" font-size="15" fill="var(--ink)">router, and relayed mesh traffic.</text>
-<text x="22.0" y="2215.6" font-size="15" fill="var(--ink)">They use ordinary encryption libraries, so their</text>
-<text x="22.0" y="2235.6" font-size="15" fill="var(--ink)">end of each session is not validated.</text>
-<text x="22.0" y="2260.5" font-size="15" fill="var(--ink)">Closes the gap: none planned; by decision, the</text>
-<text x="22.0" y="2280.5" font-size="15" fill="var(--ink)">validated end of a session stays at the router.</text>
-<text x="22.0" y="2309.4" font-size="14" fill="var(--quiet)">aws-lc-rs without its FIPS feature, or ring</text>
-<rect x="8.0" y="2345.9" width="448.0" height="279.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 2586.4 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="2371.9" font-size="16" font-weight="700" fill="var(--ink)">Front door to web services (Traefik to each</text>
-<text x="22.0" y="2392.8" font-size="16" font-weight="700" fill="var(--ink)">service)</text>
-<text x="22.0" y="2417.8" font-size="15" fill="var(--ink)">Carries every request the front door passes on,</text>
-<text x="22.0" y="2437.7" font-size="15" fill="var(--ink)">sign-in included.</text>
-<text x="22.0" y="2462.7" font-size="15" fill="var(--ink)">Plain HTTP on one machine&#x27;s container network: no</text>
-<text x="22.0" y="2482.6" font-size="15" fill="var(--ink)">encryption on this hop.</text>
-<text x="22.0" y="2507.6" font-size="15" fill="var(--ink)">Closes the gap: TLS from Traefik to each service</text>
-<text x="22.0" y="2527.5" font-size="15" fill="var(--ink)">with a certificate Traefik verifies, mutual where</text>
-<text x="22.0" y="2547.5" font-size="15" fill="var(--ink)">the service acts on identity.</text>
-<text x="22.0" y="2602.4" font-size="14" fill="var(--quiet)">plain HTTP or h2c today</text>
-<rect x="22.0" y="2563.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="60.4" y="2577.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="108.8" y="2577.9" font-size="14" fill="var(--quiet)">decided, not built</text>
-<rect x="8.0" y="2638.9" width="448.0" height="295.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 2858.5 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="2664.9" font-size="16" font-weight="700" fill="var(--ink)">Web services to database (PostgreSQL)</text>
-<text x="22.0" y="2689.9" font-size="15" fill="var(--ink)">Carries what the web services store and read,</text>
-<text x="22.0" y="2709.8" font-size="15" fill="var(--ink)">sign-in records included.</text>
-<text x="22.0" y="2734.8" font-size="15" fill="var(--ink)">No encryption on this hop; the database checks a</text>
-<text x="22.0" y="2754.7" font-size="15" fill="var(--ink)">password only.</text>
-<text x="22.0" y="2779.7" font-size="15" fill="var(--ink)">Closes the gap: TLS on every database connection,</text>
-<text x="22.0" y="2799.6" font-size="15" fill="var(--ink)">checking the server&#x27;s name, with a client</text>
-<text x="22.0" y="2819.6" font-size="15" fill="var(--ink)">certificate.</text>
-<text x="22.0" y="2874.5" font-size="14" fill="var(--quiet)">today sslmode=disable and a scram-sha-256 password;</text>
-<text x="22.0" y="2893.0" font-size="14" fill="var(--quiet)">designed: sslmode=verify-full. Between two machines the</text>
-<text x="22.0" y="2911.5" font-size="14" fill="var(--quiet)">connection rides the mesh tunnel</text>
-<rect x="22.0" y="2835.5" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="60.4" y="2849.5" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="108.8" y="2850.0" font-size="14" fill="var(--quiet)">decided, not built</text>
-<text x="8.0" y="2981.9" font-size="16.5" font-weight="700" fill="var(--ink)">Designed, not built</text>
-<rect x="8.0" y="2995.9" width="448.0" height="59.9" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="22.0" y="3019.9" font-size="15" fill="var(--ink)">Sign-in (Ory) built with Go&#x27;s validated encryption</text>
-<text x="22.0" y="3039.9" font-size="15" fill="var(--ink)">module.</text>
-<rect x="8.0" y="3065.8" width="448.0" height="59.9" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="22.0" y="3089.8" font-size="15" fill="var(--ink)">Encryption of data streams for the machines granted</text>
-<text x="22.0" y="3109.8" font-size="15" fill="var(--ink)">them (grant-crypto), on a validated module.</text>
-<rect x="8.0" y="3135.7" width="448.0" height="79.8" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="22.0" y="3159.7" font-size="15" fill="var(--ink)">The simple boundary node&#x27;s host on validated OpenSSL</text>
-<text x="22.0" y="3179.7" font-size="15" fill="var(--ink)">(Ubuntu Pro FIPS): real data may cross to another</text>
-<text x="22.0" y="3199.6" font-size="15" fill="var(--ink)">organization only over IPsec on a validated module.</text>
+<text x="14.0" y="670.2" font-size="15.5" font-weight="700" fill="var(--ink)">One session, two ends:</text>
+<text x="14.0" y="694.2" font-size="15" fill="var(--ink)">A connection is only as validated as its weaker end;</text>
+<text x="14.0" y="714.2" font-size="15" fill="var(--ink)">today a program talking to the data router is</text>
+<text x="14.0" y="734.1" font-size="15" fill="var(--ink)">validated only at the router end.</text>
+<circle cx="58.0" cy="776.1" r="15" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
+<circle cx="406.0" cy="776.1" r="15" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.4"/>
+<path d="M74 776.09 H390" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="58.0" y="814.1" font-size="15" fill="var(--quiet)" text-anchor="middle">program</text>
+<text x="58.0" y="832.1" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">not validated</text>
+<text x="406.0" y="814.1" font-size="15" fill="var(--quiet)" text-anchor="middle">router</text>
+<text x="406.0" y="832.1" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">validated</text>
+<rect x="8.0" y="860.1" width="448.0" height="8.0" rx="3" fill="var(--accent-soft)" stroke="none" stroke-width="0"/>
+<text x="14.0" y="888.1" font-size="17" font-weight="700" fill="var(--ink)">Installed, not yet claimed</text>
+<rect x="8.0" y="904.1" width="448.0" height="276.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 1123.7 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="930.1" font-size="16" font-weight="700" fill="var(--ink)">Partner network link (strongSwan IPsec)</text>
+<text x="22.0" y="955.0" font-size="15" fill="var(--ink)">Protects data sent into a partner&#x27;s network through</text>
+<text x="22.0" y="975.0" font-size="15" fill="var(--ink)">the partner&#x27;s own encrypted tunnel.</text>
+<text x="22.0" y="999.9" font-size="15" fill="var(--ink)">A certified module is on the machine, but no</text>
+<text x="22.0" y="1019.9" font-size="15" fill="var(--ink)">certificate number is recorded, so we make no</text>
+<text x="22.0" y="1039.8" font-size="15" fill="var(--ink)">claim.</text>
+<text x="22.0" y="1064.8" font-size="15" fill="var(--ink)">Closes the gap: an operator records the module&#x27;s</text>
+<text x="22.0" y="1084.7" font-size="15" fill="var(--ink)">certificate number.</text>
+<text x="22.0" y="1139.7" font-size="14" fill="var(--quiet)">Ubuntu Pro fips-updates; the setting is</text>
+<text x="22.0" y="1158.2" font-size="14" fill="var(--quiet)">peering_edge_cmvp_certificate</text>
+<rect x="22.0" y="1100.7" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="49.0" y="1114.7" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="86.0" y="1115.2" font-size="14" fill="var(--quiet)">the setting is in place</text>
+<rect x="8.0" y="1194.7" width="448.0" height="295.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 1414.3 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="1220.7" font-size="16" font-weight="700" fill="var(--ink)">Small computers (Raspberry Pi base image)</text>
+<text x="22.0" y="1245.6" font-size="15" fill="var(--ink)">Protects the small computer&#x27;s own connections: SSH,</text>
+<text x="22.0" y="1265.6" font-size="15" fill="var(--ink)">and programs that use the system library.</text>
+<text x="22.0" y="1290.5" font-size="15" fill="var(--ink)">A certified module is loaded beside the ordinary</text>
+<text x="22.0" y="1310.5" font-size="15" fill="var(--ink)">one and nothing forces its use; no certificate</text>
+<text x="22.0" y="1330.4" font-size="15" fill="var(--ink)">number is recorded.</text>
+<text x="22.0" y="1355.4" font-size="15" fill="var(--ink)">Closes the gap: make the certified module the only</text>
+<text x="22.0" y="1375.3" font-size="15" fill="var(--ink)">one programs can use, and record its number.</text>
+<text x="22.0" y="1430.3" font-size="14" fill="var(--quiet)">OpenSSL 3.5.9 FIPS provider beside the default</text>
+<text x="22.0" y="1448.7" font-size="14" fill="var(--quiet)">provider, no default_properties; SSH limited to</text>
+<text x="22.0" y="1467.2" font-size="14" fill="var(--quiet)">approved methods</text>
+<text x="22.0" y="1405.8" font-size="14" fill="var(--quiet)" font-style="italic">no change designed yet</text>
+<rect x="8.0" y="1515.7" width="448.0" height="8.0" rx="3" fill="var(--rule)" stroke="none" stroke-width="0"/>
+<text x="14.0" y="1543.7" font-size="17" font-weight="700" fill="var(--ink)">Not validated</text>
+<rect x="8.0" y="1559.7" width="448.0" height="252.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 1773.2 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="1585.7" font-size="16" font-weight="700" fill="var(--ink)">Mesh tunnels between machines (WireGuard)</text>
+<text x="22.0" y="1610.6" font-size="15" fill="var(--ink)">Protects every link between two machines; all other</text>
+<text x="22.0" y="1630.6" font-size="15" fill="var(--ink)">traffic rides inside it.</text>
+<text x="22.0" y="1655.5" font-size="15" fill="var(--ink)">Its encryption methods are not on the approved</text>
+<text x="22.0" y="1675.5" font-size="15" fill="var(--ink)">list, so no change of library can validate it.</text>
+<text x="22.0" y="1700.4" font-size="15" fill="var(--ink)">Closes the gap: no library can. A written waiver</text>
+<text x="22.0" y="1720.4" font-size="15" fill="var(--ink)">accepts it inside the mesh, provided data for</text>
+<text x="22.0" y="1740.3" font-size="15" fill="var(--ink)">another organization crosses a validated module at</text>
+<text x="22.0" y="1760.3" font-size="15" fill="var(--ink)">the boundary.</text>
+<text x="22.0" y="1789.2" font-size="14" fill="var(--quiet)">ChaCha20-Poly1305, Curve25519, BLAKE2s</text>
+<rect x="8.0" y="1825.7" width="448.0" height="277.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 2046.3 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="1851.7" font-size="16" font-weight="700" fill="var(--ink)">Front door, sign-in and mesh control (Traefik,</text>
+<text x="22.0" y="1872.7" font-size="16" font-weight="700" fill="var(--ink)">oauth2-proxy, Ory, NetBird, SPIRE)</text>
+<text x="22.0" y="1897.6" font-size="15" fill="var(--ink)">Protects browser sessions, sign-in, and the mesh&#x27;s</text>
+<text x="22.0" y="1917.6" font-size="15" fill="var(--ink)">setup and machine identities.</text>
+<text x="22.0" y="1942.5" font-size="15" fill="var(--ink)">Standard builds whose encryption library is not</text>
+<text x="22.0" y="1962.5" font-size="15" fill="var(--ink)">switched to its validated mode.</text>
+<text x="22.0" y="1987.4" font-size="15" fill="var(--ink)">Closes the gap: sign-in (Ory) built with Go&#x27;s</text>
+<text x="22.0" y="2007.4" font-size="15" fill="var(--ink)">validated module; nothing yet for the others.</text>
+<text x="22.0" y="2062.3" font-size="14" fill="var(--quiet)">Go crypto/tls in the upstream images; Go&#x27;s FIPS mode is</text>
+<text x="22.0" y="2080.8" font-size="14" fill="var(--quiet)">not set</text>
+<rect x="22.0" y="2023.3" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="60.4" y="2037.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<rect x="8.0" y="2117.3" width="448.0" height="251.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 2311.9 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="2143.3" font-size="16" font-weight="700" fill="var(--ink)">Programs, tools and the mesh relay (goat&#x27;s own</text>
+<text x="22.0" y="2164.2" font-size="16" font-weight="700" fill="var(--ink)">software)</text>
+<text x="22.0" y="2189.2" font-size="15" fill="var(--ink)">Protects each program&#x27;s end of its link to the data</text>
+<text x="22.0" y="2209.1" font-size="15" fill="var(--ink)">router, and relayed mesh traffic.</text>
+<text x="22.0" y="2234.1" font-size="15" fill="var(--ink)">They use ordinary encryption libraries, so their</text>
+<text x="22.0" y="2254.0" font-size="15" fill="var(--ink)">end of each session is not validated.</text>
+<text x="22.0" y="2279.0" font-size="15" fill="var(--ink)">Closes the gap: none planned; by decision, the</text>
+<text x="22.0" y="2298.9" font-size="15" fill="var(--ink)">validated end of a session stays at the router.</text>
+<text x="22.0" y="2327.9" font-size="14" fill="var(--quiet)">the Rust cryptography libraries aws-lc-rs (without its</text>
+<text x="22.0" y="2346.4" font-size="14" fill="var(--quiet)">FIPS feature) or ring</text>
+<rect x="8.0" y="2382.8" width="448.0" height="316.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 2623.4 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="2408.8" font-size="16" font-weight="700" fill="var(--ink)">Front door to web services (Traefik to each</text>
+<text x="22.0" y="2429.8" font-size="16" font-weight="700" fill="var(--ink)">service)</text>
+<text x="22.0" y="2454.7" font-size="15" fill="var(--ink)">Carries every request the front door passes on,</text>
+<text x="22.0" y="2474.7" font-size="15" fill="var(--ink)">sign-in included.</text>
+<text x="22.0" y="2499.6" font-size="15" fill="var(--ink)">Plain HTTP on one machine&#x27;s container network: no</text>
+<text x="22.0" y="2519.6" font-size="15" fill="var(--ink)">encryption on this hop.</text>
+<text x="22.0" y="2544.5" font-size="15" fill="var(--ink)">Closes the gap: TLS from Traefik to each service</text>
+<text x="22.0" y="2564.5" font-size="15" fill="var(--ink)">with a certificate Traefik verifies, mutual where</text>
+<text x="22.0" y="2584.4" font-size="15" fill="var(--ink)">the service acts on identity.</text>
+<text x="22.0" y="2639.4" font-size="14" fill="var(--quiet)">plain HTTP or h2c today. The fix: the decision that</text>
+<text x="22.0" y="2657.9" font-size="14" fill="var(--quiet)">every hop is encrypted and authenticated (proposed:</text>
+<text x="22.0" y="2676.3" font-size="14" fill="var(--quiet)">goatcore #2690)</text>
+<rect x="22.0" y="2600.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="60.4" y="2614.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="108.8" y="2614.9" font-size="14" fill="var(--quiet)">decided, not built</text>
+<rect x="8.0" y="2712.8" width="448.0" height="332.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 2932.4 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="2738.8" font-size="16" font-weight="700" fill="var(--ink)">Web services to database (PostgreSQL)</text>
+<text x="22.0" y="2763.8" font-size="15" fill="var(--ink)">Carries what the web services store and read,</text>
+<text x="22.0" y="2783.7" font-size="15" fill="var(--ink)">sign-in records included.</text>
+<text x="22.0" y="2808.7" font-size="15" fill="var(--ink)">No encryption on this hop; the database checks a</text>
+<text x="22.0" y="2828.6" font-size="15" fill="var(--ink)">password only.</text>
+<text x="22.0" y="2853.6" font-size="15" fill="var(--ink)">Closes the gap: TLS on every database connection,</text>
+<text x="22.0" y="2873.5" font-size="15" fill="var(--ink)">checking the server&#x27;s name, with a client</text>
+<text x="22.0" y="2893.5" font-size="15" fill="var(--ink)">certificate.</text>
+<text x="22.0" y="2948.4" font-size="14" fill="var(--quiet)">today sslmode=disable and a scram-sha-256 password;</text>
+<text x="22.0" y="2966.9" font-size="14" fill="var(--quiet)">designed: sslmode=verify-full. Between two machines the</text>
+<text x="22.0" y="2985.4" font-size="14" fill="var(--quiet)">connection rides the mesh tunnel. The fix: the decision</text>
+<text x="22.0" y="3003.9" font-size="14" fill="var(--quiet)">that every hop is encrypted and authenticated</text>
+<text x="22.0" y="3022.3" font-size="14" fill="var(--quiet)">(proposed: goatcore #2690)</text>
+<rect x="22.0" y="2909.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="60.4" y="2923.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="108.8" y="2923.9" font-size="14" fill="var(--quiet)">decided, not built</text>
+<text x="8.0" y="3092.8" font-size="16.5" font-weight="700" fill="var(--ink)">Designed, not built</text>
+<rect x="8.0" y="3106.8" width="448.0" height="59.9" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="22.0" y="3130.8" font-size="15" fill="var(--ink)">Sign-in (Ory) built with Go&#x27;s validated encryption</text>
+<text x="22.0" y="3150.8" font-size="15" fill="var(--ink)">module.</text>
+<rect x="8.0" y="3176.7" width="448.0" height="59.9" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="22.0" y="3200.7" font-size="15" fill="var(--ink)">Encryption of data streams for the machines granted</text>
+<text x="22.0" y="3220.7" font-size="15" fill="var(--ink)">them (grant-crypto), on a validated module.</text>
+<rect x="8.0" y="3246.6" width="448.0" height="79.8" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="22.0" y="3270.6" font-size="15" fill="var(--ink)">The simple boundary node&#x27;s host on validated OpenSSL</text>
+<text x="22.0" y="3290.6" font-size="15" fill="var(--ink)">(Ubuntu Pro FIPS): real data may cross to another</text>
+<text x="22.0" y="3310.5" font-size="15" fill="var(--ink)">organization only over IPsec on a validated module.</text>
 </svg></div></figure>
     <p class="more"><a href="notes/#mtls">Every hop with its configuration file, every certificate with its lifetime, and the FIPS detail.</a></p>
   </div>
@@ -3003,7 +3028,7 @@ environments:
       <p class="known"><i>Known as: compliance as code, continuous monitoring, audit trail, security information and event management (SIEM)</i></p>
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">A system's description is written by hand for an assessment, and it is out of date as soon as the system changes.</dd></div>
-        <div><dt>Here</dt><dd class="here">The system is built from a declaration, so the declaration is the description. Its security records are normalized to OCSF, kept in write-once storage, and forwarded to your collector as CEF over syslog by setting one address.</dd></div>
+        <div><dt>Here</dt><dd class="here">The system is built from a declaration, so the declaration is the description. Its security records are normalized to OCSF (the Open Cybersecurity Schema Framework), kept in write-once storage, and forwarded to your collector as CEF (Common Event Format) over syslog by setting one address.</dd></div>
         <div><dt>For you</dt><dd class="you">Your evidence is current because it is the system.</dd></div>
       </dl>
       <ul class="ev">
@@ -3171,7 +3196,7 @@ environments:
     <div class="say">
       <div class="mk-anchor" aria-hidden="true"><svg class="mark mark-quantum" viewBox="0 0 96 96" role="img" aria-label="A padlock with two shackles, one inside the other."><path d="M24 46V34a24 24 0 0 1 48 0V46" class="mk"/><path d="M36 46V36a12 12 0 0 1 24 0V46" class="mka"/><rect x="16" y="46" width="64" height="40" rx="6" class="mkf"/><circle cx="48" cy="64" r="5" class="mkfi"/></svg></div>
       <p class="eyebrow">Post-quantum</p>
-      <h2>Traffic recorded today stays closed later</h2>
+      <h2>Data-fabric traffic recorded today stays closed later, where both ends support it</h2>
       <p class="known"><i>Known as: post-quantum cryptography (PQC), hybrid key exchange, harvest now, decrypt later</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">Encrypted traffic can be recorded now and kept. A future quantum computer could open what today's key exchange protects.</dd>
@@ -3277,7 +3302,7 @@ environments:
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">Defense is a race, and the attacker's clocks have moved much further than the defender's.</dd></div>
         <div><dt>Here</dt><dd class="here">A site is taken down in about 6 minutes, faster than an intruder's average time to start moving, and built again in under an hour. Other defenses slow the attacker or speed up detection. A fast rebuild resets the race.</dd></div>
-        <div><dt>For you</dt><dd class="you">You are back on a known clean system sooner than intruders usually stay.</dd></div>
+        <div><dt>For you</dt><dd class="you">A site is built again sooner than intruders usually stay.</dd></div>
       </dl>
       <ul class="ev">
         <li><span class="status s-measured">measured</span><span>a site taken down in 5 min 54 s; a whole site built in 38 min 12 s of machine time</span></li>
@@ -3469,7 +3494,7 @@ environments:
       <div class="say">
         <div class="mk-anchor" aria-hidden="true"><svg class="mark mark-rebuild" viewBox="0 0 96 96" role="img" aria-label="A dashed outline of a shape, the same shape drawn solid again, and a turning arrow between them."><rect x="10" y="50" width="30" height="30" rx="6" class="mk mkd"/><rect x="54" y="50" width="30" height="30" rx="6" class="mkf"/><path d="M25 40A24 24 0 0 1 66 30" class="mka"/><path d="M70 44L71 27L57 34Z" class="mkfa"/></svg></div>
       <p class="eyebrow">Rebuild</p>
-        <h2>A rebuild returns every machine to a known clean state</h2>
+        <h2>A rebuild installs every machine again from its declaration</h2>
       <p class="known"><i>Known as: immutable infrastructure, infrastructure as code, cyber recovery</i></p>
         <dl>
           <dt>Usually</dt><dd class="usual">A compromised machine is cleaned in place, and the cleaning is trusted. A full rebuild takes days, so it is avoided.</dd>
@@ -3478,7 +3503,7 @@ environments:
         </dl>
       <p class="incode"><a href="notes/#code-a-whole-site-built-by-one-command">in the code</a></p>
       </div>
-      <figure><div class="frame"><svg id="fig-rebuild" class="viz" viewBox="8 0 464 334" role="img" aria-label="A cycle. A declaration in a repository is built into a running site by one command; the build is 38 min 12 s of machine time. One command takes the site down again in 5 min 54 s. Every rebuild returns every machine to a known clean state.">
+      <figure><div class="frame"><svg id="fig-rebuild" class="viz" viewBox="8 0 464 334" role="img" aria-label="A cycle. A declaration in a repository is built into a running site by one command; the build is 38 min 12 s of machine time. One command takes the site down again in 5 min 54 s. Every rebuild installs every machine again from the declaration.">
 <rect x="16" y="118" width="150" height="76" rx="8" class="bxa"/>
 <text x="91.0" y="153.0" text-anchor="middle" class="t" font-size="15" font-weight="700">a declaration</text>
 <text x="91.0" y="173.0" text-anchor="middle" class="tq" font-size="14">in a repository</text>
@@ -3497,7 +3522,7 @@ environments:
 <text x="240" y="274" text-anchor="middle" class="ta halo" font-size="17" font-weight="700" data-lint="halo">5 min 54 s</text>
 <text x="240" y="152" text-anchor="middle" class="tq" font-size="14">one command</text>
 <text x="240" y="170" text-anchor="middle" class="tq" font-size="14">each way</text>
-<text x="240" y="316" text-anchor="middle" class="tq" font-size="14">Every rebuild returns every machine to a known clean state.</text>
+<text x="240" y="316" text-anchor="middle" class="tq" font-size="14">Every rebuild installs every machine again.</text>
 </svg></div></figure>
     </div>
     <div class="facts">
@@ -3532,7 +3557,7 @@ environments:
       <div class="mk-anchor" aria-hidden="true"><svg class="mark mark-island" viewBox="0 0 96 96" role="img" aria-label="A site inside its own ring. The link that leaves it is cut."><circle cx="40" cy="52" r="28" class="mka"/><rect x="27" y="39" width="26" height="26" rx="6" class="mkf"/><path d="M62 30L70 22M78 14L88 4" class="mk"/></svg></div>
       <p class="eyebrow">Sites that stand alone</p>
       <h2>Cut off, a site keeps working, and it can stay silent</h2>
-      <p class="known"><i>Known as: disconnected operations (DDIL), local-first, partition tolerance, emission control</i></p>
+      <p class="known"><i>Known as: disconnected operations (DDIL: denied, disrupted, intermittent or limited communications), local-first, partition tolerance, emission control</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">Sites depend on a long link to a central service. When the link fails they stop, and while it works it can be found, jammed or followed.</dd>
         <dt>Here</dt><dd class="here">Every site runs the same services and keeps working while it is cut off. A site that needs no link back does not have to transmit off-site at all.</dd>
@@ -3580,7 +3605,7 @@ environments:
       <p class="known"><i>Known as: isolation, containment, cyber recovery</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">A site that may be compromised stays connected, or it is shut down and its people lose their systems.</dd>
-        <dt>Here</dt><dd class="here">The hub can sever a site that it no longer trusts, and nothing that site writes then reaches any other site. The severed site keeps running locally, and rejoins only after it is built again and loaded from the hub.</dd>
+        <dt>Here</dt><dd class="here">The hub, one of the goatnet's own sites that holds administrative authority over the others (not a remote center), can sever a site that it no longer trusts, and nothing that site writes then reaches any other site. The severed site keeps running locally, and rejoins only after it is built again and loaded from the hub.</dd>
         <dt>For you</dt><dd class="you">You protect the other sites without switching off the severed one.</dd>
       </dl>
       <ul class="ev">
@@ -3857,7 +3882,7 @@ environments:
     <div class="mk-anchor" aria-hidden="true"><svg class="mark mark-grade" viewBox="0 0 96 96" role="img" aria-label="A page with the letter A on it and an empty line beneath."><path d="M20 8H60L76 24V88H20Z" class="mkf"/><path d="M60 8V24H76" class="mk mkt"/><path d="M34 62L48 30L62 62M39 51H57" class="mka"/><path d="M32 76H64" class="mk mkd mkt"/></svg></div>
     <h2>Grade our work</h2>
     <p class="known"><i>Known as: coordinated vulnerability disclosure</i></p>
-    <p class="lead">If you work in security, read the design and try to break the argument. Everything on this page links to the document or the code behind it. If something is missing, weak or wrong, tell us privately through the security reporting process, and we will answer. If this does not earn an A from you, give us the homework.</p>
+    <p class="lead">If you work in security, read the design and try to break the argument. Everything on this page links to the document or the code behind it. If something is missing, weak or wrong, tell us privately through the security reporting process, and we will answer.</p>
     <ul>
       <li><b>How:</b> use the private report form of the repository. A report is visible only to the maintainers and to you. The <a href="https://github.com/USAREUR-AF/goatcore/security/policy">security policy</a> states what happens next: an acknowledgement within 3 working days, and triage within 7.</li>
       <li><b>Most useful:</b> a gap in the design, a claim on this page that the code does not support, or a path we did not consider.</li>

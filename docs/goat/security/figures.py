@@ -238,8 +238,8 @@ def identity_svg():
     f.arrow([(240, 92), (240, 112)], "ln")
     gates = [("1", "Who is asking?", "the identity is proven, each kind its own way"),
              ("2", "Is there a declared rule?", "no rule, no connection; position grants nothing"),
-             ("3", "May this role do this?", "a declared table of roles, enforced"),
-             ("4", "Still in good standing?", "not revoked, not held for review")]
+             ("3", "May this role do this?", "a declared table of roles: built, off by default"),
+             ("4", "Still in good standing?", "not revoked or held: built, off by default")]
     y = 114
     for n, q, sub in gates:
         f.rect(16, y, 448, 62, "bxa", 8)
@@ -255,11 +255,11 @@ def identity_svg():
     f.lines(240, y + 80, ["A request that fails one check stops there.",
                           "Rules 2 and 3 are generated from a reviewed declaration."], "tq", 14, 19, "middle")
     return f.svg("fig-identity", y + 112,
-                 "A request from a person, a machine or a workload passes four checks before it reaches a service. One: who "
-                 "is asking; the identity is proven, each kind in its own way. Two: is there a declared rule; with no rule "
-                 "there is no connection, and a position on the network grants nothing. Three: may this role do this; a "
-                 "declared table of roles is enforced. Four: is the identity still in good standing, meaning not revoked "
-                 "and not held for review. A request that fails one check stops there.")
+                 "Four checks between a request and a service. One: who is asking; the identity is proven, each kind in its own "
+                 "way. Two: is there a declared rule; with no rule there is no connection, and a position on the network grants "
+                 "nothing. Checks one and two are in use. Three: may this role do this, by a declared table of roles. Four: is the "
+                 "identity still in good standing, meaning not revoked and not held for review. Checks three and four are built "
+                 "and off by default. A request that fails one check stops there.")
 
 
 def readers_svg():
@@ -381,11 +381,11 @@ def rebuild_svg(build="38 min 12 s", down="5 min 54 s"):
     f.text(240, 274, down, "ta", 17, True, "middle", True)
     f.text(240, 152, "one command", "tq", 14, False, "middle")
     f.text(240, 170, "each way", "tq", 14, False, "middle")
-    f.lines(240, 316, ["Every rebuild returns every machine to a known clean state."], "tq", 14, 19, "middle")
+    f.lines(240, 316, ["Every rebuild installs every machine again."], "tq", 14, 19, "middle")
     return f.svg("fig-rebuild", 334,
                  f"A cycle. A declaration in a repository is built into a running site by one command; the build is {build} of "
-                 f"machine time. One command takes the site down again in {down}. Every rebuild returns every machine to a "
-                 "known clean state.")
+                 f"machine time. One command takes the site down again in {down}. Every rebuild installs every machine again "
+                 "from the declaration.")
 
 
 def island_svg():
