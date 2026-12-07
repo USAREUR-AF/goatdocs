@@ -12,7 +12,15 @@ claim with its source and date.
 - `article.md` is the page's text. Its `[HIGHLIGHT]` passages, `[PULL QUOTE]` and `[QUOTE]` blocks,
   `[[sidenotes]]` and fenced `[FIGURE n]` specifications are read by the renderer in `build.py`, which
   replaces each figure specification with the figure it draws. An indented line that is `$$...$$` is a
-  display equation.
+  display equation. A fenced block that opens with `[EQUATION] caption` holds `$$...$$` lines set as one
+  captioned equation; one that opens with `[PSEUDOCODE] caption` holds pseudocode, set in monospace with
+  its keywords, function names and `#` comments styled.
+- The page has two reading modes, chosen with the Words / Pictures switch under the title and kept in
+  `localStorage` and in the address (`?view=pictures`). Pictures hides every paragraph, list and quote
+  marked as prose and shows the figures, equations, pseudocode and tables in order, each introduced by
+  the `[THREAD]` line written before it in `article.md` (5 to 15 words; shown only in pictures mode).
+  Quotes named in `PICTURE_QUOTES` stay, and the timeline keeps its dates, headlines, tags and collages.
+  Without JavaScript, and in print, the page is the full article.
 - Mathematics is written in LaTeX in the text, `$...$` inline and `$$...$$` for a display equation, and
   typeset at build time by `../crypto-kit/texmath.py` with KaTeX 0.19.1: the page carries KaTeX's
   HTML+MathML and loads its stylesheet and fonts from `../crypto-kit/katex/`, served with the site;
@@ -22,7 +30,8 @@ claim with its source and date.
   formula left in plain characters (a caret, a Unicode superscript, `mod`, a Greek letter) in body
   text outside code.
 - `build.py` writes `index.html`. Every computed number (the period tables, the measurement
-  probabilities, the GNFS and Gidney-Ekerå work estimates, the learning-with-errors miniature, the Figure 1 times from the measured X25519 rate) comes from
+  probabilities, the GNFS and Gidney-Ekerå work estimates, the learning-with-errors miniature, the Figure 1 times from the measured X25519 rate, and the numbers in the
+  equations and pseudocode, including a simulation of Shor's discrete-logarithm measurement on Figure 6's group) comes from
   the script, which prints them, and the build fails if `article.md` states a different value. Every
   other number is cited on the page with its source and date. Run
   `python3 -I docs/goat/quantum-and-llms/build.py` after any change; the pages workflow runs it with

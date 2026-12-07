@@ -204,6 +204,39 @@ LB0 = [sum(a * s for a, s in zip(row, LS)) % LQ for row in LA]
 # ML-KEM-768 dimensions (FIPS 203): module rank k = 3 over polynomials of degree 256, q = 3329
 MLKEM_K, MLKEM_N, MLKEM_Q = 3, 256, 3329
 MLKEM_DIM = MLKEM_K * MLKEM_N
+# ML-KEM-768 sizes from FIPS 203 (section 8): encapsulation key 384k + 32 bytes, ciphertext 32(d_u k + d_v) with d_u = 10, d_v = 4
+MLKEM_EK, MLKEM_CT = 384 * MLKEM_K + 32, 32 * (10 * MLKEM_K + 4)
+assert (MLKEM_EK, MLKEM_CT) == (1184, 1088)
+
+
+def dlog_qft_support(g, h, p, n):
+    """Shor on a discrete logarithm with registers of the group's size n: f(x, y) = g^x h^y mod p, then the quantum
+    Fourier transform on both registers. Returns every (u, v) the measurement can give."""
+    groups = {}
+    for x in range(n):
+        for y in range(n):
+            groups.setdefault(pow(g, x, p) * pow(h, y, p) % p, []).append((x, y))
+    out = set()
+    for u in range(n):
+        for v in range(n):
+            tot = sum(abs(sum(cmath.exp(2j * math.pi * (u * x + v * y) / n) for x, y in xs)) ** 2 for xs in groups.values())
+            if tot / n ** 4 > 1e-9:
+                out.add((u, v))
+    return out
+
+
+# the curve pseudocode's claim, checked on Figure 6's group: only pairs with v = 6u (mod 22) come out, so a = v / u
+DLOG_SUPPORT = dlog_qft_support(DG, DH_, DP, DORD)
+assert DLOG_SUPPORT == {(u, DS * u % DORD) for u in range(DORD)}
+assert all(v * pow(u, -1, DORD) % DORD == DS for u, v in DLOG_SUPPORT if math.gcd(u, DORD) == 1)
+# the surface code: 2d^2 - 1 qubits for distance d (d^2 data, d^2 - 1 measure); Willow's distance-7 patch is 101 qubits,
+# the 97 of the code and 4 that remove leakage (Google Quantum AI, Nature, December 2024); Lambda = 2.14 per step d -> d + 2
+WILLOW_D, WILLOW_Q, WILLOW_LAMBDA = 7, 101, 2.14
+SC_Q7 = 2 * WILLOW_D ** 2 - 1
+assert SC_Q7 == 97 and WILLOW_Q - SC_Q7 == 4
+# Gidney 2025: about 700 physical qubits per logical qubit, 1,399 logical qubits: a little under a million
+GID25_PHYS = GID25_LQ * 700
+assert 0.9e6 < GID25_PHYS < 1e6
 
 FACTS = {
     "toy modulus 61*53": HN, "primes up to 53 (trial-division tries)": TRIES, "digits of a 2048-bit number": DIGITS_2048,
@@ -217,7 +250,7 @@ FACTS = {
     "GE2019 Toffoli 2048": f"{GE_T2048:.3g}", "Roetteler qubits, Toffoli n=256": (ROET_Q, f"{ROET_T:.3g}"),
     "log2 6.5e9, log2 90e6": (round(math.log2(GID25_T), 1), round(math.log2(BAB26_T), 1)),
     "CFS26 total Toffoli": f"{CFS26_RUNS * 2 ** CFS26_LOG2:.3g}",
-    "dlog hits x per row y": HITS, "LWE b (with e), A s (no e)": (LB, LB0), "ML-KEM-768 dimension": MLKEM_DIM,
+    "dlog hits x per row y": HITS, "ML-KEM-768 key, ciphertext bytes": (MLKEM_EK, MLKEM_CT), "LWE b (with e), A s (no e)": (LB, LB0), "ML-KEM-768 dimension": MLKEM_DIM,
 }
 
 
@@ -1091,9 +1124,13 @@ import re  # noqa: E402
 SECTION_IDS = {1: "jobs", 2: "problems", 3: "shor", 4: "grover", 5: "qec", 6: "small", 7: "week", 8: "weakened",
                9: "hybrid", 10: "estimates", 11: "hndl", 12: "goat", 13: "known"}
 # wide screens: each pair of passages sits side by side, matched by how the first and second begin
-PAIRS = (("<p>The first job is <strong>key exchange</strong>", "<p>The second job is <strong>signatures</strong>"),
-         ("<p><strong>Factoring.</strong>", "<p><strong>The discrete logarithm.</strong>"))
-WEIGH = "<ul><li><strong>Shown in public:</strong>"   # the claims sorted by weight: a grid of short blocks
+PAIRS = (("<p class=\"prose\">The first job is <strong>key exchange</strong>", "<p class=\"prose\">The second job is <strong>signatures</strong>"),
+         ("<p class=\"prose\"><strong>Factoring.</strong>", "<p class=\"prose\"><strong>The discrete logarithm.</strong>"))
+WEIGH = '<ul class="prose"><li><strong>Shown in public:</strong>'   # the claims sorted by weight: a grid of short blocks
+# Quotes that state a fact the argument needs stay in pictures mode; every other quote is prose and hides with it.
+PICTURE_QUOTES = {"galactic", "have always existed"}
+PSEUDO_KEYWORDS = {"input", "output", "repeat", "until", "for", "each", "if", "else", "then", "return", "while", "and", "or",
+                   "not", "send", "keep"}
 FIELDS = ("What is drawn:", "The one finding:", "Labels:", "Caption:", "Note for the builder:", "Rule for the builder:",
           "Do not draw:", "Keep the current", "Title on the figure:", "Footnote for the caption:", "Sources for the caption:")
 
@@ -1222,9 +1259,10 @@ class Article:
         q = self.inline(words.strip().strip('"'))
         if kind == "pq dc":
             kick = '<p class="dc-k">From the record</p>'
-            return (f'<figure class="pq dc">{kick}<blockquote><p>{q}</p></blockquote>'
+            return (f'<figure class="pq dc prose">{kick}<blockquote><p>{q}</p></blockquote>'
                     f'<figcaption>{a}</figcaption></figure>')
-        return (f'<figure class="{kind}"><blockquote><p>{q}</p></blockquote>'
+        cls = "" if any(k in words for k in PICTURE_QUOTES) else " prose"
+        return (f'<figure class="{kind}{cls}"><blockquote><p>{q}</p></blockquote>'
                 f'<figcaption>{a}</figcaption></figure>')
 
     def figure(self, lines):
@@ -1251,6 +1289,24 @@ class Article:
         cap = self.inline(cap) + (f'<span class="cap-src">{self.inline(src)}</span>' if src else "")
         return efig(self.figs[n], self.inline(title), cap, note=GAP_NOTE if n == 1 else "")
 
+    def pseudocode(self, caption, lines):
+        """A pseudocode block: monospace, keywords and function names in the accent, comments quiet, one-line caption."""
+        def line(raw):
+            code, hash_, comment = raw.partition("#")
+            code = re.sub(r"^(\s*)([a-z][\w-]*)(?=\(.*\):\s*$)", lambda m: f"{m.group(1)}\x01f{m.group(2)}\x02", code)    # name(args): opens a definition
+            code = re.sub(r"\b([a-z]+)\b", lambda m: f"\x01k{m.group(1)}\x02" if m.group(1) in PSEUDO_KEYWORDS else m.group(1), code)
+            code = esc(code).replace("&#x27;", "'")
+            code = re.sub(r"\x01([fk])(.*?)\x02", r'<span class="\1">\2</span>', code)
+            return code + (f'<span class="c">#{esc(comment)}</span>' if hash_ else "")
+        body = "\n".join(line(l) for l in lines)
+        return (f'<figure class="code"><pre class="pseudo" data-box="output"><code>{body}</code></pre>'
+                f'<figcaption>{self.inline(caption)}</figcaption></figure>')
+
+    def equation(self, caption, lines):
+        """A display equation with a one-line caption under it."""
+        maths = "\n".join(self.inline(l.strip()) for l in lines if l.strip())
+        return f'<figure class="eqf">{maths}<figcaption>{self.inline(caption)}</figcaption></figure>'
+
     def blocks(self, md):
         lines, i, out = md.split("\n"), 0, []
         while i < len(lines):
@@ -1261,9 +1317,19 @@ class Article:
                 j = i + 1
                 while not lines[j].startswith("```"):
                     j += 1
-                gal = lines[i + 1].strip() == "[GALLERY] primes"
-                out.append(("fig", primes.gallery() if gal else self.figure(lines[i + 1:j])))
+                inner = lines[i + 1:j]
+                if inner[0].strip() == "[GALLERY] primes":
+                    out.append(("fig", primes.gallery()))
+                elif inner[0].startswith("[PSEUDOCODE]"):
+                    out.append(("code", self.pseudocode(inner[0][len("[PSEUDOCODE]"):].strip(), inner[1:])))
+                elif inner[0].startswith("[EQUATION]"):
+                    out.append(("eq", self.equation(inner[0][len("[EQUATION]"):].strip(), inner[1:])))
+                else:
+                    out.append(("fig", self.figure(inner)))
                 i = j + 1
+            elif l.startswith("[THREAD]"):
+                out.append(("thread", f'<p class="thread">{self.inline(l[len("[THREAD]"):].strip())}</p>'))
+                i += 1
             elif l.startswith("    $$"):
                 j = i
                 while j < len(lines) and lines[j].startswith("    $$"):
@@ -1292,7 +1358,9 @@ class Article:
                 j = i
                 while j < len(lines) and lines[j].startswith("- "):
                     j += 1
-                out.append(("list", "<ul>" + "".join(f"<li>{self.inline(x[2:])}</li>" for x in lines[i:j]) + "</ul>"))
+                # a list of links (Read next) is navigation and stays in pictures mode; any other list is prose
+                cls = "" if all(x.startswith("- [") for x in lines[i:j]) else ' class="prose"'
+                out.append(("list", f'<ul{cls}>' + "".join(f"<li>{self.inline(x[2:])}</li>" for x in lines[i:j]) + "</ul>"))
                 i = j
             elif l.startswith("#"):
                 level = len(l) - len(l.lstrip("#"))
@@ -1307,12 +1375,12 @@ class Article:
                     t = t[len("[HIGHLIGHT]"):].replace("[/HIGHLIGHT]", "").strip()
                     m = re.match(r"\*\*(.+?)\*\*\s*(.*)", t)
                     lead, rest = (m.group(1), m.group(2)) if m else (t, "")
-                    out.append(("p", f'<p class="key"><mark class="hl"><strong>{self.inline(lead)}</strong></mark> {self.inline(rest)}</p>'))
+                    out.append(("p", f'<p class="key prose"><mark class="hl"><strong>{self.inline(lead)}</strong></mark> {self.inline(rest)}</p>'))
                 else:
-                    para = f"<p>{self.inline(t)}</p>"
+                    para = f'<p class="prose">{self.inline(t)}</p>'
                     if self.pending:
                         notes = "".join(f'<aside class="ast-note">* {n}</aside>' for n in self.pending)
-                        para = f'<div class="noted">{para}{notes}</div>'
+                        para = f'<div class="noted prose">{para.replace(" class=\"prose\"", "", 1)}{notes}</div>'
                         self.pending = []
                     out.append(("p", para))
                 i += 1
@@ -1336,7 +1404,7 @@ class Article:
                 out.append(("p", f'<div class="pair">{val}{nxt[1]}</div>'))
                 i += 1
             elif kind == "list" and val.startswith(WEIGH):
-                out.append((kind, '<ul class="weigh">' + val[len("<ul>"):]))
+                out.append((kind, val.replace('<ul class="prose">', '<ul class="weigh">', 1)))
             else:
                 out.append((kind, val))
             i += 1
@@ -1355,6 +1423,7 @@ class Article:
         html = [f'<header class="hero"><div class="wrap"><p class="kicker">goat · security explainers</p>'
                 f'<h1>{self.inline(title).replace("public-key", "<span class=\"nw\">public-key</span>")}</h1><p class="lede">{dek}</p></div>'
                 f'<div class="hero-art">{hero}</div></header>',
+                VIEW_SWITCH,
                 '<section id="story" class="story"><div class="wrap">' + "\n".join(story) + "</div></section>"]
         deep, sec, tail = [], None, []
 
@@ -1390,6 +1459,70 @@ class Article:
 
 
 # ---- page -----------------------------------------------------------------------------------------------
+# The reading-mode switch: words (the whole article) or pictures (figures, equations, pseudocode and tables, each
+# introduced by its [THREAD] line). Hidden until the script runs, so without JavaScript the page is the full article.
+# The choice is kept in localStorage and in the address (?view=pictures), so a pictures link opens in pictures.
+VIEW_KEY = "goat-quantum-view"
+VIEW_LABEL = "Pictures: only the figures, equations and tables, one line between each"
+VIEW_SWITCH = (
+    '<div class="viewsw" hidden><div class="wrap">'
+    f'<button type="button" class="vs" data-vs aria-pressed="false" aria-label="{VIEW_LABEL}">'
+    '<span class="vs-w">Words</span><span class="vs-track"><span class="vs-knob"></span></span><span class="vs-p">Pictures</span></button>'
+    '<p class="vs-note">Pictures shows only the figures, equations and tables, with one line between each.</p>'
+    '</div></div>\n'
+    f'<button type="button" class="vs vs-mini" data-vs aria-pressed="false" aria-label="{VIEW_LABEL}" hidden>'
+    '<span class="vs-w">Words</span><span class="vs-track"><span class="vs-knob"></span></span><span class="vs-p">Pictures</span></button>')
+# Set before the body is drawn, so a reader who chose pictures never sees the words flash first.
+VIEW_HEAD = ('<script>(function(){try{var v=new URLSearchParams(location.search).get("view");'
+             f'if(v!=="pictures"&&v!=="words")v=localStorage.getItem("{VIEW_KEY}");'
+             'if(v==="pictures")document.documentElement.setAttribute("data-view","pictures")}catch(e){}})();</script>\n')
+VIEW_JS = """\
+(function () {
+  var root = document.documentElement, bar = document.querySelector(".viewsw"), KEY = "%s";
+  var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-vs]"));
+  if (!bar) return;
+  bar.hidden = false;
+  buttons.forEach(function (b) { b.hidden = false; });
+  // The anchor is the item nearest the top of the screen that both modes show: a figure, equation, table or heading.
+  function anchor() {
+    var best = null, dist = Infinity, top = 72;
+    document.querySelectorAll("figure, .tw, ol.tl > li, h2, h3").forEach(function (el) {
+      if (el.closest(".prose")) return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || r.bottom <= top) return;
+      if (Math.abs(r.top - top) < dist) { best = el; dist = Math.abs(r.top - top); }
+    });
+    return best;
+  }
+  function apply(view, keep) {
+    var a = keep ? anchor() : null, before = a ? a.getBoundingClientRect().top : 0;
+    if (view === "pictures") root.setAttribute("data-view", "pictures"); else root.removeAttribute("data-view");
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(view === "pictures")); });
+    // Read the anchor's new place first: that read lays the page out, which may itself move scrollY.
+    if (a) { var now = a.getBoundingClientRect().top; window.scrollTo({ top: window.scrollY + now - before, behavior: "instant" }); }
+  }
+  function remember(view) {
+    try { localStorage.setItem(KEY, view); } catch (e) {}
+    var u = new URL(location.href);
+    if (view === "pictures") u.searchParams.set("view", "pictures"); else u.searchParams.delete("view");
+    history.replaceState(history.state, "", u);
+  }
+  var start = root.getAttribute("data-view") === "pictures" ? "pictures" : "words";
+  apply(start, false);
+  if (start === "pictures") remember(start);
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var next = b.getAttribute("aria-pressed") === "true" ? "words" : "pictures";
+      apply(next, true);
+      remember(next);
+    });
+  });
+  // The small copy of the switch shows once the one under the title has scrolled away.
+  function away() { root.classList.toggle("vs-away", bar.getBoundingClientRect().bottom < 0); }
+  window.addEventListener("scroll", away, { passive: true });
+  away();
+})();""" % VIEW_KEY
+
 IMAGE_CREDITS = """\
 <section id="image-credits">
   <div class="wrap">
@@ -1441,7 +1574,16 @@ def build():
                  # figure 1 and the opening's note
                  f"Using a key: {X25519_S * 1e6:.0f} µs", f"about $2^{{125.8}}$ operations, some {CRACK_YR / 1e12:.1f} trillion years",
                  f"every computer on Earth: {CRACK_YR / 1e12:.1f} trillion years", "the universe's 13.8 billion years",
-                 f"quantum computer: {SHOR_S[0] // 60} minutes to a week") + PQ_WANT:
+                 f"quantum computer: {SHOR_S[0] // 60} minutes to a week",
+                 # the pictures-mode equations and pseudocode
+                 f"\\approx 2^{{{RHO_LOG2:.1f}}} \\text{{ steps}}$$", f"\\;\\approx\\; {CRACK_YR / 1e12:.1f} \\text{{ trillion years}}$$",
+                 f"$n \\approx 2^{{{round(math.log2(CURVE_L))}}}$",
+                 f"N = {N1}, a = {A1}: Q = {Q}, y = {PEAKS[1]},\n#   {PEAKS[1]}/{Q} ≈ 1/{CF85}, so r = {R1}",
+                 f"has v ≡ {DS}u (mod {DORD})", f"({DG}^x · {DH_}^y mod {DP})",
+                 f"$k = {MLKEM_K}$, $n = {MLKEM_N}$, $q = {MLKEM_Q}$", f"{MLKEM_EK:,} bytes", f"{MLKEM_CT:,} bytes",
+                 f"is {SC_Q7} qubits by this count plus {WILLOW_Q - SC_Q7}", f"$\\Lambda = {WILLOW_LAMBDA}$",
+                 f"{GID25_LQ:,} logical qubits at about {GID25_PHYS // GID25_LQ} physical each",
+                 f"$M = 10^{{{round(2 * math.log10(1e6))}}}$") + PQ_WANT:
         assert want in md, f"article.md does not state the computed value: {want!r}"
     body = Article(figs).render(md, hero_img()) + IMAGE_CREDITS
     title = "Why today's public-key math is under threat"
@@ -1454,7 +1596,7 @@ def build():
             f'<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{esc(HERO_ALT)}">\n'
             f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{esc(title)}">\n'
             f'<meta name="twitter:description" content="{esc(desc)}">\n<meta name="twitter:image" content="{thumb}">\n')
-    out = page(title, desc, body, head=head,
+    out = page(title, desc, body, head=head + VIEW_HEAD, script=VIEW_JS,
                search="A two-part explainer of why the mathematics under RSA, Diffie-Hellman and elliptic curves is under threat. "
                       "A short plain-language story for anyone, under a photo collage of Diffie and Hellman holding up the world, "
                       "then the detail: key exchange against signatures, factoring 21 and 15 by period finding, the quantum "
