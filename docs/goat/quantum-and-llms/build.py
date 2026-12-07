@@ -1266,8 +1266,7 @@ class Article:
             for i, (d, h, sh, full, st) in enumerate(rows))
         panel = "".join(img(i, ' class="on"' if i == 0 else "") for i in range(len(rows)))
         credit = ('<p class="tlc"><small>The collages are cut from openly licensed photographs and shared under CC BY-SA 4.0; '
-                  '<a href="https://github.com/USAREUR-AF/goatdocs/blob/main/docs/goat/quantum-and-llms/timeline/CREDITS.md">'
-                  'image credits</a>.</small></p>')
+                  '<a href="#image-credits">image credits</a>.</small></p>')
         return (f'<div class="tlx"><ol class="tl">{items}</ol><div class="tlp"><div class="tlp-f">{panel}</div></div></div>'
                 f'{credit}<script>{TIMELINE_JS}</script>')
 
@@ -1472,9 +1471,28 @@ IMAGE_CREDITS = """\
     <a href="https://commons.wikimedia.org/wiki/File:HP_Proliant_ML350T_G4.jpg">HP ProLiant ML350</a> by Guam (CC BY 2.5);
     <a href="https://commons.wikimedia.org/wiki/File:Three_padlocks.jpg">Three padlocks</a> by Mx. Granger (CC0).
     The collage is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; the list with titles and the script that cuts it are in <a href="https://github.com/USAREUR-AF/goatdocs/tree/main/docs/goat/quantum-and-llms/hero">hero/</a>.</small></p>
+    <p><small>{timeline}</small></p>
   </div>
 </section>
 """
+
+
+def timeline_credits():
+    """The timeline collages' photographs, read from timeline/CREDITS.md, as one sentence of credits."""
+    rows = []
+    for line in open(os.path.join(HERE, "timeline", "CREDITS.md"), encoding="utf-8"):
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) != 5 or not cells[0][:1].isdigit():
+            continue
+        n, title, author, lic, src = cells
+        url = re.search(r"\((https://[^)]+)\)", src).group(1)
+        lic = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", lic)
+        lic = "public domain" if lic == "Public domain" else lic
+        rows.append(f'<a href="{esc(url)}">{esc(title)}</a> by {esc(author)} ({esc(lic)})')
+    return ("The timeline collages are cut from these photographs, all on Wikimedia Commons: " + "; ".join(rows) +
+            '. They are shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; the list '
+            'by collage and the script that cuts them are in <a href="https://github.com/USAREUR-AF/goatdocs/tree/main/docs/'
+            'goat/quantum-and-llms/timeline">timeline/</a>.')
 
 
 # section 9, "How fast the mesh networks moved": days from the US agencies' statement of 2 December 2026 to each
@@ -1508,7 +1526,7 @@ def build():
                  f"every computer on Earth: {CRACK_YR / 1e12:.1f} trillion years", "the universe's 13.8 billion years",
                  f"quantum computer: {SHOR_S[0] // 60} minutes to a week") + PQ_WANT:
         assert want in md, f"article.md does not state the computed value: {want!r}"
-    body = Article(figs).render(md, hero_img()) + IMAGE_CREDITS
+    body = Article(figs).render(md, hero_img()) + IMAGE_CREDITS.replace("{timeline}", timeline_credits())
     title = "Why today's public-key math is under threat"
     desc = ("Banks, email and every website rest on one-way math that has held for fifty years without proof. What AI labs "
             "and quantum computers have shown against it, what is not known, and what to do about it.")
