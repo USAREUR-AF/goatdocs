@@ -148,13 +148,6 @@ CASES = [
 ]
 
 
-def cases_html():
-    """One line per case under the figure; the sources are in notes()."""
-    rows = "\n".join(f'        <li><span class="when">{when}</span><span><b>{who}:</b> {clock}.</span></li>' for when, who, _, clock, _ in CASES)
-    return ('    <div class="cases">\n      <h3>The clocks in real cases</h3>\n      <ul>\n' + rows +
-            '\n      </ul>\n      <p class="note"><a href="notes/#cases">What each source states</a></p>\n    </div>\n')
-
-
 def figure_wide():
     f = Fig(1120, 756, ALT, uid="tm")
     lx, x0, x1 = 44, 330, 1076
@@ -201,19 +194,20 @@ def html():
     s = scene(
         "timing", "The race", "Security is a race of clocks, and a fast rebuild resets it",
         "time to exploit, breakout time, dwell time, mean time to detect, mean time to recover, defender's dilemma",
-        "Defense is a race, and the attacker's clocks have moved much further than the defender's.",
-        "A site is taken down in about 6 minutes, faster than an intruder's average time to start moving, and built again in under an hour. Other defenses slow the attacker or speed up detection. A fast rebuild resets the race.",
-        "A site is built again sooner than intruders usually stay.",
+        "The attacker's clocks have sped up far more than the defender's.",
+        "A site is taken down faster than an intruder's average time to start moving, and built again sooner than intruders usually stay. Other defenses slow the attacker or speed up detection; a fast rebuild resets the race.",
+        None,
         [("measured", "a site taken down in 5 min 54 s; a whole site built in 38 min 12 s of machine time")],
         figure_wide() + "\n" + figure_narrow(), mark())
-    src = '    <p class="known"><a href="notes/#clocks">Where the numbers come from</a></p>\n'
-    return s.replace("  </div>\n</section>", src + cases_html() + "  </div>\n</section>")
+    src = ('    <p class="known"><a href="notes/#clocks">Where the numbers come from</a> &middot; '
+           f'<a href="notes/#cases">The clocks in {len(CASES)} real cases</a></p>\n')
+    return s.replace("  </div>\n</section>", src + "  </div>\n</section>")
 
 
 def notes():
     src = "\n".join(f'<li><b>{k}:</b> {v} (<a href="{u}">source</a>).</li>' for k, v, u in SOURCES)
-    cases = "\n".join(f'<tr><td>{when}</td><td>{who}</td><td>{what}</td><td>' + "; ".join(f'<a href="{u}">{n}</a>' for n, u in srcs) + '</td></tr>'
-                      for when, who, what, _, srcs in CASES)
+    cases = "\n".join(f'<tr><td>{when}</td><td>{who}</td><td>{clock[0].upper() + clock[1:]}</td><td>{what}</td><td>' + "; ".join(f'<a href="{u}">{n}</a>' for n, u in srcs) + '</td></tr>'
+                      for when, who, what, clock, srcs in CASES)
     return f"""<section id="clocks"><h2>The race of clocks: sources</h2>
 <p>The clocks measured here are this project's own measurements. Every other value is from a published report, with its year. They measure different populations in different ways, so compare their size, not their last digit.</p>
 <p>Why the attacker's clocks moved: systems used to be disconnected, knowledge of a flaw spread slowly, and the tools needed a career expert or a state. Now systems are connected, a flaw is published and automated within days, and capable tools are widely available.</p>
@@ -225,7 +219,7 @@ def notes():
 <section id="cases"><h2>The clocks in real cases</h2>
 <p>Each case is stated as its source states it, with the date of the source. The recent ones are days old, and what is known about them will change.</p>
 <table>
-<tr><th>When</th><th>Who</th><th>What the source states</th><th>Source</th></tr>
+<tr><th>When</th><th>Who</th><th>The clock</th><th>What the source states</th><th>Source</th></tr>
 {cases}
 </table>
 </section>"""

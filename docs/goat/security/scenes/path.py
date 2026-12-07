@@ -226,10 +226,10 @@ def html():
     s = scene(
         "path", "Three layers: the path", "Sealed once, and closed for the whole path",
         "end-to-end encryption, direct path, hairpin routing, encapsulation overhead",
-        "Traffic between two sites is sent the long way round, through gateways that open it and seal it again at every stop.",
+        "Traffic between two sites goes the long way round, through gateways that open it and seal it again at every stop.",
         "Protection is applied once, at the two ends. Machines connect directly, and nothing in the middle opens the traffic.",
         "Two machines side by side answer each other in about a millisecond, not a quarter of a second.",
-        [("in use", "direct connections between machines; a relay only as a fallback, carrying what it cannot read")],
+        [("in use", "direct connections between machines; a relay only as a fallback")],
         _path_wide() + "\n" + _path_narrow(), mark())
     est = ('    <figure class="full estimate"><div class="frame">\n'
            + estimate_wide() + "\n" + estimate_narrow() + "\n" + loss_wide() + "\n" + loss_narrow() + "\n"

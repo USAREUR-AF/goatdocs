@@ -876,7 +876,7 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto), and for the simple boundary node's host. Today only the data router uses a validated module",
+   "claim": "FIPS 140-3 validated cryptography for the sign-in service (Ory), for grant encryption (grant-crypto) and for the simple boundary node's host; today only the data router uses a validated module",
    "code": [
     [
      "decision record 0411: Ory on a validated Go toolchain",

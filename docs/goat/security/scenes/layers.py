@@ -118,12 +118,10 @@ def html():
     return scene(
         "layers", "Three layers", "Three layers around every message",
         "defense in depth, end-to-end encryption, hybrid key exchange",
-        "Traffic is encrypted once. Whoever breaks or holds that one key reads everything.",
-        "A message is wrapped up to three times, and each layer's keys are held by different parties.",
-        "Breaking one layer shows the next layer, not your data.",
-        [("in use", "Mesh tunnel: WireGuard between two machines"),
-         ("built", "Mesh tunnel: a post-quantum key exchange for it, not enabled"),
-         ("planned", "Mesh tunnel: a standardized post-quantum key exchange to replace that one; options are being evaluated"),
+        "Traffic is encrypted once, so whoever breaks or holds that one key reads everything.",
+        "A message is wrapped up to three times, and each layer's keys are held by different parties. Breaking one layer exposes the next layer, not the data.",
+        None,
+        [("in use", "Mesh tunnel: WireGuard between two machines; its post-quantum key exchange is under <a href=\"#quantum\">Post-quantum</a>"),
          ("in use", "Data fabric link: TLS 1.3 with a hybrid post-quantum key exchange"),
          ("in use", "Grant encryption: a data set sealed for named readers, turned on per data set")],
         figure_wide() + "\n" + figure_narrow(), mark())

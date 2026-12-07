@@ -134,9 +134,10 @@ h2, .scene h2 { text-wrap: balance; }
 
 /* the position: its three answers side by side, then the figure at full width */
 .scene .say.wide { max-width: none; }
-.scene dl.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+.scene dl.cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 40px; }
 .scene dl.cols dd { max-width: none; }
-@media (max-width: 900px) { .scene dl.cols { grid-template-columns: minmax(0, 1fr); } }
+.scene dl.cols > div:only-child dd { max-width: 40em; }
+@media (max-width: 900px) { .scene dl.cols { grid-auto-flow: row; } }
 .scene figure.full { max-width: none; }
 .scene figure.full .frame { padding: 28px 32px; }
 @media (max-width: 900px) { .scene figure.full .frame { padding: 8px 0; } }

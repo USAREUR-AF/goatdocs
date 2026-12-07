@@ -97,7 +97,13 @@ def mark(name, label, body):
 
 
 def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, mark_html, full=True):
-    """One scene's section, in the page's own classes. status: [(word, text)]."""
+    """One scene's section, in the page's own classes. status: [(word, text)]. usually and you are optional:
+    a scene gives a contrast or a consequence only when the "Here" block does not already carry it."""
+    def blocks(wrap):
+        out = [(t, c, v) for t, c, v in (("Usually", "usual", usually), ("Here", "here", here), ("For you", "you", you)) if v]
+        if wrap:
+            return "\n".join(f'        <div><dt>{t}</dt><dd class="{c}">{v}</dd></div>' for t, c, v in out)
+        return "\n".join(f'        <dt>{t}</dt><dd class="{c}">{v}</dd>' for t, c, v in out)
     cls = {"in use": "s-inuse", "built": "s-built", "designed": "s-designed", "measured": "s-measured", "planned": "s-planned"}
     rows = "\n".join(f'        <li><span class="status {cls[w]}">{w}</span><span>{t}</span></li>' for w, t in status)
     say = f'''      <div class="mk-anchor" aria-hidden="true">{mark_html}</div>
@@ -110,9 +116,7 @@ def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, m
     <div class="say wide">
 {say}
       <dl class="cols">
-        <div><dt>Usually</dt><dd class="usual">{usually}</dd></div>
-        <div><dt>Here</dt><dd class="here">{here}</dd></div>
-        <div><dt>For you</dt><dd class="you">{you}</dd></div>
+{blocks(True)}
       </dl>
       <ul class="ev">
 {rows}
@@ -126,9 +130,7 @@ def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, m
     <div class="say">
 {say}
       <dl>
-        <dt>Usually</dt><dd class="usual">{usually}</dd>
-        <dt>Here</dt><dd class="here">{here}</dd>
-        <dt>For you</dt><dd class="you">{you}</dd>
+{blocks(False)}
       </dl>
       <ul class="ev">
 {rows}

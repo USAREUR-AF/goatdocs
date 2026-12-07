@@ -4,9 +4,10 @@
 `goat/security/`. It is written by `build.py`; do not edit it by hand.
 
 The page states one position, "no inside, no outside", and then gives one section to each
-idea that follows from it. A section has one figure, a heading that states the idea, three
-short answers (what is usual, what goat does, what that changes for the reader), one line of
-evidence and one status word.
+idea that follows from it. A section has one figure, a heading that states the idea, what goat
+does ("Here"), and a status word on each line of evidence. A one-sentence contrast ("Usually") or
+consequence ("For you") is added only when "Here" does not already carry it; each fact is stated
+once on the page, and detail goes to the notes page.
 
 | File | What it is |
 |---|---|

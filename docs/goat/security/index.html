@@ -330,9 +330,10 @@ h2, .scene h2 { text-wrap: balance; }
 
 /* the position: its three answers side by side, then the figure at full width */
 .scene .say.wide { max-width: none; }
-.scene dl.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+.scene dl.cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 40px; }
 .scene dl.cols dd { max-width: none; }
-@media (max-width: 900px) { .scene dl.cols { grid-template-columns: minmax(0, 1fr); } }
+.scene dl.cols > div:only-child dd { max-width: 40em; }
+@media (max-width: 900px) { .scene dl.cols { grid-auto-flow: row; } }
 .scene figure.full { max-width: none; }
 .scene figure.full .frame { padding: 28px 32px; }
 @media (max-width: 900px) { .scene figure.full .frame { padding: 8px 0; } }
@@ -397,16 +398,6 @@ ul.ev code { font-size: 13.5px; }
 .sources { margin-top: 18px; font-size: 14.5px; line-height: 1.5; color: var(--quiet); max-width: 70em; }
 .sources ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 5px; }
 .sources b { color: var(--ink); }
-/* real cases under the race of clocks */
-.cases { margin-top: 30px; max-width: 74em; }
-.cases h3 { font-size: 20px; margin: 0 0 6px; }
-.cases .note { margin: 0 0 12px; font-size: 14.5px; color: var(--quiet); }
-.cases ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.cases li { display: grid; grid-template-columns: 124px minmax(0, 1fr); gap: 14px; font-size: 16px; line-height: 1.45; }
-.cases .when { font: 700 13px var(--mono); letter-spacing: .04em; color: var(--quiet); padding-top: 3px; }
-.cases .clock { font-weight: 600; }
-.cases .src { display: block; font-size: 14px; color: var(--quiet); margin-top: 2px; }
-@media (max-width: 600px) { .cases li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 
 </style>
 <style>/* goat-tree: the same strip on every goat landing page, back to the catalogue of them all */
@@ -453,14 +444,14 @@ environments:
       <p class="prompt">&gt;_ goatbuilder standup zagros --site alpha<span class="cur" aria-hidden="true"></span></p>
       <h1 class="wordmark" id="name">security</h1>
       <p class="tagline">Hard to get into. Easy to rebuild.</p>
-      <p class="lede">Traffic between machines runs in encrypted, authenticated mesh tunnels, and every connection to the data fabric checks a certificate at both ends. Two hops have no encryption of their own yet: front door to web services, and web services to database; encrypting both is designed. The map under <a href="#mtls">Mutual TLS</a> shows every hop. A whole site can be taken down and built again from its declaration in minutes. A rebuild installs every machine again from its declaration, so programs and files left on a machine do not carry over. Replacing the site's secrets as part of a rebuild is designed, not built.</p>
+      <p class="lede">Traffic between machines runs in encrypted, authenticated mesh tunnels, and every connection to the data fabric checks a certificate at both ends. A whole site can be taken down and built again from its declaration in minutes.</p>
       <div class="buttons">
         <a class="btn star" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>Star on GitHub</a>
         <a class="btn" href="#position">The idea, in figures</a>
         <a class="btn" href="#start">Try it</a>
       </div>
       <div class="cmd"><pre data-box="command"><span class="ln"><span class="dollar">$ </span><code id="c-start">./goatbuilder standup zagros <span class="w">--site</span> alpha <span class="w">--mock</span> "$WORK" <span class="w">--ack</span> "you" <span class="w">--yes</span></code></span></pre><button class="copy" type="button" data-copy="c-start">Copy</button></div>
-      <p class="under">A rehearsal of the build on the example in the repository. The faint text in the background is part of that example's declaration, <code>goatbuilder.yaml</code>: the goatnet zagros and its first site, alpha, which this command builds. <a href="#start">Try it</a> has the lines that come before.</p>
+      <p class="under">A rehearsal of the build on the repository's example: the goatnet zagros and its first site, alpha. The faint text behind is part of its declaration, <code>goatbuilder.yaml</code>. <a href="#start">Try it</a> has the lines that come before.</p>
     </div>
 
     <div class="stage" role="img" aria-label="A drawing of a whole site that builds itself in 12 stages: checks before anything changes, 0 min 28 s; machines prepared, disks encrypted, 3 min 7 s; secrets and certificates created, 0 min 4 s; management services started, 4 min 2 s; sign-in services and the first account, 4 min 25 s; relays in a cloud, 8 min 32 s; machines join the mesh, 1 min 14 s; data router and workload identity, 1 min 37 s; dashboard placed behind sign-in, 1 min 34 s; the administrator signs in, 1 min 51 s; access rules, service identities, portal, alarm, 8 min 9 s; checks that prove the site works, 1 min 39 s. The whole build is 38 min 12 s of machine time, measured on real machines. The site is then taken down again in 5 min 54 s, and built again.">
@@ -537,7 +528,7 @@ environments:
 </svg></div>
       <div class="clock" aria-hidden="true"><span class="t" id="clk">38:12</span><span class="of"><b id="step">The whole site is built and checked</b><span id="clk-of">minutes:seconds of machine time</span></span></div>
       <div class="prog" aria-hidden="true"><span class="bar"><i id="pbar" style="width:100%"></i><i style="left:1.22%"></i><i style="left:9.38%"></i><i style="left:9.55%"></i><i style="left:20.11%"></i><i style="left:31.68%"></i><i style="left:54.01%"></i><i style="left:57.24%"></i><i style="left:61.47%"></i><i style="left:65.58%"></i><i style="left:70.42%"></i><i style="left:91.75%"></i></span></div>
-      <div class="stage-foot">One command builds the site; one command takes it down in 5 min 54 s; the same command builds it again. Times measured on real machines.</div>
+      <div class="stage-foot">One command builds the site and builds it again; another takes it down. Times measured on real machines.</div>
     </div>
   </div>
 
@@ -557,9 +548,8 @@ environments:
       <h2>No inside, no outside</h2>
       <p class="known"><i>Known as: zero trust, microsegmentation, deperimeterization</i></p>
       <dl class="cols">
-        <div><dt>Usually</dt><dd class="usual">Most defenses draw a few boundaries, sometimes only one, and those boundaries move slowly or never. Anything that gets inside one is trusted there.</dd></div>
-        <div><dt>Here</dt><dd class="here">goat draws none. Each connection between two parties, whether people, machines or programs, has its own rule, set by who the two are and what they are doing, and every link between two machines has its own keys. Two hops inside one machine, front door to web services and web services to database, have no encryption of their own yet; encrypting them is designed. When who or what changes, the rule on that connection changes with it.</dd></div>
-        <div><dt>For you</dt><dd class="you">There is no trusted zone to get into.</dd></div>
+        <div><dt>Usually</dt><dd class="usual">Most defenses draw a few boundaries that rarely move, and trust whatever gets inside.</dd></div>
+        <div><dt>Here</dt><dd class="here">goat draws no boundary. Every connection, between people, machines or programs, has its own rule, set by who the two parties are and what they are doing; the rule changes when either changes. Every link between machines has its own keys. Two hops inside one machine, front door to web services and web services to database, are not yet encrypted; that fix is designed (<a href="#mtls">map of every hop</a>).</dd></div>
       </dl>
       <p class="incode"><a href="notes/#code-no-connection-without-a-declared-rule">in the code</a></p>
     </div>
@@ -808,13 +798,13 @@ environments:
   <div class="wrap">
     <h2>Five habits that make a network easier to find, easier to enter and slower to recover</h2>
     <p class="known"><i>Known as: attack surface, single point of failure, signature management</i></p>
-    <p class="sub">Each one is common, and each one has a cost. goat is a private mesh overlay, hidden from the public internet, that is built without them.</p>
+    <p class="sub">goat is a private mesh overlay, hidden from the public internet, built without them.</p>
     <div class="blunders">
-      <div class="blunder"><svg class="mark mark-outside" viewBox="0 0 96 96" role="img" aria-label="A building with no door on the street. The way in runs under the ground."><path d="M8 58H88" class="mk"/><path d="M30 58V28L50 14L70 28V58" class="mk"/><path d="M8 80Q50 92 50 58" class="mka mkd"/><circle cx="50" cy="42" r="5" class="mkfa"/></svg><h3>A door on the public internet</h3><p class="cost">A service or a gateway that anyone can reach is one that anyone can probe.</p><p class="fix"><span class="status s-inuse">in use</span>No service has a public address. The private overlay does not answer what it cannot authenticate.</p></div>
-      <div class="blunder"><svg class="mark mark-zero-trust" viewBox="0 0 96 96" role="img" aria-label="A line between two points, stopped at a gate in the middle."><circle cx="14" cy="48" r="7" class="mkf"/><circle cx="82" cy="48" r="7" class="mkf"/><path d="M23 48H36M60 48H73" class="mk"/><circle cx="48" cy="48" r="17" class="mka"/><path d="M48 39V57" class="mka"/></svg><h3>Trust by location</h3><p class="cost">Whatever gets inside a boundary is trusted there.</p><p class="fix"><span class="status s-inuse">in use</span>There is no inside. Every connection has its own rule, and every link between machines its own keys; the two hops inside one machine that have no encryption yet are named in Mutual TLS.</p></div>
-      <div class="blunder"><svg class="mark mark-island" viewBox="0 0 96 96" role="img" aria-label="A site inside its own ring. The link that leaves it is cut."><circle cx="40" cy="52" r="28" class="mka"/><rect x="27" y="39" width="26" height="26" rx="6" class="mkf"/><path d="M62 30L70 22M78 14L88 4" class="mk"/></svg><h3>A distant center</h3><p class="cost">A far cloud and a long link back to it: cut the link and the site stops, and the link can be found and followed.</p><p class="fix"><span class="status s-inuse">in use</span>Each site runs everything it needs on its own machines, and its machines keep talking with no link.</p><p class="fix"><span class="status s-designed">designed</span>Administration changes at a cut-off site.</p></div>
-      <div class="blunder"><svg class="mark mark-ordinary" viewBox="0 0 96 96" role="img" aria-label="Three identical parts in a row. Any one can take the place of another."><rect x="8" y="34" width="22" height="28" rx="6" class="mkf"/><rect x="37" y="34" width="22" height="28" rx="6" class="mkf"/><rect x="66" y="34" width="22" height="28" rx="6" class="mkf"/><path d="M20 20Q48 4 76 20" class="mka"/><path d="M80 24L80 12L68 16Z" class="mkfa"/></svg><h3>Special parts</h3><p class="cost">Special encryption, special lines and special hardware mark who is there, and take months to replace.</p><p class="fix"><span class="status s-inuse">in use</span>Ordinary computers, a common open protocol, and any link that carries packets.</p></div>
-      <div class="blunder"><svg class="mark mark-rebuild" viewBox="0 0 96 96" role="img" aria-label="A dashed outline of a shape, the same shape drawn solid again, and a turning arrow between them."><rect x="10" y="50" width="30" height="30" rx="6" class="mk mkd"/><rect x="54" y="50" width="30" height="30" rx="6" class="mkf"/><path d="M25 40A24 24 0 0 1 66 30" class="mka"/><path d="M70 44L71 27L57 34Z" class="mkfa"/></svg><h3>Recovery as a rare emergency</h3><p class="cost">A compromised system is cleaned in place and restored slowly, by a procedure that nobody practices.</p><p class="fix"><span class="status s-measured">measured</span>A whole site is rebuilt from its declaration in minutes, as a routine operation.</p></div>
+      <div class="blunder"><svg class="mark mark-outside" viewBox="0 0 96 96" role="img" aria-label="A building with no door on the street. The way in runs under the ground."><path d="M8 58H88" class="mk"/><path d="M30 58V28L50 14L70 28V58" class="mk"/><path d="M8 80Q50 92 50 58" class="mka mkd"/><circle cx="50" cy="42" r="5" class="mkfa"/></svg><h3>A door on the public internet</h3><p class="cost">A service or a gateway that anyone can reach is one that anyone can probe.</p><p class="fix"><span class="status s-inuse">in use</span>No service has a public address, and the overlay does not answer what it cannot authenticate.</p></div>
+      <div class="blunder"><svg class="mark mark-zero-trust" viewBox="0 0 96 96" role="img" aria-label="A line between two points, stopped at a gate in the middle."><circle cx="14" cy="48" r="7" class="mkf"/><circle cx="82" cy="48" r="7" class="mkf"/><path d="M23 48H36M60 48H73" class="mk"/><circle cx="48" cy="48" r="17" class="mka"/><path d="M48 39V57" class="mka"/></svg><h3>Trust by location</h3><p class="cost">Whatever gets inside a boundary is trusted there.</p><p class="fix"><span class="status s-inuse">in use</span>There is no inside: every connection has its own rule.</p></div>
+      <div class="blunder"><svg class="mark mark-island" viewBox="0 0 96 96" role="img" aria-label="A site inside its own ring. The link that leaves it is cut."><circle cx="40" cy="52" r="28" class="mka"/><rect x="27" y="39" width="26" height="26" rx="6" class="mkf"/><path d="M62 30L70 22M78 14L88 4" class="mk"/></svg><h3>A distant center</h3><p class="cost">Cut the long link to a far cloud and the site stops; while it works, the link can be found and followed.</p><p class="fix"><span class="status s-inuse">in use</span>Each site runs everything on its own machines, and keeps working with no link.</p><p class="fix"><span class="status s-designed">designed</span>Administration changes at a cut-off site.</p></div>
+      <div class="blunder"><svg class="mark mark-ordinary" viewBox="0 0 96 96" role="img" aria-label="Three identical parts in a row. Any one can take the place of another."><rect x="8" y="34" width="22" height="28" rx="6" class="mkf"/><rect x="37" y="34" width="22" height="28" rx="6" class="mkf"/><rect x="66" y="34" width="22" height="28" rx="6" class="mkf"/><path d="M20 20Q48 4 76 20" class="mka"/><path d="M80 24L80 12L68 16Z" class="mkfa"/></svg><h3>Special parts</h3><p class="cost">Special encryption, lines and hardware mark who is there, and take months to replace.</p><p class="fix"><span class="status s-inuse">in use</span>Ordinary computers, a common open protocol, and any link that carries packets.</p></div>
+      <div class="blunder"><svg class="mark mark-rebuild" viewBox="0 0 96 96" role="img" aria-label="A dashed outline of a shape, the same shape drawn solid again, and a turning arrow between them."><rect x="10" y="50" width="30" height="30" rx="6" class="mk mkd"/><rect x="54" y="50" width="30" height="30" rx="6" class="mkf"/><path d="M25 40A24 24 0 0 1 66 30" class="mka"/><path d="M70 44L71 27L57 34Z" class="mkfa"/></svg><h3>Recovery as a rare emergency</h3><p class="cost">A compromised system is cleaned in place and restored slowly, by a procedure that nobody practices.</p><p class="fix"><span class="status s-measured">measured</span>A whole site is rebuilt from its declaration in minutes, as routine.</p></div>
     </div>
   </div>
 </section>
@@ -827,13 +817,10 @@ environments:
       <h2>An air gap is one more boundary</h2>
       <p class="known"><i>Known as: air gap, network isolation, perimeter security, removable-media transfer</i></p>
       <dl class="cols">
-        <div><dt>Usually</dt><dd class="usual">A system is cut off from every other network and called safe.</dd></div>
-        <div><dt>Here</dt><dd class="here">An air gap is one boundary with full trust inside, and it is crossed by hand with drives, laptops and updates. goat has no single line: every connection is sealed on its own, and a site can still run with no link.</dd></div>
-        <div><dt>For you</dt><dd class="you">Isolation when you need it, without betting everything on it.</dd></div>
+        <div><dt>Here</dt><dd class="here">An air gap is one boundary with full trust inside, crossed by hand with drives, laptops and updates. goat has no single line: every connection is sealed on its own, and a site still runs with no link (<a href="#island">Sites that stand alone</a>).</dd></div>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>nothing of a site is reachable from the public internet; every release is signed and verified</span></li>
-        <li><span class="status s-inuse">in use</span><span>machines that have joined keep talking to each other with no link to any other site</span></li>
         <li><span class="status s-designed">designed</span><span>one signed bundle that carries a release to a site that is cut off</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-machines-that-have-joined-keep-talking-with-no-l">in the code</a></p>
@@ -990,7 +977,6 @@ environments:
 <section class="band" id="ideas">
   <div class="wrap">
     <h2>The ideas, each with its own figure</h2>
-    <p class="sub">Each section below shows what is usual, what goat does, and what that changes for the person who runs it.</p>
     <div class="ideas">
         <a class="idea" href="#air-gap"><svg class="mark mark-air-gap" viewBox="0 0 96 96" role="img" aria-label="Two banks with a gap between them, and one small plank laid across the gap."><path d="M6 40H34V86" class="mk"/><path d="M90 40H62V86" class="mk"/><path d="M38 60H58M38 74H58" class="mk mkd mkt"/><path d="M26 30H70" class="mka"/></svg><b>Beyond the air gap</b></a>
         <a class="idea" href="#custody"><svg class="mark mark-custody" viewBox="0 0 96 96" role="img" aria-label="A box resting in a cradle, held from below."><path d="M10 40V64Q10 86 32 86H64Q86 86 86 64V40" class="mk"/><rect x="28" y="22" width="40" height="40" rx="6" class="mkf"/><circle cx="48" cy="42" r="6" class="mkfa"/></svg><b>Your hardware</b></a>
@@ -1022,8 +1008,7 @@ environments:
       <p class="known"><i>Known as: data sovereignty, on-premises, positive control</i></p>
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">Services, identity, keys and data are placed in a provider's cloud.</dd></div>
-        <div><dt>Here</dt><dd class="here">Everything runs on hardware you control and keep. A cloud holds only relays, which carry sealed traffic they cannot read.</dd></div>
-        <div><dt>For you</dt><dd class="you">Nothing you need to protect is ever in someone else's building.</dd></div>
+        <div><dt>Here</dt><dd class="here">Everything runs on hardware you control and keep, so nothing you need to protect is in someone else's building. A cloud holds only relays, which carry sealed traffic they cannot read.</dd></div>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>every site on its owner's hardware; relays as the only thing in a cloud</span></li>
@@ -1156,9 +1141,7 @@ environments:
       <h2>Joining happens once, through the only public name</h2>
       <p class="known"><i>Known as: overlay network, software-defined perimeter, attack surface reduction</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">Services have public addresses, protected by a filter and a login page. Anyone can find them and test them.</dd>
-        <dt>Here</dt><dd class="here">A goatnet (one goat environment, with its own mesh, sign-in service, certificate authority and data fabric) has one public name, and it is used only to join. A relay behind the name passes the encrypted connection to the site and cannot read it.</dd>
-        <dt>For you</dt><dd class="you">Only one name of yours is public, and it is used only to join.</dd>
+        <dt>Here</dt><dd class="here">A goatnet (one goat environment, with its own mesh, sign-in service, certificate authority and data fabric) has one public name, used only to join. A relay behind the name passes the encrypted connection to the site.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>"No host site has a public address." From goatcore's decision record <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md">that makes a public name on every relay the way into a goatnet</a></span></li>
@@ -1217,9 +1200,8 @@ environments:
       <h2>After joining, devices talk directly and nothing is public</h2>
       <p class="known"><i>Known as: peer-to-peer mesh, overlay network, attack surface reduction</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">Traffic goes through a central gateway with a public address, and the gateway must stay up.</dd>
-        <dt>Here</dt><dd class="here">Devices that have joined connect to each other directly over the mesh (NetBird, which sets up WireGuard tunnels), each connection encrypted by itself. A relay is used only when two devices cannot reach each other, and it carries traffic it cannot read.</dd>
-        <dt>For you</dt><dd class="you">An outside observer sees only encrypted packets, and your devices keep talking when the admitting service is unreachable.</dd>
+        <dt>Usually</dt><dd class="usual">Traffic goes through a central gateway with a public address, which must stay up.</dd>
+        <dt>Here</dt><dd class="here">Joined devices connect to each other directly over the mesh (NetBird, which sets up WireGuard tunnels), each connection encrypted on its own. A relay is used only when two devices cannot reach each other. Devices keep talking when the joining service is unreachable.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>"devices that have already joined keep talking" From goatcore's decision record <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/0201-enrollment-vs-mesh-op-separation.md">that keeps joining separate from the running mesh</a></span></li>
@@ -1274,9 +1256,7 @@ environments:
       <h2>A scan finds nothing listening</h2>
       <p class="known"><i>Known as: traffic analysis resistance, low probability of detection, attribution</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">Encryption made for one kind of user has its own equipment, ports and handshakes. Seeing it on a network says who is there.</dd>
-        <dt>Here</dt><dd class="here">The overlay's tunnels between machines use WireGuard, an open protocol that many ordinary VPN users also use, so its traffic does not mark the sender as a government system. A machine does not answer a packet that it cannot authenticate.</dd>
-        <dt>For you</dt><dd class="you">A stranger who probes your address gets no reply to learn from.</dd>
+        <dt>Here</dt><dd class="here">Tunnels use WireGuard, an open protocol common among ordinary VPN users, so the traffic does not mark the sender as a government system. A machine does not answer a packet it cannot authenticate, so a probe gets no reply to learn from.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>"The server does not even respond at all to an unauthorized client; it is silent and invisible." wireguard.com, Protocol</span></li>
@@ -1314,13 +1294,11 @@ environments:
       <h2>Being on the network grants nothing</h2>
       <p class="known"><i>Known as: zero trust architecture (ZTA), least privilege, mutual authentication, policy as code</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">A device inside the network is trusted because of where it is.</dd>
-        <dt>Here</dt><dd class="here">Every request is checked for who is asking and for a declared rule that allows the connection; with no rule there is no connection. Two more checks are built and off by default: a table of what each role may do, and whether the identity has been revoked or held for review.</dd>
-        <dt>For you</dt><dd class="you">Access is written down in one place that you can read, review and change.</dd>
+        <dt>Here</dt><dd class="here">Every request is checked for who is asking and for a declared rule that allows the connection; with no rule there is no connection. The rules are written in one declaration you can read, review and change.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>identities; declared rules, applied and checked by every stand-up</span></li>
-        <li><span class="status s-built">built</span><span>the table of roles, revocation, review</span></li>
+        <li><span class="status s-built">built</span><span>off by default: a table of what each role may do; revoking an identity or holding a machine for review</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-no-connection-without-a-declared-rule">in the code</a></p>
     </div>
@@ -1384,9 +1362,8 @@ environments:
       <h2>One stolen server does not open everything</h2>
       <p class="known"><i>Known as: zero-knowledge storage, client-side encryption, end-to-end encryption</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">A secret store can read every secret it holds, and a message broker can read every message. Whoever takes that server has all of it.</dd>
+        <dt>Usually</dt><dd class="usual">A secret store or a message broker can read everything it holds, so whoever takes that server has all of it.</dd>
         <dt>Here</dt><dd class="here">A secret is encrypted on your device before it is stored, so the store cannot read it. Shared data on the data fabric (Zenoh) is sealed once, and its key is sealed separately for each named reader.</dd>
-        <dt>For you</dt><dd class="you">A stolen server holds only sealed data.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>the secret store; no central broker; sealing for named readers, in use for the data sets an owner seals</span></li>
@@ -1438,14 +1415,11 @@ environments:
       <h2>Three layers around every message</h2>
       <p class="known"><i>Known as: defense in depth, end-to-end encryption, hybrid key exchange</i></p>
       <dl class="cols">
-        <div><dt>Usually</dt><dd class="usual">Traffic is encrypted once. Whoever breaks or holds that one key reads everything.</dd></div>
-        <div><dt>Here</dt><dd class="here">A message is wrapped up to three times, and each layer's keys are held by different parties.</dd></div>
-        <div><dt>For you</dt><dd class="you">Breaking one layer shows the next layer, not your data.</dd></div>
+        <div><dt>Usually</dt><dd class="usual">Traffic is encrypted once, so whoever breaks or holds that one key reads everything.</dd></div>
+        <div><dt>Here</dt><dd class="here">A message is wrapped up to three times, and each layer's keys are held by different parties. Breaking one layer exposes the next layer, not the data.</dd></div>
       </dl>
       <ul class="ev">
-        <li><span class="status s-inuse">in use</span><span>Mesh tunnel: WireGuard between two machines</span></li>
-        <li><span class="status s-built">built</span><span>Mesh tunnel: a post-quantum key exchange for it, not enabled</span></li>
-        <li><span class="status s-planned">planned</span><span>Mesh tunnel: a standardized post-quantum key exchange to replace that one; options are being evaluated</span></li>
+        <li><span class="status s-inuse">in use</span><span>Mesh tunnel: WireGuard between two machines; its post-quantum key exchange is under <a href="#quantum">Post-quantum</a></span></li>
         <li><span class="status s-inuse">in use</span><span>Data fabric link: TLS 1.3 with a hybrid post-quantum key exchange</span></li>
         <li><span class="status s-inuse">in use</span><span>Grant encryption: a data set sealed for named readers, turned on per data set</span></li>
       </ul>
@@ -1599,12 +1573,12 @@ environments:
       <h2>Sealed once, and closed for the whole path</h2>
       <p class="known"><i>Known as: end-to-end encryption, direct path, hairpin routing, encapsulation overhead</i></p>
       <dl class="cols">
-        <div><dt>Usually</dt><dd class="usual">Traffic between two sites is sent the long way round, through gateways that open it and seal it again at every stop.</dd></div>
+        <div><dt>Usually</dt><dd class="usual">Traffic between two sites goes the long way round, through gateways that open it and seal it again at every stop.</dd></div>
         <div><dt>Here</dt><dd class="here">Protection is applied once, at the two ends. Machines connect directly, and nothing in the middle opens the traffic.</dd></div>
         <div><dt>For you</dt><dd class="you">Two machines side by side answer each other in about a millisecond, not a quarter of a second.</dd></div>
       </dl>
       <ul class="ev">
-        <li><span class="status s-inuse">in use</span><span>direct connections between machines; a relay only as a fallback, carrying what it cannot read</span></li>
+        <li><span class="status s-inuse">in use</span><span>direct connections between machines; a relay only as a fallback</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-machines-connect-directly-a-relay-is-a-fallback">in the code</a></p>
     </div>
@@ -1807,8 +1781,7 @@ environments:
       <p class="known"><i>Known as: mutual TLS (mTLS), TLS termination, client certificates, SPIFFE, FIPS 140-3</i></p>
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">With ordinary TLS only the server shows a certificate. The site learns who you are later, from a password.</dd></div>
-        <div><dt>Here</dt><dd class="here">With mutual TLS both ends show one, like two guards checking each other's pass. goat's data routers and partner links require it. The web front door does not; the mesh tunnel under every link proves both machines' keys.</dd></div>
-        <div><dt>For you</dt><dd class="you">You can see where each connection is opened, and which ones prove who is on the other end.</dd></div>
+        <div><dt>Here</dt><dd class="here">With mutual TLS both ends show one. goat's data routers and partner links require it. The web front door does not; the mesh tunnel under every link proves both machines' keys.</dd></div>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>Data router: a client certificate on every link, access by the certificate's name</span></li>
@@ -1817,7 +1790,7 @@ environments:
         <li><span class="status s-built">built</span><span>Sign-in with a US DoD smart card (CAC), and a client-certificate gate at the front door, both off by default</span></li>
         <li><span class="status s-designed">designed</span><span>Sign-in with the smart cards of other national and alliance PKIs</span></li>
         <li><span class="status s-inuse">in use</span><span>A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects</span></li>
-        <li><span class="status s-designed">designed</span><span>FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto, <a href="../hybrid-encryption/#goat">how that sealing works</a>), and for the simple boundary node's host. Today only the data router uses a validated module</span></li>
+        <li><span class="status s-designed">designed</span><span>FIPS 140-3 validated cryptography for the sign-in service (Ory), for grant encryption (grant-crypto, <a href="../hybrid-encryption/#goat">how that sealing works</a>) and for the simple boundary node's host; today only the data router uses a validated module</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-a-client-certificate-required-on-every-link-to-a">in the code</a></p>
     </div>
@@ -2977,9 +2950,7 @@ environments:
       <h2>Nothing runs unless it is verified</h2>
       <p class="known"><i>Known as: software supply chain security, signed provenance, content addressing</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">A machine runs whatever was last installed on it, and an image name can point to different content over time.</dd>
-        <dt>Here</dt><dd class="here">A signed list says which release runs where, and every image is named by its content hash. Before a deploy changes a machine, it checks the signature, the hash, the source and the order of stages.</dd>
-        <dt>For you</dt><dd class="you">A changed image or an edited configuration is refused before it reaches a machine.</dd>
+        <dt>Here</dt><dd class="here">A signed list says which release runs where. Every image is named by its content hash, not by a name that can later point to different content. Before a deploy changes a machine, it checks the signature, the hash, the source and the order of stages, and refuses a changed image or an edited configuration.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>goatbuilder 0.8.0: each refusal has an error code, and <code>goatbuilder explain &lt;code&gt;</code> gives the cause and the fix</span></li>
@@ -3030,12 +3001,11 @@ environments:
       <p class="known"><i>Known as: compliance as code, continuous monitoring, audit trail, security information and event management (SIEM)</i></p>
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">A system's description is written by hand for an assessment, and it is out of date as soon as the system changes.</dd></div>
-        <div><dt>Here</dt><dd class="here">The system is built from a declaration, so the declaration is the description. Its security records are normalized to OCSF (the Open Cybersecurity Schema Framework), kept in write-once storage, and forwarded to your collector as CEF (Common Event Format) over syslog by setting one address.</dd></div>
-        <div><dt>For you</dt><dd class="you">Your evidence is current because it is the system.</dd></div>
+        <div><dt>Here</dt><dd class="here">The system is built from a declaration, so the declaration is the description and stays current. Its security records are normalized to OCSF (the Open Cybersecurity Schema Framework), kept in write-once storage, and forwarded to your collector as CEF (Common Event Format) over syslog by setting one address.</dd></div>
       </dl>
       <ul class="ev">
         <li><span class="status s-built">built</span><span>the declaration, the generated rules, the records and the audit trail, for assessors working under the Risk Management Framework and for security engineers</span></li>
-        <li><span class="status s-built">built</span><span>security records normalized to OCSF and kept in write-once storage; the same stream forwarded to an organization's collector as CEF over syslog by setting one address</span></li>
+        <li><span class="status s-built">built</span><span>OCSF records in write-once storage; CEF over syslog to an organization's collector</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-security-records-normalized-to-ocsf-and-forwarde">in the code</a></p>
     </div>
@@ -3201,9 +3171,8 @@ environments:
       <h2>Data-fabric traffic recorded today stays closed later, where both ends support it</h2>
       <p class="known"><i>Known as: post-quantum cryptography (PQC), hybrid key exchange, harvest now, decrypt later</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">Encrypted traffic can be recorded now and kept. A future quantum computer could open what today's key exchange protects.</dd>
-        <dt>Here</dt><dd class="here">The routers of the data fabric prefer a combined key exchange: the usual kind together with one built to resist a quantum computer. A client that supports the combination gets it, and reading that traffic means breaking both.</dd>
-        <dt>For you</dt><dd class="you">Data that must stay private for years is protected against a later reader.</dd>
+        <dt>Usually</dt><dd class="usual">Traffic recorded now could be opened later by a quantum computer that breaks today's key exchange.</dd>
+        <dt>Here</dt><dd class="here">The data fabric's routers prefer a combined key exchange: the usual kind together with one built to resist a quantum computer. A client that supports the combination gets it, and reading that traffic means breaking both.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>the data fabric</span></li>
@@ -3255,9 +3224,8 @@ environments:
       <h2>A decoy raises an alarm on its first use</h2>
       <p class="known"><i>Known as: deception technology, honeytokens, canaries</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">Detection depends on noticing unusual behavior among normal use, so quiet exploration can go unseen for a long time.</dd>
+        <dt>Usually</dt><dd class="usual">Detection must pick unusual behavior out of normal use, so quiet exploration can go unseen for a long time.</dd>
         <dt>Here</dt><dd class="here">A site carries decoys: names and web paths that no person or program has a reason to use. Any use of one is hostile, and the first use alerts the operator on call.</dd>
-        <dt>For you</dt><dd class="you">An alert from a decoy means an intruder. Normal use never touches one.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-built">built</span><span>decoy names and web paths</span></li>
@@ -3302,9 +3270,8 @@ environments:
       <h2>Security is a race of clocks, and a fast rebuild resets it</h2>
       <p class="known"><i>Known as: time to exploit, breakout time, dwell time, mean time to detect, mean time to recover, defender's dilemma</i></p>
       <dl class="cols">
-        <div><dt>Usually</dt><dd class="usual">Defense is a race, and the attacker's clocks have moved much further than the defender's.</dd></div>
-        <div><dt>Here</dt><dd class="here">A site is taken down in about 6 minutes, faster than an intruder's average time to start moving, and built again in under an hour. Other defenses slow the attacker or speed up detection. A fast rebuild resets the race.</dd></div>
-        <div><dt>For you</dt><dd class="you">A site is built again sooner than intruders usually stay.</dd></div>
+        <div><dt>Usually</dt><dd class="usual">The attacker's clocks have sped up far more than the defender's.</dd></div>
+        <div><dt>Here</dt><dd class="here">A site is taken down faster than an intruder's average time to start moving, and built again sooner than intruders usually stay. Other defenses slow the attacker or speed up detection; a fast rebuild resets the race.</dd></div>
       </dl>
       <ul class="ev">
         <li><span class="status s-measured">measured</span><span>a site taken down in 5 min 54 s; a whole site built in 38 min 12 s of machine time</span></li>
@@ -3474,19 +3441,7 @@ environments:
 <circle cx="110.0" cy="1076.0" r="8" fill="var(--ink)" stroke="none" stroke-width="0"/>
 <text x="126.0" y="1081.0" font-size="13.5" fill="var(--quiet)">now</text>
 </svg></div></figure>
-    <p class="known"><a href="notes/#clocks">Where the numbers come from</a></p>
-    <div class="cases">
-      <h3>The clocks in real cases</h3>
-      <ul>
-        <li><span class="when">2017</span><span><b>Equifax:</b> undetected for 76 days.</span></li>
-        <li><span class="when">2020</span><span><b>SolarWinds:</b> about nine months from the hidden code to detection.</span></li>
-        <li><span class="when">2021</span><span><b>The Log4j flaw:</b> 400 attempts a second, five days after disclosure.</span></li>
-        <li><span class="when">2023</span><span><b>The British Library:</b> restoration still under way after four months.</span></li>
-        <li><span class="when">September to November 2026</span><span><b>Maileva, a subsidiary of La Poste:</b> about two months from the attack to the announcement.</span></li>
-        <li><span class="when">November 2026</span><span><b>SAP:</b> no time has been published.</span></li>
-      </ul>
-      <p class="note"><a href="notes/#cases">What each source states</a></p>
-    </div>
+    <p class="known"><a href="notes/#clocks">Where the numbers come from</a> &middot; <a href="notes/#cases">The clocks in 6 real cases</a></p>
   </div>
 </section>
 
@@ -3499,10 +3454,11 @@ environments:
         <h2>A rebuild installs every machine again from its declaration</h2>
       <p class="known"><i>Known as: immutable infrastructure, infrastructure as code, cyber recovery</i></p>
         <dl>
-          <dt>Usually</dt><dd class="usual">A compromised machine is cleaned in place, and the cleaning is trusted. A full rebuild takes days, so it is avoided.</dd>
-          <dt>Here</dt><dd class="here">A site is described by a declaration in a repository. One command builds the whole site from it, and the same command builds it again.</dd>
-          <dt>For you</dt><dd class="you">A rebuild is an ordinary, practiced operation, not a painful reaction to a disaster. When you have a doubt about a machine, you rebuild it.</dd>
+          <dt>Here</dt><dd class="here">A site is described by a declaration in a repository. One command builds the whole site from it, and the same command builds it again. Programs and files left on a machine do not carry over, so a doubt about a machine is settled by rebuilding it.</dd>
         </dl>
+        <ul class="ev">
+          <li><span class="status s-designed">designed</span><span>the site's secrets replaced as part of a rebuild</span></li>
+        </ul>
       <p class="incode"><a href="notes/#code-a-whole-site-built-by-one-command">in the code</a></p>
       </div>
       <figure><div class="frame"><svg id="fig-rebuild" class="viz" viewBox="8 0 464 334" role="img" aria-label="A cycle. A declaration in a repository is built into a running site by one command; the build is 38 min 12 s of machine time. One command takes the site down again in 5 min 54 s. Every rebuild installs every machine again from the declaration.">
@@ -3527,12 +3483,8 @@ environments:
 <text x="240" y="316" text-anchor="middle" class="tq" font-size="14">Every rebuild installs every machine again.</text>
 </svg></div></figure>
     </div>
-    <div class="facts">
-      <div><span class="n" data-measure="build">38 min 12 s</span><span class="l">of machine time to build a whole site, measured on real machines</span></div>
-      <div><span class="n" data-measure="down">5 min 54 s</span><span class="l">to take a site down, measured on real machines</span></div>
-    </div>
     <div>
-      <p class="h3">What one command builds, stage by stage (minutes:seconds)</p>
+      <p class="h3">What one command builds, stage by stage (minutes:seconds of machine time, measured on real machines)</p>
       <ol class="wf full">
           <li data-end="28"><span class="wn"><b>Checks before anything changes</b><small>The declaration is complete and the machines can be reached. Nothing is changed yet.</small></span><span class="wt"><i style="left:0.00%;width:1.22%"></i></span><span class="wd">0:28</span></li>
           <li data-end="215"><span class="wn"><b>Machines prepared, disks encrypted</b><small>Each machine gets its baseline and its disk encryption.</small></span><span class="wt"><i style="left:1.22%;width:8.16%"></i></span><span class="wd">3:07</span></li>
@@ -3561,9 +3513,7 @@ environments:
       <h2>Cut off, a site keeps working, and it can stay silent</h2>
       <p class="known"><i>Known as: disconnected operations (DDIL: denied, disrupted, intermittent or limited communications), local-first, partition tolerance, emission control</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">Sites depend on a long link to a central service. When the link fails they stop, and while it works it can be found, jammed or followed.</dd>
-        <dt>Here</dt><dd class="here">Every site runs the same services and keeps working while it is cut off. A site that needs no link back does not have to transmit off-site at all.</dd>
-        <dt>For you</dt><dd class="you">A lost link does not stop a site, and a silent site is harder to find.</dd>
+        <dt>Here</dt><dd class="here">Every site runs the same services and keeps working while it is cut off. A site that needs no link back need not transmit off-site at all, which makes it harder to find, jam or follow.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>machines that have joined keep talking to each other with no link to any other site</span></li>
@@ -3606,9 +3556,8 @@ environments:
       <h2>Severed, a site works alone</h2>
       <p class="known"><i>Known as: isolation, containment, cyber recovery</i></p>
       <dl>
-        <dt>Usually</dt><dd class="usual">A site that may be compromised stays connected, or it is shut down and its people lose their systems.</dd>
-        <dt>Here</dt><dd class="here">The hub, one of the goatnet's own sites that holds administrative authority over the others (not a remote center), can sever a site that it no longer trusts, and nothing that site writes then reaches any other site. The severed site keeps running locally, and rejoins only after it is built again and loaded from the hub.</dd>
-        <dt>For you</dt><dd class="you">You protect the other sites without switching off the severed one.</dd>
+        <dt>Usually</dt><dd class="usual">A suspect site stays connected, or it is shut down and its people lose their systems.</dd>
+        <dt>Here</dt><dd class="here">The hub is the goatnet's own site with administrative authority over the others, not a remote center. It can sever a site it no longer trusts: nothing that site writes then reaches any other site, and the severed site keeps running locally.</dd>
       </dl>
       <ul class="ev">
         <li><span class="status s-built">built</span><span>the hub's sever directive: nothing a severed site writes reaches another site, tested with the link cut</span></li>
@@ -3655,8 +3604,7 @@ environments:
       <p class="known"><i>Known as: federation, gateway, controlled release</i></p>
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">Networks are joined, and what crosses is whatever a rule fails to stop.</dd></div>
-        <div><dt>Here</dt><dd class="here">Data crosses only through a boundary node. One kind carries released sets of data to another owner's environment; the other carries one plain stream, one way, to one known destination.</dd></div>
-        <div><dt>For you</dt><dd class="you">You choose what leaves, to whom, and through which one machine.</dd></div>
+        <div><dt>Here</dt><dd class="here">Data crosses only through a boundary node, so you choose what leaves, to whom, and through which one machine. One kind carries released sets of data to another owner's environment; the other carries one plain stream, one way, to one known destination.</dd></div>
       </dl>
       <ul class="ev">
         <li><span class="status s-built">built</span><span>federation between two environments, set up and backed out by one command</span></li>
@@ -3870,7 +3818,7 @@ environments:
       <div class="sr" role="listitem"><span class="sw">Post-quantum key exchange between organizations</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Decoys on the data fabric, decoy credentials</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Secrets replaced as part of a rebuild</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto), and for the simple boundary node&#x27;s host. Today only the data router uses a validated module</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">FIPS 140-3 validated cryptography for the sign-in service (Ory), for grant encryption (grant-crypto) and for the simple boundary node&#x27;s host; today only the data router uses a validated module</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Administration changes at a site that is cut off, merged when the link returns</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">A severed site rejoins after it is built again and loaded from the hub</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">A site built again from a checked export</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
@@ -3884,7 +3832,7 @@ environments:
     <div class="mk-anchor" aria-hidden="true"><svg class="mark mark-grade" viewBox="0 0 96 96" role="img" aria-label="A page with the letter A on it and an empty line beneath."><path d="M20 8H60L76 24V88H20Z" class="mkf"/><path d="M60 8V24H76" class="mk mkt"/><path d="M34 62L48 30L62 62M39 51H57" class="mka"/><path d="M32 76H64" class="mk mkd mkt"/></svg></div>
     <h2>Grade our work</h2>
     <p class="known"><i>Known as: coordinated vulnerability disclosure</i></p>
-    <p class="lead">If you work in security, read the design and try to break the argument. Everything on this page links to the document or the code behind it. If something is missing, weak or wrong, tell us privately through the security reporting process, and we will answer.</p>
+    <p class="lead">If you work in security, try to break the argument. Everything on this page links to the document or the code behind it. If something is missing, weak or wrong, tell us privately, and we will answer.</p>
     <ul>
       <li><b>How:</b> use the private report form of the repository. A report is visible only to the maintainers and to you. The <a href="https://github.com/USAREUR-AF/goatcore/security/policy">security policy</a> states what happens next: an acknowledgement within 3 working days, and triage within 7.</li>
       <li><b>Most useful:</b> a gap in the design, a claim on this page that the code does not support, or a path we did not consider.</li>

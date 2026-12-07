@@ -115,8 +115,8 @@ def html():
         "custody", "Custody", "Your hardware, in your custody",
         "data sovereignty, on-premises, positive control",
         "Services, identity, keys and data are placed in a provider's cloud.",
-        "Everything runs on hardware you control and keep. A cloud holds only relays, which carry sealed traffic they cannot read.",
-        "Nothing you need to protect is ever in someone else's building.",
+        "Everything runs on hardware you control and keep, so nothing you need to protect is in someone else's building. A cloud holds only relays, which carry sealed traffic they cannot read.",
+        None,
         [("in use", "every site on its owner's hardware; relays as the only thing in a cloud")],
         figure_wide() + "\n" + figure_narrow(), mark())
 
