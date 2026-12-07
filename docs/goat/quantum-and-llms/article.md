@@ -108,6 +108,14 @@ Keep the current page's chart, redrawn by hand: x axis "length of N in bits" (64
 The one finding: the sieve bends but keeps climbing; Shor's curve stays near the floor.
 ```
 
+### The patterns in the primes
+
+Primes look ordered at a glance, and patterns appear everywhere they are drawn, yet none of these patterns gives a shortcut to factoring a large number; that is why factoring stays hard. The patterns are real. They come from which remainders a prime can leave (above 3, every prime leaves 1 or 5 when divided by 6, so it can only fall on certain lines) and from the steady average rate at which primes thin out. They say where primes can sit and roughly how many there are. They say nothing about which two primes multiply to a given N.
+
+```
+[GALLERY] primes
+```
+
 ## 3. A quantum computer does not try every key; it listens for a rhythm
 
 The popular picture, a machine that tries all the answers at once, is wrong, and it hides why only some cryptography is exposed. Peter Shor's 1994 algorithm works because factoring has a hidden repeating pattern, and a quantum computer is good at exactly one thing here: finding the period of a repeating pattern.

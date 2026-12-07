@@ -25,6 +25,9 @@ claim with its source and date.
   in the other.
 - Figures are hand-built SVG, drawn by `build.py` with the crypto-kit `Svg` builder, which refuses a
   figure whose labels overlap or leave the canvas.
+- `primes.py` draws the gallery of patterns in the primes in section 2 (Ulam and Sacks spirals, the primes as
+  polar points at two zooms, Gaussian primes, the prime count against x / ln x and li(x)), every point computed
+  from its own sieve. Its dots are single paths of short relative moves, about 160 KB for all six drawings.
 - `hero.jpg` (1600 x 840) is the collage at the top of the page and `thumb.jpg` (1200 x 630) the
   link preview named by the page's `og:image` and `twitter:image` tags. `hero/collage.py` cuts both from
   openly licensed photographs listed in `hero/CREDITS.md`; `hero/variant-a.jpg` and `hero/variant-c.jpg`
