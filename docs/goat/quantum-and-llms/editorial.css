@@ -386,3 +386,53 @@ svg .badgemk { fill: none; stroke: var(--paper); stroke-width: 2.4; stroke-linec
 .deep .tw th:first-child, .deep .tw td:first-child { background: var(--panel); }
 @media (max-width: 600px) { .tw:has(th:nth-child(3)) table { min-width: 600px; } }
 @media (max-width: 600px) { .tag { white-space: normal; max-width: 100%; border-radius: 10px; } }
+
+/* ---- equations and pseudocode, each with a one-line caption ------------------------------------ */
+figure.eqf { margin: 30px 0 32px; }
+figure.eqf .katex-display { margin: 0 0 .5em; }
+figure.eqf figcaption, figure.code figcaption { margin-top: 8px; }
+pre.pseudo { margin: 0; padding: 14px 18px; background: var(--code-bg); border: 0; border-left: 2px solid var(--accent); border-radius: 0;
+  font: 400 14px/1.6 var(--mono); color: var(--ink); white-space: pre; overflow-x: auto; tab-size: 4; }
+pre.pseudo code { font: inherit; background: none; padding: 0; color: inherit; }
+pre.pseudo .k { color: var(--accent); font-weight: 600; }
+pre.pseudo .f { color: var(--asym); font-weight: 600; }
+pre.pseudo .c { color: var(--quiet); font-style: italic; }
+@media (max-width: 560px) {
+  figure.eqf { padding: 0 22px; }
+  figure.eqf .katex-display > .katex { font-size: .96em; }
+  pre.pseudo { font-size: 12.5px; padding: 12px 22px; border-left-width: 3px; }
+}
+
+/* ---- reading mode: words (the whole article) or pictures (figures, equations, pseudocode and tables,
+   one connecting line between each). The switch appears only with JavaScript; print always shows words. -- */
+.viewsw { padding: 30px 0 0; }
+.viewsw .wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.vs { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; margin: 0;
+  border: 1px solid var(--rule); border-radius: 999px; background: var(--panel); color: var(--quiet);
+  font: 500 15px/1 var(--sans); letter-spacing: .01em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.vs:hover { color: var(--ink); border-color: var(--line); }
+.vs:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.vs-track { position: relative; flex: none; width: 38px; height: 22px; border-radius: 11px; background: var(--line); transition: background .15s; }
+.vs-knob { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--paper);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .15s; }
+.vs[aria-pressed=true] .vs-track { background: var(--accent); }
+.vs[aria-pressed=true] .vs-knob { transform: translateX(16px); }
+.vs[aria-pressed=false] .vs-w, .vs[aria-pressed=true] .vs-p { color: var(--ink); font-weight: 600; }
+.vs-note { margin: 0; font: 400 13.5px/1.4 var(--sans); color: var(--quiet); text-align: center; }
+.vs-mini { position: fixed; z-index: 40; right: 14px; bottom: 14px; min-height: 40px; padding: 0 12px; gap: 8px; font-size: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .14); visibility: hidden; opacity: 0; transition: opacity .15s, visibility .15s; }
+.vs-mini .vs-w { display: none; }
+html.vs-away .vs-mini { visibility: visible; opacity: 1; }
+@media (min-width: 1200px) { .vs-mini { left: 28px; right: auto; bottom: 24px; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .vs-track, .vs-knob, .vs-mini { transition: none; } }
+.thread { display: none; }
+@media screen {
+  html[data-view=pictures] .prose,
+  html[data-view=pictures] ol.tl .e > p:not(.tg),
+  html[data-view=pictures] ol.tl details { display: none !important; }
+  html[data-view=pictures] .thread { display: block; }
+}
+.thread { margin: 34px 0 14px; padding-left: 14px; border-left: 2px solid var(--accent);
+  font: italic 400 19px/1.45 var(--serif); color: var(--ink); text-wrap: pretty; }
+section > .wrap > h2 + .thread, section > .wrap > h3 + .thread { margin-top: 0; }
+@media print { .viewsw, .vs-mini { display: none !important; } }
