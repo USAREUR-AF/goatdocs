@@ -429,6 +429,25 @@ The one finding: two unrelated locks turn "the math broke" into "both maths brok
 > [QUOTE] "AI doesn't change whether a cryptographic system is secure. It changes how quickly we understand its exact security level, against classical and quantum attacks."
 > — Cloudflare, *Post-quantum cryptography is still safe*, 1 December 2026. https://blog.cloudflare.com/pq-is-still-safe/
 
+### How fast the mesh networks moved
+
+Mesh and VPN products that build on WireGuard inherit its handshake, which rests on Curve25519 alone. On 2 December, the day of the US agencies' statement, WireGuard's maintainer told its users to fill WireGuard's 256-bit preshared-key slot, either with a key shared offline or with the result of a post-quantum exchange run through the tunnel, and said work on a WireGuard v2 protocol had begun.
+
+[HIGHLIGHT] **Tailscale turned on a hybrid key exchange the same day; NetBird put one in a stable release five days later.** Both add ML-KEM beside the classical exchange, so a tunnel key holds while either one holds. Neither started from nothing: Tailscale says it began its transition earlier this year, and NetBird's code was a pull request opened in August. Only Tailscale has made it the default. [/HIGHLIGHT]
+
+| Provider | What changed | Status | Date | Days after 2 December | Source |
+|---|---|---|---|---|---|
+| Tailscale | ML-KEM-768 added to the WireGuard handshake between peers on v1.106 or later; a pair with an older peer uses plain WireGuard | On by default | 2 December 2026 (v1.106.3) | 0 days | [changelog](https://tailscale.com/changelog), [blog](https://tailscale.com/blog/pqc-key-exchange) |
+| NetBird | WireGuard's preshared key derived from X25519 with ML-KEM-1024, rotated at every rekey; replaces Rosenpass | Canary build, then stable v0.85.0: experimental, off by default | 3 and 7 December 2026 | 1 and 5 days | [v0.85.0](https://github.com/netbirdio/netbird/releases/tag/v0.85.0), [pull request 7098](https://github.com/netbirdio/netbird/pull/7098) |
+| Nebula (Slack, Defined Networking) | A hybrid handshake on a new certificate curve, Ed25519 with ML-KEM-768 and ML-DSA-65 | Merged to the main branch; not in a release (latest v1.12.0, 29 October) | 4 December 2026 | 2 days | [pull request 2087](https://github.com/slackhq/nebula/pull/2087), [issue 1446](https://github.com/slackhq/nebula/issues/1446) |
+| Headscale (open-source Tailscale control server) | Sends each peer its own capability version, so Tailscale v1.106 clients choose the hybrid handshake peer by peer | Released, v0.29.8 | 26 November 2026 | before | [release notes](https://github.com/juanfont/headscale/releases/tag/v0.29.8) |
+| WireGuard | Advice: use the preshared key, or feed a post-quantum exchange into it; a v2 protocol is being investigated | No code change | 2 December 2026 | 0 days | [mailing list](https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html) |
+| Mullvad | Classic McEliece and ML-KEM exchange a WireGuard preshared key | On by default on desktop since app 2025.2 | 9 January 2025 | earlier | [blog](https://mullvad.net/blog/2025/1/9/quantum-resistant-tunnels-are-now-the-default-on-desktop) |
+| Cloudflare WARP client | ML-KEM beside a classical elliptic-curve exchange, in the TLS 1.3 that carries its tunnels | Staged rollout, set by Cloudflare's servers | 24 September 2025 | earlier | [blog](https://blog.cloudflare.com/post-quantum-warp) |
+| ZeroTier | ZeroTier Quantum, a platform separate from ZeroTier One: ML-KEM-1024 with optional P-384 | Release candidate 2; general availability "scheduled for later this year" | 25 June 2026 | earlier | [press release](https://zerotier.com/news/zerotier-unveils-next-release-of-zerotier-quantum-approaching-general-availability-for-the-worlds-only-end-to-end-) |
+
+The fix is ready and cheap to deploy: Tailscale's is a client update that falls back to plain WireGuard for older peers, and NetBird's adds about 3.2 KB per exchange. The products that moved within days are open source or build on open-source pieces: NetBird, Nebula, Headscale and Tailscale's client are open source, and Tailscale and NetBird build on WireGuard. goat's mesh tunnels move to NetBird's exchange from its first stable release, v0.85.0, after the NetBird upgrade and load test that come first; goat's data-fabric links already use a hybrid key exchange, X25519 with ML-KEM-768, which the fabric's routers prefer.
+
 ## 10. The quantum estimates keep falling, and AI now does some of the cutting
 
 Estimates count logical qubits, Toffoli gates and, where stated, physical qubits and run time under assumed hardware, usually a 10⁻³ physical error rate and a 1 µs error-correction cycle. Rows marked "formula" are computed here from the paper's published expression.
@@ -568,12 +587,15 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2024-04-04 | Zeunert (DebugBear), [How Fast Do Websites Load In 2024?](https://www.debugbear.com/blog/page-speed-2024) (median Largest Contentful Paint from the Chrome UX Report) |
 | 2024-08-13 | NIST, [FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final) |
 | 2024-12-09 | Google Quantum AI, [Quantum error correction below the surface code threshold](https://www.nature.com/articles/s41586-024-08449-y) (Nature) |
+| 2025-01-09 | Mullvad, [Quantum-resistant tunnels are now the default on desktop](https://mullvad.net/blog/2025/1/9/quantum-resistant-tunnels-are-now-the-default-on-desktop) |
 | 2025-03 | Gutmann, Neuhaus, [Replication of Quantum Factorisation Records with an 8-bit Home Computer, an Abacus, and a Dog](https://eprint.iacr.org/2025/1237) |
 | 2025-05-21 | Gidney, [How to factor 2048 bit RSA integers with less than a million noisy qubits](https://arxiv.org/abs/2505.15917); Google, [Tracking the cost of quantum factoring](https://security.googleblog.com/2025/05/tracking-cost-of-quantum-factori.html) (the 2012 and 2019 figures) |
+| 2025-09-24 | Cloudflare, [post-quantum cryptography in the WARP client](https://blog.cloudflare.com/post-quantum-warp) |
 | 2026-02-17 | Chevignard, Fouque, Schrottenloher, [Reducing the Number of Qubits in Quantum Discrete Logarithms on Elliptic Curves](https://eprint.iacr.org/2026/280) |
 | 2026-03-30 | Babbush, Zalcman, Gidney et al., [Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities](https://arxiv.org/abs/2603.28846); open reconstruction: [ePrint 2026/1128](https://eprint.iacr.org/2026/1128) |
 | 2026-03 | Cain et al., [Shor's algorithm is possible with as few as 10,000 reconfigurable atomic qubits](https://arxiv.org/abs/2603.28627) |
 | 2026-06-09 | SecurityWeek, [OpenSSL patches high-severity vulnerability found with AI](https://www.securityweek.com/openssl-patches-high-severity-vulnerability-found-with-ai/) |
+| 2026-06-25 | ZeroTier, [ZeroTier Quantum release candidate 2](https://zerotier.com/news/zerotier-unveils-next-release-of-zerotier-quantum-approaching-general-availability-for-the-worlds-only-end-to-end-) (press release) |
 | 2026-07-28 | Anthropic, [Discovering cryptographic weaknesses with Claude](https://www.anthropic.com/research/discovering-cryptographic-weaknesses) |
 | 2026-07-30 | IBM, [IBM and the University of Chicago demonstrate quantum advantage](https://newsroom.ibm.com/2026-07-30-ibm-and-the-university-of-chicago-demonstrate-quantum-advantage,-establishing-trusted-quantum-computation-on-logical-circuits) |
 | 2026-08 | IETF, [RFC 10024, Post-Quantum Traditional Hybrid Key Agreement Mechanisms for TLS 1.3](https://www.rfc-editor.org/info/rfc10024) |
@@ -586,6 +608,7 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2026-11 | Dias, Lima, [Limits and Constants of OpenAI's Claimed ETH Refutation](https://arxiv.org/abs/2611.00517) |
 | 2026-11-06, rev. 11-27 | Sharma, Lau, [Shared Lookups and Lazy Residues: Fewer Toffoli Gates for Factoring RSA-2048](https://arxiv.org/abs/2611.08907) |
 | 2026-11-23 | Li, Wang, Chen, Tang, Chen, Zhang, [Reducing RSA-2048 Factoring Resources Below One Billion Toffolis via LLM-Driven Verifiable Quantum Compilation](https://arxiv.org/abs/2611.31158); both preprints summarized by [postquantum.com](https://postquantum.com/security-pqc/ai-shor-circuits-rsa-secp256k1/) |
+| 2026-11-26 | Headscale, [v0.29.8 release notes](https://github.com/juanfont/headscale/releases/tag/v0.29.8) |
 | 2026-11-30 | MIT Technology Review, [Here's what you need to know about AI's potential threat to encryption](https://www.technologyreview.com/2026/11/30/1150115/explain-ai-potential-threat-encryption/) (Riemann hypothesis, DeepMind RSA-1024, the rumors) |
 | 2026-11-30 | Anthropic, [lattice papers and Lean formalization](https://github.com/anthropics/formal-math/tree/main/lattices); Cryptography Incident Review Group, [Initial Assessment](https://cirg.org/statements/1/); Aaronson, [Now It Can Be Told](https://scottaaronson.blog/?p=10405) |
 | 2026-12-01 | Cloudflare, [Post-quantum cryptography is still safe](https://blog.cloudflare.com/pq-is-still-safe/) (updated 3 December); The Register, [After feverish speculation…](https://www.theregister.com/security/2026/12/01/phew-ai-hasnt-broken-encryption-and-thrown-the-world-into-chaos/5313561) |
@@ -595,15 +618,18 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2026-12-02 | Valsorda, [What to Make of the NSA Advisory](https://words.filippo.io/nsa-advisory/) |
 | 2026-12-02 | Akshima, Bacho, Huang, Kiltz, Nishaburi, Nooripoor, Tittelbach, Wiedijk, [A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm](https://raw.githubusercontent.com/bochum-crypto/subexponential-ecdl/refs/heads/main/subexponential-ecdl.pdf) (version 1.0) |
 | 2026-12-02 | Cybersecurity Dive, [Cybersecurity experts urge calm as government encryption warnings spark confusion](https://www.cybersecuritydive.com/news/ai-encryption-quantum-nsa-cisa-oncd-cryptography-warnings/876273/) |
+| 2026-12-02 | Tailscale, [changelog, client v1.106.3](https://tailscale.com/changelog); Donenfeld, [Post Quantum WireGuard, WireGuard v2, ongoing AI discoveries, and so forth](https://lists.zx2c4.com/pipermail/wireguard/2026-December/009817.html) (WireGuard mailing list) |
 | 2026-12-03 | Chrome Security Team, [Keeping HTTPS connections safe in Chrome](https://blog.google/security/keeping-https-connections-safe-in-chrome/); [BleepingComputer](https://www.bleepingcomputer.com/news/security/google-chrome-to-block-ecdsa-p-256-ca-certs-amid-cryptography-warnings/) |
 | 2026-12-03 | Mozilla, [Accelerating Mozilla's post-quantum cryptography transition](https://blog.mozilla.org/en/mozilla/post-quantum-transition/) |
-| 2026-12-03 | Tailscale, [post-quantum key exchange in v1.106](https://tailscale.com/blog/pqc-key-exchange); NetBird, [Post-quantum key exchange with ML-KEM](https://netbird.io/knowledge-hub/post-quantum-key-exchange-ml-kem) and [pull request 7098](https://github.com/netbirdio/netbird/pull/7098) |
+| 2026-12-03 | Tailscale, [post-quantum key exchange in v1.106](https://tailscale.com/blog/pqc-key-exchange); NetBird, [Post-quantum key exchange with ML-KEM](https://netbird.io/knowledge-hub/post-quantum-key-exchange-ml-kem) and [pull request 7098](https://github.com/netbirdio/netbird/pull/7098); NetBird, [canary build v0.85.0-canary.pr-7098.1](https://github.com/netbirdio/netbird/releases/tag/v0.85.0-canary.pr-7098.1) |
 | 2026-12-04 | Goldwasser, [In the age of AI and quantum computing, we need more cryptography, not less](https://fortune.com/2026/12/04/ai-quantum-computing-cryptography-goldwasser-anthropic-lattice/) (Fortune) |
 | 2026-12-04 | [ePrint 2026/3020](https://eprint.iacr.org/2026/3020) (Liu, Zhang, Ren) and [ePrint 2026/3145](https://eprint.iacr.org/2026/3145), the analysis showing it slower than exhaustive search below 2^2^2^524279 |
+| 2026-12-04 | Nebula, [pull request 2087, post-quantum handshakes](https://github.com/slackhq/nebula/pull/2087) and the maintainers' note on [issue 1446](https://github.com/slackhq/nebula/issues/1446) |
 | 2026-12-05 | Anthropic and OpenAI, [Joint statement on recent advances in cryptography](https://www.anthropic.com/news/joint-statement-cryptography) (also on [openai.com](https://openai.com/index/joint-statement-recent-advances-cryptography/)); [CyberScoop](https://cyberscoop.com/anthropic-openai-cryptography-weaknesses-post-quantum-migration/); [postquantum.com](https://postquantum.com/security-pqc/anthropic-openai-cryptography-weaknesses/) (reports the Financial Times, New York Times and NCSC statements) |
 | 2026-12-05 | ctlogs.dev, [Chrome will stop trusting P-256 CAs](https://ctlogs.dev/blog/post-quantum-tls-certificates) (certificate counts; Microsoft's and Let's Encrypt's announcements) |
 | 2026-12-06 | Gizmodo, [Here are the best guesses about the undisclosed encryption flaws](https://gizmodo.com/here-are-the-best-guesses-about-the-undisclosed-encryption-flaws-found-by-anthropic-and-openai-2000849470) (Nick, Guillemet, Kobeissi, Huang) |
 | 2026-12-07 | Help Net Security, [AI models found flaws in internet cryptography, OpenAI and Anthropic confirmed](https://www.helpnetsecurity.com/2026/12/07/openai-anthropic-ai-models-cryptography-flaws/) |
+| 2026-12-07 | NetBird, [v0.85.0 release notes](https://github.com/netbirdio/netbird/releases/tag/v0.85.0) |
 | undated | Hellman, [Work on Cryptography](https://ee.stanford.edu/~hellman/crypto.html) (his account of the 1970s) |
 
 ## Read next
