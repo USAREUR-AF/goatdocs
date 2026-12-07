@@ -3,13 +3,12 @@
 <p>Services have names that exist only inside the goatnet. The service that admitted a device is not in the path of that device's traffic afterward.</p>
 </section>
 <section id="zero-trust"><h2>The four checks</h2>
-<div class="tw"><table>
-<tr><th>Check</th><th>What it means</th></tr>
-<tr><td>Who is asking</td><td>A person, a machine and a program each prove their identity in their own way.</td></tr>
-<tr><td>Is there a rule</td><td>A connection needs a declared rule. With no rule there is no connection.</td></tr>
-<tr><td>Is it allowed</td><td>A declared table says what each role may do.</td></tr>
-<tr><td>Is the identity still good</td><td>An identity can be revoked, and a machine can be held for review.</td></tr>
-</table></div>
+<dl class="pairs">
+<dt>Who is asking</dt><dd>A person, a machine and a program each prove their identity in their own way.</dd>
+<dt>Is there a rule</dt><dd>A connection needs a declared rule. With no rule there is no connection.</dd>
+<dt>Is it allowed</dt><dd>A declared table says what each role may do.</dd>
+<dt>Is the identity still good</dt><dd>An identity can be revoked, and a machine can be held for review.</dd>
+</dl>
 <p>The rules in force are generated from a declaration that is reviewed like code. A partner's identities can be verified without being granted anything.</p>
 </section>
 <section id="readers"><h2>Sealing for several readers</h2>
@@ -36,19 +35,17 @@
 <li>A site taken down in <span data-measure="req-down">-</span> or less: measured, <span data-measure="down">-</span>.</li>
 </ul>
 <h3>What a rebuild removes</h3>
-<div class="tw"><table>
-<tr><th>Removed</th><th>How</th></tr>
-<tr><td>Programs and files left on a machine</td><td>The machine is installed again and built from the declaration.</td></tr>
-<tr><td>A machine's place on the mesh</td><td>Each machine joins again with a key that works once.</td></tr>
-<tr><td>Running services</td><td>One command stops every service of a site and keeps the record of each.</td></tr>
-</table></div>
+<dl class="pairs">
+<dt>Programs and files left on a machine</dt><dd>The machine is installed again and built from the declaration.</dd>
+<dt>A machine's place on the mesh</dt><dd>Each machine joins again with a key that works once.</dd>
+<dt>Running services</dt><dd>One command stops every service of a site and keeps the record of each.</dd>
+</dl>
 <h3>What other parts of the design handle</h3>
-<div class="tw"><table>
-<tr><th>Case</th><th>Handled by</th><th>Status</th></tr>
-<tr><td>A stolen secret</td><td>A rebuild from an export carries no secret, password hash or private key from the old site; each is issued again.</td><td>designed</td></tr>
-<tr><td>A changed source or image</td><td>The deploy checks refuse it.</td><td>in use</td></tr>
-<tr><td>Data that was already copied</td><td>Sealing for named readers limits what a copy reveals.</td><td>in use</td></tr>
-</table></div>
+<dl class="pairs">
+<dt>A stolen secret <span class="status s-designed">designed</span></dt><dd>A rebuild from an export carries no secret, password hash or private key from the old site; each is issued again.</dd>
+<dt>A changed source or image <span class="status s-inuse">in use</span></dt><dd>The deploy checks refuse it.</dd>
+<dt>Data that was already copied <span class="status s-inuse">in use</span></dt><dd>Sealing for named readers limits what a copy reveals.</dd>
+</dl>
 </section>
 <section id="rebuild-peers"><h2>Who else rebuilds to defend</h2>
 <ul>

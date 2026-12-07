@@ -25,18 +25,24 @@
 .notes tr:nth-child(odd) td { background: var(--panel); }
 .notes .cn { color: var(--quiet); font-size: 14px; }
 .notes tr:target td { background: var(--accent-soft); }
-#code td:nth-child(2) { white-space: nowrap; width: 1%; }
-#code td > a { display: block; margin: 0 0 6px; }
-#code td > br { display: none; }
+.notes th { white-space: nowrap; }
+.notes th.n, .notes td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* A record list: a term, then what it means, on one line each at desktop width. */
+.notes dl.pairs { display: grid; grid-template-columns: minmax(12em, 16em) 1fr; margin: 14px 0 18px; border-top: 2px solid var(--rule); font-size: 15px; line-height: 1.45; }
+.notes dl.pairs dt, .notes dl.pairs dd { margin: 0; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
+.notes dl.pairs dt { font-weight: 600; }
+.notes dl.pairs dt .status { margin-left: 6px; font-weight: 700; }
 /* A glance table: one short line per row under at most four headings; the row opens to its whole record. */
 .glance { margin: 14px 0 22px; font-size: 15px; line-height: 1.45; border-top: 2px solid var(--rule); }
 .glance .gl-head, .glance .gl-sum { display: grid; gap: 0 18px; padding: 9px 10px 9px 30px; }
 .glance.gl4 .gl-head, .glance.gl4 .gl-sum { grid-template-columns: 1.1fr 1.55fr 1.25fr 1.1fr; }
 .glance.gl3 .gl-head, .glance.gl3 .gl-sum { grid-template-columns: 1.2fr 1.5fr 1.5fr; }
+.glance.gl2 .gl-head, .glance.gl2 .gl-sum { grid-template-columns: 1fr 9em; }
 .glance .gl-head { font: 700 12.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); border-bottom: 2px solid var(--rule); }
 .glance .gl-row { border-bottom: 1px solid var(--rule); }
 .glance .gl-row:nth-child(even) { background: var(--panel); }
-.glance .gl-row:target, .glance .gl-row[open] { background: var(--panel); }
+.glance .gl-row[open] { background: var(--panel); }
+.glance .gl-row:target { background: var(--accent-soft); }
 .glance .gl-row[open] > .gl-sum { border-bottom: 1px solid var(--rule); }
 .glance summary { cursor: pointer; list-style: none; position: relative; }
 .glance summary::-webkit-details-marker { display: none; }
@@ -61,7 +67,10 @@
   .notes td:empty { display: none; }
   .notes td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin-top: 4px; }
   .glance .gl-head { display: none; }
-  .glance.gl4 .gl-sum, .glance.gl3 .gl-sum { grid-template-columns: 1fr; gap: 4px; padding-left: 30px; }
+  .notes dl.pairs { grid-template-columns: 1fr; }
+  .notes dl.pairs dt { border-bottom: 0; padding-bottom: 0; }
+  .notes th.n, .notes td.n { text-align: left; }
+  .glance.gl4 .gl-sum, .glance.gl3 .gl-sum, .glance.gl2 .gl-sum { grid-template-columns: 1fr; gap: 4px; padding-left: 30px; }
   .glance .gl-c:not(:first-child) .gl-l { position: static; width: auto; height: auto; clip: auto; display: block; font: 700 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); }
   .glance .gl-c:first-child { font-weight: 600; }
   .glance .gl-d { grid-template-columns: 1fr; gap: 2px; padding-left: 30px; }
@@ -78,6 +87,8 @@
   <nav class="toc" aria-label="Notes">{{TOC}}</nav>
 {{NOTES}}
 </main>
+<script>/* a link to one row of a table opens that row */
+(function () { function open() { var e = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (e && e.tagName === "DETAILS") e.open = true; } addEventListener("hashchange", open); open(); })();</script>
 <!-- sitebar:pager --><!-- /sitebar:pager -->
 </body>
 </html>

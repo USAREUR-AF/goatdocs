@@ -202,23 +202,29 @@ def code_table():
             if p.startswith("https://"):
                 return f'<a href="{p}">{html.escape(label)}</a>'
             return f'<a href="{base}{p}#L{a}' + (f'-L{b_}' if a != b_ else "") + f'">{html.escape(label)}</a>'
-        return "<br>".join(one(*i) for i in items)
+        return [one(*i) for i in items]
+    sys.path.insert(0, os.path.join(HERE, "scenes"))
+    from _kit import glance, status_tag
     rows = []
     for n, (what, st) in enumerate(sorted(STATUS, key=lambda r: ORDER.index(r[1])), 1):
         c = by[what]
         commit = c.get("commit", d["commit"])     # a row read at a later commit names it, so its line numbers stay true
         at = f'At commit <a href="{d["repository"]}/commit/{commit}"><code>{commit[:8]}</code></a>.' if commit != d["commit"] else ""
         text = " ".join(t for t in (html.escape(c["note"]), at) if t)
-        note = f'<span class="cn">{text}</span>' if text else ""
-        code = links(c["code"], commit) + ("<br>" if c["code"] and note else "") + note
-        rows.append(f'<tr id="{code_id(what)}"><td>{html.escape(what)}</td><td><span class="status s-{st.replace(' ', '')}">{st}</span></td><td>{code}</td><td>{links(c["test"], commit) or ("none" if c["code"] else "")}</td></tr>')
+        code, test = links(c["code"], commit), links(c["test"], commit)
+        details = []
+        if code:
+            details.append(("Where it is shown", code))
+        if text:
+            details.append(("Note" if code else "Where it is shown", text))
+        if code:
+            details.append(("Test", test or "none"))
+        rows.append((code_id(what)[len("code-"):], [html.escape(what), status_tag(st)], details))
     return (f'<section id="code"><h2>Where each claim is shown in the code</h2>\n'
-            f'<p>One row for each row of the status figure on the security page. Every link goes to the public repository at commit '
+            f'<p>One row for each row of the status figure on the security page, in the same order: measured, in use, built, designed. Each row opens to its code and its test. Every link goes to the public repository at commit '
             f'<a href="{d["repository"]}/commit/{d["commit"]}"><code>{d["commit"][:8]}</code></a> of {d["date"]}, or at the later commit its row names, so the line numbers stay true.</p>\n'
             f'<p>A claim that is designed links to its decision record or design document.</p>\n'
-            f'<div class="tw"><table>\n<tr><th>Claim</th><th>Status</th><th>Where it is shown</th><th>Test</th></tr>\n'
-            + "\n".join(rows) + "\n</table></div>\n</section>")
-
+            + glance(["Claim", "Status"], rows, "code") + "</section>")
 
 def code_id(what):
     return "code-" + re.sub(r"[^a-z0-9]+", "-", what.lower()).strip("-")[:48].strip("-")
@@ -227,12 +233,12 @@ def code_id(what):
 def labeled(body):
     """Give every table cell its column's heading, so a table below 600 px reads as stacked, labeled cards."""
     def table(t):
-        heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th>(.*?)</th>", t.group(0), flags=re.S)]
+        heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th[^>]*>(.*?)</th>", t.group(0), flags=re.S)]
 
         def row(r):
             n = iter(range(len(heads)))
-            return re.sub(r"<td>", lambda _: f'<td data-l="{html.escape(heads[next(n)])}">', r.group(0))
-        return re.sub(r"<tr[^>]*>(?:(?!</tr>).)*<td>.*?</tr>", row, t.group(0), flags=re.S)
+            return re.sub(r"<td([^>]*)>", lambda m: f'<td{m.group(1)} data-l="{html.escape(heads[next(n)])}">', r.group(0))
+        return re.sub(r"<tr[^>]*>(?:(?!</tr>).)*<td[ >].*?</tr>", row, t.group(0), flags=re.S)
     return re.sub(r"<table>.*?</table>", table, body, flags=re.S)
 
 

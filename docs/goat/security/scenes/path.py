@@ -240,21 +240,28 @@ def html():
 def notes():
     return """<section id="estimate"><h2>The path estimate</h2>
 <p>Every number here is an estimate from the assumptions below. None is a measurement.</p>
+<p>Fastest first. The route of each case is worked out under the table.</p>
 <table>
-<tr><th>Case</th><th>Route</th><th>One way</th><th>Round trip</th></tr>
-<tr><td>Direct, machine to machine</td><td>about 15 km</td><td>under 1 ms</td><td>about 1 to 2 ms</td></tr>
-<tr><td>Through a regional relay</td><td>2 &times; 500 km &times; 1.5 = 1,500 km</td><td>about 7.5 ms</td><td>about 15 ms</td></tr>
-<tr><td>A typical government or military network (worked example)</td><td>2 &times; 6,700 km &times; 1.5 = about 20,000 km, plus 4 to 8 stops</td><td>about 105 to 115 ms</td><td>about 210 to 230 ms</td></tr>
-<tr><td>The same, over a satellite service whose ground entry point is on the far side of another continent</td><td>80 to 90 ms to the entry point, 35 to 50 ms through 6 to 10 stops, 80 to 90 ms back out</td><td>about 195 to 230 ms</td><td>about 390 to 460 ms</td></tr>
+<tr><th>Case</th><th>Route</th><th class="n">One way (ms)</th><th class="n">Round trip (ms)</th></tr>
+<tr><td>Direct, machine to machine</td><td>about 15 km</td><td class="n">under 1</td><td class="n">about 1 to 2</td></tr>
+<tr><td>Through a regional relay</td><td>1,500 km</td><td class="n">about 7.5</td><td class="n">about 15</td></tr>
+<tr><td>A typical government or military network (worked example)</td><td>about 20,000 km, plus 4 to 8 stops</td><td class="n">about 105 to 115</td><td class="n">about 210 to 230</td></tr>
+<tr><td>The same, over a satellite service</td><td>via an entry point on another continent</td><td class="n">about 195 to 230</td><td class="n">about 390 to 460</td></tr>
 </table>
+<ul>
+<li>Through a regional relay: 2 &times; 500 km &times; 1.5 = 1,500 km.</li>
+<li>Government or military network: 2 &times; 6,700 km &times; 1.5 = about 20,000 km, plus 4 to 8 stops.</li>
+<li>Over a satellite service whose ground entry point is on the far side of another continent: 80 to 90 ms to the entry point, 35 to 50 ms through 6 to 10 stops, 80 to 90 ms back out.</li>
+</ul>
 <h3>Assumptions</h3>
 <p>Light in optical fibre covers about 200 km per millisecond. A real route is about 1.5 times the straight-line distance. The two machines are 10 km apart, a regional relay is 500 km away, and the distant gateway is 6,700 km away.</p>
 <p>A middle stop that opens, inspects and seals traffic again costs about 1 to 2 ms. A satellite hop in low orbit adds about 10 to 20 ms. The far entry point is about 9,000 km away.</p>
 <h3>What the delay does</h3>
+<p>Direct, the long way (the government or military network) and over the satellite service, from the cases above.</p>
 <table>
-<tr><th></th><th>Direct</th><th>The long way</th><th>Over the satellite service</th></tr>
-<tr><td>A new secure connection (about three round trips)</td><td>about 5 ms</td><td>about 650 ms</td><td>about 1.2 to 1.4 s</td></tr>
-<tr><td>50 exchanges in sequence</td><td>about 0.1 s</td><td>about 11 s</td><td>about 20 to 23 s</td></tr>
+<tr><th>Task</th><th class="n">Direct</th><th class="n">Long way</th><th class="n">Satellite</th></tr>
+<tr><td>A new secure connection (about three round trips)</td><td class="n">about 5 ms</td><td class="n">about 650 ms</td><td class="n">about 1.2 to 1.4 s</td></tr>
+<tr><td>50 exchanges in sequence</td><td class="n">about 0.1 s</td><td class="n">about 11 s</td><td class="n">about 20 to 23 s</td></tr>
 </table>
 <h3>With real links</h3>
 <p>A lost packet costs at least one more round trip to repair. When a timer has to run out first, the wait is set from the round-trip time and its variation, and it doubles with each repeated loss (RFC 6298).</p>
