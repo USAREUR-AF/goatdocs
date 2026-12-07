@@ -605,13 +605,13 @@ FIPS = [
       "Plain HTTP on one machine's container network: no encryption on this hop.",
       "Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service "
       "acts on identity.",
-      "designed", "being built",
+      "designed", "decided, not built",
       "plain HTTP or h2c today"),
      ("Web services to database (PostgreSQL)",
       "Carries what the web services store and read, sign-in records included.",
       "No encryption on this hop; the database checks a password only.",
       "Closes the gap: TLS on every database connection, checking the server's name, with a client certificate.",
-      "designed", "being built",
+      "designed", "decided, not built",
       "today sslmode=disable and a scram-sha-256 password; designed: sslmode=verify-full. Between two machines the "
       "connection rides the mesh tunnel")],
 ]
@@ -1007,8 +1007,8 @@ def notes():
 <tr><td>Partner IPsec edge</td><td>strongSwan <code>openssl</code> plugin on Ubuntu Pro <code>fips-updates</code></td><td>no claim until an operator records a CMVP certificate</td><td>{L("peering_edge_cmvp_certificate", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 246, 254)}<br>{L("aesni, aes disabled", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 236, 240)}</td></tr>
 <tr><td>Grant encryption, encrypting data streams for the machines granted them (<a href="../../hybrid-encryption/#goat">how it works</a>)</td><td>RustCrypto</td><td>no. Designed, not built: a <code>fips</code> feature that moves it onto <code>aws-lc-rs</code> / <code>aws-lc-fips-sys</code></td><td>{L("grant-crypto-sdk.md", "docs/design/grant-crypto-sdk.md", 67)}</td></tr>
 <tr><td>Simple boundary node</td><td>strongSwan on stock Ubuntu 24.04</td><td>no. Decision record 1263: real data across an organizational boundary needs IPsec on a validated module. Designed, not built: FIPS-validated OpenSSL (Ubuntu Pro FIPS) on the boundary host</td><td>{L("decision record 1263", "docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md", 156, 157)}</td></tr>
-<tr><td>Front door to web services</td><td>none: plain HTTP or h2c on one machine's container network</td><td>no encryption on this hop. Designed, being built: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity</td><td>{L('url: "http://kratos:4433"', "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2", 1112, 1153)}</td></tr>
-<tr><td>Web services to database (PostgreSQL)</td><td>none: <code>sslmode=disable</code>, a scram-sha-256 password; between machines, the WireGuard tunnel</td><td>no encryption on this hop. Designed, being built: TLS on every database connection with <code>sslmode=verify-full</code> and a client certificate</td><td>{L("sslmode=disable", "ops/ansible/roles/ory/templates/ory/hydra.yaml.j2", 31)}</td></tr>
+<tr><td>Front door to web services</td><td>none: plain HTTP or h2c on one machine's container network</td><td>no encryption on this hop. Designed (decided, not built): TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity</td><td>{L('service URLs', "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2", 1112, 1153)}</td></tr>
+<tr><td>Web services to database (PostgreSQL)</td><td>none: <code>sslmode=disable</code>, a scram-sha-256 password; between machines, the WireGuard tunnel</td><td>no encryption on this hop. Designed (decided, not built): TLS on every database connection with <code>sslmode=verify-full</code> and a client certificate</td><td>{L("sslmode=disable", "ops/ansible/roles/ory/templates/ory/hydra.yaml.j2", 31)}</td></tr>
 </table></div>
 <p>What stands between goat and a validated module on every hop: the WireGuard mesh, whose algorithms are not on the approved list, so no change of library fixes it; the stock Go builds; the clients and the relay on ring or non-FIPS aws-lc-rs; plain HTTP from the front door to the web services and plain PostgreSQL inside a site, which have no encryption to validate until their TLS is built.</p>
 </section>"""
