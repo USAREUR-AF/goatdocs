@@ -152,6 +152,14 @@ GLOSSARY = [
      "Combines the two secrets with SHA3-256, so the result holds while either one is unbroken.", "pq", ["X-Wing"]),
 ]
 
+# Terms with a page of their own: its card and its "Words used here" entry link to it.
+TERM_PAGES = {
+    "Diffie-Hellman": ("../diffie-hellman/", "The Diffie-Hellman page"),
+    "ECDH": ("../elliptic-curves/", "The elliptic-curve page"),
+    "X25519": ("../elliptic-curves/", "The elliptic-curve page"),
+    "Harvest now, decrypt later": ("../quantum-and-llms/", "The quantum and AI threat page"),
+}
+
 
 def term_tables():
     """The alias pattern, alias -> term, and term -> native tooltip, from GLOSSARY."""
@@ -338,6 +346,7 @@ svg .term:focus-visible { outline-color: var(--ink); }
 #term-card .tc-x { display: block; color: var(--quiet); font-size: 14px; }
 #term-card .tc-m { margin: 4px 0 0; }
 #term-card a { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 600; }
+#term-card a + a { margin-left: 14px; }
 #term-back { position: fixed; z-index: 21; right: 16px; bottom: max(16px, env(safe-area-inset-bottom, 0px)); padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 600 15px/1.2 var(--sans); cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / .2); }
 #term-back:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .term-flash { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; animation: term-flash 3s ease-out forwards; }
@@ -390,6 +399,11 @@ CARD_JS = r"""
       a.href = '#' + encodeURIComponent(d.a); a.textContent = 'Go to section ' + label;
       a.addEventListener('click', e => { e.preventDefault(); go(d.a, t); });
       card.append(a);
+    }
+    if (d.p) {
+      const p = document.createElement('a');
+      p.href = d.p[0]; p.textContent = d.p[1];
+      card.append(p);
     }
   }
   function place(t) {
@@ -794,7 +808,9 @@ def render():
 
     def slug(t):
         return "w-" + re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
-    dl = "\n".join(f'      <dt id="{slug(t)}">{t}</dt><dd>{x + ". " if x else ""}{m}</dd>'
+    def more(t):
+        return f' <a href="{TERM_PAGES[t][0]}">{TERM_PAGES[t][1]}</a>.' if t in TERM_PAGES else ""
+    dl = "\n".join(f'      <dt id="{slug(t)}">{t}</dt><dd>{x + ". " if x else ""}{m}{more(t)}</dd>'
                    for t, x, m, _, _ in sorted(GLOSSARY, key=lambda g: g[0].lower()))
     srcs = [
         ("RFC 9180, Hybrid Public Key Encryption", "https://www.rfc-editor.org/rfc/rfc9180"),
@@ -812,7 +828,7 @@ def render():
     ]
     sl = "\n".join(f'      <li><a href="{u}">{t}</a></li>' for t, u in srcs)
     page = mark_terms("".join(parts), rx, key, tip)
-    cards = json.dumps({t: {k: v for k, v in (("x", x), ("m", m), ("a", anchor)) if v}
+    cards = json.dumps({t: {k: v for k, v in (("x", x), ("m", m), ("a", anchor), ("p", TERM_PAGES.get(t))) if v}
                         for t, x, m, anchor, _ in GLOSSARY}, ensure_ascii=False, separators=(",", ":"))
     parts = [page]
     parts.append(f"""
