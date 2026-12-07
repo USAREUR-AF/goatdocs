@@ -20,7 +20,11 @@ claim with its source and date.
   `--check`.
 - `editorial.css` is this page's own type and layout over the crypto-kit sheet: Source Serif 4 (Google
   Fonts) for reading, Geist (the site bar's face) for labels, figures and tables; blue, teal and warm
-  neutrals; light and dark. `figure-metrics.json` holds the per-character widths the figure builder
+  neutrals; light and dark. From 1024 px wide the page is a reading column of at most 650 px with a 260 to 300 px
+  right margin for sidenotes and every other pull quote; figures, tables, the timeline, paired passages and
+  section openers span column and margin, and from 1200 px a 180 px left gutter is kept for the site's
+  page-contents list. `build.py` marks which pull quotes sit in the margin and which passages pair.
+  `figure-metrics.json` holds the per-character widths the figure builder
   measures labels with: the larger of the crypto-kit table and Geist, so a label that fits in one fits
   in the other.
 - Figures are hand-built SVG, drawn by `build.py` with the crypto-kit `Svg` builder, which refuses a
