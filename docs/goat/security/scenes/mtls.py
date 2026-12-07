@@ -16,9 +16,6 @@ from _kit import Fig, INK, QUIET, PAPER, PANEL, ACC, SOFT, ONACC, RULE, LINE, MO
 
 COMMIT = "b174654255451103cf4da8742589ef2b402a272a"
 REPO = "https://github.com/USAREUR-AF/goatcore"
-# TLS on hops 2 and 3: decided in ADR 1302, proposed in this pull request and not merged.
-ADR1302 = ("decision record 1302, designed and not yet merged: "
-           "the decision that every hop is encrypted and authenticated on a FIPS 140-3 validated module")
 
 # ---- the encodings, used by the map, the list and the legend ------------------------------------
 # mutual: both ends show a certificate (accent, heavy); server: only the server shows one (ink);
@@ -67,7 +64,7 @@ HOPS = [
      "sign-in. What limits exposure today: the traffic stays on one machine, so to read or change it an attacker must already control "
      "that machine or run code in a container on that network. That limits who can reach the traffic; it is not encryption of the hop.",
      "plain", [("in use", "plain HTTP, no encryption on this hop"),
-               ("designed", "TLS from Traefik to each service, which presents a certificate Traefik verifies; mutual where the service acts on identity; the decision that every hop is encrypted and authenticated (decision record 1302, designed, not yet merged)")],
+               ("designed", "being built, under the decision that every hop is encrypted and authenticated: TLS from Traefik to each service, which presents a certificate Traefik verifies; mutual where the service acts on identity")],
      "Every hop should be encrypted and authenticated; this one is not yet, and relies only on staying inside one machine."),
     ("3", "Web services to database",
      "No encryption on this hop (sslmode=disable). The services reach the database on the same machine's container network and log in "
@@ -76,7 +73,7 @@ HOPS = [
      "Neither is encryption of the database connection itself.",
      "plain", [("in use", "no TLS to the database; a password is the only check"),
                ("built", "a standby copy over the site's own network, unencrypted, where a site pairs two management machines"),
-               ("designed", "TLS on every database connection, same machine or not: sslmode=verify-full and a client certificate; the decision that every hop is encrypted and authenticated (decision record 1302, designed, not yet merged)")],
+               ("designed", "being built, under the decision that every hop is encrypted and authenticated: TLS on every database connection, same machine or not: sslmode=verify-full and a client certificate")],
      "Every database connection should be encrypted and the server verified; today none is, and a password is the only check."),
     ("4", "Program to data router",
      "Mutual TLS, required. The router accepts only a certificate that chains to goat's own authority, and on goatlite (the lite preset: a first "
@@ -587,40 +584,42 @@ FIPS = [
     [("Mesh tunnels between machines (WireGuard)",
       "Protects every link between two machines; all other traffic rides inside it.",
       "Its encryption methods are not on the approved list, so no change of library can validate it.",
-      "Closes the gap: no library can. A written waiver accepts it inside the mesh, provided data for another "
-      "organization crosses a validated module at the boundary.",
+      "Closes the gap: no library can. It stays as the mesh and is not counted as validated encryption: every "
+      "service connection inside it gets its own TLS on a validated module.",
       None, "",
       "ChaCha20-Poly1305, Curve25519, BLAKE2s"),
      ("Front door, sign-in and mesh control (Traefik, oauth2-proxy, Ory, NetBird, SPIRE)",
       "Protects browser sessions, sign-in, and the mesh's setup and machine identities.",
       "Standard builds whose encryption library is not switched to its validated mode.",
-      "Closes the gap: sign-in (Ory) built with Go's validated module; nothing yet for the others.",
-      "designed", "",
+      "Closes the gap: each built with Go's validated module, sign-in (Ory) first.",
+      "designed", "decided, being built",
       "Go crypto/tls in the upstream images; Go's FIPS mode is not set"),
      ("Programs, tools and the mesh relay (goat's own software)",
       "Protects each program's end of its link to the data router, and relayed mesh traffic.",
       "They use ordinary encryption libraries, so their end of each session is not validated.",
-      "Closes the gap: none planned; by decision, the validated end of a session stays at the router.",
-      None, "",
-      "the Rust cryptography libraries aws-lc-rs (without its FIPS feature) or ring"),
+      "Closes the gap: goat's own programs move to the validated mode of their library, so both ends of a session are validated.",
+      "designed", "decided, being built",
+      "aws-lc-rs without its FIPS feature, or ring"),
      ("Front door to web services (Traefik to each service)",
       "Carries every request the front door passes on, sign-in included.",
       "Plain HTTP on one machine's container network: no encryption on this hop.",
       "Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service "
       "acts on identity.",
-      "designed", "decided, not built",
-      "plain HTTP or h2c today. The fix: the decision that every hop is encrypted and authenticated (decision record 1302, designed, not yet merged)"),
+      "designed", "decided, being built",
+      "plain HTTP or h2c today"),
      ("Web services to database (PostgreSQL)",
       "Carries what the web services store and read, sign-in records included.",
       "No encryption on this hop; the database checks a password only.",
       "Closes the gap: TLS on every database connection, checking the server's name, with a client certificate.",
-      "designed", "decided, not built",
+      "designed", "decided, being built",
       "today sslmode=disable and a scram-sha-256 password; designed: sslmode=verify-full. Between two machines the "
-      "connection rides the mesh tunnel. The fix: the decision that every hop is encrypted and authenticated (decision record 1302, designed, not yet merged)")],
+      "connection rides the mesh tunnel.")],
 ]
 FIPS_SESSION = ("One session, two ends: a connection is only as validated as its weaker end; today a program talking to "
                 "the data router is validated only at the router end.")
-FIPS_DESIGNED = ["Sign-in (Ory) built with Go's validated encryption module.",
+FIPS_DESIGNED = ["Every connection between two services encrypted, and both ends authenticated, on a validated module, "
+                 "on one machine or between machines.",
+                 "Sign-in (Ory) built with Go's validated encryption module.",
                  "Encryption of data streams for the machines granted them (grant-crypto), on a validated module.",
                  "The simple boundary node's host on validated OpenSSL (Ubuntu Pro FIPS): real data may cross to "
                  "another organization only over IPsec on a validated module."]
@@ -634,7 +633,7 @@ def _fips_alt():
             status = ", ".join(s for s in ((word or ""), after) if s)
             parts.append(f"{name}. {prot} {state} {closes}" + (f" Status: {status}." if status else ""))
     parts.append(FIPS_SESSION)
-    parts.append("Designed, not built: " + " ".join(FIPS_DESIGNED))
+    parts.append("Designed, being built: " + " ".join(FIPS_DESIGNED))
     return " ".join(parts)
 
 
@@ -728,7 +727,7 @@ def _fips_session(f, x, y, w, chars, size):
 
 
 def _fips_designed(f, x, y, w, chars, size):
-    f.t(x, y, "Designed, not built", size + 1.5, 700)
+    f.t(x, y, "Designed, being built", size + 1.5, 700)
     y += 14
     for s in FIPS_DESIGNED:
         ls = _wrap(s, chars)
@@ -826,6 +825,19 @@ def html():
 
 
 # ---- the notes page: the expert layer --------------------------------------------------------------
+EVERY_HOP_ADR = "docs/adr/1302-every-hop-is-encrypted-and-authenticated-on-a-fips-140-3-validated-module.md"
+EVERY_HOP_DESIGN = "docs/design/validated-encryption-every-hop.md"
+
+
+def M(label, path):
+    """A link to a file on goatcore main, for a decision newer than COMMIT."""
+    return f'<a href="{REPO}/blob/main/{path}">{esc(label)}</a>'
+
+
+# TLS on hops 2 and 3, and the validated builds: goatcore's decision, merged after COMMIT.
+ADR1302 = M("the decision that every hop is encrypted and authenticated on a FIPS 140-3 validated module", EVERY_HOP_ADR)
+
+
 def L(label, path, a, b=None):
     b = b or a
     return f'<a href="{REPO}/blob/{COMMIT}/{path}#L{a}' + (f"-L{b}" if b != a else "") + f'"><code>{esc(label)}</code></a>'
@@ -877,7 +889,7 @@ def _protects():
          "none on the hop; each service checks the person's session, carried in the request",
          f"decision record 0103, on where cryptography sits: \"Cryptography is concentrated at named, narrow boundaries\", and application components \"do not implement "
          f"crypto themselves\". Here the boundary is the front door, where TLS ends. Staying on one machine limits "
-         f"who can reach this traffic; it is not encryption of the hop. Designed: TLS from Traefik to each service, with a certificate the "
+         f"who can reach this traffic; it is not encryption of the hop. Designed, being built: TLS from Traefik to each service, with a certificate the "
          f"service presents (from the site's authority or a SPIRE workload certificate) and Traefik verifies, mutual where the service acts "
          f"on identity, each pair of services on a network of its own, all on the validated module ({ADR1302})"),
         ("3 Web services to database",
@@ -886,7 +898,7 @@ def _protects():
          "on one machine: as for hop 2. Elsewhere: a database password and a network path to the database",
          "a password per connection, SCRAM-SHA-256",
          f"no decision record gives a reason for plain PostgreSQL. "
-         f"The single machine and the mesh tunnel limit who can reach this traffic; neither encrypts the database connection. Designed: TLS on "
+         f"The single machine and the mesh tunnel limit who can reach this traffic; neither encrypts the database connection. Designed, being built: TLS on "
          f"every database connection, same machine or not, with <code>sslmode=verify-full</code> and a client certificate, on the validated "
          f"module ({ADR1302}). Built, off by default: a site that pairs two management machines streams a standby copy over "
          f"its LAN with <code>sslmode=prefer</code>, and the server offers no TLS, so the copy is unencrypted "
@@ -956,6 +968,7 @@ def notes():
     a0103 = "docs/adr/0103-crypto-boundary-discipline.md"
     return f"""<section id="mtls"><h2>Mutual TLS, hop by hop</h2>
 <p>Read from goatcore at commit <a href="{REPO}/commit/{COMMIT}"><code>{COMMIT[:8]}</code></a> of 7 December 2026. A client certificate is required on every link to the data router (zenohd), and on the router-to-router link where a goatnet has two or more sites. A partner link requires one at its edge router. No other hop checks a client certificate by default. Where the role's default and what the one-box lite preset (goatlite) sets differ, both are given; goatlite is a first goatnet on one box, never a production one ({L('decision record 1213, goatlite as the lite preset', 'docs/adr/1213-goatlite-preset-one-box-one-file.md', 5)}).</p>
+<p>Being built: every connection between two services encrypted, and both ends authenticated, on a FIPS 140-3 validated module, on one machine or between machines. That covers Traefik to each web service, every database connection with <code>sslmode=verify-full</code> and a client certificate, and validated builds of sign-in, grant encryption and the boundary host. WireGuard stays as the mesh and is not counted as validated encryption. The decision is goatcore's {M("decision to encrypt and authenticate every hop on a validated module", EVERY_HOP_ADR)}, and the build, one component at a time with a runtime check for each, is in {M("its design", EVERY_HOP_DESIGN)}. Until a component's check passes, the tables below give what is in use today.</p>
 <div class="tw"><table>
 <tr><th>Hop</th><th>TLS opened by</th><th>Client certificate</th><th>Issuer</th><th>Crypto</th><th>Configuration</th></tr>
 <tr><td>1 Browser to front door</td><td>Traefik on the management host; on a site reached from the internet a cloud relay forwards TCP to it and holds no key; what arrives that way reaches only the mesh enrollment names</td><td>none by default; the person signs in through oauth2-proxy and Ory</td><td>Let's Encrypt, DNS-01, on internet sites; goat's own authority on LAN sites</td><td>Go <code>crypto/tls</code>, upstream Traefik v3.7.16; minimum TLS 1.2 on internet sites</td><td>{L("tls.options.default", acme, 133, 139)}<br>{L("dnschallenge=true", "ops/ansible/templates/traefik-acme/docker-compose.acme.yml.j2", 86)}<br>{L("relay: TLS passthrough", "ops/ansible/templates/haproxy-ingress.cfg.j2", 1, 7)}</td></tr>
@@ -990,7 +1003,7 @@ def notes():
 <h3>Where no client certificate is checked</h3>
 <ul>
 <li>The front door, Traefik, by default. Sign-in with a US DoD smart card (CAC) and the public client-certificate gate are built and off by default; other national and alliance PKIs are designed.</li>
-<li>The front door to the web services, and the web services to PostgreSQL: in use, no TLS at all on these hops. Designed: TLS on both, with the server's certificate verified (for the database, <code>sslmode=verify-full</code> and a client certificate): {ADR1302}.</li>
+<li>The front door to the web services, and the web services to PostgreSQL: in use, no TLS at all on these hops. Designed, being built: TLS on both, with the server's certificate verified (for the database, <code>sslmode=verify-full</code> and a client certificate): {ADR1302}.</li>
 <li>The mesh relay: TLS without client authentication; admission by token.</li>
 <li>SSH: public keys.</li>
 </ul>
@@ -1003,15 +1016,15 @@ def notes():
 <tr><td>Data router, FIPS image <code>zenoh-pqc-fips</code></td><td>rustls <code>fips</code> → aws-lc-rs <code>fips</code> → aws-lc-fips-sys 0.13.11, which is AWS-LC FIPS 3.1.0</td><td>yes: CMVP 5298 (dynamic), 5314 (static), with ML-KEM in the boundary. It is the fleet pin, written into every goatnet in the pin table that declares no deviation (fleet table and goatlite sidecar); the standup preflight refuses that image without <code>goat_zenoh_fips_variant: true</code>. A site outside the pin table gets the role's own default image, the non-FIPS <code>zenoh-pqc</code>. The deploy fails unless the router logs that the module is active. X25519MLKEM768 is offered first under SP 800-56C rev2; a classical client falls back to P-256</td><td>{L("Dockerfile.fips", "ops/zenoh/pqc-image/Dockerfile.fips", 1, 9)}<br>{L("fleet pin", "ops/pins/fleet-pins.yaml", 109, 118)}<br>{L("generate-pins.py: every goatnet in the table", "ops/pins/generate-pins.py", 4, 9)}<br>{L("zenoh_router_image: zenoh-pqc", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 48)}<br>{L("preflight: image and flag together", "ops/scripts/standup-config-preflight.py", 1215, 1229)}<br>{L("FIPS boot marker", "ops/ansible/roles/goat-zenoh/tasks/main.yml", 1150, 1160)}<br>{L("negotiation", "docs/design/zenoh-pqc-tls.md", 207, 214)}</td></tr>
 <tr><td>Programs and tools on the data fabric</td><td>aws-lc-rs without FIPS, or ring</td><td>no: the validated end of a session is the router's end only</td><td>{L("decision record 1086: post-quantum adoption, one endpoint at a time", "docs/adr/1086-pqc-adoption-pattern.md", 40, 42)}</td></tr>
 <tr><td>Front door, Traefik</td><td>Go <code>crypto/tls</code>, upstream image</td><td>no; no Go FIPS mode set. The role's TLS 1.3 list names ChaCha20-Poly1305, which is not FIPS-approved, and Go does not apply a TLS 1.3 suite list</td><td>{L("cipherSuites", "ops/ansible/roles/traefik/templates/dynamic.yml.j2", 14, 23)}</td></tr>
-<tr><td>oauth2-proxy, Ory, NetBird, SPIRE</td><td>Go, upstream images (<code>oryd/kratos</code>, <code>oryd/hydra</code>)</td><td>no. Designed: Ory's binaries built with a FIPS-validated Go toolchain, as decided in decision record 0411, which chose Ory for sign-in; not built</td><td>{L("decision record 0411: Ory for sign-in", "docs/adr/0411-ory-idp-mvp.md", 135, 137)}</td></tr>
+<tr><td>oauth2-proxy, Ory, NetBird, SPIRE</td><td>Go, upstream images (<code>oryd/kratos</code>, <code>oryd/hydra</code>)</td><td>no. Designed: Ory's binaries built with a FIPS-validated Go toolchain, as decided in decision record 0411, which chose Ory for sign-in; being built for every one of them, {ADR1302}</td><td>{L("decision record 0411: Ory for sign-in", "docs/adr/0411-ory-idp-mvp.md", 135, 137)}</td></tr>
 <tr><td>Mesh tunnels</td><td>WireGuard: ChaCha20-Poly1305, Curve25519, BLAKE2s</td><td>no: the algorithms are not FIPS-approved, so no library change validates it. A written waiver accepts non-validated encryption inside the mesh, resting on these conditions: data crossing to another organization passes validated cryptography at the boundary node, each pair of machines has its own keys, and a hybrid post-quantum rekey is named as protection inside the mesh. The waiver is re-affirmed periodically and ends when WireGuard's algorithms are validated</td><td>{L("decision record 0607: the WireGuard FIPS waiver", "docs/adr/0607-wireguard-fips-waiver.md", 30, 50)}</td></tr>
 <tr><td>Mesh relay</td><td>rustls on ring</td><td>no</td><td>{L("Cargo.toml", "goat-relay/Cargo.toml", 22, 23)}</td></tr>
 <tr><td>Small-computer image</td><td>OpenSSL 3.5.9 FIPS provider, built from the release (commit <code>b2f18a5c2</code>, #2543)</td><td>loaded and activated beside the default provider, with no <code>default_properties</code>, so a program that asks for no provider can still use a non-approved algorithm; no certificate number is recorded. sshd is limited to approved algorithms</td><td>{L("OSSL_FIPS_VERSION", "ops/rpi-base-image/05-enable-fips.sh", 114, 117)}<br>{L("activate = 1", "ops/rpi-base-image/05-enable-fips.sh", 194, 200)}</td></tr>
 <tr><td>Partner IPsec edge</td><td>strongSwan <code>openssl</code> plugin on Ubuntu Pro <code>fips-updates</code></td><td>no claim until an operator records a CMVP certificate</td><td>{L("peering_edge_cmvp_certificate", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 246, 254)}<br>{L("aesni, aes disabled", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 236, 240)}</td></tr>
-<tr><td>Grant encryption, encrypting data streams for the machines granted them (<a href="../../hybrid-encryption/#goat">how it works</a>)</td><td>RustCrypto</td><td>no. Designed, not built: a <code>fips</code> feature that moves it onto <code>aws-lc-rs</code> / <code>aws-lc-fips-sys</code></td><td>{L("grant-crypto-sdk.md", "docs/design/grant-crypto-sdk.md", 67)}</td></tr>
-<tr><td>Simple boundary node</td><td>strongSwan on stock Ubuntu 24.04</td><td>no. Decision record 1263: real data across an organizational boundary needs IPsec on a validated module. Designed, not built: FIPS-validated OpenSSL (Ubuntu Pro FIPS) on the boundary host</td><td>{L("decision record 1263: the simple boundary node and a validated module", "docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md", 156, 157)}</td></tr>
-<tr><td>Front door to web services</td><td>none: plain HTTP or h2c on one machine's container network</td><td>no encryption on this hop. Designed (decided, not built): TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity; {ADR1302}</td><td>Traefik's dynamic configuration</td></tr>
-<tr><td>Web services to database (PostgreSQL)</td><td>none: <code>sslmode=disable</code>, a scram-sha-256 password; between machines, the WireGuard tunnel</td><td>no encryption on this hop. Designed (decided, not built): TLS on every database connection with <code>sslmode=verify-full</code> and a client certificate; {ADR1302}</td><td>the sign-in services' database settings</td></tr>
+<tr><td>Grant encryption, encrypting data streams for the machines granted them (<a href="../../hybrid-encryption/#goat">how it works</a>)</td><td>RustCrypto</td><td>no. Designed, being built: a <code>fips</code> feature that moves it onto <code>aws-lc-rs</code> / <code>aws-lc-fips-sys</code></td><td>{L("grant-crypto-sdk.md", "docs/design/grant-crypto-sdk.md", 67)}</td></tr>
+<tr><td>Simple boundary node</td><td>strongSwan on stock Ubuntu 24.04</td><td>no. Decision record 1263: real data across an organizational boundary needs IPsec on a validated module. Designed, being built: FIPS-validated OpenSSL (Ubuntu Pro FIPS) on the boundary host, and every TLS endpoint it serves on the data router's validated module</td><td>{L("decision record 1263: the simple boundary node and a validated module", "docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md", 156, 157)}</td></tr>
+<tr><td>Front door to web services</td><td>none: plain HTTP or h2c on one machine's container network</td><td>no encryption on this hop. Designed, being built: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity; {ADR1302}</td><td>Traefik's dynamic configuration</td></tr>
+<tr><td>Web services to database (PostgreSQL)</td><td>none: <code>sslmode=disable</code>, a scram-sha-256 password; between machines, the WireGuard tunnel</td><td>no encryption on this hop. Designed, being built: TLS on every database connection with <code>sslmode=verify-full</code> and a client certificate; {ADR1302}</td><td>the sign-in services' database settings</td></tr>
 </table></div>
 <p>What stands between goat and a validated module on every hop: the WireGuard mesh, whose algorithms are not on the approved list, so no change of library fixes it; the stock Go builds; the clients and the relay on ring or non-FIPS aws-lc-rs; plain HTTP from the front door to the web services and plain PostgreSQL inside a site, which have no encryption to validate until their TLS is built.</p>
 </section>"""
