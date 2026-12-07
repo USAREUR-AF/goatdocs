@@ -326,7 +326,6 @@ If a topic is not in the sections below, default behavior applies. In particular
 
 **Why:** A new host has no mesh IP yet — bootstrap must use SSM. Once enrolled, SSH-over-mesh is faster and removes the aws-vault dependency for routine drift fixes.
 
-**Read more:** CLAUDE.md §"Bootstrap vs refresh".
 
 ### 9.2a Fleet management without a fleet agent or a fleet controller
 
@@ -400,7 +399,7 @@ If a topic is not in the sections below, default behavior applies. In particular
 
 **Why:** Messaging must work in Island Mode. Federation control protects against partner-site leakage. Per-site authority over the user roster matches the per-site sovereignty posture. tuwunel-over-Dendrite picked on production-reference evidence (Swiss government citizen-facing deployment) at the 1000-user scale; Dendrite kept as the named fallback if federation soak fails.
 
-**Read more:** CLAUDE.md §"Secure messaging substrate"; [`secure-messaging.md`](https://github.com/usareur-af/goatstuff/blob/main/docs/design/secure-messaging.md) (canonical design); notification adapter pattern in [`egress-proxy.md`](https://github.com/usareur-af/goatcore/blob/main/docs/design/egress-proxy.md) §6.
+**Read more:** [`secure-messaging.md`](https://github.com/usareur-af/goatstuff/blob/main/docs/design/secure-messaging.md) (canonical design); notification adapter pattern in [`egress-proxy.md`](https://github.com/usareur-af/goatcore/blob/main/docs/design/egress-proxy.md) §6.
 
 ### 10.5 Rapid adaptation with AI — agent-class peers + queryable-by-default fabric (anti-platform)
 

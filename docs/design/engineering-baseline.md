@@ -60,7 +60,7 @@ Entries are grouped by layer, top-to-bottom: change management → infrastructur
 
 **Why:** Reproducibility, drift control, change auditability.
 
-**Read more:** onboarding/01-concepts.md, CLAUDE.md §"Running Ansible".
+**Read more:** onboarding/01-concepts.md.
 
 ### 2.2 Idempotent playbooks
 
@@ -96,7 +96,6 @@ Entries are grouped by layer, top-to-bottom: change management → infrastructur
 
 **Why:** A leaked secret in git history is permanent.
 
-**Read more:** CLAUDE.md §"Credentials".
 
 ### 3.2 direnv for local env, aws-vault for AWS creds
 
@@ -104,7 +103,7 @@ Entries are grouped by layer, top-to-bottom: change management → infrastructur
 
 **Why:** Keychain-backed credentials don't appear in env dumps, shell history, or core files.
 
-**Read more:** onboarding/02-toolchain.md, CLAUDE.md §"Credentials".
+**Read more:** onboarding/02-toolchain.md.
 
 ### 3.3 Per-region / per-purpose secret scoping
 
@@ -132,7 +131,6 @@ Entries are grouped by layer, top-to-bottom: change management → infrastructur
 
 **Why:** Standard zone-integrity posture. Prevents DNS spoofing of the public enrollment hostnames.
 
-**Read more:** CLAUDE.md §"Fresh Deployment Checklist".
 
 ### 4.3 SSH closed by default; admin via SSM or mesh
 
@@ -140,7 +138,6 @@ Entries are grouped by layer, top-to-bottom: change management → infrastructur
 
 **Why:** Reduce attack surface. SSM has IAM-gated audit logs; mesh-IP access is gated on prior enrollment.
 
-**Read more:** CLAUDE.md §"VPS Shell Access".
 
 ### 4.4 Reverse proxy at the edge
 
@@ -312,7 +309,6 @@ Entries are grouped by layer, top-to-bottom: change management → infrastructur
 
 **Why:** Limits the blast radius of an absent-minded mistake.
 
-**Read more:** CLAUDE.md §"AWS".
 
 ---
 

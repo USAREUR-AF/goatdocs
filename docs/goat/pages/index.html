@@ -192,7 +192,7 @@ footer a { margin-right: 18px; }
     <a class="sitenav__brand" href="#top"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22 stroke=%22%231c6a3d%22 stroke-width=%224%22%3E%3Crect x=%226%22 y=%2210%22 width=%2222%22 height=%2218%22 rx=%222%22/%3E%3Crect x=%2236%22 y=%2210%22 width=%2222%22 height=%2218%22 rx=%222%22/%3E%3Crect x=%226%22 y=%2236%22 width=%2222%22 height=%2218%22 rx=%222%22/%3E%3Crect x=%2236%22 y=%2236%22 width=%2222%22 height=%2218%22 rx=%222%22/%3E%3C/svg%3E" width="26" height="26" alt=""><span>goat pages</span></a>
     <div class="sitenav__links">
       <nav class="sitenav__sections" aria-label="On this page"><a class="sitenav__link" href="#plates">The pages</a></nav>
-      <nav class="sitenav__site" aria-label="Other pages"><a class="sitenav__link" href="../splash-page/">Make one</a><a class="sitenav__link" href="../">goat</a></nav>
+      <nav class="sitenav__site" aria-label="Other pages"><a class="sitenav__link" href="../">goat</a></nav>
     </div>
     <a class="sitenav__gh" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
   </div>
@@ -203,6 +203,12 @@ footer a { margin-right: 18px; }
 <pre class="bgcode" aria-hidden="true">goat                  https://usareur-af.github.io/goatdocs/goat/
 goatbuilder           https://usareur-af.github.io/goatdocs/goat/goatbuilder/
 goat-cli              https://usareur-af.github.io/goatdocs/goat/goat-cli/
+security              https://usareur-af.github.io/goatdocs/goat/security/
+sec4laymen            https://usareur-af.github.io/goatdocs/goat/sec4laymen/
+hybrid-encryption     https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/
+diffie-hellman        https://usareur-af.github.io/goatdocs/goat/diffie-hellman/
+elliptic-curves       https://usareur-af.github.io/goatdocs/goat/elliptic-curves/
+quantum-and-llms      https://usareur-af.github.io/goatdocs/goat/quantum-and-llms/
 goat-client           https://usareur-af.github.io/goat-client/
 zagros-moon-pod       https://usareur-af.github.io/zagros-moon-pod/
 saltlick              https://usareur-af.github.io/saltlick/
@@ -211,6 +217,7 @@ first-bite            https://usareur-af.github.io/first-bite/
 goatrope              https://usareur-af.github.io/goatrope/
 scapegoat             https://usareur-af.github.io/scapegoat/
 vendor-bridges        https://usareur-af.github.io/vendor-bridges/
+industry              https://usareur-af.github.io/goatdocs/goat/industry/
 goat-transformers     https://usareur-af.github.io/goat-transformers/
 goat-processors       https://usareur-af.github.io/goat-processors/
 goatstuff             https://usareur-af.github.io/goatstuff/
@@ -228,14 +235,11 @@ hello-galaxy          https://usareur-af.github.io/goatdocs/hello-galaxy/</pre>
       <div class="buttons">
         <a class="btn star" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.3l-5.7 3 1.1-6.3-4.6-4.5 6.4-.9z"/></svg>Star goat on GitHub</a>
         <a class="btn" href="#plates">The pages</a>
-        <a class="btn" href="../splash-page/">Make one</a>
       </div>
-      <div class="cmd"><pre data-box="command"><span class="ln"><span class="dollar">$ </span><code id="c-collect">python3 <span class="w">-I</span> <span class="w">docs/goat/pages/collect.py</span> <span class="w">--shots</span></code></span></pre><button class="copy" type="button" data-copy="c-collect">Copy</button></div>
-      <p class="under">Rebuilds this catalogue from the live pages, in a clone of goatdocs.</p>
     </div>
 
     <div class="stage" role="img" aria-label="The first screen of each goat landing page, shown one after another.">
-      <div class="stage-head"><span><b id="show-name">goat</b></span><span id="show-n">1 / 19</span></div>
+      <div class="stage-head"><span><b id="show-name">goat</b></span><span id="show-n">1 / 26</span></div>
       <a class="show" id="show" href="https://usareur-af.github.io/goatdocs/goat/"><picture id="show-pic"><source media="(prefers-color-scheme: dark)" srcset="shots/goat-dark.jpg"><img src="shots/goat-light.jpg" width="1080" height="675" alt=""></picture></a>
       <div class="stage-foot">First screens, captured from the live pages at 1440 px.</div>
     </div>
@@ -247,7 +251,7 @@ hello-galaxy          https://usareur-af.github.io/goatdocs/hello-galaxy/</pre>
   <div class="wrap">
     <h2>The pages</h2>
     <p class="sub">Each entry is the page's first screen and its own words, copied from the live page. The pages are grouped by what each one is for, in the order a deployment meets them.</p>
-    <nav class="groups" aria-label="Groups"><a href="#g-system">The system <span>3</span></a><a href="#g-join">Join a goat network <span>3</span></a><a href="#g-bring-in">Bring data in, connect other systems <span>5</span></a><a href="#g-work">Work on the data <span>2</span></a><a href="#g-use">Use the data <span>4</span></a><a href="#g-run">Run the estate <span>1</span></a><a href="#g-learn">Learn by running it <span>1</span></a></nav>
+    <nav class="groups" aria-label="Groups"><a href="#g-system">The system <span>3</span></a><a href="#g-secure">How goat is secured <span>6</span></a><a href="#g-join">Join a goat network <span>3</span></a><a href="#g-bring-in">Bring data in, connect other systems <span>6</span></a><a href="#g-work">Work on the data <span>2</span></a><a href="#g-use">Use the data <span>4</span></a><a href="#g-run">Run the estate <span>1</span></a><a href="#g-learn">Learn by running it <span>1</span></a></nav>
     <div class="group" id="g-system"><h3 class="gh">The system</h3><p class="gs">goat as a whole, and the two tools that build and operate it.</p></div>
     <article class="plate" id="goat" data-kind="subpage">
       <a class="print" href="https://usareur-af.github.io/goatdocs/goat/"><picture><source media="(prefers-color-scheme: dark)" srcset="shots/goat-dark.jpg"><img src="shots/goat-light.jpg" width="1080" height="675" loading="lazy" alt="The first screen of the goat landing page."></picture></a>
@@ -280,6 +284,73 @@ hello-galaxy          https://usareur-af.github.io/goatdocs/hello-galaxy/</pre>
         <p class="ld">goat answers the questions an operator asks about a running goatnet. Is it healthy? Is data flowing? Who is on it, and what may they do? Why is this connection blocked? It is one file per platform, it runs with your own certificate, and it starts in a sandbox that needs no credentials and no network.</p>
         <p class="fs"><b>First screen:</b> goat, the command-line tool in goatcore that operates a goatnet</p>
         <p class="go"><a href="https://usareur-af.github.io/goatdocs/goat/goat-cli/">Open the page</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
+      </div>
+    </article>
+    <div class="group" id="g-secure"><h3 class="gh">How goat is secured</h3><p class="gs">What protects a goatnet, for engineers and for everyone else, and the encryption underneath.</p></div>
+    <article class="plate" id="security" data-kind="subpage">
+      <a class="print" href="https://usareur-af.github.io/goatdocs/goat/security/"><picture><source media="(prefers-color-scheme: dark)" srcset="shots/security-dark.jpg"><img src="shots/security-light.jpg" width="1080" height="675" loading="lazy" alt="The first screen of the security landing page."></picture></a>
+      <div>
+        <span class="no">usareur-af.github.io/goatdocs/goat/security/</span>
+        <h3><a href="https://usareur-af.github.io/goatdocs/goat/security/">security</a></h3>
+        <p class="tg">Hard to get into. Easy to rebuild.</p>
+        <p class="ld">Traffic between machines runs in encrypted, authenticated mesh tunnels, and every connection to the data fabric checks a certificate at both ends. A whole site can be taken down and built again from its declaration in minutes.</p>
+        <p class="fs"><b>First screen:</b> how goat is secured: hard to get into, easy to rebuild</p>
+        <p class="go"><a href="https://usareur-af.github.io/goatdocs/goat/security/">Open the page</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
+      </div>
+    </article>
+    <article class="plate" id="sec4laymen" data-kind="subpage">
+      <a class="print" href="https://usareur-af.github.io/goatdocs/goat/sec4laymen/"><picture><source media="(prefers-color-scheme: dark)" srcset="shots/sec4laymen-dark.jpg"><img src="shots/sec4laymen-light.jpg" width="1080" height="675" loading="lazy" alt="The first screen of the sec4laymen landing page."></picture></a>
+      <div>
+        <span class="no">usareur-af.github.io/goatdocs/goat/sec4laymen/</span>
+        <h3><a href="https://usareur-af.github.io/goatdocs/goat/sec4laymen/">sec4laymen</a></h3>
+        <p class="tg">We build a private way for a group&#x27;s computers to talk to each other.</p>
+        <p class="ld">The group can set it up itself, keep it hidden from strangers, and set it up again from a clean start with less than an hour of machine work.</p>
+        <p class="fs"><b>First screen:</b> goat&#x27;s security work in plain words, for readers who are not engineers</p>
+        <p class="go"><a href="https://usareur-af.github.io/goatdocs/goat/sec4laymen/">Open the page</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
+      </div>
+    </article>
+    <article class="plate" id="hybrid-encryption" data-kind="subpage">
+      <a class="print" href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/"><picture><source media="(prefers-color-scheme: dark)" srcset="shots/hybrid-encryption-dark.jpg"><img src="shots/hybrid-encryption-light.jpg" width="1080" height="675" loading="lazy" alt="The first screen of the hybrid-encryption landing page."></picture></a>
+      <div>
+        <span class="no">usareur-af.github.io/goatdocs/goat/hybrid-encryption/</span>
+        <h3><a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/">hybrid-encryption</a></h3>
+        <p class="tg">One message, encrypted once, readable by many people.</p>
+        <p class="ld">The message is locked with a fresh random key. That key, a few dozen bytes, is then locked separately for each reader with that reader&#x27;s public key. Every reader gets the same ciphertext and opens only their own small lock.</p>
+        <p class="fs"><b>First screen:</b> hybrid encryption: one message encrypted once, readable by many people</p>
+        <p class="go"><a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/">Open the page</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
+      </div>
+    </article>
+    <article class="plate" id="diffie-hellman" data-kind="subpage">
+      <a class="print" href="https://usareur-af.github.io/goatdocs/goat/diffie-hellman/"><picture><source media="(prefers-color-scheme: dark)" srcset="shots/diffie-hellman-dark.jpg"><img src="shots/diffie-hellman-light.jpg" width="1080" height="675" loading="lazy" alt="The first screen of the diffie-hellman landing page."></picture></a>
+      <div>
+        <span class="no">usareur-af.github.io/goatdocs/goat/diffie-hellman/</span>
+        <h3><a href="https://usareur-af.github.io/goatdocs/goat/diffie-hellman/">diffie-hellman</a></h3>
+        <p class="tg">Agreeing on a secret in public</p>
+        <p class="ld">Two people who have never met can end up holding the same secret number, even though every message between them is overheard. Each keeps one number private, sends one number openly, and combines what arrives with what was kept.</p>
+        <p class="fs"><b>First screen:</b> Diffie-Hellman: two parties agree on a secret while every message is overheard</p>
+        <p class="go"><a href="https://usareur-af.github.io/goatdocs/goat/diffie-hellman/">Open the page</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
+      </div>
+    </article>
+    <article class="plate" id="elliptic-curves" data-kind="subpage">
+      <a class="print" href="https://usareur-af.github.io/goatdocs/goat/elliptic-curves/"><picture><source media="(prefers-color-scheme: dark)" srcset="shots/elliptic-curves-dark.jpg"><img src="shots/elliptic-curves-light.jpg" width="1080" height="675" loading="lazy" alt="The first screen of the elliptic-curves landing page."></picture></a>
+      <div>
+        <span class="no">usareur-af.github.io/goatdocs/goat/elliptic-curves/</span>
+        <h3><a href="https://usareur-af.github.io/goatdocs/goat/elliptic-curves/">elliptic-curves</a></h3>
+        <p class="tg">Elliptic-curve cryptography, and why it is called that</p>
+        <p class="ld">The points on a certain kind of curve can be added together like numbers. Adding a point to itself many times is fast, and working out afterward how many times it was added is, for the curves in use, beyond any computer. That one-way step gives the same protection as RSA, the older public-key system, with keys about a twelfth the size.</p>
+        <p class="fs"><b>First screen:</b> elliptic-curve cryptography, and why it is called that</p>
+        <p class="go"><a href="https://usareur-af.github.io/goatdocs/goat/elliptic-curves/">Open the page</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
+      </div>
+    </article>
+    <article class="plate" id="quantum-and-llms" data-kind="subpage">
+      <a class="print" href="https://usareur-af.github.io/goatdocs/goat/quantum-and-llms/"><picture><source media="(prefers-color-scheme: dark)" srcset="shots/quantum-and-llms-dark.jpg"><img src="shots/quantum-and-llms-light.jpg" width="1080" height="675" loading="lazy" alt="The first screen of the quantum-and-llms landing page."></picture></a>
+      <div>
+        <span class="no">usareur-af.github.io/goatdocs/goat/quantum-and-llms/</span>
+        <h3><a href="https://usareur-af.github.io/goatdocs/goat/quantum-and-llms/">quantum-and-llms</a></h3>
+        <p class="tg">Why today&#x27;s public-key math is under threat</p>
+        <p class="ld">Every time a browser shows a padlock, two computers that have never met agree on a secret while anyone can listen. The trick behind it is fifty years old, and this month it met two new challengers.</p>
+        <p class="fs"><b>First screen:</b> why today&#x27;s public-key math is under threat, from quantum computers and from AI</p>
+        <p class="go"><a href="https://usareur-af.github.io/goatdocs/goat/quantum-and-llms/">Open the page</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
       </div>
     </article>
     <div class="group" id="g-join"><h3 class="gh">Join a goat network</h3><p class="gs">Putting devices, partners and organizations on a goat network.</p></div>
@@ -345,8 +416,8 @@ hello-galaxy          https://usareur-af.github.io/goatdocs/hello-galaxy/</pre>
         <span class="no">usareur-af.github.io/goatrope/</span>
         <h3><a href="https://usareur-af.github.io/goatrope/">goatrope</a></h3>
         <p class="tg">Tie distant machines to one link, or tap the link they share.</p>
-        <p class="ld">goatrope takes a copy of one network link, from a tap device, a switch mirror port or its own inline tap on a small computer, and records it, sends on what you name, or relays named datagrams. The relay joins distant sites over the mesh they already share, or through a declared boundary point when a site stands outside it; it is work in progress. One file declares what it does. It runs with nothing else of ours installed.</p>
-        <p class="fs"><b>First screen:</b> a rope figure drawn by <code>build.py</code>, state drawn rather than colored</p>
+        <p class="ld">goatrope takes a copy of one network link, from a tap device, a switch mirror port or its own inline tap on a small computer, and records it, sends on what you name, or relays named datagrams. The relay joins distant sites over the mesh they already share, or through a declared boundary point when a site stands outside it. One file declares what it does. It runs with nothing else of ours installed.</p>
+        <p class="fs"><b>First screen:</b> a rope figure, state drawn rather than colored</p>
         <p class="go"><a href="https://usareur-af.github.io/goatrope/">Open the page</a><a href="https://github.com/USAREUR-AF/goatrope">Repository</a></p>
       </div>
     </article>
@@ -370,6 +441,17 @@ hello-galaxy          https://usareur-af.github.io/goatdocs/hello-galaxy/</pre>
         <p class="ld">Each bridge is its own package that speaks one vendor&#x27;s software kit: Anduril Lattice and Picogrid ECN today. A mapping file says how a record becomes a track; the bridge sends it in the vendor&#x27;s form.</p>
         <p class="fs"><b>First screen:</b> what the gateway prints for one record</p>
         <p class="go"><a href="https://usareur-af.github.io/vendor-bridges/">Open the page</a><a href="https://github.com/USAREUR-AF/vendor-bridges">Repository</a></p>
+      </div>
+    </article>
+    <article class="plate" id="industry" data-kind="subpage">
+      <a class="print" href="https://usareur-af.github.io/goatdocs/goat/industry/"><picture><source media="(prefers-color-scheme: dark)" srcset="shots/industry-dark.jpg"><img src="shots/industry-light.jpg" width="1080" height="675" loading="lazy" alt="The first screen of the industry landing page."></picture></a>
+      <div>
+        <span class="no">usareur-af.github.io/goatdocs/goat/industry/</span>
+        <h3><a href="https://usareur-af.github.io/goatdocs/goat/industry/">industry</a></h3>
+        <p class="tg">Find where your product fits on goat, connect it, and show it working.</p>
+        <p class="ld">goat is an open-source data fabric: an encrypted mesh, identity for every person, machine and workload, and publish/subscribe data with no central broker. U.S. and allied forces in Europe run it today. The code, the guides and the worked examples are public, so your engineers can connect a product without asking anyone first.</p>
+        <p class="fs"><b>First screen:</b> build on goat: where a company&#x27;s product fits and how to connect it</p>
+        <p class="go"><a href="https://usareur-af.github.io/goatdocs/goat/industry/">Open the page</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
       </div>
     </article>
     <div class="group" id="g-work"><h3 class="gh">Work on the data</h3><p class="gs">Changing and combining the data once it is on the fabric.</p></div>
@@ -467,13 +549,6 @@ hello-galaxy          https://usareur-af.github.io/goatdocs/hello-galaxy/</pre>
   </div>
 </section>
 
-<section class="band" id="make">
-  <div class="wrap">
-    <h2>Every page follows one design</h2>
-    <p class="sub">A prompt line and wordmark, Star on GitHub, one command to copy, the real program in the first screen, sections whose headings make a claim, light and dark. The Claude Code skill <code>splash-page</code> in goatdocs builds a new one in this design and checks it.</p>
-    <p><a href="../splash-page/">splash-page, the skill that builds these pages</a> &middot; <a href="https://github.com/USAREUR-AF/goatdocs/blob/main/.claude/skills/splash-page/examples.md">The list this catalogue is built from</a></p>
-  </div>
-</section>
 </main>
 
 <footer>
@@ -483,7 +558,7 @@ hello-galaxy          https://usareur-af.github.io/goatdocs/hello-galaxy/</pre>
   </div>
 </footer>
 <script>
-const PAGES = [{"name": "goat", "url": "https://usareur-af.github.io/goatdocs/goat/", "slug": "goat"}, {"name": "goatbuilder", "url": "https://usareur-af.github.io/goatdocs/goat/goatbuilder/", "slug": "goatbuilder"}, {"name": "goat-cli", "url": "https://usareur-af.github.io/goatdocs/goat/goat-cli/", "slug": "goat-cli"}, {"name": "goat-client", "url": "https://usareur-af.github.io/goat-client/", "slug": "goat-client"}, {"name": "zagros-moon-pod", "url": "https://usareur-af.github.io/zagros-moon-pod/", "slug": "zagros-moon-pod"}, {"name": "saltlick", "url": "https://usareur-af.github.io/saltlick/", "slug": "saltlick"}, {"name": "open-billie", "url": "https://usareur-af.github.io/open-billie/", "slug": "open-billie"}, {"name": "first-bite", "url": "https://usareur-af.github.io/first-bite/", "slug": "first-bite"}, {"name": "goatrope", "url": "https://usareur-af.github.io/goatrope/", "slug": "goatrope"}, {"name": "scapegoat", "url": "https://usareur-af.github.io/scapegoat/", "slug": "scapegoat"}, {"name": "vendor-bridges", "url": "https://usareur-af.github.io/vendor-bridges/", "slug": "vendor-bridges"}, {"name": "goat-transformers", "url": "https://usareur-af.github.io/goat-transformers/", "slug": "goat-transformers"}, {"name": "goat-processors", "url": "https://usareur-af.github.io/goat-processors/", "slug": "goat-processors"}, {"name": "goatstuff", "url": "https://usareur-af.github.io/goatstuff/", "slug": "goatstuff"}, {"name": "panoscope", "url": "https://usareur-af.github.io/goatdocs/goat/panoscope/", "slug": "panoscope"}, {"name": "fieldkit-feeds", "url": "https://usareur-af.github.io/goatdocs/goat/fieldkit-feeds/", "slug": "fieldkit-feeds"}, {"name": "goatrodeo", "url": "https://usareur-af.github.io/goatrodeo/", "slug": "goatrodeo"}, {"name": "goat-cloud", "url": "https://usareur-af.github.io/goat-cloud/", "slug": "goat-cloud"}, {"name": "hello-galaxy", "url": "https://usareur-af.github.io/goatdocs/hello-galaxy/", "slug": "hello-galaxy"}];
+const PAGES = [{"name": "goat", "url": "https://usareur-af.github.io/goatdocs/goat/", "slug": "goat"}, {"name": "goatbuilder", "url": "https://usareur-af.github.io/goatdocs/goat/goatbuilder/", "slug": "goatbuilder"}, {"name": "goat-cli", "url": "https://usareur-af.github.io/goatdocs/goat/goat-cli/", "slug": "goat-cli"}, {"name": "security", "url": "https://usareur-af.github.io/goatdocs/goat/security/", "slug": "security"}, {"name": "sec4laymen", "url": "https://usareur-af.github.io/goatdocs/goat/sec4laymen/", "slug": "sec4laymen"}, {"name": "hybrid-encryption", "url": "https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/", "slug": "hybrid-encryption"}, {"name": "diffie-hellman", "url": "https://usareur-af.github.io/goatdocs/goat/diffie-hellman/", "slug": "diffie-hellman"}, {"name": "elliptic-curves", "url": "https://usareur-af.github.io/goatdocs/goat/elliptic-curves/", "slug": "elliptic-curves"}, {"name": "quantum-and-llms", "url": "https://usareur-af.github.io/goatdocs/goat/quantum-and-llms/", "slug": "quantum-and-llms"}, {"name": "goat-client", "url": "https://usareur-af.github.io/goat-client/", "slug": "goat-client"}, {"name": "zagros-moon-pod", "url": "https://usareur-af.github.io/zagros-moon-pod/", "slug": "zagros-moon-pod"}, {"name": "saltlick", "url": "https://usareur-af.github.io/saltlick/", "slug": "saltlick"}, {"name": "open-billie", "url": "https://usareur-af.github.io/open-billie/", "slug": "open-billie"}, {"name": "first-bite", "url": "https://usareur-af.github.io/first-bite/", "slug": "first-bite"}, {"name": "goatrope", "url": "https://usareur-af.github.io/goatrope/", "slug": "goatrope"}, {"name": "scapegoat", "url": "https://usareur-af.github.io/scapegoat/", "slug": "scapegoat"}, {"name": "vendor-bridges", "url": "https://usareur-af.github.io/vendor-bridges/", "slug": "vendor-bridges"}, {"name": "industry", "url": "https://usareur-af.github.io/goatdocs/goat/industry/", "slug": "industry"}, {"name": "goat-transformers", "url": "https://usareur-af.github.io/goat-transformers/", "slug": "goat-transformers"}, {"name": "goat-processors", "url": "https://usareur-af.github.io/goat-processors/", "slug": "goat-processors"}, {"name": "goatstuff", "url": "https://usareur-af.github.io/goatstuff/", "slug": "goatstuff"}, {"name": "panoscope", "url": "https://usareur-af.github.io/goatdocs/goat/panoscope/", "slug": "panoscope"}, {"name": "fieldkit-feeds", "url": "https://usareur-af.github.io/goatdocs/goat/fieldkit-feeds/", "slug": "fieldkit-feeds"}, {"name": "goatrodeo", "url": "https://usareur-af.github.io/goatrodeo/", "slug": "goatrodeo"}, {"name": "goat-cloud", "url": "https://usareur-af.github.io/goat-cloud/", "slug": "goat-cloud"}, {"name": "hello-galaxy", "url": "https://usareur-af.github.io/goatdocs/hello-galaxy/", "slug": "hello-galaxy"}];
 // Copy button; the first screen's slideshow of every page's real first screen.
 // Without JavaScript the first page's capture shows; every entry is listed either way.
 (function () {

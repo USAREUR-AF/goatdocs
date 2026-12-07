@@ -213,4 +213,3 @@ The maintainers' public roadmap, [github.com/orgs/USAREUR-AF/projects/8](https:/
 - **Window.** Pull requests merged from 8 November 2026, after the previous entry was written, to 10 November 2026 05:00 UTC, in every public USAREUR-AF repository.
 - **What "merged" means here.** A change is described as part of goat only when it merged into a repository's default branch. A pull request merged into any other branch is reported as in review.
 - **The weekly listing.** From this week, [`weekly/`](weekly/INDEX.md) holds a page per ISO week that lists every merged pull request by kind. A scheduled workflow generates it from pull request titles with no person or model in the loop (`.github/workflows/changelog-weekly.yml`). Written entries like this one explain; the weekly listing is the complete record.
-- **How entries are written.** `.claude/skills/changelog/` holds the method, the template and the checks this entry was made with.

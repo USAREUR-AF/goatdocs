@@ -27,8 +27,8 @@ read these directly — they're the ground truth and we're downstream of them.
   best single sample of the voice.
 - **`raw/zenoh-brief.html`** — a 12-slide presentation built around that brief.
   Original is paper-warm + serif; this design system **does not** carry that
-  treatment forward. The dark/tactical aesthetic in this kit was specified by
-  the operator and overrides the brief's softer print look.
+  treatment forward. The dark/tactical aesthetic in this kit overrides the brief's
+  softer print look.
 - **`raw/manifesto.md`** — short summary of the manifesto series. Position
   papers in the source repo at `docs/manifesto/`.
 

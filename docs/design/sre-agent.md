@@ -213,7 +213,7 @@ correlation_id: string
 `goat-sre-agent` cannot land before its dependencies. Ordered:
 
 1. **Block 23** — Tipper + Scout MVP. The bones (queryable-by-default, citation discipline, schema-enforcer interceptor, ephemeral-agent lifecycle, mandatory data-dictionary, materialized lineage) are the safety architecture.
-2. **Block 17A.5** — per-site policy engine implemented. Today the engine is design-landed only (the Go service `db-policy-engine` is not yet in the tree per `CLAUDE.md` §"Policy Engine"); the agent depends on the engine being live for write-action gating.
+2. **Block 17A.5** — per-site policy engine implemented. Today the engine is design-landed only (the Go service `db-policy-engine` is not yet in the tree); the agent depends on the engine being live for write-action gating.
 3. **Block 27** — wide-event observability operational. `correlation_id` cross-plane joins are the substrate that makes "did the agent's restart cause the alert spike" answerable.
 4. **Block 28** — WASM sandbox available, in case any tool-peer plugin lands externally-authored.
 5. **Block 36 / [ADR 0514](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0514-time-quality-attestation.md)** — time-quality attestation propagated through the fabric. Agent emissions carry the quality envelope; consumers filter / weight by quality.
