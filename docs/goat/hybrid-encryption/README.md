@@ -1,0 +1,22 @@
+# hybrid-encryption
+
+The page that explains hybrid (envelope) encryption: one message encrypted once for many
+recipients. It serves two readers in one order: plain words first, then the algorithms, byte
+layouts and failure modes, with goat's grant-keyed encryption as the running example.
+
+- `build.py` writes `index.html` from its own text and the drawings in `figures.py`. Run
+  `python3 -I docs/goat/hybrid-encryption/build.py` after any change; the workflow runs it with
+  `--check`.
+- `figures.py` draws every figure as fixed-layout SVG, 480 units wide, no text under 14 units.
+  It refuses a label its estimate says will not fit its box. Green is the symmetric tool, blue the
+  public-key tool; no other hue carries meaning.
+- Every age size on the page is computed by `figures.py` from the format (`age_size`); the sample
+  header in `build.py` is real age output, and `build.py` fails if its byte count stops matching
+  the computed one.
+- goat statuses (in use, built, built and off, not built) follow ADR 1094, ADR 1106 and ADR 1223
+  and `ops/grant-crypto/WIRE-FORMAT.md` in goatcore. When those change, change the status list in
+  `build.py` to match.
+- Checked with `.github/pages/fitcheck.py` and the visualization skill's `figlint.mjs` at 1440 and
+  390 px in both schemes: no errors. Its remaining warnings are text at about 10 px in a 390 px
+  window (the 14-unit floor every goat figure keeps), single words wrapping in narrow table cells,
+  and the empty corner of the bar chart above its short bars.

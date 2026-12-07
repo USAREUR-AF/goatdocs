@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hybrid encryption: one message, encrypted once, for many readers</title>
+<meta name="description" content="How envelope encryption works: a random content key encrypts the message once, and a small copy of that key is locked for each reader with public-key cryptography. Algorithms, byte layouts, and goat's grant-keyed encryption as the running example.">
+<style>/* goat-tree: the same strip on every goat landing page, back to the catalogue of them all */
+.goat-tree{font:600 13px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;padding:7px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent)}
+.goat-tree a{color:inherit;text-decoration:none}.goat-tree a:hover,.goat-tree a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+@media print{.goat-tree{display:none}}</style>
+<style>
+/* Layout: the goat pages' field-map sheet, set as a reading page. Two colors carry meaning everywhere:
+   green is the symmetric tool (the content key and what it locks), blue is the public-key tool
+   (recipient keys and the locked copies of the content key). System fonts only; light and dark. */
+:root {
+  --paper: #f1f2e8; --panel: #fafbf3; --ink: #1b2118; --quiet: #525a4a; --rule: #d3d6c4; --line: #7f8770;
+  --accent: #1c6a3d; --on-accent: #ffffff; --code-bg: #e8eadb;
+  --sym: #1c6a3d; --sym-soft: #d9e8d3; --asym: #2b5c95; --asym-soft: #dde6f2;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12160f; --panel: #1a2016; --ink: #e6e9da; --quiet: #a7ae98; --rule: #2f3728; --line: #7d866e;
+    --accent: #74cf93; --on-accent: #0e140c; --code-bg: #0d110b;
+    --sym: #4fae73; --sym-soft: #1a3223; --asym: #5a92dd; --asym-soft: #172538;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.62 var(--sans); }
+a { color: var(--accent); text-underline-offset: 3px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+.hero { padding: 36px 0 24px; }
+.kicker { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 10px; }
+h1 { font: 700 34px/1.18 var(--sans); margin: 0 0 16px; letter-spacing: -.01em; }
+.lede { font-size: 20px; line-height: 1.5; color: var(--quiet); margin: 0 0 20px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+.btn { display: inline-block; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--accent); text-decoration: none; font-weight: 600; font-size: 16px; }
+.btn.fill { background: var(--accent); color: var(--on-accent); }
+figure { margin: 22px 0 18px; }
+figure .sheet { background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; padding: 10px; }
+figcaption { font-size: 15px; color: var(--quiet); margin-top: 8px; }
+section { padding: 34px 0 10px; border-top: 1px solid var(--rule); }
+.num { font: 700 14px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+h2 { font: 700 27px/1.22 var(--sans); margin: 0 0 12px; letter-spacing: -.005em; }
+h3 { font: 700 19px/1.3 var(--sans); margin: 26px 0 8px; }
+p, ol, ul { margin: 0 0 16px; }
+p, li, td, th, dd, figcaption, h1, h2, h3 { text-wrap: pretty; }
+li { margin: 0 0 6px; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+dfn { font-style: normal; font-weight: 700; }
+.layer { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 10px; margin: 0 0 10px; }
+.short { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 18px; margin: 6px 0 20px; }
+.short b { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.short p { margin: 0; }
+.tw { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+tr:last-child td { border-bottom: none; }
+th { font-size: 14px; letter-spacing: .03em; color: var(--quiet); font-weight: 700; }
+td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+pre { margin: 0 0 6px; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: 14px/1.5 var(--mono); }
+.status { list-style: none; padding: 0; margin: 0 0 20px; }
+.status li { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); margin: 0; }
+.status li:last-child { border-bottom: none; }
+.status b { font-size: 14px; letter-spacing: .04em; text-transform: uppercase; padding-top: 2px; }
+.status .on b { color: var(--sym); }
+.status .off b { color: var(--quiet); }
+dl.words dt { font-weight: 700; margin-top: 14px; }
+dl.words dd { margin: 2px 0 0; color: var(--quiet); }
+footer { border-top: 1px solid var(--rule); margin-top: 30px; padding: 22px 0 40px; font-size: 15px; color: var(--quiet); }
+footer a { margin-right: 16px; }
+@media (min-width: 760px) {
+  body { font-size: 19px; }
+  h1 { font-size: 44px; }
+  h2 { font-size: 31px; }
+  .hero { padding-top: 52px; }
+}
+@media (max-width: 420px) { .status li { grid-template-columns: 1fr; gap: 2px; } }
+/* figures: fixed-layout SVG from figures.py, colored by these classes only */
+svg.viz { display: block; width: 100%; height: auto; font-family: var(--sans); }
+svg .t { fill: var(--ink); } svg .tq { fill: var(--quiet); } svg .ton { fill: var(--on-accent); }
+svg .mono { font-family: var(--mono); }
+svg .halo { paint-order: stroke fill; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
+svg .bx { fill: var(--panel); stroke: var(--line); stroke-width: 1.25; }
+svg .bs { fill: var(--sym-soft); stroke: var(--sym); stroke-width: 1.5; }
+svg .ba { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.5; }
+svg .bxa { fill: var(--sym-soft); stroke: var(--sym); stroke-width: 1.5; }
+svg .bxd { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .chip { fill: var(--paper); stroke: var(--line); stroke-width: 1.25; }
+svg .chipa { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.25; }
+svg .bar { fill: var(--asym); }
+svg .ln { fill: none; stroke: var(--line); stroke-width: 1.5; }
+svg .lnd { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 5 5; }
+svg .ls { fill: none; stroke: var(--sym); stroke-width: 2; }
+svg .lsd { fill: none; stroke: var(--sym); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+svg .la { fill: none; stroke: var(--asym); stroke-width: 2; }
+svg .rule { fill: none; stroke: var(--rule); stroke-width: 1.25; }
+svg .grid { fill: none; stroke: var(--rule); stroke-width: 1; }
+svg .axis { fill: none; stroke: var(--line); stroke-width: 1.25; }
+svg .seriesa { fill: none; stroke: var(--sym); stroke-width: 2.5; stroke-linejoin: round; }
+svg .seriesb { fill: none; stroke: var(--asym); stroke-width: 2.5; stroke-linejoin: round; }
+svg .pta { fill: var(--sym); stroke: var(--panel); stroke-width: 2; }
+svg .ptb { fill: var(--asym); stroke: var(--panel); stroke-width: 2; }
+svg .pta:hover, svg .ptb:hover { stroke: var(--ink); }
+svg .fl { fill: var(--line); } svg .fs { fill: var(--sym); } svg .fa { fill: var(--asym); } svg .fi { fill: var(--ink); }
+svg .ks { fill: none; stroke: var(--sym); stroke-width: 2.4; stroke-linecap: round; }
+svg .ka { fill: none; stroke: var(--asym); stroke-width: 2.2; }
+svg .dotg { fill: var(--sym); }
+svg .doto { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+svg .stopbar { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+</style>
+</head>
+<body>
+<!-- Written by docs/goat/hybrid-encryption/build.py from its own text and figures.py; edit those, then run the script. -->
+<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/"><span aria-hidden="true">&larr;</span> All goat pages</a></nav>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Hybrid encryption</p>
+    <h1>One message, encrypted once, readable by many people.</h1>
+    <p class="lede">The message is locked with a fresh random key. That key, a few dozen bytes, is then locked separately for each reader with that reader's public key. Every reader gets the same ciphertext and opens only their own small lock.</p>
+    <div class="btns"><a class="btn fill" href="#why">Start reading</a><a class="btn" href="#kem-dem">For readers who know cryptography</a><a class="btn" href="#goat">How goat uses it</a></div>
+    <figure><div class="sheet"><svg id="fig-idea" class="viz" viewBox="0 0 480 262" role="img" aria-label="One message is encrypted once with a random content key. The content key is copied three times, and each copy is locked for one reader with that reader&#x27;s public key. The three small locked keys and the one ciphertext travel together as the envelope.">
+<circle cx="34" cy="46" r="8.450000000000001" class="ks"/><path d="M42.45 46h26.0M61.95 46v7.800000000000001M68.45 46v5.8500000000000005" class="ks" data-lint="nohead"/>
+<text x="18" y="78" class="t" font-size="15">content key</text>
+<text x="18" y="96" class="tq" font-size="14">random, new for</text>
+<text x="18" y="114" class="tq" font-size="14">this message</text>
+<rect x="150" y="16" width="96" height="60" rx="10" class="ba"/>
+<path d="M165.5 37V34a4.5 4.5 0 0 1 9 0V37" class="ka" data-lint="nohead"/>
+<rect x="162" y="37" width="16" height="11" rx="2" class="fa"/>
+<circle cx="200" cy="38" r="5.2" class="ks"/><path d="M205.2 38h16.0M217.2 38v4.800000000000001M221.2 38v3.6" class="ks" data-lint="nohead"/>
+<text x="198" y="66" text-anchor="middle" class="t" font-size="14">for reader A</text>
+<rect x="260" y="16" width="96" height="60" rx="10" class="ba"/>
+<path d="M275.5 37V34a4.5 4.5 0 0 1 9 0V37" class="ka" data-lint="nohead"/>
+<rect x="272" y="37" width="16" height="11" rx="2" class="fa"/>
+<circle cx="310" cy="38" r="5.2" class="ks"/><path d="M315.2 38h16.0M327.2 38v4.800000000000001M331.2 38v3.6" class="ks" data-lint="nohead"/>
+<text x="308" y="66" text-anchor="middle" class="t" font-size="14">for reader B</text>
+<rect x="370" y="16" width="96" height="60" rx="10" class="ba"/>
+<path d="M385.5 37V34a4.5 4.5 0 0 1 9 0V37" class="ka" data-lint="nohead"/>
+<rect x="382" y="37" width="16" height="11" rx="2" class="fa"/>
+<circle cx="420" cy="38" r="5.2" class="ks"/><path d="M425.2 38h16.0M437.2 38v4.800000000000001M441.2 38v3.6" class="ks" data-lint="nohead"/>
+<text x="418" y="66" text-anchor="middle" class="t" font-size="14">for reader C</text>
+<path d="M78 46L148 46" class="lsd" data-lint="nohead"/>
+<path d="M136 46L136 100L418 100L418 78" class="lsd" data-lint="nohead"/>
+<path d="M308 100L308 78" class="lsd" data-lint="nohead"/>
+<rect x="18" y="150" width="34" height="42" rx="4" class="bx"/>
+<path d="M24 160h22" class="ln" data-lint="nohead"/>
+<path d="M24 168h22" class="ln" data-lint="nohead"/>
+<path d="M24 176h22" class="ln" data-lint="nohead"/>
+<path d="M24 184h14" class="ln" data-lint="nohead"/>
+<path d="M58 171L133.0 171.0" class="ls"/>
+<path d="M142 171L132.0 176.0L132.0 166.0Z" class="fs"/>
+<rect x="150" y="134" width="316" height="74" rx="10" class="bs"/>
+<path d="M167.5 169V166a4.5 4.5 0 0 1 9 0V169" class="ks" data-lint="nohead"/>
+<rect x="164" y="169" width="16" height="11" rx="2" class="fs"/>
+<text x="192" y="166" class="t" font-size="15" font-weight="700">the message, encrypted once</text>
+<text x="192" y="186" class="tq" font-size="14">with the content key</text>
+<text x="18" y="216" class="t" font-size="15">message</text>
+<path d="M150 222v8H466v-8" class="ln" data-lint="nohead"/>
+<text x="308" y="250" text-anchor="middle" class="tq" font-size="14">the envelope: 3 locked keys + 1 ciphertext</text>
+</svg></div></figure>
+  </div>
+</header>
+<section id="why">
+  <div class="wrap">
+    <p class="num">1 · The problem</p>
+    <h2>Why not lock the whole message with each reader's public key?</h2>
+    <p>There are two kinds of encryption, and each one alone fails at this job.</p>
+    <p><dfn>Symmetric encryption</dfn> uses one secret key to lock and to unlock. It is fast and handles a message of any length. Its weakness is the key itself: the sender and every reader must already share it, and getting it to them safely is the whole problem.</p>
+    <p><dfn>Public-key encryption</dfn> gives each person two keys. The <dfn>public key</dfn> can be handed to anyone and only locks. The <dfn>private key</dfn> never leaves its owner and is the only thing that unlocks. No secret needs to be shared beforehand. Its weaknesses are cost and size. One RSA operation with a 2048-bit key and the standard OAEP padding can carry at most 190 bytes, and it costs far more computation per byte than symmetric encryption. The elliptic-curve method most systems use today, X25519, carries no message at all: two parties use it to agree on a 32-byte secret, and nothing more.</p>
+    <p>Encrypting a message separately for each reader also means sending one full copy per reader. Ten readers of a one-megabyte file means ten megabytes.</p>
+    <figure><div class="sheet"><svg id="fig-tools" class="viz" viewBox="0 0 480 378" role="img" aria-label="A comparison of three ways to encrypt. Symmetric encryption handles any length with little work per byte, but the reader must already share the secret key. Public-key encryption needs no shared secret, but carries at most 190 bytes per RSA-2048 operation, costs much more per byte, and makes a full copy per reader. Hybrid encryption keeps the good property in every row: no shared secret, any length, little work per byte, and one ciphertext plus three tiny locked keys for three readers.">
+<rect x="168" y="12" width="96" height="34" rx="8" class="bs"/>
+<text x="216.0" y="34" text-anchor="middle" class="t" font-size="14" font-weight="700">Symmetric</text>
+<rect x="270" y="12" width="96" height="34" rx="8" class="ba"/>
+<text x="318.0" y="34" text-anchor="middle" class="t" font-size="14" font-weight="700">Public key</text>
+<rect x="372" y="12" width="96" height="34" rx="8" class="bx"/>
+<text x="420.0" y="34" text-anchor="middle" class="t" font-size="14" font-weight="700">Hybrid</text>
+<path d="M12 56L472 56" class="rule" data-lint="nohead"/>
+<text x="12" y="80" class="t" font-size="14">Reader needs a secret</text>
+<text x="12" y="98" class="t" font-size="14">shared beforehand</text>
+<circle cx="182" cy="80" r="6" class="doto"/>
+<text x="194" y="85" class="t" font-size="14">yes</text>
+<circle cx="284" cy="80" r="6" class="dotg"/>
+<text x="296" y="85" class="t" font-size="14">no</text>
+<circle cx="386" cy="80" r="6" class="dotg"/>
+<text x="398" y="85" class="t" font-size="14">no</text>
+<path d="M12 122L472 122" class="rule" data-lint="nohead"/>
+<text x="12" y="146" class="t" font-size="14">Message length</text>
+<text x="12" y="164" class="t" font-size="14">per operation</text>
+<circle cx="182" cy="146" r="6" class="dotg"/>
+<text x="194" y="151" class="t" font-size="14">any</text>
+<circle cx="284" cy="146" r="6" class="doto"/>
+<text x="296" y="151" class="t" font-size="14">190 B ¹</text>
+<circle cx="386" cy="146" r="6" class="dotg"/>
+<text x="398" y="151" class="t" font-size="14">any</text>
+<path d="M12 188L472 188" class="rule" data-lint="nohead"/>
+<text x="12" y="212" class="t" font-size="14">Work per byte</text>
+<circle cx="182" cy="203" r="6" class="dotg"/>
+<text x="194" y="208" class="t" font-size="14">small</text>
+<circle cx="284" cy="203" r="6" class="doto"/>
+<text x="296" y="208" class="t" font-size="14">large</text>
+<circle cx="386" cy="203" r="6" class="dotg"/>
+<text x="398" y="208" class="t" font-size="14">small</text>
+<path d="M12 236L472 236" class="rule" data-lint="nohead"/>
+<text x="12" y="260" class="t" font-size="14">Ciphertexts for</text>
+<text x="12" y="278" class="t" font-size="14">three readers</text>
+<circle cx="182" cy="260" r="6" class="dotg"/>
+<text x="194" y="265" class="t" font-size="14">1 ²</text>
+<circle cx="284" cy="260" r="6" class="doto"/>
+<text x="296" y="265" class="t" font-size="14">3 full</text>
+<circle cx="386" cy="260" r="6" class="dotg"/>
+<text x="398" y="265" class="t" font-size="14">1 + 3 tiny</text>
+<path d="M12 302L472 302" class="rule" data-lint="nohead"/>
+<circle cx="18" cy="320" r="6" class="dotg"/>
+<text x="30" y="325" class="tq" font-size="14">keeps the property</text>
+<circle cx="196" cy="320" r="6" class="doto"/>
+<text x="208" y="325" class="tq" font-size="14">the weakness</text>
+<text x="12" y="352" class="tq" font-size="14">¹ RSA-2048, OAEP with SHA-256. X25519 carries no message.</text>
+<text x="12" y="370" class="tq" font-size="14">² only if all three already hold the same secret key.</text>
+</svg></div><figcaption>Each tool fails one row. Hybrid encryption uses each tool only where it is strong.</figcaption></figure>
+    <figure><div class="sheet"><svg id="fig-scale" class="viz" viewBox="0 0 480 310" role="img" aria-label="A line chart of bytes sent for a 1 MiB message as readers go from 1 to 10. A full encrypted copy per reader grows in a straight line to 10,490,160 bytes for ten readers. One envelope stays almost flat: 1,049,016 bytes for one reader and 1,049,898 bytes for ten, 98 bytes more per reader.">
+<path d="M40 256.0L386 256.0" class="axis" data-lint="nohead"/>
+<text x="32" y="261.0" text-anchor="end" class="tq" font-size="14">0</text>
+<path d="M40 214.4L386 214.4" class="grid" data-lint="nohead"/>
+<text x="32" y="219.4" text-anchor="end" class="tq" font-size="14">2</text>
+<path d="M40 172.8L386 172.8" class="grid" data-lint="nohead"/>
+<text x="32" y="177.8" text-anchor="end" class="tq" font-size="14">4</text>
+<path d="M40 131.2L386 131.2" class="grid" data-lint="nohead"/>
+<text x="32" y="136.2" text-anchor="end" class="tq" font-size="14">6</text>
+<path d="M40 89.6L386 89.6" class="grid" data-lint="nohead"/>
+<text x="32" y="94.6" text-anchor="end" class="tq" font-size="14">8</text>
+<path d="M40 48.0L386 48.0" class="grid" data-lint="nohead"/>
+<text x="32" y="53.0" text-anchor="end" class="tq" font-size="14">10</text>
+<text x="12" y="36" class="tq" font-size="14">MiB sent</text>
+<text x="40.0" y="278" text-anchor="middle" class="tq" font-size="14">1</text>
+<text x="77.77777777777777" y="278" text-anchor="middle" class="tq" font-size="14">2</text>
+<text x="115.55555555555556" y="278" text-anchor="middle" class="tq" font-size="14">3</text>
+<text x="153.33333333333331" y="278" text-anchor="middle" class="tq" font-size="14">4</text>
+<text x="191.11111111111111" y="278" text-anchor="middle" class="tq" font-size="14">5</text>
+<text x="228.88888888888889" y="278" text-anchor="middle" class="tq" font-size="14">6</text>
+<text x="266.66666666666663" y="278" text-anchor="middle" class="tq" font-size="14">7</text>
+<text x="304.44444444444446" y="278" text-anchor="middle" class="tq" font-size="14">8</text>
+<text x="342.22222222222223" y="278" text-anchor="middle" class="tq" font-size="14">9</text>
+<text x="380.0" y="278" text-anchor="middle" class="tq" font-size="14">10</text>
+<text x="210.0" y="300" text-anchor="middle" class="tq" font-size="14">readers</text>
+<path d="M40.0 235.2L77.77777777777777 214.4L115.55555555555556 193.6L153.33333333333331 172.8L191.11111111111111 152.0L228.88888888888889 131.1L266.66666666666663 110.3L304.44444444444446 89.5L342.22222222222223 68.7L380.0 47.9" class="seriesb" data-lint="nohead"/>
+<circle cx="40.0" cy="235.2" r="4.5" class="ptb"><title>1 reader: 1,049,016 bytes</title></circle>
+<circle cx="77.8" cy="214.4" r="4.5" class="ptb"><title>2 readers: 2,098,032 bytes</title></circle>
+<circle cx="115.6" cy="193.6" r="4.5" class="ptb"><title>3 readers: 3,147,048 bytes</title></circle>
+<circle cx="153.3" cy="172.8" r="4.5" class="ptb"><title>4 readers: 4,196,064 bytes</title></circle>
+<circle cx="191.1" cy="152.0" r="4.5" class="ptb"><title>5 readers: 5,245,080 bytes</title></circle>
+<circle cx="228.9" cy="131.1" r="4.5" class="ptb"><title>6 readers: 6,294,096 bytes</title></circle>
+<circle cx="266.7" cy="110.3" r="4.5" class="ptb"><title>7 readers: 7,343,112 bytes</title></circle>
+<circle cx="304.4" cy="89.5" r="4.5" class="ptb"><title>8 readers: 8,392,128 bytes</title></circle>
+<circle cx="342.2" cy="68.7" r="4.5" class="ptb"><title>9 readers: 9,441,144 bytes</title></circle>
+<circle cx="380.0" cy="47.9" r="4.5" class="ptb"><title>10 readers: 10,490,160 bytes</title></circle>
+<path d="M40.0 235.2L77.77777777777777 235.2L115.55555555555556 235.2L153.33333333333331 235.2L191.11111111111111 235.2L228.88888888888889 235.2L266.66666666666663 235.2L304.44444444444446 235.2L342.22222222222223 235.2L380.0 235.2" class="seriesa" data-lint="nohead"/>
+<circle cx="40.0" cy="235.2" r="4.5" class="pta"><title>1 reader: 1,049,016 bytes</title></circle>
+<circle cx="77.8" cy="235.2" r="4.5" class="pta"><title>2 readers: 1,049,114 bytes</title></circle>
+<circle cx="115.6" cy="235.2" r="4.5" class="pta"><title>3 readers: 1,049,212 bytes</title></circle>
+<circle cx="153.3" cy="235.2" r="4.5" class="pta"><title>4 readers: 1,049,310 bytes</title></circle>
+<circle cx="191.1" cy="235.2" r="4.5" class="pta"><title>5 readers: 1,049,408 bytes</title></circle>
+<circle cx="228.9" cy="235.2" r="4.5" class="pta"><title>6 readers: 1,049,506 bytes</title></circle>
+<circle cx="266.7" cy="235.2" r="4.5" class="pta"><title>7 readers: 1,049,604 bytes</title></circle>
+<circle cx="304.4" cy="235.2" r="4.5" class="pta"><title>8 readers: 1,049,702 bytes</title></circle>
+<circle cx="342.2" cy="235.2" r="4.5" class="pta"><title>9 readers: 1,049,800 bytes</title></circle>
+<circle cx="380.0" cy="235.2" r="4.5" class="pta"><title>10 readers: 1,049,898 bytes</title></circle>
+<text x="392" y="52.9127197265625" class="t" font-size="14">a copy each</text>
+<text x="392" y="227.17377624511718" class="t" font-size="14">envelope</text>
+<path d="M50 12L74 12" class="seriesa" data-lint="nohead"/>
+<text x="80" y="17" class="tq" font-size="14">one envelope</text>
+<path d="M200 12L224 12" class="seriesb" data-lint="nohead"/>
+<text x="230" y="17" class="tq" font-size="14">a full copy per reader</text>
+</svg></div><figcaption>Computed from the age file format for a 1 MiB message. Ten full copies: 10,490,160 bytes. One envelope for ten readers: 1,049,898 bytes, 882 bytes more than for one reader. Hover a point for its value; the table below has the same numbers.</figcaption></figure>
+    <div class="tw"><table><thead><tr><th>Readers</th><th>A full copy each</th><th>One envelope</th><th>Envelope overhead</th></tr></thead><tbody><tr><td>1</td><td class="n">1,049,016 B</td><td class="n">1,049,016 B</td><td class="n">440 B</td></tr><tr><td>2</td><td class="n">2,098,032 B</td><td class="n">1,049,114 B</td><td class="n">538 B</td></tr><tr><td>5</td><td class="n">5,245,080 B</td><td class="n">1,049,408 B</td><td class="n">832 B</td></tr><tr><td>10</td><td class="n">10,490,160 B</td><td class="n">1,049,898 B</td><td class="n">1,322 B</td></tr></tbody></table></div>
+    <div class="short"><b>In one sentence</b><p>Public-key encryption solves who can unlock but is small and slow; symmetric encryption is fast and unlimited but needs a shared key; one ciphertext per reader does not scale.</p></div>
+  </div>
+</section>
+<section id="idea">
+  <div class="wrap">
+    <p class="num">2 · The idea</p>
+    <h2>Lock the message once with a random key, then lock that key for each reader</h2>
+    <p>Hybrid encryption, also called <dfn>envelope encryption</dfn>, uses each tool for the one thing it does well.</p>
+    <p>The sender makes a new random key for this one message: the <dfn>content key</dfn>. It is 16 or 32 bytes long and nobody has seen it before. The message is encrypted once, symmetrically, with that key.</p>
+    <p>Then the sender takes each reader's public key and uses it to lock a copy of the content key. A locked copy of a 32-byte key is tens of bytes, so public-key cryptography is only ever asked to carry something small. The locked copies go in a list at the front of the message: the <dfn>header</dfn>.</p>
+    <p>A reader looks through the header for the copy locked for them, unlocks it with their private key, and uses the content key to decrypt the message. The content key is then thrown away.</p>
+    <p>Picture a strongbox holding the document, and one key to the strongbox. Copies of that key are put into small personal lockboxes, one for each person, and each lockbox opens only with that person's own key. The strongbox is sent once, with all the small lockboxes taped to its lid.</p>
+    <div class="short"><b>In one sentence</b><p>A fresh random key encrypts the message once, and that small key, not the message, is what gets locked for each reader.</p></div>
+  </div>
+</section>
+<section id="kem-dem">
+  <div class="wrap">
+    <p class="num">3 · Two tools, one construction</p>
+    <h2>Public-key cryptography carries a key; symmetric cryptography carries the data</h2>
+    <p>A cryptographer who knows symmetric ciphers and public-key systems as separate tools knows the parts already. Hybrid encryption is the standard way to join them, and the join has a name: <dfn>KEM/DEM</dfn>.</p>
+    <p>A <dfn>key encapsulation mechanism</dfn> (KEM) has three functions. <code>KeyGen()</code> makes a key pair. <code>Encap(pk)</code> makes a fresh random shared secret <code>ss</code> and an encapsulation <code>enc</code>; only <code>enc</code> is sent. <code>Decap(sk, enc)</code> gives back the same <code>ss</code>. The sender does not choose <code>ss</code>; the KEM does. ECDH with an ephemeral key is a KEM: <code>enc</code> is the ephemeral public key and <code>ss</code> is derived from the Diffie-Hellman value. ML-KEM is a KEM by design.</p>
+    <p>A <dfn>data encapsulation mechanism</dfn> (DEM) is an authenticated symmetric cipher, an <dfn>AEAD</dfn>: AES-256-GCM or ChaCha20-Poly1305. It encrypts any length under a key, with a nonce, and authenticates both the ciphertext and some unencrypted <dfn>associated data</dfn> (AAD).</p>
+    <p>For one recipient, <code>ss</code> could key the DEM directly. With many recipients each <code>Encap</code> gives a different <code>ss</code>, so one more layer is needed: the payload is encrypted under one content key <code>K</code>, and for each recipient <code>K</code> is <dfn>wrapped</dfn>, encrypted with an AEAD under a key-encryption key (KEK) derived from that recipient's <code>ss</code>. RSA-OAEP does it differently, by <dfn>key transport</dfn>: it encrypts <code>K</code> itself under the recipient's public key.</p>
+    <figure><div class="sheet"><svg id="fig-kem" class="viz" viewBox="0 0 480 462" role="img" aria-label="Two ways to give one recipient the content key K. Key transport with RSA-OAEP encrypts K directly under the recipient&#x27;s public key: the sender picks K and K travels inside a 256-byte block. A key encapsulation mechanism instead produces its own random shared secret and an encapsulation that is sent; the shared secret is never sent. A KDF turns the shared secret into a key-encryption key, an AEAD wraps K under it, and the entry is the encapsulation plus the wrapped K.">
+<text x="12" y="22" class="t" font-size="15" font-weight="700">Key transport: RSA-OAEP</text>
+<rect x="12" y="36" width="104" height="44" rx="8" class="bs"/>
+<circle cx="32" cy="58" r="6.5" class="ks"/><path d="M38.5 58h20.0M53.5 58v6.0M58.5 58v4.5" class="ks" data-lint="nohead"/>
+<text x="76" y="63" text-anchor="middle" class="t" font-size="15" font-weight="700">K</text>
+<path d="M116 58L147.0 58.0" class="ls"/>
+<path d="M156 58L146.0 63.0L146.0 53.0Z" class="fs"/>
+<rect x="160" y="36" width="164" height="44" rx="8" class="ba"/>
+<text x="242.0" y="64.0" text-anchor="middle" class="t" font-size="14" font-weight="700">RSA-OAEP(pk, K)</text>
+<path d="M324 58L343.0 58.0" class="la"/>
+<path d="M352 58L342.0 63.0L342.0 53.0Z" class="fa"/>
+<rect x="356" y="36" width="112" height="44" rx="8" class="chipa"/>
+<text x="412.0" y="64.0" text-anchor="middle" class="t" font-size="14" font-weight="700">256 B</text>
+<text x="12" y="106" class="tq" font-size="14">The sender picks K, and K itself travels inside the RSA block.</text>
+<text x="12" y="124" class="tq" font-size="14">2048-bit RSA: 256 B out, at most 190 B in.</text>
+<path d="M12 146L468 146" class="rule" data-lint="nohead"/>
+<text x="12" y="174" class="t" font-size="15" font-weight="700">Key encapsulation: KEM, then a wrap</text>
+<rect x="12" y="190" width="124" height="48" rx="8" class="ba"/>
+<text x="74.0" y="220.0" text-anchor="middle" class="t" font-size="14" font-weight="700">Encap(pk)</text>
+<path d="M136 214L155.0 214.0" class="la"/>
+<path d="M164 214L154.0 219.0L154.0 209.0Z" class="fa"/>
+<rect x="168" y="188" width="140" height="54" rx="8" class="bx"/>
+<text x="180" y="210" class="t" font-size="14">enc: sent</text>
+<text x="180" y="230" class="tq" font-size="14">ss: never sent</text>
+<path d="M308 230L340 230L340.0 251.0" class="la"/>
+<path d="M340 260L335.0 250.0L345.0 250.0Z" class="fa"/>
+<rect x="284" y="262" width="112" height="54" rx="8" class="bx"/>
+<text x="340.0" y="286.0" text-anchor="middle" class="t" font-size="14" font-weight="700">KDF</text>
+<text x="340.0" y="306.0" text-anchor="middle" class="tq" font-size="14">ss to KEK</text>
+<path d="M340 316L340.0 323.0" class="ln"/>
+<path d="M340 332L335.0 322.0L345.0 322.0Z" class="fl"/>
+<rect x="244" y="336" width="192" height="56" rx="8" class="bs"/>
+<text x="340.0" y="361.0" text-anchor="middle" class="t" font-size="14" font-weight="700">AEAD(KEK, K)</text>
+<text x="340.0" y="381.0" text-anchor="middle" class="tq" font-size="14">K + 16 B tag</text>
+<path d="M238 242L238 410" class="la" data-lint="nohead"/>
+<path d="M340 392L340.0 399.0" class="ls"/>
+<path d="M340 408L335.0 398.0L345.0 398.0Z" class="fs"/>
+<rect x="140" y="410" width="328" height="40" rx="8" class="chipa"/>
+<text x="304" y="435" text-anchor="middle" class="t" font-size="14" font-weight="700">entry = enc + wrapped K</text>
+<text x="12" y="270" class="tq" font-size="14">The KEM picks its</text>
+<text x="12" y="288" class="tq" font-size="14">own random secret;</text>
+<text x="12" y="306" class="tq" font-size="14">the sender&#x27;s K</text>
+<text x="12" y="324" class="tq" font-size="14">is wrapped</text>
+<text x="12" y="342" class="tq" font-size="14">under a key</text>
+<text x="12" y="360" class="tq" font-size="14">derived from it.</text>
+</svg></div><figcaption>Key transport puts the sender's key inside the public-key ciphertext. A KEM makes its own secret, and the content key is wrapped under a key derived from it.</figcaption></figure>
+    <p>The names differ between systems and mean the same thing: content-encryption key (CEK) in CMS and JOSE, data-encryption key (DEK) in key-management services and in goat, file key in age, session key in OpenPGP.</p>
+    <figure><div class="sheet"><svg id="fig-wraps" class="viz" viewBox="0 0 480 356" role="img" aria-label="A bar chart of the bytes one recipient adds to the header, before text or JSON encoding. age, X25519: 64 bytes; goat v1, ECDH P-256: 125 bytes; RSA-OAEP, 2048-bit: 256 bytes; RSA-OAEP, 3072-bit: 384 bytes; age, ML-KEM-768 + X25519: 1152 bytes; goat v2, X25519 + ML-KEM-768: 1180 bytes.">
+<text x="12" y="27" class="t" font-size="14" font-weight="700">age, X25519</text>
+<rect x="12" y="34" width="20.9" height="14" rx="3" class="bar"/>
+<text x="40.906666666666666" y="46" class="t" font-size="14">64 B</text>
+<text x="12" y="77" class="t" font-size="14" font-weight="700">goat v1, ECDH P-256</text>
+<rect x="12" y="84" width="40.8" height="14" rx="3" class="bar"/>
+<text x="60.833333333333336" y="96" class="t" font-size="14">125 B</text>
+<text x="12" y="127" class="t" font-size="14" font-weight="700">RSA-OAEP, 2048-bit</text>
+<rect x="12" y="134" width="83.6" height="14" rx="3" class="bar"/>
+<text x="103.62666666666667" y="146" class="t" font-size="14">256 B</text>
+<text x="12" y="177" class="t" font-size="14" font-weight="700">RSA-OAEP, 3072-bit</text>
+<rect x="12" y="184" width="125.4" height="14" rx="3" class="bar"/>
+<text x="145.44" y="196" class="t" font-size="14">384 B</text>
+<text x="12" y="227" class="t" font-size="14" font-weight="700">age, ML-KEM-768 + X25519</text>
+<rect x="12" y="234" width="376.3" height="14" rx="3" class="bar"/>
+<text x="396.32" y="246" class="t" font-size="14">1,152 B</text>
+<text x="12" y="277" class="t" font-size="14" font-weight="700">goat v2, X25519 + ML-KEM-768</text>
+<rect x="12" y="284" width="385.5" height="14" rx="3" class="bar"/>
+<text x="405.46666666666664" y="296" class="t" font-size="14">1,180 B</text>
+<path d="M12 308L472 308" class="rule" data-lint="nohead"/>
+<text x="12" y="328" class="tq" font-size="14">Classical wraps add tens to hundreds of bytes per reader.</text>
+<text x="12" y="346" class="tq" font-size="14">Post-quantum wraps add about 1.1 KB, still tiny beside a payload.</text>
+</svg></div><figcaption>Bytes of key material one recipient adds, before text or JSON encoding: the KEM's encapsulation plus the wrapped key and its tag, or the RSA block. The payload is not repeated for anyone.</figcaption></figure>
+    <div class="tw"><table><thead><tr><th>Scheme</th><th>Public key</th><th>Sent per recipient</th><th>What the recipient computes</th></tr></thead><tbody><tr><td>X25519 (RFC 7748) + HKDF</td><td>32 B</td><td>32 B ephemeral key + wrapped K</td><td>X25519(sk, epk), then HKDF to a KEK</td></tr><tr><td>ECDH P-256 + HKDF</td><td>65 B uncompressed</td><td>65 B ephemeral point + wrapped K</td><td>ECDH(sk, epk), then HKDF to a KEK</td></tr><tr><td>RSA-OAEP-2048 (RFC 8017)</td><td>256 B modulus</td><td>256 B, carries at most 190 B</td><td>RSA decryption and OAEP decoding give K</td></tr><tr><td>RSA-OAEP-3072</td><td>384 B modulus</td><td>384 B, carries at most 318 B</td><td>the same</td></tr><tr><td>ML-KEM-768 (FIPS 203)</td><td>1,184 B</td><td>1,088 B ciphertext + wrapped K</td><td>Decap gives a 32 B secret, then a KEK</td></tr><tr><td>X25519 + ML-KEM-768</td><td>1,216 B</td><td>1,120 B + wrapped K</td><td>both, combined into one 32 B secret</td></tr></tbody></table></div>
+    <div class="short"><b>In one sentence</b><p>A KEM per recipient carries one content key; one AEAD carries the data; the content key is the only thing they share.</p></div>
+  </div>
+</section>
+<section id="encrypt">
+  <div class="wrap">
+    <p class="num">4 · Encrypting</p>
+    <h2>Encrypting for three recipients, step by step</h2>
+    <figure><div class="sheet"><svg id="fig-encrypt" class="viz" viewBox="0 0 480 378" role="img" aria-label="Encrypting one message for three recipients in five steps. One: generate a random 32-byte content key K. Two: for each recipient, wrap K with a key encapsulation mechanism and an AEAD under that recipient&#x27;s public key. Three: write the header, which holds the suite identifier and the three wrapped entries. Four: encrypt the message once with an AEAD under K, with a nonce, and with the header as associated data, giving ciphertext and a tag. Five: erase K and send the header, nonce, ciphertext and tag.">
+<circle cx="24" cy="32" r="11" class="fi"/>
+<text x="24" y="37" text-anchor="middle" class="ton" font-size="14" font-weight="700">1</text>
+<rect x="44" y="10" width="184" height="50" rx="8" class="bs"/>
+<circle cx="66" cy="35" r="6.5" class="ks"/><path d="M72.5 35h20.0M87.5 35v6.0M92.5 35v4.5" class="ks" data-lint="nohead"/>
+<text x="104" y="31" class="t" font-size="14" font-weight="700">content key K</text>
+<text x="104" y="50" class="tq" font-size="14">32 random bytes</text>
+<circle cx="24" cy="104" r="11" class="fi"/>
+<text x="24" y="109" text-anchor="middle" class="ton" font-size="14" font-weight="700">2</text>
+<rect x="44" y="82" width="128" height="56" rx="8" class="ba"/>
+<text x="108" y="104" text-anchor="middle" class="t" font-size="14" font-weight="700">wrap K to A</text>
+<text x="108" y="124" text-anchor="middle" class="tq" font-size="14">under pk_A</text>
+<rect x="192" y="82" width="128" height="56" rx="8" class="ba"/>
+<text x="256" y="104" text-anchor="middle" class="t" font-size="14" font-weight="700">wrap K to B</text>
+<text x="256" y="124" text-anchor="middle" class="tq" font-size="14">under pk_B</text>
+<rect x="340" y="82" width="128" height="56" rx="8" class="ba"/>
+<text x="404" y="104" text-anchor="middle" class="t" font-size="14" font-weight="700">wrap K to C</text>
+<text x="404" y="124" text-anchor="middle" class="tq" font-size="14">under pk_C</text>
+<path d="M136 60L136 68L108 68L108 80" class="ls" data-lint="nohead"/>
+<path d="M136 68L404 68L404 80" class="ls" data-lint="nohead"/>
+<path d="M256 68L256 80" class="ls" data-lint="nohead"/>
+<circle cx="24" cy="186" r="11" class="fi"/>
+<text x="24" y="191" text-anchor="middle" class="ton" font-size="14" font-weight="700">3</text>
+<rect x="44" y="164" width="424" height="48" rx="8" class="bx"/>
+<text x="56" y="192" class="t" font-size="14" font-weight="700">header:</text>
+<rect x="118" y="171" width="54" height="34" rx="5" class="chip"/>
+<text x="145.0" y="192" text-anchor="middle" class="t" font-size="14">suite</text>
+<rect x="180" y="171" width="78" height="34" rx="5" class="chipa"/>
+<text x="219.0" y="192" text-anchor="middle" class="t" font-size="14">entry A</text>
+<rect x="266" y="171" width="78" height="34" rx="5" class="chipa"/>
+<text x="305.0" y="192" text-anchor="middle" class="t" font-size="14">entry B</text>
+<rect x="352" y="171" width="78" height="34" rx="5" class="chipa"/>
+<text x="391.0" y="192" text-anchor="middle" class="t" font-size="14">entry C</text>
+<path d="M108 138L108.0 155.0" class="la"/>
+<path d="M108 164L103.0 154.0L113.0 154.0Z" class="fa"/>
+<path d="M256 138L256.0 155.0" class="la"/>
+<path d="M256 164L251.0 154.0L261.0 154.0Z" class="fa"/>
+<path d="M404 138L404.0 155.0" class="la"/>
+<path d="M404 164L399.0 154.0L409.0 154.0Z" class="fa"/>
+<circle cx="24" cy="268" r="11" class="fi"/>
+<text x="24" y="273" text-anchor="middle" class="ton" font-size="14" font-weight="700">4</text>
+<rect x="44" y="244" width="30" height="40" rx="4" class="bx"/>
+<path d="M50 254h18" class="ln" data-lint="nohead"/>
+<path d="M50 262h18" class="ln" data-lint="nohead"/>
+<path d="M50 270h18" class="ln" data-lint="nohead"/>
+<path d="M50 278h10" class="ln" data-lint="nohead"/>
+<path d="M78 264L111.0 264.0" class="ln"/>
+<path d="M120 264L110.0 269.0L110.0 259.0Z" class="fl"/>
+<rect x="124" y="236" width="204" height="58" rx="8" class="bs"/>
+<text x="224" y="260" text-anchor="middle" class="t" font-size="14" font-weight="700">AEAD, once</text>
+<text x="224" y="280" text-anchor="middle" class="tq" font-size="14">key K, nonce, AAD = header</text>
+<path d="M256 212L256.0 225.0" class="ln"/>
+<path d="M256 234L251.0 224.0L261.0 224.0Z" class="fl"/>
+<text x="262" y="226" class="tq" font-size="14">AAD</text>
+<path d="M328 264L339.0 264.0" class="ls"/>
+<path d="M348 264L338.0 269.0L338.0 259.0Z" class="fs"/>
+<rect x="352" y="244" width="116" height="40" rx="8" class="bs"/>
+<text x="410" y="269" text-anchor="middle" class="t" font-size="14">ciphertext, tag</text>
+<text x="59" y="304" text-anchor="middle" class="tq" font-size="14">message</text>
+<circle cx="24" cy="356" r="11" class="fi"/>
+<text x="24" y="361" text-anchor="middle" class="ton" font-size="14" font-weight="700">5</text>
+<text x="44" y="361" class="t" font-size="14">erase K from memory; send header, nonce, ciphertext and tag</text>
+</svg></div></figure>
+    <ol>
+      <li><b>Generate the content key.</b> <code>K</code> is 32 bytes from the operating system's cryptographic random generator (16 in age). It exists only in memory.</li>
+      <li><b>Wrap <code>K</code> once per recipient.</b> For each public key <code>pk_i</code>: run <code>Encap(pk_i)</code> to get <code>enc_i</code> and <code>ss_i</code>; derive <code>KEK_i = HKDF(ss_i, context)</code>; compute <code>wrap_i = AEAD(KEK_i, K)</code>, which is 32 bytes of key and a 16-byte tag. The entry is <code>enc_i</code> and <code>wrap_i</code>, plus a key identifier if the format has one. Each wrap uses a fresh ephemeral key, so no two entries share a KEK.</li>
+      <li><b>Write the header.</b> A version or suite identifier, then the entries. Everything the reader will act on before decrypting belongs here.</li>
+      <li><b>Encrypt the payload once.</b> <code>ciphertext, tag = AEAD(K, nonce, AAD = header, message)</code>. Putting the header in the AAD, or computing a MAC over it with a key derived from <code>K</code>, ties this header to this payload. Long payloads are cut into chunks, each with its own tag, so a reader can check as it goes.</li>
+      <li><b>Erase <code>K</code></b> and send the header, the nonce, the ciphertext and the tag.</li>
+    </ol>
+    <p>The cost: one pass of symmetric encryption over the payload, and one public-key operation per recipient. For a file of a megabyte and ten recipients the public-key work is ten small operations; the payload work is done once.</p>
+  </div>
+</section>
+<section id="decrypt">
+  <div class="wrap">
+    <p class="num">5 · Decrypting</p>
+    <h2>Decrypting as one of the recipients, with every check that can stop it</h2>
+    <figure><div class="sheet"><svg id="fig-decrypt" class="viz" viewBox="0 0 480 442" role="img" aria-label="Decrypting as recipient B in five steps, each of which can stop. One: find B&#x27;s entry in the header, by key identifier or by trying each; with no entry, B is not a recipient. Two: decapsulate with B&#x27;s private key to get a shared secret, and derive a wrapping key from it. Three: open the wrapped content key; if its tag fails, stop. Four: check the header&#x27;s MAC or associated data; if the header changed, reject everything. Five: decrypt the payload; if any chunk&#x27;s tag fails, release nothing.">
+<circle cx="24" cy="40" r="11" class="fi"/>
+<text x="24" y="45" text-anchor="middle" class="ton" font-size="14" font-weight="700">1</text>
+<rect x="44" y="12" width="236" height="56" rx="8" class="ba"/>
+<text x="162.0" y="37.0" text-anchor="middle" class="t" font-size="14" font-weight="700">find my entry</text>
+<text x="162.0" y="57.0" text-anchor="middle" class="tq" font-size="14">by key id, or try each entry</text>
+<path d="M280 40L316 40" class="lnd" data-lint="nohead"/>
+<path d="M318 30v20" class="stopbar" data-lint="nohead"/>
+<text x="330" y="36" class="t" font-size="14">no entry</text>
+<text x="330" y="54" class="tq" font-size="14">not a recipient</text>
+<path d="M162.0 68L162.0 77.0" class="ln"/>
+<path d="M162.0 86L157.0 76.0L167.0 76.0Z" class="fl"/>
+<circle cx="24" cy="116" r="11" class="fi"/>
+<text x="24" y="121" text-anchor="middle" class="ton" font-size="14" font-weight="700">2</text>
+<rect x="44" y="88" width="236" height="56" rx="8" class="ba"/>
+<text x="162.0" y="113.0" text-anchor="middle" class="t" font-size="14" font-weight="700">decapsulate with sk_B</text>
+<text x="162.0" y="133.0" text-anchor="middle" class="tq" font-size="14">shared secret, then KEK</text>
+<path d="M162.0 144L162.0 153.0" class="ln"/>
+<path d="M162.0 162L157.0 152.0L167.0 152.0Z" class="fl"/>
+<circle cx="24" cy="192" r="11" class="fi"/>
+<text x="24" y="197" text-anchor="middle" class="ton" font-size="14" font-weight="700">3</text>
+<rect x="44" y="164" width="236" height="56" rx="8" class="ba"/>
+<text x="162.0" y="189.0" text-anchor="middle" class="t" font-size="14" font-weight="700">open the wrap</text>
+<text x="162.0" y="209.0" text-anchor="middle" class="tq" font-size="14">the entry&#x27;s tag verifies</text>
+<path d="M280 192L316 192" class="lnd" data-lint="nohead"/>
+<path d="M318 182v20" class="stopbar" data-lint="nohead"/>
+<text x="330" y="188" class="t" font-size="14">tag fails</text>
+<text x="330" y="206" class="tq" font-size="14">wrong key or forged</text>
+<path d="M162.0 220L162.0 229.0" class="ln"/>
+<path d="M162.0 238L157.0 228.0L167.0 228.0Z" class="fl"/>
+<circle cx="24" cy="268" r="11" class="fi"/>
+<text x="24" y="273" text-anchor="middle" class="ton" font-size="14" font-weight="700">4</text>
+<rect x="44" y="240" width="236" height="56" rx="8" class="bs"/>
+<text x="162.0" y="265.0" text-anchor="middle" class="t" font-size="14" font-weight="700">check the header</text>
+<text x="162.0" y="285.0" text-anchor="middle" class="tq" font-size="14">MAC, or header as AAD</text>
+<path d="M280 268L316 268" class="lnd" data-lint="nohead"/>
+<path d="M318 258v20" class="stopbar" data-lint="nohead"/>
+<text x="330" y="264" class="t" font-size="14">header changed</text>
+<text x="330" y="282" class="tq" font-size="14">reject all</text>
+<path d="M162.0 296L162.0 305.0" class="ln"/>
+<path d="M162.0 314L157.0 304.0L167.0 304.0Z" class="fl"/>
+<circle cx="24" cy="344" r="11" class="fi"/>
+<text x="24" y="349" text-anchor="middle" class="ton" font-size="14" font-weight="700">5</text>
+<rect x="44" y="316" width="236" height="56" rx="8" class="bs"/>
+<text x="162.0" y="341.0" text-anchor="middle" class="t" font-size="14" font-weight="700">decrypt the payload</text>
+<text x="162.0" y="361.0" text-anchor="middle" class="tq" font-size="14">each chunk&#x27;s tag verifies</text>
+<path d="M280 344L316 344" class="lnd" data-lint="nohead"/>
+<path d="M318 334v20" class="stopbar" data-lint="nohead"/>
+<text x="330" y="340" class="t" font-size="14">a tag fails</text>
+<text x="330" y="358" class="tq" font-size="14">release nothing</text>
+<path d="M162.0 372L162.0 385.0" class="ls"/>
+<path d="M162.0 394L157.0 384.0L167.0 384.0Z" class="fs"/>
+<rect x="44" y="396" width="236" height="34" rx="8" class="bs"/>
+<text x="162.0" y="418" text-anchor="middle" class="t" font-size="14" font-weight="700">the message</text>
+</svg></div></figure>
+    <ol>
+      <li><b>Find the entry.</b> Some formats label each entry with a key identifier (CMS, OpenPGP, goat's member id). Others do not (age's X25519 stanzas), and the reader tries to unwrap each entry in turn: a wrong entry fails its tag check, cheaply.</li>
+      <li><b>Decapsulate.</b> <code>ss = Decap(sk, enc)</code>, then the same KDF the sender used gives <code>KEK</code>.</li>
+      <li><b>Unwrap.</b> <code>K = AEAD-open(KEK, wrap)</code>. A wrong key or a forged entry fails the tag here, before <code>K</code> is ever used.</li>
+      <li><b>Check the header.</b> Verify the header MAC, or let the payload's AAD check do it in the next step. A changed header stops everything.</li>
+      <li><b>Decrypt and verify.</b> Open the payload chunk by chunk. Plaintext from a chunk whose tag fails is never released; a missing final chunk is detected because the last chunk is marked.</li>
+    </ol>
+    <p>A failed tag is reported as one opaque error, without saying whether the key, a label or the bytes were wrong; a more specific error would tell an attacker which guess was closer.</p>
+  </div>
+</section>
+<section id="aead">
+  <div class="wrap">
+    <p class="num">6 · The symmetric half</p>
+    <h2>The AEAD: key, nonce, tag, and associated data</h2>
+    <div class="tw"><table><thead><tr><th></th><th>AES-256-GCM</th><th>ChaCha20-Poly1305</th></tr></thead><tbody><tr><td>Defined in</td><td>NIST SP 800-38D</td><td>RFC 8439</td></tr><tr><td>Key</td><td>32 B</td><td>32 B</td></tr><tr><td>Nonce</td><td>12 B</td><td>12 B</td></tr><tr><td>Tag</td><td>16 B</td><td>16 B</td></tr><tr><td>Fast on</td><td>processors with AES instructions</td><td>any processor, in software</td></tr><tr><td>Random nonces per key</td><td>at most 2<sup>32</sup> messages (SP 800-38D)</td><td>no separate limit; 12-byte random nonces collide at the same rate</td></tr></tbody></table></div>
+    <p>The <dfn>nonce</dfn> must never repeat under the same key. Both ciphers turn the key and nonce into a keystream that is XORed with the message, so two messages under one key and nonce leak the XOR of the two plaintexts. Worse, the authentication breaks: from two GCM tags under a repeated nonce an attacker can solve for the hash key <code>H</code> and forge messages; with ChaCha20-Poly1305 the one-time Poly1305 key repeats, with the same result.</p>
+    <p>Hybrid formats avoid the danger by design. age makes a fresh random 16-byte nonce per file and derives the payload key from it, <code>HKDF-SHA-256(file key, salt = nonce, "payload")</code>, so every file has its own key, and inside a file the chunk nonces are a counter. Its X25519 wraps use an all-zero nonce, which is safe because each wrapping key is derived from a fresh ephemeral key and used once. goat keeps one data key for many messages and uses random 12-byte nonces, so its SDK refuses to seal more than 2<sup>24</sup> messages under one key and requires a rotation first, far below the 2<sup>32</sup> bound.</p>
+    <p>Neither AEAD <dfn>commits</dfn> to its key: a sender who chooses two keys can build one ciphertext that decrypts validly under both, to different plaintexts. With many recipients that would let a dishonest sender show different readers different messages. age closes this with its header MAC: HMAC-SHA-256 does commit to its key, so a header that verifies under one file key will not verify under another, and every reader who accepts a file used the same file key.</p>
+    <div class="short"><b>In one sentence</b><p>The content key is used with an AEAD whose nonce never repeats, and whose tag covers both the ciphertext and the header.</p></div>
+  </div>
+</section>
+<section id="hpke">
+  <div class="wrap">
+    <p class="num">7 · The public-key half</p>
+    <h2>HPKE: one standard for the per-recipient step</h2>
+    <p><dfn>HPKE</dfn>, Hybrid Public Key Encryption (RFC 9180), standardizes the step from a recipient's public key to an AEAD key. One call, <code>SealBase(pkR, info, aad, pt)</code>, returns <code>enc</code> and a ciphertext. In a multi-recipient envelope, <code>pt</code> is the content key <code>K</code> and HPKE is called once per recipient. TLS Encrypted Client Hello, Messaging Layer Security, and age's post-quantum recipients use it.</p>
+    <figure><div class="sheet"><svg id="fig-hpke" class="viz" viewBox="0 0 480 554" role="img" aria-label="The HPKE key schedule of RFC 9180 in base mode with DHKEM over X25519 and HKDF-SHA256. The sender makes a fresh ephemeral key pair, computes a 32-byte X25519 shared value with the recipient&#x27;s public key, and sends the 32-byte ephemeral public key as enc. The KEM context is enc followed by the recipient&#x27;s public key. A labeled extract and a labeled expand turn the shared value into the shared secret. The key schedule hashes the mode, the PSK identifier and the info string into a context, extracts a secret from the shared secret and the PSK, and expands three outputs: the AEAD key, a 12-byte base nonce, and an exporter secret. Message i uses the base nonce XOR i.">
+<text x="12" y="22" class="t" font-size="14" font-weight="700">Encap(pkR): DHKEM(X25519, HKDF-SHA256), id 0x0020</text>
+<rect x="12" y="36" width="300" height="34" rx="6" class="ba"/>
+<text x="22" y="58" class="t mono" font-size="14">skE, pkE = GenerateKeyPair()</text>
+<text x="322" y="58" class="tq" font-size="14">fresh per wrap</text>
+<rect x="12" y="78" width="300" height="34" rx="6" class="ba"/>
+<text x="22" y="100" class="t mono" font-size="14">dh = X25519(skE, pkR)</text>
+<text x="322" y="100" class="tq" font-size="14">32 B</text>
+<rect x="12" y="120" width="300" height="34" rx="6" class="chipa"/>
+<text x="22" y="142" class="t mono" font-size="14">enc = pkE</text>
+<text x="322" y="142" class="tq" font-size="14">32 B, sent</text>
+<rect x="12" y="162" width="300" height="34" rx="6" class="bx"/>
+<text x="22" y="184" class="t mono" font-size="14">kem_context = enc ‖ pkR</text>
+<text x="322" y="184" class="tq" font-size="14">64 B</text>
+<rect x="12" y="204" width="456" height="72" rx="6" class="bx"/>
+<text x="22" y="224" class="t mono" font-size="14">eae_prk = LabeledExtract(&quot;&quot;, &quot;eae_prk&quot;, dh)</text>
+<text x="22" y="244" class="t mono" font-size="14">ss = LabeledExpand(eae_prk, &quot;shared_secret&quot;,</text>
+<text x="60" y="264" class="t mono" font-size="14">kem_context, 32)</text>
+<path d="M240 284L240.0 293.0" class="ln"/>
+<path d="M240 302L235.0 292.0L245.0 292.0Z" class="fl"/>
+<text x="12" y="324" class="t" font-size="14" font-weight="700">KeySchedule(mode, ss, info, psk, psk_id)</text>
+<rect x="12" y="336" width="456" height="74" rx="6" class="bx"/>
+<text x="22" y="356" class="t mono" font-size="14">ksc = mode ‖ H(psk_id) ‖ H(info)</text>
+<text x="22" y="378" class="t mono" font-size="14">secret = LabeledExtract(ss, &quot;secret&quot;, psk)</text>
+<text x="22" y="398" class="tq mono" font-size="14">H(x) = LabeledExtract(&quot;&quot;, label, x)</text>
+<path d="M240 418L84.9 438.8" class="ln"/>
+<path d="M76.0 440L85.2 433.7L86.6 443.6Z" class="fl"/>
+<rect x="12" y="444" width="128" height="56" rx="6" class="bs"/>
+<text x="76.0" y="466" text-anchor="middle" class="t mono" font-size="14">key</text>
+<text x="76.0" y="486" text-anchor="middle" class="tq" font-size="14">Nk = 32 B</text>
+<path d="M240 418L226.1 433.3" class="ln"/>
+<path d="M220.0 440L223.0 429.2L230.4 436.0Z" class="fl"/>
+<rect x="146" y="444" width="148" height="56" rx="6" class="bs"/>
+<text x="220.0" y="466" text-anchor="middle" class="t mono" font-size="14">base_nonce</text>
+<text x="220.0" y="486" text-anchor="middle" class="tq" font-size="14">Nn = 12 B</text>
+<path d="M240 418L375.1 438.6" class="ln"/>
+<path d="M384.0 440L373.4 443.4L374.9 433.5Z" class="fl"/>
+<rect x="300" y="444" width="168" height="56" rx="6" class="bx"/>
+<text x="384.0" y="466" text-anchor="middle" class="t mono" font-size="14">exporter_secret</text>
+<text x="384.0" y="486" text-anchor="middle" class="tq" font-size="14">Nh = 32 B</text>
+<text x="12" y="526" class="tq" font-size="14">Message i uses nonce = base_nonce XOR i (big-endian, 12 B).</text>
+<text x="12" y="544" class="tq" font-size="14">Labels carry &quot;HPKE-v1&quot; and the suite id, so no two uses collide.</text>
+</svg></div></figure>
+    <p>Every derivation goes through <code>LabeledExtract</code> and <code>LabeledExpand</code>, which prefix the input with <code>"HPKE-v1"</code>, the suite identifier, and a label such as <code>"eae_prk"</code> or <code>"base_nonce"</code>. A secret derived for one purpose, in one suite, can therefore never equal a secret derived for another. The KEM context includes the recipient's public key, so an entry cannot be presented as if it were made for someone else.</p>
+    <div class="tw"><table><thead><tr><th>Mode</th><th>Value</th><th>The recipient learns</th></tr></thead><tbody><tr><td><code>mode_base</code></td><td>0x00</td><td>only that the sender knew <code>pkR</code></td></tr><tr><td><code>mode_psk</code></td><td>0x01</td><td>the sender also held a shared pre-shared key</td></tr><tr><td><code>mode_auth</code></td><td>0x02</td><td>the sender held the private key for <code>pkS</code></td></tr><tr><td><code>mode_auth_psk</code></td><td>0x03</td><td>both</td></tr></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Algorithm</th><th>Identifier</th><th>Sizes</th></tr></thead><tbody><tr><td>DHKEM(P-256, HKDF-SHA256)</td><td>KEM 0x0010</td><td>enc 65 B, secret 32 B</td></tr><tr><td>DHKEM(X25519, HKDF-SHA256)</td><td>KEM 0x0020</td><td>enc 32 B, secret 32 B</td></tr><tr><td>MLKEM768-X25519 (draft-ietf-hpke-pq)</td><td>KEM 0x647a</td><td>enc 1,120 B, secret 32 B</td></tr><tr><td>HKDF-SHA256</td><td>KDF 0x0001</td><td>Nh 32 B</td></tr><tr><td>AES-128-GCM, AES-256-GCM</td><td>AEAD 0x0001, 0x0002</td><td>Nk 16 or 32 B, Nn 12 B, Nt 16 B</td></tr><tr><td>ChaCha20Poly1305</td><td>AEAD 0x0003</td><td>Nk 32 B, Nn 12 B, Nt 16 B</td></tr></tbody></table></div>
+    <p>The suite identifier that goes into every label is <code>"HPKE"</code> followed by the three two-byte identifiers: for X25519, HKDF-SHA256 and AES-256-GCM it is <code>HPKE 0x0020 0x0001 0x0002</code>.</p>
+    <p>Authenticated mode does not give a multi-recipient message a proven author. It proves to reader B that the wrap for B came from the holder of <code>skS</code>. But the payload is encrypted under <code>K</code>, and every reader knows <code>K</code>: reader A can replace the payload, keep B's genuine wrap, and B cannot tell. A proven author takes a signature over the whole envelope.</p>
+    <div class="short"><b>In one sentence</b><p>HPKE turns a recipient's public key into a one-time AEAD key with labeled derivations; in an envelope it wraps the content key once per recipient.</p></div>
+  </div>
+</section>
+<section id="pq">
+  <div class="wrap">
+    <p class="num">8 · Post-quantum</p>
+    <h2>Two KEMs, one secret: protection against a future quantum computer</h2>
+    <p>A large quantum computer would break X25519, P-256 and RSA. Nobody has one, but ciphertext recorded today can be stored and decrypted when one exists: <dfn>harvest now, decrypt later</dfn>. In an envelope only the per-recipient wraps use public-key cryptography, so only the wraps need replacing; AES-256 and ChaCha20 with 256-bit keys are not the weak point.</p>
+    <p><dfn>ML-KEM</dfn> (FIPS 203, from the CRYSTALS-Kyber design) is the standard post-quantum KEM. Its keys and ciphertexts are much larger than X25519's. Because it is newer, deployments run it together with X25519 and combine the two secrets, so the result holds while either one is unbroken.</p>
+    <div class="tw"><table><thead><tr><th>Parameter set</th><th>Encapsulation key</th><th>Decapsulation key</th><th>Ciphertext</th><th>Shared secret</th></tr></thead><tbody><tr><td>ML-KEM-512</td><td class="n">800 B</td><td class="n">1,632 B</td><td class="n">768 B</td><td class="n">32 B</td></tr><tr><td>ML-KEM-768</td><td class="n">1,184 B</td><td class="n">2,400 B</td><td class="n">1,088 B</td><td class="n">32 B</td></tr><tr><td>ML-KEM-1024</td><td class="n">1,568 B</td><td class="n">3,168 B</td><td class="n">1,568 B</td><td class="n">32 B</td></tr></tbody></table></div>
+    <figure><div class="sheet"><svg id="fig-hybrid" class="viz" viewBox="0 0 480 418" role="img" aria-label="A hybrid post-quantum KEM. An X25519 leg with a 32-byte public key, a 32-byte encapsulation and a 32-byte secret, and an ML-KEM-768 leg with a 1,184-byte public key, a 1,088-byte ciphertext and a 32-byte secret, feed one combiner that outputs one 32-byte shared secret, which stays secure while either KEM is unbroken. Three combiners: X-Wing hashes the ML-KEM secret, the X25519 secret, the X25519 ciphertext, the X25519 public key and a label with SHA3-256; TLS X25519MLKEM768 feeds the two secrets concatenated into the TLS key schedule; goat&#x27;s v2 suite hashes the label first, then the same four values, with SHA3-256, and derives the wrapping key with HKDF-SHA256.">
+<rect x="12" y="12" width="220" height="104" rx="8" class="ba"/>
+<text x="24" y="36" class="t" font-size="15" font-weight="700">X25519</text>
+<text x="24" y="60" class="tq" font-size="14">public key 32 B</text>
+<text x="24" y="80" class="tq" font-size="14">enc 32 B</text>
+<text x="24" y="100" class="tq" font-size="14">secret 32 B</text>
+<path d="M122 116L122.0 141.0" class="la"/>
+<path d="M122 150L117.0 140.0L127.0 140.0Z" class="fa"/>
+<text x="130" y="140" class="tq" font-size="14">ss_X, ct_X, pk_X</text>
+<rect x="248" y="12" width="220" height="104" rx="8" class="ba"/>
+<text x="260" y="36" class="t" font-size="15" font-weight="700">ML-KEM-768</text>
+<text x="260" y="60" class="tq" font-size="14">public key 1,184 B</text>
+<text x="260" y="80" class="tq" font-size="14">ciphertext 1,088 B</text>
+<text x="260" y="100" class="tq" font-size="14">secret 32 B</text>
+<path d="M358 116L358.0 141.0" class="la"/>
+<path d="M358 150L353.0 140.0L363.0 140.0Z" class="fa"/>
+<text x="366" y="140" class="tq" font-size="14">ss_M</text>
+<rect x="12" y="154" width="456" height="54" rx="8" class="bs"/>
+<text x="240" y="176" text-anchor="middle" class="t" font-size="15" font-weight="700">combiner: one 32 B shared secret</text>
+<text x="240" y="196" text-anchor="middle" class="tq" font-size="14">secure while either KEM is unbroken</text>
+<path d="M12 226L468 226" class="rule" data-lint="nohead"/>
+<text x="12" y="248" class="t" font-size="14" font-weight="700">X-Wing (draft-ietf-hpke-pq, age)</text>
+<text x="12" y="268" class="tq mono" font-size="14">SHA3-256(ss_M‖ss_X‖ct_X‖pk_X‖label)</text>
+<text x="12" y="296" class="t" font-size="14" font-weight="700">TLS X25519MLKEM768</text>
+<text x="12" y="316" class="tq" font-size="14">ss_M ‖ ss_X into the TLS key schedule</text>
+<text x="12" y="344" class="t" font-size="14" font-weight="700">goat v2-x25519-mlkem768</text>
+<text x="12" y="364" class="tq mono" font-size="14">SHA3-256(label‖ss_M‖ss_X‖ct_X‖pk_X)</text>
+<text x="12" y="394" class="tq" font-size="14">goat v2 then derives the wrapping key with HKDF-SHA256,</text>
+<text x="12" y="412" class="tq" font-size="14">info &quot;grant-crypto/dek-wrap/v2&quot;.</text>
+</svg></div></figure>
+    <p>The combiner hashes more than the two secrets. ML-KEM's secret already depends on its own ciphertext, but an X25519 secret does not depend on who it was meant for, so X-Wing also hashes the X25519 ciphertext and public key. That binds the combined secret to this exchange, for this recipient.</p>
+    <p>age 1.3 adds a post-quantum recipient type, <code>mlkem768x25519</code>, with public keys that start <code>age1pq1</code>. It wraps the file key with HPKE using the MLKEM768-X25519 KEM, HKDF-SHA256 and ChaCha20Poly1305, so each stanza carries a 1,120-byte encapsulation. age refuses to mix these recipients with classical ones in one file: one classical wrap would leave the file open to a quantum attacker however many post-quantum wraps sit beside it.</p>
+    <div class="short"><b>In one sentence</b><p>Only the per-recipient wraps need post-quantum protection, and a hybrid KEM keeps them safe while either X25519 or ML-KEM holds.</p></div>
+  </div>
+</section>
+<section id="age">
+  <div class="wrap">
+    <p class="num">9 · A real envelope</p>
+    <h2>Anatomy of an age file</h2>
+    <p><dfn>age</dfn> (format <code>age-encryption.org/v1</code>) is a file encryption tool whose format is a plain example of an envelope: a text header with one <dfn>stanza</dfn> per recipient and a MAC, then a binary payload. goat's tools use it to protect a development certificate authority's private key, below.</p>
+    <figure><div class="sheet"><svg id="fig-age" class="viz" viewBox="0 0 480 458" role="img" aria-label="The bytes of an age file encrypted to three X25519 recipients. The text header is a 22-byte version line, three recipient stanzas of 98 bytes each, each holding an ephemeral share and the wrapped file key, and a 48-byte line with an HMAC-SHA-256 over the header. The binary payload is a 16-byte nonce and then chunks of 64 KiB, each followed by a 16-byte tag; the last chunk holds 1 byte to 64 KiB. The file key is 16 random bytes. The MAC key and the payload key are derived from it with HKDF-SHA-256, the payload key with the nonce as salt. Each chunk&#x27;s nonce is an 11-byte counter and a 1-byte last-chunk flag.">
+<rect x="40" y="12" width="270" height="32" rx="5" class="bx"/>
+<text x="52" y="33" class="t mono" font-size="14">age-encryption.org/v1</text>
+<text x="320" y="33" class="t" font-size="14">22 B</text>
+<rect x="40" y="48" width="270" height="32" rx="5" class="ba"/>
+<text x="52" y="69" class="t mono" font-size="14">-&gt; X25519 stanza 1</text>
+<text x="320" y="69" class="t" font-size="14">98 B</text>
+<rect x="40" y="84" width="270" height="32" rx="5" class="ba"/>
+<text x="52" y="105" class="t mono" font-size="14">-&gt; X25519 stanza 2</text>
+<text x="320" y="105" class="t" font-size="14">98 B</text>
+<rect x="40" y="120" width="270" height="32" rx="5" class="ba"/>
+<text x="52" y="141" class="t mono" font-size="14">-&gt; X25519 stanza 3</text>
+<text x="320" y="141" class="t" font-size="14">98 B</text>
+<rect x="40" y="156" width="270" height="32" rx="5" class="bx"/>
+<text x="52" y="177" class="t mono" font-size="14">--- MAC</text>
+<text x="320" y="177" class="t" font-size="14">48 B</text>
+<rect x="40" y="192" width="270" height="32" rx="5" class="bs"/>
+<text x="52" y="213" class="t mono" font-size="14">nonce</text>
+<text x="320" y="213" class="t" font-size="14">16 B</text>
+<rect x="40" y="228" width="270" height="32" rx="5" class="bs"/>
+<text x="52" y="249" class="t mono" font-size="14">chunk 1 | tag</text>
+<text x="320" y="249" class="t" font-size="14">65,552 B</text>
+<rect x="40" y="264" width="270" height="32" rx="5" class="bs"/>
+<text x="52" y="285" class="t mono" font-size="14">chunk 2 | tag</text>
+<text x="320" y="285" class="t" font-size="14">65,552 B</text>
+<rect x="40" y="300" width="270" height="32" rx="5" class="bs"/>
+<text x="52" y="321" class="t mono" font-size="14">last chunk | tag</text>
+<text x="320" y="321" class="t" font-size="14"></text>
+<path d="M32 12h-8V188h8" class="ln" data-lint="nohead"/>
+<path d="M32 192h-8V332h8" class="ln" data-lint="nohead"/>
+<text class="tq" font-size="14" transform="translate(18 102.0) rotate(-90)" text-anchor="middle">header, text</text>
+<text class="tq" font-size="14" transform="translate(18 264.0) rotate(-90)" text-anchor="middle">payload, binary</text>
+<path d="M392 12h8V166h-8" class="ln" data-lint="nohead"/>
+<text x="406" y="68" class="tq" font-size="14">MAC</text>
+<text x="406" y="86" class="tq" font-size="14">covers</text>
+<text x="406" y="104" class="tq" font-size="14">these</text>
+<path d="M12 346L468 346" class="rule" data-lint="nohead"/>
+<text x="12" y="370" class="t" font-size="14" font-weight="700">file key</text>
+<text x="112" y="370" class="tq" font-size="14">16 random bytes, wrapped in each stanza</text>
+<text x="12" y="392" class="t" font-size="14" font-weight="700">MAC key</text>
+<text x="112" y="392" class="tq" font-size="14">HKDF-SHA-256(file key, salt &quot;&quot;, &quot;header&quot;)</text>
+<text x="12" y="414" class="t" font-size="14" font-weight="700">payload key</text>
+<text x="112" y="414" class="tq" font-size="14">HKDF-SHA-256(file key, nonce, &quot;payload&quot;)</text>
+<text x="12" y="436" class="t" font-size="14" font-weight="700">chunk nonce</text>
+<text x="112" y="436" class="tq" font-size="14">11 B counter ‖ 1 B last-chunk flag</text>
+</svg></div><figcaption>Sizes computed from the format. With X25519 recipients the header is 70 bytes plus 98 bytes per recipient; the payload adds 16 bytes of nonce and 16 bytes per 64 KiB chunk.</figcaption></figure>
+    <pre data-box="output">age-encryption.org/v1
+-> X25519 z8dqMGD95GTFxxdUdkrftAkFYudpW4g2+HLi/VAs5Uk
+O24CyBfPqn1gAJ5Y5wtqxsMQ0WXKAgZTYF9FZRgnixA
+-> X25519 vsiGILfOc7O4pcZs+UDR/TiDZ8wsU8FX8DHjkjA3nCM
+uIi9yi4BRQ1R70FJCpGjUdpmI3p3H1AaARCOyWLvgHY
+-> X25519 wzLy5AdJjVqGb2towfwmqVFOEPIiu8CmSy+/USV+pxc
+Kat6rTNGKR1+1Zd+RzRyBcmVvK/PA4SFtk5oPghlbAo
+--- YrDWkGXQI7ZgeAM+KgBQtx4bhqkRc1w6qV/V8SibKrQ
+<span class="mono">[37 bytes of binary payload]</span></pre>
+    <p style="font-size:15px;color:var(--quiet)">A real file: age 1.2.1 encrypting the five bytes <code>hello</code> to three keys made for this example. 401 bytes: a 364-byte header, a 16-byte nonce, 5 bytes of ciphertext and a 16-byte tag. On a narrow screen the box scrolls sideways.</p>
+    <p>Each X25519 stanza holds the base64 of a fresh 32-byte ephemeral public key, and on the next line the 32-byte wrapped file key: the 16-byte file key encrypted with ChaCha20-Poly1305 under <code>HKDF-SHA-256(ikm = X25519(e, R), salt = E ‖ R, info = "age-encryption.org/v1/X25519")</code>, where <code>E</code> and <code>R</code> are the ephemeral and recipient public keys. The stanza does not name its recipient; a reader tries each one. A reader skips stanza types it does not recognize, which lets new recipient types be added without a new version. age's <code>ssh-ed25519</code> and <code>ssh-rsa</code> stanzas do carry a 4-byte tag of the recipient's SSH key, so they reveal which known key a file is for.</p>
+    <p>The last header line, <code>---</code> and a MAC, is HMAC-SHA-256 over the header up to and including <code>---</code>, keyed with <code>HKDF-SHA-256(file key, salt empty, "header")</code>. The payload then starts with a 16-byte random nonce and is cut into 64 KiB chunks (STREAM), each encrypted with ChaCha20-Poly1305 under the payload key; each chunk's nonce is an 11-byte counter and a final byte that is 1 only on the last chunk, so truncating the file or reordering chunks fails a tag.</p>
+  </div>
+</section>
+<section id="goat">
+  <div class="wrap">
+    <p class="num">10 · goat's envelope</p>
+    <h2>goat seals data to a list of machines the data's owner names</h2>
+    <p>In goat, a data owner names who may read a stream of data, a <dfn>release set</dfn>, and the machines on the mesh carry the data without being able to read it. This is <dfn>grant-keyed encryption</dfn>, specified in <a href="https://github.com/USAREUR-AF/goatcore/blob/main/ops/grant-crypto/WIRE-FORMAT.md"><code>ops/grant-crypto/WIRE-FORMAT.md</code></a> and decided in <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1094-grant-keyed-payload-encryption.md">ADR 1094</a>. It is envelope encryption with one difference from age: the header and the payload are sent separately.</p>
+    <p>A per-site key service, <code>grant-keyd</code>, watches the grant rows, makes a 32-byte data key (DEK) for each release set and <dfn>generation</dfn>, wraps it to each member's certificate key, publishes the wrapped list as a signed <dfn>key bundle</dfn> on the topic <code>keys/&lt;release-set&gt;/&lt;generation&gt;</code>, and then drops the DEK. It keeps only its signing key and a generation counter, so it cannot decrypt anything itself. The publisher seals every message on the data topic with the DEK; each message names its release set and generation, and a member uses the matching key from its bundle.</p>
+    <figure><div class="sheet"><svg id="fig-goat" class="viz" viewBox="0 0 480 490" role="img" aria-label="goat&#x27;s grant-keyed encryption in two structures. A key bundle, published on the topic keys, release set, generation, holds the suite, release set and generation, one wrapped entry per member with a 65-byte ephemeral point, a 12-byte nonce and a 48-byte wrapped key, and an ECDSA P-256 signature that a member verifies before unwrapping. One data key from the bundle seals many messages. Each message is an envelope with the suite, release set and generation, authenticated but not secret, a 12-byte nonce, and the ciphertext with a 16-byte tag. The envelope&#x27;s associated data binds the suite, release set, generation and data topic; the wrap&#x27;s associated data binds the suite, the ephemeral key and the member&#x27;s public key.">
+<text x="12" y="22" class="t" font-size="14" font-weight="700">KeyBundle on keys/&lt;release-set&gt;/&lt;generation&gt;</text>
+<rect x="12" y="34" width="456" height="222" rx="10" class="bx"/>
+<text x="26" y="58" class="t mono" font-size="14">suite  rs  gen</text>
+<text x="250" y="58" class="tq" font-size="14">v1-ecdh-p256, set, N</text>
+<rect x="26" y="72" width="428" height="34" rx="6" class="ba"/>
+<text x="38" y="94" class="t" font-size="14" font-weight="700">member A</text>
+<text x="140" y="94" class="tq" font-size="14">epk 65 B · nonce 12 B · wct 48 B</text>
+<rect x="26" y="114" width="428" height="34" rx="6" class="ba"/>
+<text x="38" y="136" class="t" font-size="14" font-weight="700">member B</text>
+<text x="140" y="136" class="tq" font-size="14">epk 65 B · nonce 12 B · wct 48 B</text>
+<rect x="26" y="156" width="428" height="34" rx="6" class="ba"/>
+<text x="38" y="178" class="t" font-size="14" font-weight="700">member C</text>
+<text x="140" y="178" class="tq" font-size="14">epk 65 B · nonce 12 B · wct 48 B</text>
+<text x="26" y="220" class="t mono" font-size="14">signer, sig</text>
+<text x="140" y="220" class="tq" font-size="14">ECDSA P-256 over the whole</text>
+<text x="140" y="240" class="tq" font-size="14">transcript; verify before unwrapping</text>
+<path d="M240 256L240.0 281.0" class="ls"/>
+<path d="M240 290L235.0 280.0L245.0 280.0Z" class="fs"/>
+<text x="250" y="278" class="tq" font-size="14">one DEK, many messages</text>
+<text x="12" y="310" class="t" font-size="14" font-weight="700">Envelope, one per message, on the data topic</text>
+<rect x="12" y="322" width="456" height="74" rx="10" class="bs"/>
+<text x="26" y="346" class="t mono" font-size="14">suite  rs  gen</text>
+<text x="250" y="346" class="tq" font-size="14">authenticated, not secret</text>
+<text x="26" y="376" class="t" font-size="14">nonce 12 B · ct ‖ tag 16 B</text>
+<path d="M12 414L468 414" class="rule" data-lint="nohead"/>
+<text x="12" y="436" class="tq" font-size="14">Envelope AAD: suite, rs, gen, data topic.</text>
+<text x="12" y="456" class="tq" font-size="14">Wrap AAD: suite, epk, the member&#x27;s public key.</text>
+<text x="12" y="476" class="tq" font-size="14">KEK = HKDF-SHA256(ECDH, info &quot;grant-crypto/dek-wrap/v1&quot;).</text>
+</svg></div><figcaption>The two structures of suite v1-ecdh-p256. The bundle travels once per generation; the envelope, once per message.</figcaption></figure>
+    <div class="tw"><table><thead><tr><th>Part</th><th>v1-ecdh-p256, in use</th></tr></thead><tbody><tr><td>Payload</td><td>AES-256-GCM under the DEK, random 12-byte nonce, AAD = suite, release set, generation, data topic, each length-prefixed</td></tr><tr><td>Wrap</td><td>ephemeral-static ECDH on P-256 with the member's certificate key; <code>KEK = HKDF-SHA256(secret, salt empty, info "grant-crypto/dek-wrap/v1", 32)</code>; AES-256-GCM over the DEK with AAD = suite, ephemeral key, member's public key</td></tr><tr><td>Bundle</td><td>one entry per member id; ECDSA P-256 over SHA-256 of a canonical transcript of every field; built whole or not at all</td></tr><tr><td>Reader order</td><td>verify the signature, find the member's entry, unwrap, open; each step rejects on failure</td></tr></tbody></table></div>
+    <p>The post-quantum suite, <code>v2-x25519-mlkem768</code>, wraps the DEK with X25519 and ML-KEM-768 together: each entry carries a 32-byte ephemeral key, the 1,088-byte ML-KEM ciphertext, a nonce and the 48-byte wrap, and the combined secret goes through HKDF-SHA256 with info <code>"grant-crypto/dek-wrap/v2"</code> (<a href="https://github.com/USAREUR-AF/goatcore/blob/main/ops/grant-crypto/sdk/core/src/pqc.rs"><code>sdk/core/src/pqc.rs</code></a>). The suite identifier is inside every AAD and transcript, so a v2 envelope cannot be relabeled as v1, and a reader that does not implement a suite refuses it before touching a key.</p>
+    <ul class="status">
+      <li class="on"><b>In use</b><span>Sealing and opening with <code>v1-ecdh-p256</code>, the key service, grant, rotate and revoke, on the environments that deploy <code>grant-keyd</code> (<a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1094-grant-keyed-payload-encryption.md">ADR 1094</a>). The SDK with Rust, Go, Python and TypeScript bindings is released as <code>grant-crypto-sdk-v0.1.0</code> (<a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1106-grant-crypto-sdk-and-endpoint-forward-secrecy.md">ADR 1106</a>).</span></li>
+      <li class="on"><b>Built</b><span>The development CA key encrypted with age to at least two recipients, all classical or all post-quantum: <a href="https://github.com/USAREUR-AF/goatcore/blob/main/ops/enrollment/cmd/ca-init/main.go"><code>ops/enrollment/cmd/ca-init</code></a> refuses one recipient, because a key encrypted to a single identity is lost with it.</span></li>
+      <li class="off"><b>Built, off</b><span>The <code>v2-x25519-mlkem768</code> wrap: implemented and round-trip tested, not switched on. It needs members to hold X25519 and ML-KEM keys, which today's certificates do not carry.</span></li>
+      <li class="off"><b>Not built</b><span>A partner's recipient key crossing a federation boundary, so a member in another environment can be wrapped to. Proposed in <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1223-federated-recipient-key-crosses-the-boundary-signed-and-long-lived.md">ADR 1223</a>.</span></li>
+    </ul>
+    <div class="short"><b>In one sentence</b><p>goat seals each stream once with a data key and publishes that key wrapped to every member in a signed bundle, from a key service that keeps no copy.</p></div>
+  </div>
+</section>
+<section id="bind">
+  <div class="wrap">
+    <p class="num">11 · Binding</p>
+    <h2>The header must be tied to the payload</h2>
+    <p>The header travels in the clear: suite, labels, the list of entries. If nothing ties it to the payload, someone on the path can change it without touching the ciphertext. Binding means the payload's tag, or a MAC keyed from the content key, covers every header byte; any change then fails a check before any plaintext is released.</p>
+    <figure><div class="sheet"><svg id="fig-bind" class="viz" viewBox="0 0 480 358" role="img" aria-label="Three changes to an envelope&#x27;s header, without and with binding the header to the payload by a MAC or as associated data. An outsider deletes reader B&#x27;s entry: unbound, B is silently locked out and A notices nothing; bound, A&#x27;s check fails and the file is rejected. An outsider relabels the suite or generation: unbound, the reader acts on the forged label; bound, the tag fails before the label is used. Reader A, who knows the content key, adds an entry for C: in both cases it is accepted, because A can recompute the MAC; only a sender signature catches this.">
+<text x="124" y="22" text-anchor="middle" class="t" font-size="14" font-weight="700">header not bound</text>
+<text x="356" y="22" text-anchor="middle" class="t" font-size="14" font-weight="700">header bound (MAC, AAD)</text>
+<path d="M12 36L468 36" class="rule" data-lint="nohead"/>
+<text x="12" y="58" class="t" font-size="14" font-weight="700">An outsider deletes reader B&#x27;s entry</text>
+<rect x="12" y="68" width="224" height="50" rx="8" class="bxd"/>
+<circle cx="28" cy="93" r="6" class="doto"/>
+<text x="42" y="89" class="t" font-size="14">B silently locked out;</text>
+<text x="42" y="107" class="tq" font-size="14">A sees nothing wrong</text>
+<rect x="244" y="68" width="224" height="50" rx="8" class="bxa"/>
+<circle cx="260" cy="93" r="6" class="dotg"/>
+<text x="274" y="89" class="t" font-size="14">A&#x27;s check fails:</text>
+<text x="274" y="107" class="tq" font-size="14">the file is rejected</text>
+<path d="M12 130L468 130" class="rule" data-lint="nohead"/>
+<text x="12" y="152" class="t" font-size="14" font-weight="700">An outsider relabels the suite or generation</text>
+<rect x="12" y="162" width="224" height="50" rx="8" class="bxd"/>
+<circle cx="28" cy="187" r="6" class="doto"/>
+<text x="42" y="183" class="t" font-size="14">the reader acts on</text>
+<text x="42" y="201" class="tq" font-size="14">the forged label</text>
+<rect x="244" y="162" width="224" height="50" rx="8" class="bxa"/>
+<circle cx="260" cy="187" r="6" class="dotg"/>
+<text x="274" y="183" class="t" font-size="14">the tag fails before</text>
+<text x="274" y="201" class="tq" font-size="14">the label is used</text>
+<path d="M12 224L468 224" class="rule" data-lint="nohead"/>
+<text x="12" y="246" class="t" font-size="14" font-weight="700">Reader A, who knows K, adds an entry for C</text>
+<rect x="12" y="256" width="224" height="50" rx="8" class="bxd"/>
+<circle cx="28" cy="281" r="6" class="doto"/>
+<text x="42" y="277" class="t" font-size="14">C reads it, and it looks</text>
+<text x="42" y="295" class="tq" font-size="14">like the sender&#x27;s</text>
+<rect x="244" y="256" width="224" height="50" rx="8" class="bxd"/>
+<circle cx="260" cy="281" r="6" class="doto"/>
+<text x="274" y="277" class="t" font-size="14">still accepted: A can</text>
+<text x="274" y="295" class="tq" font-size="14">redo the MAC; sign it</text>
+<path d="M12 318L468 318" class="rule" data-lint="nohead"/>
+<circle cx="18" cy="338" r="6" class="dotg"/>
+<text x="30" y="343" class="tq" font-size="14">caught</text>
+<circle cx="110" cy="338" r="6" class="doto"/>
+<text x="122" y="343" class="tq" font-size="14">not caught</text>
+</svg></div></figure>
+    <p>Binding stops outsiders, who do not know the content key. It does not stop a recipient, who does: reader A can add an entry for someone else, or replace the payload, and recompute the MAC. goat signs the key bundle, so a member cannot change who the DEK was given to without breaking the key service's signature; the envelope's AAD binds the release set, generation and data topic, so a message cannot be moved to another stream or generation. Neither proves which member sealed a message, below.</p>
+  </div>
+</section>
+<section id="learn">
+  <div class="wrap">
+    <p class="num">12 · What leaks</p>
+    <h2>What each party can and cannot learn</h2>
+    <div class="tw"><table><thead><tr><th></th><th>A recipient</th><th>Anyone who sees the envelope</th></tr></thead><tbody><tr><td>The message</td><td>reads it</td><td>nothing; only its length, to within the tag and chunk overhead</td></tr><tr><td>How many recipients</td><td>yes</td><td>yes, from the number of entries (age, goat, CMS, OpenPGP)</td></tr><tr><td>Who the recipients are</td><td>age X25519: no. goat: the member ids. CMS: issuer and serial or key id. OpenPGP: key ids unless hidden</td><td>the same</td></tr><tr><td>Other recipients' private keys</td><td>no; each entry is a separate KEM to a separate key</td><td>no</td></tr><tr><td>The content key</td><td>yes, and can pass it on</td><td>no</td></tr><tr><td>Who sent it</td><td>nothing, unless the envelope is signed. In goat, the router lets each certificate publish only on its own key space</td><td>nothing, unless signed</td></tr><tr><td>Earlier or later messages</td><td>only those wrapped to it</td><td>nothing</td></tr></tbody></table></div>
+    <p>A recipient can always re-encrypt what it read to anyone else; encryption controls who receives the first copy, not what happens after. A goat member holding a DEK could also seal messages that other members open, which is why who may publish on a data topic is enforced separately, by the router's per-certificate write rules, and not by the envelope.</p>
+    <p>Nothing in an envelope protects a recipient's private key itself. A stolen private key opens every past envelope that was wrapped to it and is still stored somewhere. goat's SDK therefore rotates a member's certificate key and erases the old private key by default; the member gives up re-reading old data, and that loss is the protection.</p>
+  </div>
+</section>
+<section id="members">
+  <div class="wrap">
+    <p class="num">13 · Changing the list</p>
+    <h2>Adding a reader is a re-wrap; removing one needs a new key</h2>
+    <figure><div class="sheet"><svg id="fig-members" class="viz" viewBox="0 0 480 424" role="img" aria-label="A grid of four recipients across three key generations. In generation 1, A, B and C hold the key. In generation 2, D is added and A, B, C and D hold the new key. In generation 3, C is removed and A, B and D hold the new key. C keeps the generation 1 and 2 keys it already unwrapped. D cannot read generation 1, because the key service kept no copy of that key to wrap for D. Re-wrapping the same key for a new reader opens everything under that key, past included; a new key in a new generation is the only way to shut a removed reader out of new data.">
+<text x="158.0" y="24" text-anchor="middle" class="t" font-size="15" font-weight="700">gen 1</text>
+<text x="158.0" y="44" text-anchor="middle" class="tq" font-size="14">A, B, C</text>
+<text x="282.0" y="24" text-anchor="middle" class="t" font-size="15" font-weight="700">gen 2</text>
+<text x="282.0" y="44" text-anchor="middle" class="tq" font-size="14">D added</text>
+<text x="406.0" y="24" text-anchor="middle" class="t" font-size="15" font-weight="700">gen 3</text>
+<text x="406.0" y="44" text-anchor="middle" class="tq" font-size="14">C removed</text>
+<text x="30" y="92" text-anchor="middle" class="t" font-size="15" font-weight="700">A</text>
+<path d="M12 64L468 64" class="rule" data-lint="nohead"/>
+<rect x="106" y="72" width="104" height="30" rx="6" class="bs"/>
+<circle cx="140" cy="87.0" r="5.8500000000000005" class="ks"/><path d="M145.85 87.0h18.0M159.35 87.0v5.4M163.85 87.0v4.05" class="ks" data-lint="nohead"/>
+<rect x="230" y="72" width="104" height="30" rx="6" class="bs"/>
+<circle cx="264" cy="87.0" r="5.8500000000000005" class="ks"/><path d="M269.85 87.0h18.0M283.35 87.0v5.4M287.85 87.0v4.05" class="ks" data-lint="nohead"/>
+<rect x="354" y="72" width="104" height="30" rx="6" class="bs"/>
+<circle cx="388" cy="87.0" r="5.8500000000000005" class="ks"/><path d="M393.85 87.0h18.0M407.35 87.0v5.4M411.85 87.0v4.05" class="ks" data-lint="nohead"/>
+<text x="30" y="138" text-anchor="middle" class="t" font-size="15" font-weight="700">B</text>
+<path d="M12 110L468 110" class="rule" data-lint="nohead"/>
+<rect x="106" y="118" width="104" height="30" rx="6" class="bs"/>
+<circle cx="140" cy="133.0" r="5.8500000000000005" class="ks"/><path d="M145.85 133.0h18.0M159.35 133.0v5.4M163.85 133.0v4.05" class="ks" data-lint="nohead"/>
+<rect x="230" y="118" width="104" height="30" rx="6" class="bs"/>
+<circle cx="264" cy="133.0" r="5.8500000000000005" class="ks"/><path d="M269.85 133.0h18.0M283.35 133.0v5.4M287.85 133.0v4.05" class="ks" data-lint="nohead"/>
+<rect x="354" y="118" width="104" height="30" rx="6" class="bs"/>
+<circle cx="388" cy="133.0" r="5.8500000000000005" class="ks"/><path d="M393.85 133.0h18.0M407.35 133.0v5.4M411.85 133.0v4.05" class="ks" data-lint="nohead"/>
+<text x="30" y="184" text-anchor="middle" class="t" font-size="15" font-weight="700">C</text>
+<path d="M12 156L468 156" class="rule" data-lint="nohead"/>
+<rect x="106" y="164" width="104" height="30" rx="6" class="bs"/>
+<circle cx="140" cy="179.0" r="5.8500000000000005" class="ks"/><path d="M145.85 179.0h18.0M159.35 179.0v5.4M163.85 179.0v4.05" class="ks" data-lint="nohead"/>
+<rect x="230" y="164" width="104" height="30" rx="6" class="bs"/>
+<circle cx="264" cy="179.0" r="5.8500000000000005" class="ks"/><path d="M269.85 179.0h18.0M283.35 179.0v5.4M287.85 179.0v4.05" class="ks" data-lint="nohead"/>
+<rect x="354" y="164" width="104" height="30" rx="6" class="bxd"/>
+<text x="30" y="230" text-anchor="middle" class="t" font-size="15" font-weight="700">D</text>
+<path d="M12 202L468 202" class="rule" data-lint="nohead"/>
+<rect x="106" y="210" width="104" height="30" rx="6" class="bxd"/>
+<rect x="230" y="210" width="104" height="30" rx="6" class="bs"/>
+<circle cx="264" cy="225.0" r="5.8500000000000005" class="ks"/><path d="M269.85 225.0h18.0M283.35 225.0v5.4M287.85 225.0v4.05" class="ks" data-lint="nohead"/>
+<rect x="354" y="210" width="104" height="30" rx="6" class="bs"/>
+<circle cx="388" cy="225.0" r="5.8500000000000005" class="ks"/><path d="M393.85 225.0h18.0M407.35 225.0v5.4M411.85 225.0v4.05" class="ks" data-lint="nohead"/>
+<path d="M12 248L468 248" class="rule" data-lint="nohead"/>
+<text x="12" y="276" class="t" font-size="14">C keeps the gen 1 and gen 2 keys it already unwrapped.</text>
+<text x="12" y="296" class="t" font-size="14">goat: D cannot read gen 1; that key was not kept.</text>
+<path d="M12 312L468 312" class="rule" data-lint="nohead"/>
+<text x="12" y="338" class="t" font-size="14" font-weight="700">Re-wrap the same key for D</text>
+<text x="12" y="358" class="tq" font-size="14">D can read everything under that key, past included.</text>
+<text x="12" y="388" class="t" font-size="14" font-weight="700">New key, new generation</text>
+<text x="12" y="408" class="tq" font-size="14">The only way to shut a removed reader out of new data.</text>
+</svg></div></figure>
+    <p>To add a reader, someone who holds the content key wraps it once more and adds the entry. Nothing else changes, and the new reader can then read everything under that key, including what was sent before they were added. SOPS works this way: <code>sops updatekeys</code> re-wraps a file's data key for a changed recipient list without re-encrypting the values.</p>
+    <p>To remove a reader, deleting their entry is not enough: they may have unwrapped and kept the content key. The only way to keep them out of new data is a new content key, wrapped to everyone who remains, and every later message encrypted under it. <code>sops rotate</code> does this for a file. What the removed reader already decrypted, or could still decrypt from stored copies, stays theirs.</p>
+    <p>goat does both through generations. Because <code>grant-keyd</code> keeps no DEK, it cannot re-wrap an old key for a new member: adding and removing both start a new generation, a new member reads only from the generation it joins, and nobody, the platform included, can open data for someone it was not sealed to when it was published. Messages carry their generation, so readers move to the new key as messages arrive, without a coordinated switch.</p>
+    <p>The cost scales with the list. Each change is one new key and one wrap per remaining member; the payload is never re-wrapped, only new data uses the new key. ADR 1094 keeps this flat list for audiences of tens to low thousands, and names a key tree (MLS, TreeKEM), where a change costs a number of wraps that grows with the logarithm of the group size, as the step beyond that.</p>
+    <div class="short"><b>In one sentence</b><p>Adding a reader costs one wrap; removing one costs a new content key for everyone who remains, and never takes back what they already read.</p></div>
+  </div>
+</section>
+<section id="words">
+  <div class="wrap">
+    <p class="num">Words used here</p>
+    <h2>Every special word on this page</h2>
+    <dl class="words">
+      <dt>AAD, associated data</dt><dd>Data an AEAD authenticates but does not encrypt, such as a header.</dd>
+      <dt>AEAD</dt><dd>Authenticated encryption with associated data: a symmetric cipher whose tag detects any change to the ciphertext or the associated data. AES-256-GCM and ChaCha20-Poly1305.</dd>
+      <dt>Content key</dt><dd>The random key that encrypts one message or stream once. Also called CEK, DEK, file key or session key.</dd>
+      <dt>DEM</dt><dd>Data encapsulation mechanism: the symmetric half of a hybrid scheme, in practice an AEAD.</dd>
+      <dt>Encapsulation (enc)</dt><dd>The public output of a KEM, sent to the recipient, from which only the private key recovers the shared secret.</dd>
+      <dt>Envelope encryption</dt><dd>Another name for hybrid encryption: the data under one key, that key wrapped per recipient.</dd>
+      <dt>Generation</dt><dd>In goat, one data key of a release set. A change of members starts a new generation.</dd>
+      <dt>HKDF</dt><dd>The HMAC-based key derivation function of RFC 5869: extract a uniform key from a secret, then expand it into keys for named purposes.</dd>
+      <dt>HPKE</dt><dd>Hybrid Public Key Encryption, RFC 9180: a KEM, a KDF and an AEAD combined into one standard per-recipient operation.</dd>
+      <dt>KEK</dt><dd>Key-encryption key: the key derived for one recipient that wraps the content key.</dd>
+      <dt>KEM</dt><dd>Key encapsulation mechanism: makes a random shared secret and an encapsulation that only the holder of the private key can turn back into that secret.</dd>
+      <dt>ML-KEM</dt><dd>The post-quantum KEM of FIPS 203, in three sizes: 512, 768 and 1024.</dd>
+      <dt>Nonce</dt><dd>A number used once per key. An AEAD requires that it never repeat under the same key.</dd>
+      <dt>Private key, public key</dt><dd>A key pair: the public key locks or verifies and can be shared; the private key unlocks or signs and never leaves its owner.</dd>
+      <dt>Release set</dt><dd>In goat, the audience a data owner grants a stream to.</dd>
+      <dt>Tag</dt><dd>The 16-byte authenticator an AEAD appends; a wrong key or any changed byte makes it fail.</dd>
+      <dt>Wrap</dt><dd>To encrypt one key under another, with an AEAD or a key-wrap algorithm.</dd>
+      <dt>X25519</dt><dd>Diffie-Hellman on Curve25519 (RFC 7748), with 32-byte keys and a 32-byte shared value.</dd>
+    </dl>
+    <h3>Specifications</h3>
+    <ul>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc9180">RFC 9180, Hybrid Public Key Encryption</a></li>
+      <li><a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</a></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc7748">RFC 7748, Elliptic Curves for Security (X25519)</a></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5869">RFC 5869, HKDF</a></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc8017">RFC 8017, PKCS #1 v2.2 (RSA-OAEP)</a></li>
+      <li><a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST SP 800-38D, GCM</a></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc8439">RFC 8439, ChaCha20 and Poly1305</a></li>
+      <li><a href="https://datatracker.ietf.org/doc/draft-ietf-hpke-pq/">draft-ietf-hpke-pq, post-quantum and hybrid KEMs for HPKE</a></li>
+      <li><a href="https://datatracker.ietf.org/doc/draft-ietf-tls-ecdhe-mlkem/">draft-ietf-tls-ecdhe-mlkem, X25519MLKEM768 for TLS</a></li>
+      <li><a href="https://age-encryption.org/v1">The age file format, age-encryption.org/v1</a></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc5652">RFC 5652, Cryptographic Message Syntax (EnvelopedData)</a></li>
+      <li><a href="https://github.com/USAREUR-AF/goatcore/blob/main/ops/grant-crypto/WIRE-FORMAT.md">goat grant-crypto wire format</a></li>
+    </ul>
+  </div>
+</section>
+<footer>
+  <div class="wrap">
+    <p><a href="../">goat</a><a href="../security/">Security</a><a href="https://github.com/USAREUR-AF/goatcore">Repository</a><a href="https://github.com/USAREUR-AF/goatcore/blob/main/LICENSE">Apache License 2.0</a><a href="https://github.com/USAREUR-AF/goatcore/blob/main/SECURITY.md">Security policy</a></p>
+    <p>Portions written by U.S. Federal government employees within the scope of their employment are in the public domain in the United States. Part of <a href="https://github.com/USAREUR-AF/goatcore">goat</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
