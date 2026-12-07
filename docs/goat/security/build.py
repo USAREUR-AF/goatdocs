@@ -44,6 +44,7 @@ STATUS = [
     ("No central broker on the data fabric", "in use"),
     ("Three layers of encryption, each with its own keys", "in use"),
     ("Machines connect directly; a relay is a fallback", "in use"),
+    ("A client certificate required on every link to a data router", "in use"),
     ("A deploy refuses what it cannot verify", "in use"),
     ("Post-quantum key exchange preferred on the data fabric", "in use"),
     ("Machines that have joined keep talking with no link to any other site", "in use"),
@@ -55,11 +56,15 @@ STATUS = [
     ("Security records normalized to OCSF, and forwarded to your collector as CEF over syslog", "built"),
     ("A partner is verified without being granted anything", "built"),
     ("An identity can be revoked, a machine held for review", "built"),
+    ("Partner links checked against that partner's authority alone", "built"),
+    ("A client-certificate check at the front door, off by default", "built"),
+    ("A data router on a FIPS 140-3 validated module", "built"),
     ("A post-quantum key exchange for mesh tunnels, not enabled", "built"),
     ("Decoy names and web paths", "built"),
     ("Post-quantum key exchange between organizations", "designed"),
     ("Decoys on the data fabric, decoy credentials", "designed"),
     ("Secrets replaced as part of a rebuild", "designed"),
+    ("Validated crypto modules for sign-in, grant encryption and the boundary host", "designed"),
     ("Administration changes at a site that is cut off, merged when the link returns", "designed"),
     ("A severed site rejoins after it is built again and loaded from the hub", "designed"),
     ("A site built again from a checked export", "designed"),
@@ -69,7 +74,7 @@ STATUS = [
 ORDER = ["measured", "in use", "built", "designed", "planned"]
 
 # Scenes written as one module each in scenes/: the module returns its whole section and its mark.
-SCENES = ["layers", "path", "custody", "self_documenting", "boundary", "air_gap", "grade", "timing"]
+SCENES = ["layers", "path", "mtls", "custody", "self_documenting", "boundary", "air_gap", "grade", "timing"]
 
 
 def read(*p):
@@ -167,6 +172,7 @@ IN_THE_CODE = {
     "readers": "Shared data sealed for named readers; the platform holds no key",
     "layers": "Three layers of encryption, each with its own keys",
     "path": "Machines connect directly; a relay is a fallback",
+    "mtls": "A client certificate required on every link to a data router",
     "chain": "A deploy refuses what it cannot verify",
     "self-documenting": "Security records normalized to OCSF, and forwarded to your collector as CEF over syslog",
     "quantum": "Post-quantum key exchange preferred on the data fabric",
