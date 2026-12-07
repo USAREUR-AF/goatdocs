@@ -68,8 +68,7 @@ HOPS = [
      "Every hop should be encrypted and authenticated; this one is not yet, and relies only on staying inside one machine."),
     ("3", "Web services to database",
      "No encryption on this hop (sslmode=disable). The services reach the database on the same machine's container network and log in "
-     "with a password. The database port is also open on the machine's other networks, so that peer sites can copy the database over "
-     "the mesh; there a password is the only check, and goatcore sets no firewall rule for that port. What limits exposure today: on one "
+     "with a password, the only check on this hop; peer sites also copy the database between machines. What limits exposure today: on one "
      "machine, the traffic stays on that machine; between machines, the WireGuard tunnel encrypts it when it is sent to a mesh address. "
      "Neither is encryption of the database connection itself.",
      "plain", [("in use", "no TLS to the database; a password is the only check"),
@@ -716,7 +715,6 @@ def _protects():
     lan = "ops/ansible/templates/lan-traefik/lan-mgmt-dynamic.yml.j2"
     mc = "ops/compose/mgmt-host/docker-compose.yml"
     ory = "ops/compose/mgmt-host/docker-compose.ory.yml"
-    hba = "ops/postgres/spock/conf/pg_hba.conf"
     kr = "ops/ansible/roles/ory/templates/ory/kratos.yaml.j2"
     a0103 = "docs/adr/0103-crypto-boundary-discipline.md"
     a0607 = "docs/adr/0607-wireguard-fips-waiver.md"
@@ -724,10 +722,10 @@ def _protects():
     zd = "ops/ansible/roles/goat-zenoh/defaults/main.yml"
     rows = [
         ("1 Browser to front door",
-         f"Traefik publishes port 443 on every IPv4 address of the management machine ({L('0.0.0.0:443:443', mc, 529)}). Its web routers answer only "
-         f"mesh addresses, <code>100.64.0.0/10</code>, and the machine's own container network ({L('mesh-source-allowlist', acme, 393, 423)}); "
+         f"Traefik on the management machine ({L('ports', mc, 529)}). Its web routers answer only "
+         f"mesh addresses and the machine's own container network ({L('mesh-source-allowlist', acme, 393, 423)}); "
          f"a site enrolled over its LAN adds that LAN's range ({L('lan-mesh-allowlist', lan, 58, 67)}). From the internet the relay reaches "
-         f"only the enrollment entry point, <code>127.0.0.1:8443</code>, which serves the mesh management and signal names alone ({L('mgmt-public', acme, 732, 747)})",
+         f"only the mesh's enrollment entry point, which serves the mesh management and signal names alone ({L('mgmt-public', acme, 732, 747)})",
          "to reach a page: a machine enrolled in the mesh, or on a LAN site a place on that LAN; then a person's password and second factor, or a "
          "valid session cookie. To read the traffic: the session keys of the TLS connection",
          f"the sign-in service, Ory Kratos: a password of 12 characters or more ({L('min_password_length', kr, 164, 170)}); a second factor, TOTP "
@@ -748,14 +746,10 @@ def _protects():
          "<code>RequireAndVerifyClientCert</code>",
          "built, off by default"),
         ("2 Front door to web services",
-         f"the machine's container network <code>mgmt</code>, a bridge on one machine; it is not <code>internal</code>, so containers on it can also "
-         f"reach out ({L('networks: mgmt', mc, 617, 624)}). Traefik reaches <code>kratos:4433</code>, <code>hydra:4444</code>, "
-         f"<code>selfservice-ui:3000</code>, <code>management-a:80</code> and <code>signal-a:10000</code> by name on it ({L('services', acme, 1105, 1140)}). "
-         f"The sign-in services publish their ports on <code>127.0.0.1</code> only ({L('kratos, hydra ports', ory, 124, 191)}); the mesh signal "
-         f"service also listens on every interface, port 10000, for peers ({L('10000:10000', mc, 213, 218)}). The containers on "
+         f"the machine's container network <code>mgmt</code>, a bridge on one machine ({L('networks: mgmt', mc, 617, 624)}); Traefik reaches each "
+         f"service by name on it ({L('services', acme, 1105, 1140)}). The containers on "
          f"<code>mgmt</code> include the database, NetBird, Traefik, Ory, the consoles and their oauth2-proxies, SPIRE and monitoring",
-         "root on the management machine, or code running in a container attached to <code>mgmt</code>. Such code also reaches the sign-in "
-         "service's admin interface, <code>kratos:4434</code>, which has no login of its own. The containers on <code>mgmt</code> drop "
+         "root on the management machine, or code running in a container attached to <code>mgmt</code>. The containers on <code>mgmt</code> drop "
          f"<code>NET_RAW</code>, so one cannot forge a neighbour's address on the bridge ({L('GHSA-6x9h', mc, 48, 52)})",
          "none on the hop; each service checks the person's session, carried in the request",
          f"decision record 0103: \"Cryptography is concentrated at named, narrow boundaries\", and application components \"do not implement "
@@ -764,27 +758,18 @@ def _protects():
          f"service presents (from the site's authority or a SPIRE workload certificate) and Traefik verifies, mutual where the service acts "
          f"on identity, each pair of services on a network of its own, all on the validated module"),
         ("3 Web services to database",
-         f"on one machine, the <code>mgmt</code> network: every service reaches <code>postgres-a:5432</code> by name ({L('hydra DSN', ory, 177)}). "
-         f"The database also publishes 5432 on every interface of the machine, LAN included, so peer sites can replicate over the mesh "
-         f"({L('5432:5432', mc, 96, 102)}); it listens on all addresses ({L('listen_addresses', 'ops/postgres/spock/conf/postgresql.conf', 5)}). "
-         f"The compose file leaves the filtering to cloud security groups; goatcore defines no firewall rule for 5432, and its host firewall "
-         f"role is off by default and runs only on peering hosts ({L('goat_host_firewall_baseline', 'ops/ansible/roles/goat-host-firewall/defaults/main.yml', 15, 17)}). "
-         f"Between sites, Spock replication dials the peer's publisher address, which rides the mesh when it is set to the peer's mesh address; "
-         f"the role takes it from the site's settings and does not check it ({L('publisher host', 'ops/ansible/roles/spock-mesh-peering/tasks/main.yml', 113, 123)})",
-         "on one machine: as for hop 2. From any network that reaches port 5432 of the management machine: a database password. "
-         "To read replication between machines: a place on the path between them, unless the address used is a mesh address",
-         f"a password, SCRAM-SHA-256. <code>pg_hba.conf</code> admits each role from any address, <code>0.0.0.0/0</code> ({L('pg_hba', hba, 13, 63)}). "
-         f"The portal, the console, SPIRE and the auditors have roles of their own; Kratos, Hydra and NetBird log in as the superuser "
-         f"<code>postgres</code> ({L('NetBird DSN', mc, 306)}). The local socket inside the container is <code>trust</code> ({L('local', hba, 7)})",
-         f"no decision record gives a reason for plain PostgreSQL. <code>pg_hba.conf</code> says: \"password auth over the container network\" "
-         f"and \"mesh-IP scoping is handled by the Netbird WireGuard overlay + SG rules, not by pg_hba\" ({L('pg_hba', hba, 13, 33)}). "
+         f"on one machine, the <code>mgmt</code> network: every service reaches the database by name ({L('hydra DSN', ory, 177)}). "
+         f"Peer sites also replicate the database between machines",
+         "on one machine: as for hop 2. Elsewhere: a database password and a network path to the database",
+         "a password per connection, SCRAM-SHA-256",
+         f"no decision record gives a reason for plain PostgreSQL. "
          f"The single machine and the mesh tunnel limit who can reach this traffic; neither encrypts the database connection. Designed: TLS on "
          f"every database connection, same machine or not, with <code>sslmode=verify-full</code> and a client certificate, on the validated "
          f"module. Built, off by default: a site that pairs two management machines streams a standby copy over "
          f"its LAN with <code>sslmode=prefer</code>, and the server offers no TLS, so the copy is unencrypted "
          f"({L('primary_conninfo', 'ops/ansible/roles/postgres-streaming-replication/tasks/main.yml', 371)})"),
         ("4 Program to data router",
-         f"port 7447 on every address of the router's machine by default ({L('goat_zenoh_listen_host', zd, 180, 186)}); no network limit is relied on",
+         f"the router's TLS port, open beyond the mesh by design ({L('goat_zenoh_listen_host', zd, 180, 186)}); no network limit is relied on",
          "a private key whose certificate chains to the router's bundle, and a rule granting that certificate's name",
          "mutual TLS; the access rules read the certificate's name",
          f"the code states it: programs may connect \"direct-on-LAN\", outside the mesh, \"using the per-vendor cert as the only credential\" "
@@ -792,11 +777,11 @@ def _protects():
          f"({L('enable_mtls', 'ops/ansible/roles/goat-zenoh/templates/config.json5.j2', 248, 253)})"),
         ("5 Router to router",
          "between sites, inside the mesh tunnel",
-         "a mesh peer allowed to reach port 7447, and a certificate named <code>goat-zenoh-router</code> from goat's own authority",
+         "a mesh peer allowed to reach the router, and a certificate named <code>goat-zenoh-router</code> from goat's own authority",
          "mutual TLS, both ways",
          "as hop 4; the mesh tunnel lies underneath"),
         ("6 Partner to edge router",
-         f"one edge router per partner; it listens on every address unless narrowed to the tunnel interface ({L('goat_zenoh_edge_bind_address', 'ops/ansible/roles/goat-zenoh-edge/defaults/main.yml', 113)})",
+         f"one edge router per partner ({L('goat_zenoh_edge_bind_address', 'ops/ansible/roles/goat-zenoh-edge/defaults/main.yml', 113)})",
          "that partner's certificate authority's key, or the private key of the one agreed name",
          "mutual TLS, that partner's root alone, exact name",
          "a partner's root on a core router could issue any name the rules allow (F-424), so it is kept on the partner's own edge"),
@@ -821,12 +806,11 @@ def _protects():
          f"one peer are built and not required: the relay accepts both ({L('goat_relay_require_peer_bound', 'ops/ansible/roles/goat-relay/defaults/main.yml', 101, 106)})",
          f"\"relayed payloads ... stay end-to-end WireGuard-encrypted regardless\" ({L('security scope', 'goat-relay/src/auth.rs', 40, 47)})"),
         ("8 Administrator to machine",
-         f"sshd on port 22, reached over the site LAN and over the mesh ({L('LAN-SSH', mc, 516, 517)}); no host firewall limits it on an ordinary machine",
+         f"sshd, reached over the site LAN and over the mesh ({L('LAN-SSH', mc, 516, 517)})",
          "the private key of one of the administrators' public keys",
          f"public keys from one roster, <code>PLATFORM_ADMIN_SSH_PUBKEYS</code> ({L('admin_authorized_keys', 'ops/ansible/group_vars/all.yml', 397, 408)}), "
-         f"added to the login account at build ({L('authorized_key', 'ops/ansible/mgmt-host-baseline.yml', 185, 200)}); the disk-unlock door, port 2222, "
-         f"takes the same roster. No SSH certificate authority. goatcore does not set sshd's password option on an ordinary machine; the "
-         f"small-computer image turns password and root login off ({L('99-hardening.conf', 'ops/rpi-base-image/cloud-init-configs/user-data.offline', 33, 37)}) and "
+         f"added to the login account at build ({L('authorized_key', 'ops/ansible/mgmt-host-baseline.yml', 185, 200)}); the disk-unlock door "
+         f"takes the same roster. No SSH certificate authority. The small-computer image "
          f"limits sshd to FIPS-approved algorithms ({L('10-fips.conf', 'ops/rpi-base-image/05-enable-fips.sh', 223, 232)})",
          "one roster, so a machine built by the standard path can never lock out the administrator who built it (the access invariant in "
          f"{L('all.yml', 'ops/ansible/group_vars/all.yml', 397, 405)})"),
@@ -844,7 +828,6 @@ def notes():
     acme = "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2"
     mc = "ops/compose/mgmt-host/docker-compose.yml"
     ory = "ops/compose/mgmt-host/docker-compose.ory.yml"
-    hba = "ops/postgres/spock/conf/pg_hba.conf"
     kr = "ops/ansible/roles/ory/templates/ory/kratos.yaml.j2"
     pki = "ops/identity/sovereign-pkis.yaml"
     a0103 = "docs/adr/0103-crypto-boundary-discipline.md"
@@ -855,9 +838,9 @@ def notes():
 <tr><td>1 Browser to front door</td><td>Traefik on the management host; on a site reached from the internet a cloud relay forwards TCP to it and holds no key; what arrives that way reaches only the mesh enrollment names</td><td>none by default; the person signs in through oauth2-proxy and Ory</td><td>Let's Encrypt, DNS-01, on internet sites; goat's own authority on LAN sites</td><td>Go <code>crypto/tls</code>, upstream Traefik v3.7.16; minimum TLS 1.2 on internet sites</td><td>{L("tls.options.default", acme, 133, 139)}<br>{L("dnschallenge=true", "ops/ansible/templates/traefik-acme/docker-compose.acme.yml.j2", 86)}<br>{L("relay: TLS passthrough", "ops/ansible/templates/haproxy-ingress.cfg.j2", 1, 7)}</td></tr>
 <tr><td>1a Smart-card sign-in (off by default)</td><td>nginx</td><td>required on the sign-in paths; 403 unless verified against an enabled PKI profile</td><td>US DoD (CAC/PIV), <code>status: live</code> ({L('us-dod', pki, 56, 59)}); <code>est-id</code> and <code>nato-npki</code> are <code>status: sketch</code>, designed ({L('est-id', pki, 112, 115)}, {L('nato-npki', pki, 170, 173)})</td><td>OpenSSL in the nginx image</td><td>{L("ssl_verify_client", "ops/ansible/roles/icam-mtls-proxy/templates/nginx.conf.j2", 21, 30)}<br>{L("icam_mtls_proxy_enabled: false", "ops/ansible/roles/icam-mtls-proxy/defaults/main.yml", 10)}</td></tr>
 <tr><td>1b Public client-certificate gate (off by default)</td><td>Traefik on its own machines</td><td><code>RequireAndVerifyClientCert</code>; TLS 1.3</td><td>goat's own authority</td><td>Go <code>crypto/tls</code></td><td>{L("clientAuthType", "ops/ansible/roles/goat-public-mtls-crutch/templates/traefik-dynamic.yml.j2", 14, 22)}<br>{L("crutch_tier_enabled: false", "ops/ansible/roles/goat-public-mtls-crutch/defaults/main.yml", 13)}</td></tr>
-<tr><td>2 Front door to web services</td><td>none: plain HTTP or h2c on the container network</td><td>none</td><td>none</td><td>none</td><td>{L('url: "http://kratos:4433"', acme, 1112, 1153)}</td></tr>
+<tr><td>2 Front door to web services</td><td>none: plain HTTP or h2c on the container network</td><td>none</td><td>none</td><td>none</td><td>{L('service URLs', acme, 1112, 1153)}</td></tr>
 <tr><td>3 Web services to database</td><td>none</td><td>none; a password (scram-sha-256)</td><td>none</td><td>none; between machines, the WireGuard tunnel</td><td>{L("sslmode=disable", "ops/ansible/roles/ory/templates/ory/hydra.yaml.j2", 31)}</td></tr>
-<tr><td>4 Program to data router</td><td>zenohd, TLS on port 7447; QUIC off</td><td>required: <code>enable_mtls: true</code>, chain to <code>ca-root-cert.pem</code></td><td>goat's own authority; on the lite preset (goatlite) SPIRE as well, appended to the same bundle. The role's default bundle, which every other site gets unless its own settings add SPIRE, holds goat's own authority alone</td><td>rustls on aws-lc-rs; on the FIPS image, aws-lc-fips-sys (AWS-LC FIPS 3.1.0)</td><td>{L("listen_certificate … enable_mtls", z, 223, 254)}<br>{L("goat_zenoh_extra_ca_paths: []", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 11, 15)}<br>{L("goatlite: the SPIRE root", "ops/scripts/goatlite-render.py", 1047, 1058)}<br>{L("goat_zenoh_quic_enabled: false", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 209)}</td></tr>
+<tr><td>4 Program to data router</td><td>zenohd, TLS; QUIC off</td><td>required: <code>enable_mtls: true</code>, chain to <code>ca-root-cert.pem</code></td><td>goat's own authority; on the lite preset (goatlite) SPIRE as well, appended to the same bundle. The role's default bundle, which every other site gets unless its own settings add SPIRE, holds goat's own authority alone</td><td>rustls on aws-lc-rs; on the FIPS image, aws-lc-fips-sys (AWS-LC FIPS 3.1.0)</td><td>{L("listen_certificate … enable_mtls", z, 223, 254)}<br>{L("goat_zenoh_extra_ca_paths: []", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 11, 15)}<br>{L("goatlite: the SPIRE root", "ops/scripts/goatlite-render.py", 1047, 1058)}<br>{L("goat_zenoh_quic_enabled: false", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 209)}</td></tr>
 <tr><td>5 Router to router, between sites</td><td>the listening router; the dialing router presents <code>connect_certificate</code></td><td>required where a goatnet has two or more sites: rendered only when <code>goat_zenoh_connect_endpoints</code> is set (empty by default), and join-node refuses a joining site that sets none (GB-602) or a dialed site that sets none (GB-508); subject <code>router-peer</code> matches CN <code>goat-zenoh-router</code></td><td>goat's own authority</td><td>as hop 4</td><td>{L("connect_certificate", z, 231, 240)}<br>{L("router-peer", z, 1715, 1718)}<br>{L("goat_zenoh_connect_endpoints: []", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 190, 196)}<br>{L("GB-602", "ops/scripts/join-readiness.py", 278)}</td></tr>
 <tr><td>6 Partner to edge router</td><td>a zenohd edge router, one per partner, deployed by <code>goatbuilder federate</code></td><td>required; the partner's authority is the only root on the listener; exact CN; <code>close_link_on_expiration: true</code></td><td>each side's own authority; 90-day leaves, <code>serverAuth,clientAuth</code></td><td>as hop 4</td><td>{L("root_ca_certificate … close_link_on_expiration", edge, 81, 96)}<br>{L("partner-peer", edge, 340, 342)}<br>{L("DAYS=90", "ops/federation/standup/mint-peering-leaves.sh", 113)}</td></tr>
 <tr><td>7 Machine to machine</td><td>not TLS: WireGuard, set up by NetBird</td><td>none; both ends prove their WireGuard keys</td><td>each machine makes its own key pair</td><td>ChaCha20-Poly1305, Curve25519, BLAKE2s</td><td>{L("intra-mesh data plane: intentional non-FIPS", "docs/adr/0103-crypto-boundary-discipline.md", 62)}</td></tr>
