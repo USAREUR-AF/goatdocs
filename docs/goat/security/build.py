@@ -211,7 +211,7 @@ def code_table():
         text = " ".join(t for t in (html.escape(c["note"]), at) if t)
         note = f'<span class="cn">{text}</span>' if text else ""
         code = links(c["code"], commit) + ("<br>" if c["code"] and note else "") + note
-        rows.append(f'<tr id="{code_id(what)}"><td>{html.escape(what)}</td><td>{st}</td><td>{code}</td><td>{links(c["test"], commit) or ("none" if c["code"] else "")}</td></tr>')
+        rows.append(f'<tr id="{code_id(what)}"><td>{html.escape(what)}</td><td><span class="status s-{st.replace(' ', '')}">{st}</span></td><td>{code}</td><td>{links(c["test"], commit) or ("none" if c["code"] else "")}</td></tr>')
     return (f'<section id="code"><h2>Where each claim is shown in the code</h2>\n'
             f'<p>One row for each row of the status figure on the security page. Every link goes to the public repository at commit '
             f'<a href="{d["repository"]}/commit/{d["commit"]}"><code>{d["commit"][:8]}</code></a> of {d["date"]}, or at the later commit its row names, so the line numbers stay true.</p>\n'
@@ -222,6 +222,29 @@ def code_table():
 
 def code_id(what):
     return "code-" + re.sub(r"[^a-z0-9]+", "-", what.lower()).strip("-")[:48].strip("-")
+
+
+def labeled(body):
+    """Give every table cell its column's heading, so a table below 600 px reads as stacked, labeled cards."""
+    def table(t):
+        heads = [re.sub(r"<[^>]+>", "", h).strip() for h in re.findall(r"<th>(.*?)</th>", t.group(0), flags=re.S)]
+
+        def row(r):
+            n = iter(range(len(heads)))
+            return re.sub(r"<td>", lambda _: f'<td data-l="{html.escape(heads[next(n)])}">', r.group(0))
+        return re.sub(r"<tr[^>]*>(?:(?!</tr>).)*<td>.*?</tr>", row, t.group(0), flags=re.S)
+    return re.sub(r"<table>.*?</table>", table, body, flags=re.S)
+
+
+def breakable(body):
+    """A code name or a link's text may wrap after an underscore, a dot, a slash or a colon, and nowhere else inside a word."""
+    def text(seg):
+        return re.sub(r"([_./:])(?=\w)", r"\1<wbr>", seg)
+
+    def inner(m):
+        return m.group(1) + "".join(p if p.startswith("<") else text(p) for p in re.split(r"(<[^>]+>)", m.group(2))) + m.group(3)
+    body = re.sub(r"(<a\b[^>]*>)(.*?)(</a>)", inner, body, flags=re.S)
+    return re.sub(r"(<code>)(.*?)(</code>)", inner, body, flags=re.S)
 
 
 def render():
@@ -282,6 +305,7 @@ def render():
         if sec.group(0).count('class="incode"') != 1:
             sys.exit(f"build.py: scene {sec.group(1)} has {sec.group(0).count('class=\"incode\"')} code links; each scene has one")
     body = re.sub(r'(?<!<div class="tw">)<table>(.*?)</table>', r'<div class="tw"><table>\1</table></div>', body, flags=re.S)   # a wide table scrolls by itself
+    body = breakable(labeled(body))
     toc = "".join(f'<a href="#{i}">{html.escape(t)}</a>' for i, t in re.findall(r'<section id="([^"]+)"><h2>([^<]+)</h2>', body))
     note = read(HERE, "notes-page.html")
     for key, value in {"ICON": icon, "CSS": fill["CSS"], "TOC": toc, "NOTES": body}.items():

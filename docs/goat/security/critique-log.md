@@ -90,3 +90,8 @@ each one. This page replays stage times only.
 | position figure | two sides too alike | one boundary with a door, against no boundary and every connection its own tone and dash (`position_fig.py`) |
 | the outside view | two moments in one drawing | two figures: joining, and after joining |
 | the idea index | a vertical list | a grid of ten tiles, each a mark, a name and one line |
+| notes, mutual TLS hop table | six columns in the text column; cells of 30 to 60 words; code names broken mid-word; rows 25 lines tall; "as hop 4" sent the reader back up | one glance table, Hop, Who checks whom, Authority, Status; each hop opens to its whole record (TLS, certificate, issuer, crypto, exposure, reason, configuration links as a list); repeated values written out |
+| notes, exposure table | a second five-column table of the same hops | merged into the hop record above |
+| notes, certificates and FIPS tables | long "issued by" and "validated module" cells | glance tables: a short summary line, the full text and links open beneath |
+| notes, every table | `overflow-wrap: anywhere` broke code names and link text character by character | code and links break only at a `<wbr>` after `_ . / :`, which `build.py` inserts; zebra rows; below 600 px each row is a labeled card |
+| notes, real cases | five columns | three: case and year, the clock, what the source states with its source |

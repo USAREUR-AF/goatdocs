@@ -149,3 +149,34 @@ def _openlock(self, x, y, s=1.0, tone=INK, bg=PAPER):
 
 
 Fig.openlock = _openlock
+
+
+STATUS_CLASS = {"in use": "s-inuse", "built": "s-built", "designed": "s-designed", "measured": "s-measured"}
+
+
+def status_tag(word, rest=""):
+    """A status word as the page draws it, with an optional plain qualifier after it."""
+    tail = f' <span class="gl-q">{rest}</span>' if rest else ""
+    return f'<span class="status {STATUS_CLASS[word]}">{word}</span>{tail}'
+
+
+def glance(heads, rows, prefix):
+    """A table that reads at a glance: one short summary line per row, under at most four headings, and
+    the long explanation, setting names and code links in a labeled block that opens beneath it.
+    rows: [(key, [summary cell html], [(label, detail html)])]. A detail given as a list renders as a short
+    list, one link per line. A row with no details has no control to open. Below 600 px each summary stacks as a labeled card."""
+    assert len(heads) <= 4, "a glance table has at most four columns"
+    def dd(v):
+        if isinstance(v, (list, tuple)):
+            return '<ul class="gl-links">' + "".join(f"<li>{x}</li>" for x in v) + "</ul>"
+        return v
+    out = [f'<div class="glance gl{len(heads)}">',
+           '<div class="gl-head" aria-hidden="true">' + "".join(f"<span>{h}</span>" for h in heads) + "</div>"]
+    for key, cells, details in rows:
+        summary = "".join(f'<span class="gl-c"><span class="gl-l">{h}</span>{c}</span>' for h, c in zip(heads, cells))
+        if not details:     # nothing more to say: the row is its summary, with no control to open
+            out.append(f'<div class="gl-row" id="{prefix}-{key}"><div class="gl-sum">{summary}</div></div>')
+            continue
+        body = "".join(f"<dt>{k}</dt><dd>{dd(v)}</dd>" for k, v in details)
+        out.append(f'<details class="gl-row" id="{prefix}-{key}"><summary class="gl-sum">{summary}</summary><dl class="gl-d">{body}</dl></details>')
+    return "\n".join(out) + "\n</div>\n"

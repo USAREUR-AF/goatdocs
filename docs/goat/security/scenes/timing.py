@@ -206,7 +206,7 @@ def html():
 
 def notes():
     src = "\n".join(f'<li><b>{k}:</b> {v} (<a href="{u}">source</a>).</li>' for k, v, u in SOURCES)
-    cases = "\n".join(f'<tr><td>{when}</td><td>{who}</td><td>{clock[0].upper() + clock[1:]}</td><td>{what}</td><td>' + "; ".join(f'<a href="{u}">{n}</a>' for n, u in srcs) + '</td></tr>'
+    cases = "\n".join(f'<tr><td><b>{who}</b><br>{when}</td><td>{clock[0].upper() + clock[1:]}</td><td>{what} <span class="cn">Source: ' + "; ".join(f'<a href="{u}">{n}</a>' for n, u in srcs) + '.</span></td></tr>'
                       for when, who, what, clock, srcs in CASES)
     return f"""<section id="clocks"><h2>The race of clocks: sources</h2>
 <p>The clocks measured here are this project's own measurements. Every other value is from a published report, with its year. They measure different populations in different ways, so compare their size, not their last digit.</p>
@@ -219,7 +219,7 @@ def notes():
 <section id="cases"><h2>The clocks in real cases</h2>
 <p>Each case is stated as its source states it, with the date of the source. The recent ones are days old, and what is known about them will change.</p>
 <table>
-<tr><th>When</th><th>Who</th><th>The clock</th><th>What the source states</th><th>Source</th></tr>
+<tr><th>Case</th><th>The clock</th><th>What the source states</th></tr>
 {cases}
 </table>
 </section>"""
