@@ -755,45 +755,46 @@
    "code": [
     [
      "the router's TLS block: enable_mtls, one root bundle",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ansible/roles/goat-zenoh/templates/config.json5.j2#L223-L254",
+     "ops/ansible/roles/goat-zenoh/templates/config.json5.j2",
      223,
      254
     ],
     [
-     "access rules match the certificate's name; default deny",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ansible/roles/goat-zenoh/templates/config.json5.j2#L614-L623",
-     614,
-     623
+     "the root bundle: goat's own authority, and on a goatlite site SPIRE",
+     "ops/scripts/goatlite-render.py",
+     1047,
+     1058
     ]
    ],
    "test": [
     [
      "a live router refuses a name its rules do not grant",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ansible/roles/goat-zenoh/tests/isolation-proof.sh#L1-L10",
+     "ops/ansible/roles/goat-zenoh/tests/isolation-proof.sh",
      1,
      10
     ],
     [
      "earlier and unassigned leaves are refused",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ansible/roles/goat-zenoh/tests/rr3p-check.py#L1-L15",
+     "ops/ansible/roles/goat-zenoh/tests/rr3p-check.py",
      1,
      15
     ]
    ],
-   "note": "Linked at goatcore commit b1746542 of 7 December 2026."
+   "note": "",
+   "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
    "claim": "Partner links checked against that partner's authority alone",
    "code": [
     [
      "the edge router: the partner's root alone, mutual TLS, session closed on expiry",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ansible/roles/goat-zenoh-edge/templates/config.json5.j2#L78-L97",
-     78,
-     97
+     "ops/ansible/roles/goat-zenoh-edge/templates/config.json5.j2",
+     81,
+     96
     ],
     [
      "one exact certificate name",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ansible/roles/goat-zenoh-edge/templates/config.json5.j2#L340-L342",
+     "ops/ansible/roles/goat-zenoh-edge/templates/config.json5.j2",
      340,
      342
     ]
@@ -801,44 +802,52 @@
    "test": [
     [
      "CI fails when an edge trust file holds a second partner's authority",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ci/check-per-partner-trust-isolation.sh#L1-L14",
+     "ops/ci/check-per-partner-trust-isolation.sh",
      1,
      14
     ]
    ],
-   "note": "Linked at goatcore commit b1746542 of 7 December 2026."
+   "note": "",
+   "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
    "claim": "A client-certificate check at the front door, off by default",
    "code": [
     [
      "the card check on the sign-in paths",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ansible/roles/icam-mtls-proxy/templates/nginx.conf.j2#L21-L30",
+     "ops/ansible/roles/icam-mtls-proxy/templates/nginx.conf.j2",
      21,
      30
     ],
     [
      "the public client-certificate gate",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ansible/roles/goat-public-mtls-crutch/templates/traefik-dynamic.yml.j2#L14-L22",
+     "ops/ansible/roles/goat-public-mtls-crutch/templates/traefik-dynamic.yml.j2",
      14,
      22
     ]
    ],
    "test": [],
-   "note": "Both are off by default. Linked at goatcore commit b1746542."
+   "note": "Both are off by default.",
+   "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "A data router on a FIPS 140-3 validated module",
+   "claim": "A data router on a FIPS 140-3 validated module, on every site goatlite renders",
    "code": [
     [
      "the FIPS image: AWS-LC FIPS 3.1.0, CMVP 5298 and 5314",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/zenoh/pqc-image/Dockerfile.fips#L1-L9",
+     "ops/zenoh/pqc-image/Dockerfile.fips",
      1,
      9
     ],
     [
+     "goatlite sets the FIPS flag with the fleet pin",
+     "ops/scripts/goatlite-render.py",
+     790,
+     791
+    ],
+    [
      "the deploy fails unless the module is active",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/ops/ansible/roles/goat-zenoh/tasks/main.yml#L1150-L1160",
+     "ops/ansible/roles/goat-zenoh/tasks/main.yml",
      1150,
      1160
     ]
@@ -846,37 +855,39 @@
    "test": [
     [
      "the image build: FIPS boot marker and a live X25519MLKEM768 handshake",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/.github/workflows/zenoh-pqc-fips-image.yml#L3-L16",
+     ".github/workflows/zenoh-pqc-fips-image.yml",
      3,
      16
     ]
    ],
-   "note": "The role's default image is not the FIPS image. Linked at goatcore commit b1746542."
+   "note": "The role's own default image is not the FIPS image.",
+   "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
    "claim": "Validated crypto modules for sign-in, grant encryption and the boundary host",
    "code": [
     [
      "decision record 0411: Ory on a validated Go toolchain",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/docs/adr/0411-ory-idp-mvp.md#L135-L137",
+     "docs/adr/0411-ory-idp-mvp.md",
      135,
      137
     ],
     [
      "the grant encryption fips feature",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/docs/design/grant-crypto-sdk.md#L67",
+     "docs/design/grant-crypto-sdk.md",
      67,
      67
     ],
     [
      "decision record 1263: a validated module on the boundary host",
-     "https://github.com/USAREUR-AF/goatcore/blob/b174654255451103cf4da8742589ef2b402a272a/docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md#L156-L157",
+     "docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md",
      156,
      157
     ]
    ],
    "test": [],
-   "note": "Decision records and a design document."
+   "note": "Decision records and a design document.",
+   "commit": "b174654255451103cf4da8742589ef2b402a272a"
   }
  ]
 }

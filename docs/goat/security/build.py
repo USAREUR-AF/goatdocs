@@ -45,6 +45,7 @@ STATUS = [
     ("Three layers of encryption, each with its own keys", "in use"),
     ("Machines connect directly; a relay is a fallback", "in use"),
     ("A client certificate required on every link to a data router", "in use"),
+    ("A data router on a FIPS 140-3 validated module, on every site goatlite renders", "in use"),
     ("A deploy refuses what it cannot verify", "in use"),
     ("Post-quantum key exchange preferred on the data fabric", "in use"),
     ("Machines that have joined keep talking with no link to any other site", "in use"),
@@ -58,7 +59,6 @@ STATUS = [
     ("An identity can be revoked, a machine held for review", "built"),
     ("Partner links checked against that partner's authority alone", "built"),
     ("A client-certificate check at the front door, off by default", "built"),
-    ("A data router on a FIPS 140-3 validated module", "built"),
     ("A post-quantum key exchange for mesh tunnels, not enabled", "built"),
     ("Decoy names and web paths", "built"),
     ("Post-quantum key exchange between organizations", "designed"),
@@ -192,9 +192,9 @@ def code_table():
     missing = [w for w, _ in STATUS if w not in by] + [c for c in by if c not in dict(STATUS)]
     if missing:
         sys.exit("code-links.json and STATUS in build.py do not list the same claims: " + "; ".join(missing))
-    base = f'{d["repository"]}/blob/{d["commit"]}/'
+    def links(items, commit):
+        base = f'{d["repository"]}/blob/{commit}/'
 
-    def links(items):
         def one(label, p, a, b_):
             if p.startswith("https://"):
                 return f'<a href="{p}">{html.escape(label)}</a>'
@@ -203,12 +203,15 @@ def code_table():
     rows = []
     for n, (what, st) in enumerate(sorted(STATUS, key=lambda r: ORDER.index(r[1])), 1):
         c = by[what]
-        note = f'<span class="cn">{html.escape(c["note"])}</span>' if c["note"] else ""
-        code = links(c["code"]) + ("<br>" if c["code"] and note else "") + note
-        rows.append(f'<tr id="{code_id(what)}"><td>{html.escape(what)}</td><td>{st}</td><td>{code}</td><td>{links(c["test"]) or ("none" if c["code"] else "")}</td></tr>')
+        commit = c.get("commit", d["commit"])     # a row read at a later commit names it, so its line numbers stay true
+        at = f'At commit <a href="{d["repository"]}/commit/{commit}"><code>{commit[:8]}</code></a>.' if commit != d["commit"] else ""
+        text = " ".join(t for t in (html.escape(c["note"]), at) if t)
+        note = f'<span class="cn">{text}</span>' if text else ""
+        code = links(c["code"], commit) + ("<br>" if c["code"] and note else "") + note
+        rows.append(f'<tr id="{code_id(what)}"><td>{html.escape(what)}</td><td>{st}</td><td>{code}</td><td>{links(c["test"], commit) or ("none" if c["code"] else "")}</td></tr>')
     return (f'<section id="code"><h2>Where each claim is shown in the code</h2>\n'
             f'<p>One row for each row of the status figure on the security page. Every link goes to the public repository at commit '
-            f'<a href="{d["repository"]}/commit/{d["commit"]}"><code>{d["commit"][:8]}</code></a> of {d["date"]}, so the line numbers stay true.</p>\n'
+            f'<a href="{d["repository"]}/commit/{d["commit"]}"><code>{d["commit"][:8]}</code></a> of {d["date"]}, or at the later commit its row names, so the line numbers stay true.</p>\n'
             f'<p>A claim that is designed links to its decision record or design document.</p>\n'
             f'<div class="tw"><table>\n<tr><th>Claim</th><th>Status</th><th>Where it is shown</th><th>Test</th></tr>\n'
             + "\n".join(rows) + "\n</table></div>\n</section>")
