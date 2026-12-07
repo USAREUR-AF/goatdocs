@@ -37,8 +37,7 @@ section { border-top: 0; padding: 64px 0 8px; }
 h2 { font: 600 30px/1.16 var(--serif); letter-spacing: -.012em; margin: 0 0 22px; font-variant-numeric: lining-nums; }
 h3 { font: 600 21px/1.3 var(--serif); }
 dfn { font-style: italic; font-weight: 600; }
-.math, code, .mono, .eq, pre { font-variant-numeric: normal; }
-.math { font-size: .84em; }
+code, .mono, pre { font-variant-numeric: normal; }
 td, th, figcaption, .tlkey, .st, table { font-variant-numeric: lining-nums tabular-nums; }
 
 /* ---- title block over the hero ------------------------------------------------------------------- */
@@ -81,6 +80,9 @@ figure .sheet { background: var(--panel); border: 0; border-top: 1px solid var(-
 .fig-title { font: 600 15px/1.35 var(--sans); color: var(--ink); margin: 0 0 12px; letter-spacing: -.003em; }
 figcaption { font: 400 14.5px/1.5 var(--sans); color: var(--quiet); margin-top: 12px; }
 figcaption b { color: var(--ink); font-weight: 600; }
+figure > p.fig-note, .story figure > p.fig-note { font: 400 14.5px/1.55 var(--sans); color: var(--quiet); margin: 12px 0 0; }
+.fig-note b { color: var(--ink); font-weight: 600; }
+.cap-src { display: block; font-size: 12.5px; margin-top: 6px; }
 svg.viz { font-family: var(--sans); }
 @media (min-width: 900px) and (max-width: 1023px) {
   figure.wide { width: min(860px, calc(100vw - 80px)); margin-left: 50%; transform: translateX(-50%); }
@@ -89,7 +91,7 @@ svg.viz { font-family: var(--sans); }
 @media (max-width: 560px) {
   figure { margin-left: -22px; margin-right: -22px; }
   figure .sheet { padding: 16px 8px 10px; }
-  .fig-title, figure > figcaption { padding: 0 22px; }
+  .fig-title, figure > figcaption, figure > .fig-note { padding: 0 22px; }
 }
 
 /* ---- pull quotes ----------------------------------------------------------------------------------- */
@@ -118,7 +120,6 @@ table { font: 400 15px/1.45 var(--sans); }
 th { font: 600 12px/1.3 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--quiet); padding-top: 12px; }
 th, td { padding-left: 10px; padding-right: 10px; }
 td:first-child, th:first-child { padding-left: 0; }
-.eq { background: var(--panel); border-radius: 0; border: 0; border-left: 2px solid var(--accent); }
 
 /* ---- timeline (section 7) in the same type ------------------------------------------------------- */
 .tlsum { font: 600 21px/1.45 var(--serif) !important; }
@@ -170,7 +171,6 @@ svg .bzz { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; } svg .tx 
 .iq figcaption { font: 400 13.5px/1.5 var(--sans); color: var(--quiet); margin: 0; }
 .sn-n { font-weight: 600; color: var(--accent); margin-right: 2px; }
 .deep ul { padding-left: 1.2em; } .deep li { margin-bottom: 10px; }
-pre.eq { font: 15px/1.55 var(--mono); padding: 14px 18px; white-space: pre; overflow-x: auto; margin: 0 0 22px; }
 section.end h2 { font-size: 26px; }
 #sources td:first-child { white-space: nowrap; color: var(--quiet); }
 #sources table, #known table, #goat table { font-size: 14.5px; }
@@ -292,7 +292,7 @@ ol.tl details p { font: 400 15px/1.55 var(--sans); margin: 8px 0 0; padding: 12p
   figure:not(.side):not(.iq), figure.wide, .tw, .deep .tw, ol.tl, .pair, .deep ul.weigh { width: auto; margin-left: 0; margin-right: var(--out); transform: none; }
   figure .sheet, figure.wide .sheet { padding: 30px 36px 22px; }
   figure .sheet svg.viz { max-width: 880px; margin: 0 auto; }
-  figure > figcaption { max-width: 58em; }
+  figure > figcaption, figure > p.fig-note { max-width: 58em; }
 
   /* margin notes */
   .sn-ref { cursor: default; }

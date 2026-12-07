@@ -42,10 +42,10 @@ FONTS_HEAD = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
               '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,400..600&amp;display=swap">\n')
 
 
-def efig(svg, title, caption, wide=True):
-    """An editorial figure: the finding as its title, the drawing on a full-width sheet, the caption under it."""
+def efig(svg, title, caption, wide=True, note=""):
+    """An editorial figure: the finding as its title, the drawing on a full-width sheet, a note, the caption under it."""
     cls = ' class="wide"' if wide else ""
-    return (f'<figure{cls}><p class="fig-title">{title}</p><div class="sheet">{svg.render()}</div>'
+    return (f'<figure{cls}><p class="fig-title">{title}</p><div class="sheet">{svg.render()}</div>{note}'
             f'<figcaption>{caption}</figcaption></figure>')
 
 
@@ -732,19 +732,17 @@ def fig_gap_one(narrow):
                 ht(cx, bt + 20 + 19 * i, line, 13, 400, "tq")
     s.path(f"M{px0} {axis_y}H{px1}", "axis")
     rows = gap_ticks(s, px0, dec, lo, axis_y, W)
-    note_y = axis_y + 22 + 19 * rows + 16
-    note = gap_wrap("The Moore's law row is a thought experiment: speed r₀ = 10¹⁸ operations a second, doubling every "
-                    "T = 2 years forever. The work done by time t is then r₀T/ln 2 · (2^(t/T) − 1). Setting that equal to "
-                    f"W = 2¹²⁵·⁸ operations gives t\u00a0=\u00a0T\u00a0·\u00a0log₂(1 + W ln 2 / (r₀T))\u00a0≈\u00a0{MOORE_YR:.0f}\u00a0years. "
-                    "Real chips cannot keep that pace. The industry roadmap expects transistor gates to stop shrinking at "
-                    f"about {GATE_MIN_NM} nanometers, some {SI_ATOMS:.0f} silicon atoms across, and names like “2 nm” are "
-                    "labels, not sizes. Stacking in three dimensions and specialized chips keep gains coming for a while, "
-                    f"but doubling has already slowed, so cracking it this way would take longer than {MOORE_YR:.0f} years.",
-                    px1 - (px0 if narrow else 4))
-    for i, line in enumerate(note):
-        s.text(px0 if narrow else 4, note_y + 18 * i, line, 13, 400, "tq", extra=' data-role="note"')
-    s.h = note_y + 18 * (len(note) - 1) + 10
+    s.h = axis_y + 22 + 19 * (rows - 1) + 10
     return s
+
+
+# How the doubling row of figure 1 is worked out: HTML under the figure, so its mathematics is typeset.
+GAP_NOTE = (
+    rf"<p class='fig-note'>Moore’s-law row, a thought experiment: start at $r_0 = 10^{{18}}$ operations per second, "
+    rf"double every $T = 2$ years, and solve for the time to do $W = 2^{{125.8}}$ operations:"
+    rf"$$t = T \log_2\!\left(1 + \frac{{W \ln 2}}{{r_0 T}}\right) \approx {MOORE_YR:.0f} \text{{ years}}$$"
+    rf"Real chips cannot keep doubling: transistor gates stop shrinking near {GATE_MIN_NM} nm, about {SI_ATOMS:.0f} "
+    rf"silicon atoms across.</p>")
 
 
 def fig_gap():
@@ -1074,7 +1072,7 @@ def fig_shrink():
 
 # ---- the article ----------------------------------------------------------------------------------------
 # article.md is the page's text. This renderer reads the small subset it uses: headings, paragraphs, **bold**,
-# *italic*, `code`, [links](url), tables, lists, indented equations, [HIGHLIGHT] passages, [PULL QUOTE] and
+# *italic*, `code`, [links](url), $inline$ and $$display$$ LaTeX (typeset by crypto-kit/texmath.py), tables, lists, indented equations, [HIGHLIGHT] passages, [PULL QUOTE] and
 # [QUOTE] blocks, [[sidenotes]], and fenced [FIGURE n] specifications, which it replaces with the figure drawn here.
 import re  # noqa: E402
 
@@ -1085,7 +1083,7 @@ PAIRS = (("<p>The first job is <strong>key exchange</strong>", "<p>The second jo
          ("<p><strong>Factoring.</strong>", "<p><strong>The discrete logarithm.</strong>"))
 WEIGH = "<ul><li><strong>Shown in public:</strong>"   # the claims sorted by weight: a grid of short blocks
 FIELDS = ("What is drawn:", "The one finding:", "Labels:", "Caption:", "Note for the builder:", "Rule for the builder:",
-          "Do not draw:", "Keep the current", "Title on the figure:", "Footnote for the caption:")
+          "Do not draw:", "Keep the current", "Title on the figure:", "Footnote for the caption:", "Sources for the caption:")
 
 
 # One cut-paper collage per timeline event, in order: the file and what it shows and means for the event.
@@ -1127,9 +1125,15 @@ TIMELINE_JS = ("(()=>{const li=[...document.querySelectorAll('ol.tl>li[data-v]')
 
 class Article:
     def __init__(self, figs):
-        self.figs, self.sn, self.pending = figs, 0, []
+        self.figs, self.sn, self.pending, self.maths = figs, 0, [], []
+
+    def keep_math(self, m):
+        """Set a $...$ formula aside so the Markdown rules below never touch its LaTeX; render() puts it back."""
+        self.maths.append(esc(m.group(0)))
+        return f"\x00{len(self.maths) - 1}\x00"
 
     def inline(self, t):
+        t = re.sub(r"\$\$.+?\$\$|\$[^$]+?\$", self.keep_math, t)
         t = esc(t).replace("&#x27;", "'")
         t = re.sub(r"&quot;(.+?)&quot;", "\u201c\\1\u201d", t)            # typographic quotes and apostrophes
         t = re.sub(r"(?<=[\w)])'(?=[\w\s,.;:)]|$)", "\u2019", t)
@@ -1231,7 +1235,9 @@ class Article:
         if "Footnote for the caption:" in fields:
             note = fields["Footnote for the caption:"].strip()
             cap += " " + note[0].upper() + note[1:]
-        return efig(self.figs[n], self.inline(title), self.inline(cap))
+        src = fields.get("Sources for the caption:", "").strip()
+        cap = self.inline(cap) + (f'<span class="cap-src">{self.inline(src)}</span>' if src else "")
+        return efig(self.figs[n], self.inline(title), cap, note=GAP_NOTE if n == 1 else "")
 
     def blocks(self, md):
         lines, i, out = md.split("\n"), 0, []
@@ -1246,6 +1252,12 @@ class Article:
                 gal = lines[i + 1].strip() == "[GALLERY] primes"
                 out.append(("fig", primes.gallery() if gal else self.figure(lines[i + 1:j])))
                 i = j + 1
+            elif l.startswith("    $$"):
+                j = i
+                while j < len(lines) and lines[j].startswith("    $$"):
+                    j += 1
+                out.append(("eq", "\n".join(self.inline(x.strip()) for x in lines[i:j])))
+                i = j
             elif l.startswith("    "):
                 j = i
                 while j < len(lines) and lines[j].startswith("    "):
@@ -1361,7 +1373,8 @@ class Article:
             else:
                 sec.append(val)
         close()
-        return "\n".join(html) + '\n<div class="deep">\n' + "\n".join(deep) + "\n</div>"
+        out = "\n".join(html) + '\n<div class="deep">\n' + "\n".join(deep) + "\n</div>"
+        return re.sub(r"\x00(\d+)\x00", lambda m: self.maths[int(m.group(1))], out)
 
 
 # ---- page -----------------------------------------------------------------------------------------------
@@ -1408,16 +1421,15 @@ def build():
             14: fig_shrink(), 15: fig_hndl()}
     md = open(os.path.join(HERE, "article.md"), encoding="utf-8").read()
     # every number this script computes and the article states must agree
-    for want in (f"at most {TRIES} tries", f"{DIGITS_2048} decimal digits", f"about {p2(GNFS2048)} operations",
+    for want in (f"at most {TRIES} tries", f"{DIGITS_2048} decimal digits", f"about $2^{{{round(GNFS2048)}}}$ operations",
                  f"{p2(SHOR2048)} at 2048", f"{len(GOOD21)} of the {len(COPRIME21)} usable", f"{NEAR:.0%} of the probability",
                  f"each hold {P0:.3f}", f"= ({', '.join(map(str, LB0))})", f"= ({', '.join(map(str, LB))})",
-                 f"dimension {MLKEM_DIM}", f"{GE_Q2048:,} (formula)", f"{GE_T2048 / 1e9:.2f} × 10⁹ (formula",
-                 f"≤ {ROET_Q:,} (formula)", f"{p2(math.log2(GID25_T))} (Shor)", f"{p2(math.log2(BAB26_T))} (Shor)",
+                 f"dimension {MLKEM_DIM}", f"{GE_Q2048:,} (formula)", f"${GE_T2048 / 1e9:.2f} \\times 10^9$ (formula",
+                 f"$\\le {ROET_Q:,}$ (formula)", f"{p2(math.log2(GID25_T))} (Shor)", f"{p2(math.log2(BAB26_T))} (Shor)",
                  # figure 1 and the opening's note
-                 f"{X25519_S * 1e6:.0f} microseconds on a laptop", f"about 2¹²⁵·⁸ operations, some {CRACK_YR / 1e12:.1f} trillion years",
-                 f"about {CRACK_YR / 1e12:.1f} trillion years, {CRACK_YR / AGE_UNIVERSE_YR:.0f} times the age of the universe",
-                 f"still about {MOORE_YR:.0f} years", "the universe's 13.8 billion years",
-                 f"longer than {MOORE_YR:.0f} years") + PQ_WANT:
+                 f"Using a key: {X25519_S * 1e6:.0f} µs", f"about $2^{{125.8}}$ operations, some {CRACK_YR / 1e12:.1f} trillion years",
+                 f"every computer on Earth: {CRACK_YR / 1e12:.1f} trillion years", "the universe's 13.8 billion years",
+                 f"quantum computer: {SHOR_S[0] // 60} minutes to a week") + PQ_WANT:
         assert want in md, f"article.md does not state the computed value: {want!r}"
     body = Article(figs).render(md, hero_img()) + IMAGE_CREDITS
     title = "Why today's public-key math is under threat"

@@ -7,6 +7,14 @@ layouts and failure modes, with goat's grant-keyed encryption as the running exa
 - `build.py` writes `index.html` from its own text and the drawings in `figures.py`. Run
   `python3 -I docs/goat/hybrid-encryption/build.py` after any change; the workflow runs it with
   `--check`.
+- Mathematics is written in LaTeX in the text, `$...$` inline and `$$...$$` for a display equation, and
+  typeset at build time by `../crypto-kit/texmath.py` with KaTeX 0.19.1: the page carries KaTeX's
+  HTML+MathML and loads its stylesheet and fonts from `../crypto-kit/katex/`, served with the site;
+  no mathematics is rendered in the browser and nothing comes from a CDN. The renderings
+  are kept in `math.json` beside the page, so `--check` needs only Python. A new or changed formula
+  needs Node once: `npm ci --prefix .github/pages/katex`, then this build. The build fails on a
+  formula left in plain characters (a caret, a Unicode superscript, `mod`, a Greek letter) in body
+  text outside code.
 - `figures.py` draws every figure as fixed-layout SVG, 480 units wide, no text under 14 units.
   It refuses a label its estimate says will not fit its box. Green is the symmetric tool, blue the
   public-key tool; no other hue carries meaning.

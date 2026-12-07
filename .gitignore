@@ -3,3 +3,5 @@
 docs/reference/errors/
 _goatcore/
 __pycache__/
+# KaTeX for pre-rendering the crypto pages' mathematics: npm ci --prefix .github/pages/katex
+.github/pages/katex/node_modules/

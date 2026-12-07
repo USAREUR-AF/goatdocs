@@ -2,7 +2,7 @@
 
 *Quantum computers, AI models and the fifty-year-old trick behind every secure connection*
 
-Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.[[* For X25519, the key exchange nearly all browser connections use: about 2¹²⁵·⁸ operations, some 2.3 trillion years at a billion billion (10¹⁸) operations per second, against the universe's 13.8 billion years.]] Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.
+Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.[[* For X25519, the key exchange nearly all browser connections use: about $2^{125.8}$ operations, some 2.3 trillion years at a billion billion ($10^{18}$) operations per second, against the universe's 13.8 billion years.]] Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.
 
 The forward math has a name: Diffie-Hellman key agreement, published in 1976. Each time you connect, your browser and a server that have never met use it to agree on a secret key while anyone can listen. Today it is almost always run on an elliptic curve, in a form called X25519.
 
@@ -17,7 +17,8 @@ What is drawn: one horizontal logarithmic time axis from a microsecond to trilli
   mathematics (a question mark, never a value). Every value is computed or cited in build.py.
 The one finding: using the key costs less than anything else a connection does; only a new machine or new
   mathematics brings cracking it into human time.
-Caption: "Every connection your browser makes uses a key like this: 44 microseconds on a laptop, less than the handshake around it, a blink or a page load. Cracking it means recovering the secret key from what was sent in the open: about 2.3 trillion years, 170 times the age of the universe, with the best known method on every computer on Earth (10¹⁸ operations a second), and still about 79 years in a thought experiment where their speed doubles every two years forever. Real chips cannot keep that pace, as the note under the chart explains, so cracking it that way would take longer than 79 years. A quantum computer running Shor's algorithm would take 18 minutes to under a week (Babbush et al. 2026 for a 256-bit curve, Gidney 2025 for RSA-2048), once one exists; nobody knows when. New mathematics has no number at all. Measured on an Apple M3 with OpenSSL 4.1.0; blink: [BioNumbers 100706](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706); page load: median for Chrome users, [DebugBear 2024](https://www.debugbear.com/blog/page-speed-2024)."
+Caption: "Using a key: 44 µs. Cracking it with every computer on Earth: 2.3 trillion years. With a quantum computer: 18 minutes to a week, once one exists. With new math: unknown."
+Sources for the caption: Measured on an Apple M3 with OpenSSL 4.1.0. Sources: [BioNumbers 100706](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706), [DebugBear 2024](https://www.debugbear.com/blog/page-speed-2024), [Babbush et al. 2026](https://arxiv.org/abs/2603.28846), [Gidney 2025](https://arxiv.org/abs/2505.15917), [IEEE IRDS 2022](https://irds.ieee.org/images/files/pdf/2022/2022IRDS_MM.pdf).
 ```
 
 > [DEEP CUT] "We stand today on the brink of a revolution in cryptography."
@@ -81,22 +82,22 @@ Caption: "The same break, two different kinds of damage. Only the top lane can b
 
 A public-key system publishes one number and keeps a related number secret. The claim is that nobody can get from the public number to the secret one. In practice that claim rests on one of two problems.
 
-**Factoring.** An RSA public key contains a large number N made by multiplying two secret primes, N = p × q. Multiplying is one step. Going back is a search. For 3233 = 61 × 53, trial division needs at most 16 tries. A real key uses an N of 2,048 bits, 617 decimal digits.
+**Factoring.** An RSA public key contains a large number $N$ made by multiplying two secret primes, $N = p \times q$. Multiplying is one step. Going back is a search. For $3233 = 61 \times 53$, trial division needs at most 16 tries. A real key uses an $N$ of 2,048 bits, 617 decimal digits.
 
-**The discrete logarithm.** Diffie-Hellman publishes gᵃ mod p and keeps the exponent a secret;[[**mod p**: the remainder after dividing by p. For example 64 mod 21 = 1.]] finding a from the result is the discrete logarithm ([the Diffie-Hellman page](../diffie-hellman/) works it through with p = 23). Elliptic-curve cryptography, including X25519 and P-256, is the same problem with points on a curve in place of numbers, written A = aG ([the elliptic-curve page](../elliptic-curves/)).
+**The discrete logarithm.** Diffie-Hellman publishes $g^a \bmod p$ and keeps the exponent $a$ secret;[[$\boldsymbol{\bmod p}$: the remainder after dividing by $p$. For example $64 \bmod 21 = 1$.]] finding $a$ from the result is the discrete logarithm ([the Diffie-Hellman page](../diffie-hellman/) works it through with $p = 23$). Elliptic-curve cryptography, including X25519 and P-256, is the same problem with points on a curve in place of numbers, written $A = aG$ ([the elliptic-curve page](../elliptic-curves/)).
 
 For factoring, the best known classical method is the general number field sieve. Its cost is roughly
 
-    exp((64/9)^(1/3) · (ln N)^(1/3) · (ln ln N)^(2/3))
+    $$L_N\left[\tfrac13, \sqrt[3]{64/9}\right] = \exp\!\left(\left(\tfrac{64}{9}\right)^{1/3} (\ln N)^{1/3} (\ln\ln N)^{2/3}\right)$$
 
-which grows faster than any power of the key length but far slower than brute force. For a 2,048-bit modulus the formula gives about 2¹¹⁷ operations; the US National Institute of Standards and Technology (NIST) rates RSA-2048 at 112 bits of security. The largest RSA challenge numbers factored in public are RSA-250 (829 bits, February 2020) and RSA-896 (896 bits, 19 September 2026, about 30 GPU-years with the open-source CADO-NFS sieve).
+which grows faster than any power of the key length but far slower than brute force. For a 2,048-bit modulus the formula gives about $2^{117}$ operations; the US National Institute of Standards and Technology (NIST) rates RSA-2048 at 112 bits of security. The largest RSA challenge numbers factored in public are RSA-250 (829 bits, February 2020) and RSA-896 (896 bits, 19 September 2026, about 30 GPU-years with the open-source CADO-NFS sieve).
 
-For elliptic curves the textbook line, until this month, was that no sieve exists and the best attack is Pollard's rho,[[**Pollard's rho** (1978) takes pseudo-random walks through the group until two collide; it needs about the square root of the group size in steps.]] which takes about the square root of the group size: 2¹²⁸ steps for P-256, 2¹²⁶ for X25519. That is why a 256-bit curve key was considered as strong as a 3,072-bit RSA key. Section 8 explains why the first half of that sentence now needs a footnote.
+For elliptic curves the textbook line, until this month, was that no sieve exists and the best attack is Pollard's rho,[[**Pollard's rho** (1978) takes pseudo-random walks through the group until two collide; it needs about the square root of the group size in steps.]] which takes about the square root of the group size: $2^{128}$ steps for P-256, $2^{126}$ for X25519. That is why a 256-bit curve key was considered as strong as a 3,072-bit RSA key. Section 8 explains why the first half of that sentence now needs a footnote.
 
 > [DEEP CUT] "At the same time, theoretical developments in information theory and computer science show promise of providing provably secure cryptosystems, changing this ancient art into a science."
 > — Diffie and Hellman, *New Directions in Cryptography*, 1976. https://ee.stanford.edu/~hellman/publications/24.pdf
 
-Neither problem has ever been proved hard. A proof would require showing that P ≠ NP and more besides. The evidence is that clever people tried for decades and failed. This is why "a machine that is good at mathematics" is a different kind of threat from "a faster computer": more speed shortens the cracking times in Figure 1, while new mathematics attacks the reason they are long.
+Neither problem has ever been proved hard. A proof would require showing that $\mathsf{P} \neq \mathsf{NP}$ and more besides. The evidence is that clever people tried for decades and failed. This is why "a machine that is good at mathematics" is a different kind of threat from "a faster computer": more speed shortens the cracking times in Figure 1, while new mathematics attacks the reason they are long.
 
 ```
 [KEEP FIGURE 3] Work against key length: trial division, the number field sieve, Shor
@@ -110,7 +111,7 @@ The one finding: the sieve bends but keeps climbing; Shor's curve stays near the
 
 ### The patterns in the primes
 
-Primes look ordered at a glance, and patterns appear everywhere they are drawn, yet none of these patterns gives a shortcut to factoring a large number; that is why factoring stays hard. The patterns are real. They come from which remainders a prime can leave (above 3, every prime leaves 1 or 5 when divided by 6, so it can only fall on certain lines) and from the steady average rate at which primes thin out. They say where primes can sit and roughly how many there are. They say nothing about which two primes multiply to a given N.
+Primes look ordered at a glance, and patterns appear everywhere they are drawn, yet none of these patterns gives a shortcut to factoring a large number; that is why factoring stays hard. The patterns are real. They come from which remainders a prime can leave (above 3, every prime leaves 1 or 5 when divided by 6, so it can only fall on certain lines) and from the steady average rate at which primes thin out. They say where primes can sit and roughly how many there are. They say nothing about which two primes multiply to a given $N$.
 
 ```
 [GALLERY] primes
@@ -123,35 +124,35 @@ The popular picture, a machine that tries all the answers at once, is wrong, and
 > [DEEP CUT] "This may not be true when quantum mechanics is taken into consideration."
 > — Peter Shor, on the belief that an ordinary computer can simulate any physical device with at most a polynomial slowdown, *Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer*, 1994. https://arxiv.org/abs/quant-ph/9508027
 
-Pick any number a that shares no factor with N, and list a¹, a², a³, … mod N. The list always comes back to 1 and then repeats. The number of steps before it repeats is the period, r. Once r is known, factoring is school arithmetic.
+Pick any number $a$ that shares no factor with $N$, and list $a^1, a^2, a^3, \dots \bmod N$. The list always comes back to 1 and then repeats. The number of steps before it repeats is the period, $r$. Once $r$ is known, factoring is school arithmetic.
 
 ```
-[KEEP FIGURE 4] The powers of 2 mod 21 repeat every 6 steps
+[KEEP FIGURE 4] The powers of 2 modulo 21 repeat every 6 steps
 Keep the current page's plot, hand-drawn: x axis "exponent x" 0 to 20, y axis "2ˣ mod 21".
   Dots at 1, 2, 4, 8, 16, 11, then repeating. Two brackets under the axis, each labeled
   "period r = 6".
 The one finding: the list repeats, and the length of the repeat is the whole secret.
 ```
 
-The recipe: if r is even, compute h = a^(r/2) mod N. Then h² − 1 = (h − 1)(h + 1) is a multiple of N, so the greatest common divisor (gcd) of h − 1 with N, and of h + 1 with N, usually splits N. A gcd is quick even for numbers hundreds of digits long.
+The recipe: if $r$ is even, compute $h = a^{r/2} \bmod N$. Then $h^2 - 1 = (h - 1)(h + 1)$ is a multiple of $N$, so the greatest common divisor (gcd) of $h - 1$ with $N$, and of $h + 1$ with $N$, usually splits $N$. A gcd is quick even for numbers hundreds of digits long.
 
-| Step | N = 21 | N = 15 |
+| Step | $N = 21$ | $N = 15$ |
 |---|---|---|
-| 1. pick a | a = 2 | a = 7 |
-| 2. powers of a mod N | 1, 2, 4, 8, 16, 11, 1, … | 1, 7, 4, 13, 1, … |
-| 3. the period r | r = 6: 2⁶ = 64 = 3·21 + 1 | r = 4: 7⁴ = 2401 = 160·15 + 1 |
-| 4. half-way value | 2³ = 8 | 7² = 49 → 4 |
+| 1. pick $a$ | $a = 2$ | $a = 7$ |
+| 2. powers of $a \bmod N$ | $1, 2, 4, 8, 16, 11, 1, \dots$ | $1, 7, 4, 13, 1, \dots$ |
+| 3. the period $r$ | $r = 6$: $2^6 = 64 = 3 \cdot 21 + 1$ | $r = 4$: $7^4 = 2401 = 160 \cdot 15 + 1$ |
+| 4. half-way value | $2^3 = 8$ | $7^2 = 49 \equiv 4$ |
 | 5. two gcds | gcd(7, 21) = 7, gcd(9, 21) = 3 | gcd(3, 15) = 3, gcd(5, 15) = 5 |
-| result | 21 = 7 × 3 | 15 = 3 × 5 |
+| result | $21 = 7 \times 3$ | $15 = 3 \times 5$ |
 
-Not every a works. With N = 15 and a = 14 the period is 2 and h = 14, which is −1 mod 15; the gcds come out as 1 and 15 and say nothing, so one picks another a. For N = 21, 6 of the 11 usable choices work, and in general at least half do.
+Not every $a$ works. With $N = 15$ and $a = 14$ the period is 2 and $h = 14$, which is $-1 \bmod 15$; the gcds come out as 1 and 15 and say nothing, so one picks another $a$. For $N = 21$, 6 of the 11 usable choices work, and in general at least half do.
 
-The catch is step 3. For a 2,048-bit N the period can be almost as large as N. Listing powers until they repeat would take longer than the sieve. The quantum computer's only job is that one step.
+The catch is step 3. For a 2,048-bit $N$ the period can be almost as large as $N$. Listing powers until they repeat would take longer than the sieve. The quantum computer's only job is that one step.
 
-A register of m qubits[[**Qubit**: the quantum computer's unit of memory. Measured, it gives 0 or 1; before that it carries an amplitude for each value.]] can hold a superposition of all 2ᵐ values at once, each with an amplitude, a number that can be positive, negative or complex. Shor's algorithm loads every exponent x from 0 to Q − 1, computes aˣ mod N on all of them in one pass, and applies the quantum Fourier transform. The transform makes the amplitudes of wrong answers cancel and those that fit the rhythm add up, the way waves reinforce where crest meets crest. Measuring then gives one number y, almost always close to a multiple of Q/r.
+A register of $m$ qubits[[**Qubit**: the quantum computer's unit of memory. Measured, it gives 0 or 1; before that it carries an amplitude for each value.]] can hold a superposition of all $2^m$ values at once, each with an amplitude, a number that can be positive, negative or complex. Shor's algorithm loads every exponent $x$ from $0$ to $Q - 1$, computes $a^x \bmod N$ on all of them in one pass, and applies the quantum Fourier transform. The transform makes the amplitudes of wrong answers cancel and those that fit the rhythm add up, the way waves reinforce where crest meets crest. Measuring then gives one number $y$, almost always close to a multiple of $Q/r$.
 
 ```
-[KEEP FIGURE 5] Six spikes: what the measurement returns for N = 21, a = 2
+[KEEP FIGURE 5] Six spikes: what the measurement returns for $N = 21$, $a = 2$
 Keep the current page's computed plot, hand-inked: x axis "measured value y (0 to 511)",
   y axis "probability". Six spikes at multiples of 512/6 (0, 85, 171, 256, 341, 427).
   Annotation on the second spike: "85/512 ≈ 1/6, so r = 6".
@@ -161,9 +162,9 @@ Note for the builder: the values are exact, from the build script (Q = 2⁹ = 51
   between two neighbors because 512/6 is not a whole number.
 ```
 
-An ordinary computer finishes the job. The fraction 85/512 is closest to 1/6 among fractions with a small denominator (the continued-fraction expansion finds it), so r = 6. A reading of 171 gives 1/3, a divisor of the period; checking 2³ mod 21 = 8 ≠ 1 and doubling recovers 6. A few runs settle it.
+An ordinary computer finishes the job. The fraction $85/512$ is closest to $1/6$ among fractions with a small denominator (the continued-fraction expansion finds it), so $r = 6$. A reading of 171 gives $1/3$, a divisor of the period; checking $2^3 \bmod 21 = 8 \neq 1$ and doubling recovers 6. A few runs settle it.
 
-The discrete logarithm falls to the same idea in two dimensions. Take g = 5, p = 23 and the public value h = 5⁶ mod 23 = 8. Look at 5ˣ · 8ʸ mod 23 for every pair (x, y). Because 8 = 5⁶, the product is 5^(x + 6y), which equals 1 exactly when x + 6y is a multiple of 22. The pairs where it equals 1 form a slanted, repeating pattern, and the slant is the secret.
+The discrete logarithm falls to the same idea in two dimensions. Take $g = 5$, $p = 23$ and the public value $h = 5^6 \bmod 23 = 8$. Look at $5^x \cdot 8^y \bmod 23$ for every pair $(x, y)$. Because $8 = 5^6$, the product is $5^{x + 6y}$, which equals 1 exactly when $x + 6y$ is a multiple of 22. The pairs where it equals 1 form a slanted, repeating pattern, and the slant is the secret.
 
 ```
 [KEEP FIGURE 6] The secret exponent is the slant of a grid
@@ -181,11 +182,11 @@ On an elliptic curve, multiplication is replaced by point addition and nothing e
 
 ## 4. AES and hashes mostly survive, because they have no rhythm to find
 
-Symmetric ciphers such as AES, and hash functions such as SHA-256, have no period. The best known quantum attack on them is Grover's algorithm (1996), which finds one key among 2ᵏ in about 2^(k/2) steps. That is a square root, and it is proven that no quantum algorithm does better on unstructured search.
+Symmetric ciphers such as AES, and hash functions such as SHA-256, have no period. The best known quantum attack on them is Grover's algorithm (1996), which finds one key among $2^k$ in about $2^{k/2}$ steps. That is a square root, and it is proven that no quantum algorithm does better on unstructured search.
 
-A square root sounds alarming for AES-128: 2⁶⁴ steps. Two things blunt it. Each step is a full AES computation run on error-corrected qubits, which is enormously slower than a classical AES. And the steps must run one after another. Classical brute force splits perfectly: a million machines finish a million times sooner. Grover does not. Splitting the search across M quantum computers gains only a factor of √M, so finishing a million times sooner takes a trillion machines.
+A square root sounds alarming for AES-128: $2^{64}$ steps. Two things blunt it. Each step is a full AES computation run on error-corrected qubits, which is enormously slower than a classical AES. And the steps must run one after another. Classical brute force splits perfectly: a million machines finish a million times sooner. Grover does not. Splitting the search across $M$ quantum computers gains only a factor of $\sqrt{M}$, so finishing a million times sooner takes a trillion machines.
 
-AES-256 keeps 2¹²⁸ work against Grover, the margin AES-128 has today against ordinary computers. Finding an input for a given SHA-256 output takes about 2¹²⁸ Grover steps. This is why the migration is about public-key algorithms only. NIST's transition plan, IR 8547 (final, 27 October 2026), deprecates the quantum-vulnerable public-key algorithms at every approved strength after 2030 and disallows them after 2035.
+AES-256 keeps $2^{128}$ work against Grover, the margin AES-128 has today against ordinary computers. Finding an input for a given SHA-256 output takes about $2^{128}$ Grover steps. This is why the migration is about public-key algorithms only. NIST's transition plan, IR 8547 (final, 27 October 2026), deprecates the quantum-vulnerable public-key algorithms at every approved strength after 2030 and disallows them after 2035.
 
 ```
 [KEEP FIGURE 7] Grover halves the bits; Shor removes the problem
@@ -275,14 +276,14 @@ AI models had been doing both kinds of work all year, on targets that matter les
 | Date (2026) | Headline | In short | Full statement | Status |
 |---|---|---|---|---|
 | 9 June | OpenSSL fixes a memory bug found with Claude | A bug in one program, CVE-2026-45447. The mathematics is untouched. | OpenSSL patched CVE-2026-45447, a use-after-free in `PKCS7_verify()`, credited to a researcher working with Claude and Anthropic Research. | Shown, patched; an implementation bug |
-| 28 July | Claude finds cheaper attacks on HAWK and on weakened AES | HAWK, never deployed, was withdrawn the next day. Full AES is unaffected. | Anthropic: Claude Mythos Preview cut key recovery for HAWK-256, a candidate post-quantum signature, from about 2⁶⁴ to about 2³⁸, and found a 200 to 800 times faster attack on AES-128 reduced to 7 of its 10 rounds. The HAWK team withdrew the scheme the next day (postquantum.com). | Shown; HAWK was never deployed, full AES unaffected |
+| 28 July | Claude finds cheaper attacks on HAWK and on weakened AES | HAWK, never deployed, was withdrawn the next day. Full AES is unaffected. | Anthropic: Claude Mythos Preview cut key recovery for HAWK-256, a candidate post-quantum signature, from about $2^{64}$ to about $2^{38}$, and found a 200 to 800 times faster attack on AES-128 reduced to 7 of its 10 rounds. The HAWK team withdrew the scheme the next day (postquantum.com). | Shown; HAWK was never deployed, full AES unaffected |
 | 19 September | RSA-896 factored by the classical sieve, run by Claude on GPUs | Engineering: the sieve's running time was not meaningfully improved. | RSA-896 factored with the classical sieve; Claude ported CADO-NFS to GPUs and ran it on up to 2,048 of them. The announcement says the sieve's running time was not meaningfully improved. | Shown; engineering, no new mathematics |
 | 16 October | Claude traces where the NIST curves' seeds came from | Timestamps from 1997 and 1998 fed a C library generator. No weakness follows. | Anthropic: Claude traced the published seeds of the NIST curves P-192 to P-521 to a C library random-number generator seeded with timestamps from 1997 and 1998. "This is not a cryptographic break, new attack, or weakness in the ECDSA curves." | Shown; no weakness |
 | 17 October | OpenAI preprint claims to refute the Exponential Time Hypothesis | An outside analysis: it beats brute force only on inputs too large to write down. | OpenAI posted a preprint claiming to refute the Exponential Time Hypothesis, a standard conjecture about how hard certain search problems are. An outside analysis found its bounds beat brute force only for inputs too large ever to be written down. | Claimed, under review; no direct effect on any key |
 | 6 November | DeepMind agents find two weaknesses in legacy 1,024-bit RSA | Reported by the press. 2,048-bit keys are unaffected. | Google DeepMind said supervised AI agents found two weaknesses in legacy 1,024-bit RSA (a faster forgery method and cheaper batch factoring); 2,048-bit keys unaffected (as reported by MIT Technology Review and others). | Reported; legacy key size |
 | 6 to 27 November | Preprints cut the quantum circuit for RSA-2048 below a billion gates | One used AI-driven search. On paper, not peer reviewed. | Preprints from Singapore Management University and a Tsinghua University group cut the gate count of Shor's circuit for RSA-2048 to under one billion Toffolis at about 2,400 logical qubits, the Tsinghua one by "large language model (LLM)-driven search". | Published, not peer reviewed; on paper |
 | 20 November | A machine-checked proof of the Riemann hypothesis is announced | Levent Alpöge, an Anthropic mathematician, working with Claude. | A proof of the Riemann hypothesis by Anthropic mathematician Levent Alpöge, working with Claude, was announced with a machine-checked formalization (MIT Technology Review). | The background to "previously unsolved problems" |
-| 30 November | Claude proves a quantum attack on the lattices under ML-KEM | A real theorem at a galactic cost: above 2¹⁰⁰⁰ operations at real sizes. | Anthropic published four lattice papers with results "discovered by an internal research Claude model". The headline is a quantum algorithm against the module lattices under ML-KEM and ML-DSA, NIST's post-quantum standards. | Proven; cost above 2¹⁰⁰⁰ operations at real sizes |
+| 30 November | Claude proves a quantum attack on the lattices under ML-KEM | A real theorem at a galactic cost: above $2^{1000}$ operations at real sizes. | Anthropic published four lattice papers with results "discovered by an internal research Claude model". The headline is a quantum algorithm against the module lattices under ML-KEM and ML-DSA, NIST's post-quantum standards. | Proven; cost above $2^{1000}$ operations at real sizes |
 | 2 December | US agencies: AI firms disclosed weaknesses in some cryptography in use | No immediate and widespread threat, they say. The findings are not public. | The Office of the National Cyber Director (ONCD), the NSA and the Cybersecurity and Infrastructure Security Agency (CISA): "American SI companies have disclosed discoveries that impact the security of some cryptography currently in use"; the advances "do not present an immediate and widespread threat". SI is the statement's own term, Super Intelligence. | Stated by the government; findings not public |
 | 2 December | Bochum group posts a faster classical attack on curve logarithms | The first to beat Pollard's rho asymptotically. No effect at real sizes. | Akshima and seven co-authors at Ruhr University Bochum posted the first classical algorithm for elliptic-curve discrete logarithms that is asymptotically faster than Pollard's rho. | Published, not peer reviewed; no effect at real sizes |
 | 3 December | Chrome will stop trusting P-256 certificate-authority keys | From 15 March 2027. Mozilla and Let's Encrypt the same day, Microsoft a day later. | Chrome will stop trusting certificate-authority keys on P-256 from 15 March 2027. Mozilla and Let's Encrypt published plans the same day; Microsoft followed on 4 December. | Policy; no attack described |
@@ -290,12 +291,12 @@ AI models had been doing both kinds of work all year, on targets that matter les
 
 ### The lattice papers: a real theorem at an unreal scale
 
-The 30 November result deserves a careful reading because it touches the replacement algorithms. Anthropic's first paper gives a quantum algorithm for module lattices whose running time is quasi-polynomial in one parameter, the degree n of the polynomial ring. Before it, every known attack was exponential. The Cryptography Incident Review Group, 21 cryptographers briefed on 16 November, published its assessment the day the papers appeared.
+The 30 November result deserves a careful reading because it touches the replacement algorithms. Anthropic's first paper gives a quantum algorithm for module lattices whose running time is quasi-polynomial in one parameter, the degree $n$ of the polynomial ring. Before it, every known attack was exponential. The Cryptography Incident Review Group, 21 cryptographers briefed on 16 November, published its assessment the day the papers appeared.
 
 > [PULL QUOTE] "Those earlier attacks are already far beyond practical reach, and the scale of the new attack is galactic."
 > — Cryptography Incident Review Group, *Initial Assessment of Anthropic's Findings on Lattice Cryptography*, 30 November 2026. https://cirg.org/statements/1/
 
-The group's footnotes carry the substance. Even 2¹⁰⁰⁰ quantum operations "would be far below its cost" for the smallest parameter sets, ML-KEM-512 and ML-DSA-44. The speedup applies as n grows, and ML-KEM does not grow that way: it keeps n = 256 fixed and reaches higher security by raising the module rank k, in which the attack is worse than exponential. The same papers found no improvement in classical attacks, and none against unstructured lattices. The group also wrote that "it is reasonable to expect that the attack will be improved in the near future", recommended the highest parameter set an application can afford, and encouraged "hybrids that combine schemes based on different mathematical foundations".
+The group's footnotes carry the substance. Even $2^{1000}$ quantum operations "would be far below its cost" for the smallest parameter sets, ML-KEM-512 and ML-DSA-44. The speedup applies as $n$ grows, and ML-KEM does not grow that way: it keeps $n = 256$ fixed and reaches higher security by raising the module rank $k$, in which the attack is worse than exponential. The same papers found no improvement in classical attacks, and none against unstructured lattices. The group also wrote that "it is reasonable to expect that the attack will be improved in the near future", recommended the highest parameter set an application can afford, and encouraged "hybrids that combine schemes based on different mathematical foundations".
 
 Yael Kalai of MIT, who was in the briefing, told *Nature* the algorithm lives "in theoryland".
 
@@ -336,7 +337,7 @@ Sorted by how much weight each can bear:
 - **Claimed, not shown:** two labs found weaknesses in the mathematics of some deployed cryptography that is not post-quantum; three US agencies and the UK's National Cyber Security Centre say the findings are real. No algorithm, method or cost is public.
 - **Inferred:** that the target is 256-bit elliptic curves and the attack is classical. The NSA's list, the three browser makers' actions and Mozilla's wording all fit. None of them says so.
 - **Reported by the press:** that RSA-2048 is not compromised (Financial Times, two sources); that the NSA asked the labs to pause cryptanalysis work (New York Times; Reuters adds Google).
-- **Rumor:** specific figures such as an attack costing 2⁸⁵ operations. Section 8 explains where that number comes from and why it deserves no more weight than that.
+- **Rumor:** specific figures such as an attack costing $2^{85}$ operations. Section 8 explains where that number comes from and why it deserves no more weight than that.
 
 ## 8. What "weaknesses in the math" can mean, and what it cannot
 
@@ -344,11 +345,11 @@ The phrase covers a wide range, and the labs' statement does not say where in th
 
 **It cannot mean a bug.** A weakness that has "always existed" in the "underlying mathematics" is not fixed by a patch, and it applies to every recording ever made under the affected algorithm.
 
-**It need not mean a break.** Cryptographers measure strength in bits: 128 bits means the best attack costs about 2¹²⁸ operations. An algorithm is weakened when someone finds an attack that costs fewer, and an algorithm can be badly weakened and still far out of reach. SHA-1 is the standard example. In 2005 Xiaoyun Wang's team showed collisions could be found in about 2⁶⁹ steps where 2⁸⁰ had been promised. NIST deprecated it in 2011. The first actual collision was produced in February 2017. Twelve years passed between "weaker than we thought" and "broken in front of you", and everyone who left on schedule never noticed the second date.
+**It need not mean a break.** Cryptographers measure strength in bits: 128 bits means the best attack costs about $2^{128}$ operations. An algorithm is weakened when someone finds an attack that costs fewer, and an algorithm can be badly weakened and still far out of reach. SHA-1 is the standard example. In 2005 Xiaoyun Wang's team showed collisions could be found in about $2^{69}$ steps where $2^{80}$ had been promised. NIST deprecated it in 2011. The first actual collision was produced in February 2017. Twelve years passed between "weaker than we thought" and "broken in front of you", and everyone who left on schedule never noticed the second date.
 
-**The margin is the product.** A 256-bit curve was sold as 128 bits. The rumor that circulated last week, unconfirmed, is of an attack around 2⁸⁵. That figure has a public ancestor: in 2012 Daniel Bernstein and Tanja Lange showed that a P-256 key can in principle be found in about 2⁸⁵ steps after a one-time precomputation of about 2¹⁷⁰, a precomputation nobody can perform, and wrote that such attacks "do not indicate any actual security problem". An attack that reached the same cost without the impossible precomputation would be new. It would put 256-bit curves near the strength of 1,024-bit RSA, which nobody has broken in public and nobody is allowed to deploy. Ledger's chief technology officer estimated the cost of one key at that level at 1.5 to 15 billion dollars in custom chips (Gizmodo): out of reach for criminals, conceivable for a state. That matches Mozilla's "immediate but narrow" and the agencies' "not immediate and widespread". It is still a rumor.
+**The margin is the product.** A 256-bit curve was sold as 128 bits. The rumor that circulated last week, unconfirmed, is of an attack around $2^{85}$. That figure has a public ancestor: in 2012 Daniel Bernstein and Tanja Lange showed that a P-256 key can in principle be found in about $2^{85}$ steps after a one-time precomputation of about $2^{170}$, a precomputation nobody can perform, and wrote that such attacks "do not indicate any actual security problem". An attack that reached the same cost without the impossible precomputation would be new. It would put 256-bit curves near the strength of 1,024-bit RSA, which nobody has broken in public and nobody is allowed to deploy. Ledger's chief technology officer estimated the cost of one key at that level at 1.5 to 15 billion dollars in custom chips (Gizmodo): out of reach for criminals, conceivable for a state. That matches Mozilla's "immediate but narrow" and the agencies' "not immediate and widespread". It is still a rumor.
 
-**What did become public is stranger than the rumor.** On the day of the NSA advisory, the Bochum group posted an algorithm that computes elliptic-curve discrete logarithms in subexponential time[[**Subexponential**: faster than any exponential in the key length, slower than any polynomial. The number field sieve is the familiar example.]] on an ordinary computer, using a tensor-contraction method from OpenAI's October preprint. For forty years the absence of any such algorithm was the reason to prefer curves. The authors state that the "estimated crossover with Pollard's rho lies far beyond the group sizes of deployed curves". A follow-up paper two days later computed how far for a deterministic variant: it is slower than exhaustive search for every prime below 2^2^2^524279. Its abstract ends: "None of this affects any curve used in practice."
+**What did become public is stranger than the rumor.** On the day of the NSA advisory, the Bochum group posted an algorithm that computes elliptic-curve discrete logarithms in subexponential time[[**Subexponential**: faster than any exponential in the key length, slower than any polynomial. The number field sieve is the familiar example.]] on an ordinary computer, using a tensor-contraction method from OpenAI's October preprint. For forty years the absence of any such algorithm was the reason to prefer curves. The authors state that the "estimated crossover with Pollard's rho lies far beyond the group sizes of deployed curves". A follow-up paper two days later computed how far for a deterministic variant: it is slower than exhaustive search for every prime below $2^{2^{2^{524279}}}$. Its abstract ends: "None of this affects any curve used in practice."
 
 So the public record now holds two results of the same shape, one against lattices and one against curves: real theorems, with constants so large that they change nothing you can measure. Whether the labs' undisclosed findings are of that shape or a practical one is the question nobody outside can answer.
 
@@ -396,14 +397,12 @@ Do not draw: a single lattice with one noisy point and nothing else. That pictur
   the problem look easy and hides where the key is.
 ```
 
-In the form ML-KEM uses, Module Learning With Errors, the public key is a matrix A and b = A·s + e mod q, where s is the secret and e is small noise. Without e, school linear algebra recovers s. The noise is the whole difficulty. A miniature with q = 97:
+In the form ML-KEM uses, Module Learning With Errors, the public key is a matrix $A$ and $b = As + e \bmod q$, where $s$ is the secret and $e$ is small noise. Without $e$, school linear algebra recovers $s$. The noise is the whole difficulty. A miniature with $q = 97$:
 
-    A = [23 61  8]      secret s = (3, −1, 2)
-        [45 12 77]      small noise e = (1, −2, 0, 1)
-        [ 5 90 34]      A·s mod 97     = (24, 83, 90, 96)
-        [71 39 58]      published b    = (25, 81, 90, 0)
+    $$A = \begin{pmatrix} 23 & 61 & 8 \\ 45 & 12 & 77 \\ 5 & 90 & 34 \\ 71 & 39 & 58 \end{pmatrix}, \qquad s = \begin{pmatrix} 3 \\ -1 \\ 2 \end{pmatrix}, \qquad e = \begin{pmatrix} 1 \\ -2 \\ 0 \\ 1 \end{pmatrix}$$
+    $$As \bmod 97 = (24, 83, 90, 96), \qquad b = As + e \bmod 97 = (25, 81, 90, 0)$$
 
-In ML-KEM-768 the entries of A are polynomials of degree 256 and the module has rank 3, giving a lattice of dimension 768, with q = 3329. Using polynomials keeps keys small: a public key is 1,184 bytes where an unstructured lattice would need many times that. It is also the structure Anthropic's algorithm exploits. That trade, compactness for structure, is the one Aaronson called dancing on the ledge.
+In ML-KEM-768 the entries of $A$ are polynomials of degree 256 and the module has rank 3, giving a lattice of dimension 768, with $q = 3329$. Using polynomials keeps keys small: a public key is 1,184 bytes where an unstructured lattice would need many times that. It is also the structure Anthropic's algorithm exploits. That trade, compactness for structure, is the one Aaronson called dancing on the ledge.
 
 The hybrid makes a narrow promise.
 
@@ -450,22 +449,22 @@ The fix is ready and cheap to deploy: Tailscale's is a client update that falls 
 
 ## 10. The quantum estimates keep falling, and AI now does some of the cutting
 
-Estimates count logical qubits, Toffoli gates and, where stated, physical qubits and run time under assumed hardware, usually a 10⁻³ physical error rate and a 1 µs error-correction cycle. Rows marked "formula" are computed here from the paper's published expression.
+Estimates count logical qubits, Toffoli gates and, where stated, physical qubits and run time under assumed hardware, usually a $10^{-3}$ physical error rate and a 1 µs error-correction cycle. Rows marked "formula" are computed here from the paper's published expression.
 
 | Source, date | Target | Logical qubits | Toffoli gates | Physical qubits, time |
 |---|---|---|---|---|
 | Fowler et al., 2012 (as cited by Google) | RSA-2048 | not given | not given | about 1 billion |
-| Roetteler, Naehrig, Svore, Lauter (June 2017) | 256-bit curve | ≤ 2,330 (formula) | ≤ 1.29 × 10¹¹ (formula) | not given |
-| Gidney, Ekerå (May 2019) | RSA-2048 | 6,189 (formula) | 2.62 × 10⁹ (formula, leading terms) | 20 million, 8 hours |
-| Chevignard, Fouque, Schrottenloher (ePrint 2024/222) | RSA-2048 | 1,730 | 2³⁶ per run, about 40 runs | not given |
-| Gidney (21 May 2025) | RSA-2048 | 1,399 | 6.5 × 10⁹ expected | under 1 million, under a week |
-| Chevignard, Fouque, Schrottenloher (ePrint 2026/280) | P-256 | 1,193 | 2³⁸·⁹⁸ per run, 22 runs | not given |
+| Roetteler, Naehrig, Svore, Lauter (June 2017) | 256-bit curve | $\le 2,330$ (formula) | $\le 1.29 \times 10^{11}$ (formula) | not given |
+| Gidney, Ekerå (May 2019) | RSA-2048 | 6,189 (formula) | $2.62 \times 10^9$ (formula, leading terms) | 20 million, 8 hours |
+| Chevignard, Fouque, Schrottenloher (ePrint 2024/222) | RSA-2048 | 1,730 | $2^{36}$ per run, about 40 runs | not given |
+| Gidney (21 May 2025) | RSA-2048 | 1,399 | $6.5 \times 10^9$ expected | under 1 million, under a week |
+| Chevignard, Fouque, Schrottenloher (ePrint 2026/280) | P-256 | 1,193 | $2^{38.98}$ per run, 22 runs | not given |
 | Babbush, Zalcman, Gidney et al. (30 March 2026) | secp256k1 | < 1,200 or < 1,450 | < 90 or < 70 million | under 500,000; 18 to 23 minutes |
 | Cain et al. (March 2026) | P-256 | not given | not given | 26,000 neutral atoms, a few days; feasible from 10,000 |
 | Häner et al., IonQ (ePrint 2026/1916) | secp256k1 | about 1,450 | 40 million | 19,397 trapped ions, 25.7 days |
-| Alice & Bob (29 October 2026) | RSA-2048 | 1,433 | 7.6 × 10⁸ per run, 9.6 runs | 22,593 cat qubits, 3.14 days |
-| Sharma, Lau (6 Nov 2026, rev. 27 Nov) | RSA-2048 | 1,450 / 2,998 | 2.99 × 10⁹ / 0.828 × 10⁹ | under 1 million, 2.7 days (at 1,450) |
-| Li, Wang, Chen, Tang, Chen, Zhang (23 Nov 2026) | RSA-2048 | 2,433 | 0.978 × 10⁹ | not given |
+| Alice & Bob (29 October 2026) | RSA-2048 | 1,433 | $7.6 \times 10^8$ per run, 9.6 runs | 22,593 cat qubits, 3.14 days |
+| Sharma, Lau (6 Nov 2026, rev. 27 Nov) | RSA-2048 | 1,450 / 2,998 | $2.99 \times 10^9$ / $0.828 \times 10^9$ | under 1 million, 2.7 days (at 1,450) |
+| Li, Wang, Chen, Tang, Chen, Zhang (23 Nov 2026) | RSA-2048 | 2,433 | $0.978 \times 10^9$ | not given |
 
 Every row is a paper design. No machine can run any of these circuits, and several rows assume hardware nobody has built: the Alice & Bob figure assumes qubits that hold a bit for about 100 years where the best published figure is 22 seconds (postquantum.com). Read the table for its direction. The physical-qubit estimate for RSA-2048 fell from a billion to a million in thirteen years with Shor's algorithm unchanged, and the designs for novel hardware now quote tens of thousands.
 
@@ -498,11 +497,11 @@ Rule for the builder: do not extrapolate either line to a crossing date.
 
 Three lengths of time decide whether a secret sent today is safe.
 
-- **y** is how long it takes you to finish moving to the new key exchange. Until then, your traffic is still going out under the old one.
-- **x** is how long the last of that traffic must stay secret after it is sent. A session cookie: minutes. A medical record or an intelligence report: decades.
-- **z** is how long until someone can break the old key exchange, by a quantum computer or by new mathematics.
+- $\boldsymbol{y}$ is how long it takes you to finish moving to the new key exchange. Until then, your traffic is still going out under the old one.
+- $\boldsymbol{x}$ is how long the last of that traffic must stay secret after it is sent. A session cookie: minutes. A medical record or an intelligence report: decades.
+- $\boldsymbol{z}$ is how long until someone can break the old key exchange, by a quantum computer or by new mathematics.
 
-Michele Mosca put the rule in one line: if y + x is longer than z, some of your secrets are exposed. The data you send in the last days before migrating has to survive x years, and the attack arrives before that.
+Michele Mosca put the rule in one line: if $y + x$ is longer than $z$, some of your secrets are exposed. The data you send in the last days before migrating has to survive $x$ years, and the attack arrives before that.
 
 ```
 [FIGURE 15] If migrating plus keeping the secret takes longer than the break, the difference is exposed
@@ -523,7 +522,7 @@ Caption: "Nobody knows z. Better hardware, cheaper circuits and new mathematics 
   shorten it, and this month added the third."
 ```
 
-The 2 December advisory says adversaries are "already collecting encrypted information to decrypt once the capabilities become available". The labs' own answer to the question of z is the most concrete signal in their statement: they are moving the migration of their own systems "from several years out to the first half of 2027". Cloudflare moved its target from 2029 to 2027. The UK's National Cyber Security Centre kept its 2031 date for the highest-priority systems. People who have seen the findings and people who have not are, for now, setting different clocks.
+The 2 December advisory says adversaries are "already collecting encrypted information to decrypt once the capabilities become available". The labs' own answer to the question of $z$ is the most concrete signal in their statement: they are moving the migration of their own systems "from several years out to the first half of 2027". Cloudflare moved its target from 2029 to 2027. The UK's National Cyber Security Centre kept its 2031 date for the highest-priority systems. People who have seen the findings and people who have not are, for now, setting different clocks.
 
 > [QUOTE] "The weaknesses are in the underlying mathematics and have always existed."
 > — Anthropic and OpenAI, *Joint statement on recent advances in cryptography*, 5 December 2026. https://www.anthropic.com/news/joint-statement-cryptography
@@ -552,8 +551,8 @@ The [hybrid-encryption page](../hybrid-encryption/) has the construction and bot
 | Have AI labs found weaknesses in the mathematics of deployed cryptography? | They say so (5 December), and US and UK agencies say the findings are real. Nothing has been published. |
 | Which algorithms? | Not disclosed. The NSA's list, three browser makers' actions and Mozilla's statement point at 256-bit elliptic curves and a classical attack. That is inference. |
 | Is RSA affected? | Not named in the NSA's list; press reports say RSA-2048 is not compromised. The NSA accepts 3,072-bit RSA as a stopgap for roots. |
-| Are NIST's post-quantum standards affected? | The labs say no. The 30 November lattice algorithm costs more than 2¹⁰⁰⁰ operations at ML-KEM's sizes. |
-| Are AES-256 and SHA-256 affected? | Grover halves their bits; 2¹²⁸ remains. |
+| Are NIST's post-quantum standards affected? | The labs say no. The 30 November lattice algorithm costs more than $2^{1000}$ operations at ML-KEM's sizes. |
+| Are AES-256 and SHA-256 affected? | Grover halves their bits; $2^{128}$ remains. |
 | What should change first? | Key exchange, to the X25519 with ML-KEM hybrid, everywhere it is not already on. |
 
 Shafi Goldwasser, who shared the Turing Award for putting cryptography on a rigorous footing, wrote the week's most durable sentence:
@@ -623,7 +622,7 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2026-12-03 | Mozilla, [Accelerating Mozilla's post-quantum cryptography transition](https://blog.mozilla.org/en/mozilla/post-quantum-transition/) |
 | 2026-12-03 | Tailscale, [post-quantum key exchange in v1.106](https://tailscale.com/blog/pqc-key-exchange); NetBird, [Post-quantum key exchange with ML-KEM](https://netbird.io/knowledge-hub/post-quantum-key-exchange-ml-kem) and [pull request 7098](https://github.com/netbirdio/netbird/pull/7098); NetBird, [canary build v0.85.0-canary.pr-7098.1](https://github.com/netbirdio/netbird/releases/tag/v0.85.0-canary.pr-7098.1) |
 | 2026-12-04 | Goldwasser, [In the age of AI and quantum computing, we need more cryptography, not less](https://fortune.com/2026/12/04/ai-quantum-computing-cryptography-goldwasser-anthropic-lattice/) (Fortune) |
-| 2026-12-04 | [ePrint 2026/3020](https://eprint.iacr.org/2026/3020) (Liu, Zhang, Ren) and [ePrint 2026/3145](https://eprint.iacr.org/2026/3145), the analysis showing it slower than exhaustive search below 2^2^2^524279 |
+| 2026-12-04 | [ePrint 2026/3020](https://eprint.iacr.org/2026/3020) (Liu, Zhang, Ren) and [ePrint 2026/3145](https://eprint.iacr.org/2026/3145), the analysis showing it slower than exhaustive search below $2^{2^{2^{524279}}}$ |
 | 2026-12-04 | Nebula, [pull request 2087, post-quantum handshakes](https://github.com/slackhq/nebula/pull/2087) and the maintainers' note on [issue 1446](https://github.com/slackhq/nebula/issues/1446) |
 | 2026-12-05 | Anthropic and OpenAI, [Joint statement on recent advances in cryptography](https://www.anthropic.com/news/joint-statement-cryptography) (also on [openai.com](https://openai.com/index/joint-statement-recent-advances-cryptography/)); [CyberScoop](https://cyberscoop.com/anthropic-openai-cryptography-weaknesses-post-quantum-migration/); [postquantum.com](https://postquantum.com/security-pqc/anthropic-openai-cryptography-weaknesses/) (reports the Financial Times, New York Times and NCSC statements) |
 | 2026-12-05 | ctlogs.dev, [Chrome will stop trusting P-256 CAs](https://ctlogs.dev/blog/post-quantum-tls-certificates) (certificate counts; Microsoft's and Let's Encrypt's announcements) |
