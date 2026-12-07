@@ -264,16 +264,16 @@ def steps_table():
     def chain(base, steps):
         return ", ".join(str(v) for v in steps)
     rows = [
-        ("Alice, public value", f"5¹ … 5⁶ mod 23", f"multiply by 5, keep the remainder: {chain(5, alice_pub_steps)}", f"A = {A_PUB}"),
-        ("Bob, public value", f"5¹⁵ mod 23",
-         f"square: 5¹ = {sq5[1]}, 5² = {sq5[2]}, 5⁴ = {sq5[4]}, 5⁸ = {sq5[8]}; then 5¹⁵ = 5⁸·5⁴·5²·5¹ = "
-         f"{sq5[8]}·{sq5[4]}·{sq5[2]}·{sq5[1]} = {prod5} = {prod5 // P}·23 + {prod5 % P}", f"B = {B_PUB}"),
-        ("Alice, secret", f"19¹ … 19⁶ mod 23", f"multiply by 19, keep the remainder: {chain(19, alice_sec_steps)}", f"s = {S_ALICE}"),
-        ("Bob, secret", f"8¹⁵ mod 23",
-         f"square: 8¹ = {sq8[1]}, 8² = {sq8[2]}, 8⁴ = {sq8[4]}, 8⁸ = {sq8[8]}; then 8¹⁵ = "
-         f"{sq8[8]}·{sq8[4]}·{sq8[2]}·{sq8[1]} = {prod8} = {prod8 // P}·23 + {prod8 % P}", f"s = {S_BOB}"),
+        ("Alice, public value", r"$5^1, \dots, 5^6 \bmod 23$", f"multiply by 5, keep the remainder: {chain(5, alice_pub_steps)}", f"$A = {A_PUB}$"),
+        ("Bob, public value", r"$5^{15} \bmod 23$",
+         rf"square: $5^1 \equiv {sq5[1]}$, $5^2 \equiv {sq5[2]}$, $5^4 \equiv {sq5[4]}$, $5^8 \equiv {sq5[8]}$; then "
+         rf"$5^{{15}} = 5^8 \cdot 5^4 \cdot 5^2 \cdot 5^1 \equiv {sq5[8]} \cdot {sq5[4]} \cdot {sq5[2]} \cdot {sq5[1]} = {prod5} = {prod5 // P} \cdot 23 + {prod5 % P}$", f"$B = {B_PUB}$"),
+        ("Alice, secret", r"$19^1, \dots, 19^6 \bmod 23$", f"multiply by 19, keep the remainder: {chain(19, alice_sec_steps)}", f"$s = {S_ALICE}$"),
+        ("Bob, secret", r"$8^{15} \bmod 23$",
+         rf"square: $8^1 \equiv {sq8[1]}$, $8^2 \equiv {sq8[2]}$, $8^4 \equiv {sq8[4]}$, $8^8 \equiv {sq8[8]}$; then "
+         rf"$8^{{15}} \equiv {sq8[8]} \cdot {sq8[4]} \cdot {sq8[2]} \cdot {sq8[1]} = {prod8} = {prod8 // P} \cdot 23 + {prod8 % P}$", f"$s = {S_BOB}$"),
     ]
-    body = "".join(f"<tr><td>{esc(a)}</td><td class=\"n mono\">{esc(b)}</td><td>{esc(c)}</td><td class=\"n mono\">{esc(d)}</td></tr>" for a, b, c, d in rows)
+    body = "".join(f"<tr><td>{esc(a)}</td><td class=\"n\">{esc(b)}</td><td>{esc(c)}</td><td class=\"n\">{esc(d)}</td></tr>" for a, b, c, d in rows)
     return ('<div class="tw"><table><thead><tr><th>Who</th><th>Computes</th><th>Steps</th><th>Result</th></tr></thead>'
             f"<tbody>{body}</tbody></table></div>")
 
@@ -282,7 +282,7 @@ def steps_table():
 def build():
     f_paint, f_ex, f_search, f_mitm, f_fwd, f_hyb = (fig_paint(), fig_exchange(), fig_search(), fig_mitm(),
                                                      fig_forward(), fig_hybrid())
-    body = f"""
+    body = rf"""
 <header class="hero">
   <div class="wrap">
     <p class="kicker">Diffie-Hellman</p>
@@ -307,23 +307,23 @@ def build():
   <div class="wrap">
     <p class="num">2 · The one-way step</p>
     <h2>Raising a number to a power is easy; working backward from the remainder is hard</h2>
-    <p>The real method replaces paint with arithmetic on remainders. <span class="math">x mod p</span> means the remainder when <span class="math">x</span> is divided by <span class="math">p</span>, the way a clock shows 2 o'clock after 14 hours. Alice and Bob agree in public on a prime number <span class="math">p</span>, the <dfn>modulus</dfn>, and a starting number <span class="math">g</span>, the <dfn>generator</dfn>. Here <span class="math">p = {P}</span> and <span class="math">g = {G}</span>.</p>
-    <p>Raising <span class="math">g</span> to a power and keeping the remainder plays the part of mixing paint. For example <span class="math">5⁶ = {FIVE6:,}</span>, and <span class="math">{FIVE6:,} = {FIVE6 // P}·23 + {FIVE6 % P}</span>, so <span class="math">5⁶ mod 23 = {A_PUB}</span>. Going forward takes a few multiplications. Going backward, from <span class="math">{A_PUB}</span> to the exponent 6, has no shortcut known for well-chosen numbers: the remainders jump around too much to follow.</p>
+    <p>The real method replaces paint with arithmetic on remainders. $x \bmod p$ means the remainder when $x$ is divided by $p$, the way a clock shows 2 o'clock after 14 hours. Alice and Bob agree in public on a prime number $p$, the <dfn>modulus</dfn>, and a starting number $g$, the <dfn>generator</dfn>. Here $p = {P}$ and $g = {G}$.</p>
+    <p>Raising $g$ to a power and keeping the remainder plays the part of mixing paint. For example $5^6 = {FIVE6:,}$, and ${FIVE6:,} = {FIVE6 // P} \cdot 23 + {FIVE6 % P}$, so $5^6 \bmod 23 = {A_PUB}$. Going forward takes a few multiplications. Going backward, from {A_PUB} to the exponent 6, has no shortcut known for well-chosen numbers: the remainders jump around too much to follow.</p>
   </div>
 </section>
 
 <section id="exchange">
   <div class="wrap">
     <p class="num">3 · The exchange</p>
-    <h2>With p = {P}, both sides arrive at {S}</h2>
-    <p>Alice picks the secret <span class="math">a = {A_SEC}</span> and Bob picks <span class="math">b = {B_SEC}</span>. Each computes a <dfn>public value</dfn> and sends it: Alice sends <span class="math">A = gᵃ mod p</span> and Bob sends <span class="math">B = gᵇ mod p</span>. Each then raises the value received to their own secret.</p>
-    {figure(f_ex, "Only the public values cross the wire. Alice computes (gᵇ)ᵃ and Bob computes (gᵃ)ᵇ; both equal gᵃᵇ mod p, so they are the same number.")}
+    <h2>With $p = {P}$, both sides arrive at {S}</h2>
+    <p>Alice picks the secret $a = {A_SEC}$ and Bob picks $b = {B_SEC}$. Each computes a <dfn>public value</dfn> and sends it: Alice sends $A = g^a \bmod p$ and Bob sends $B = g^b \bmod p$. Each then raises the value received to their own secret.</p>
+    {figure(f_ex, r"Only the public values cross the wire. Alice computes $(g^b)^a$ and Bob computes $(g^a)^b$; both equal $g^{ab} \bmod p$, so they are the same number.")}
     <div class="try" id="try" hidden>
-      <label for="ra">Alice's secret a <input id="ra" type="range" min="2" max="21" value="{A_SEC}"><output id="oa" for="ra">{A_SEC}</output></label>
-      <label for="rb">Bob's secret b <input id="rb" type="range" min="2" max="21" value="{B_SEC}"><output id="ob" for="rb">{B_SEC}</output></label>
+      <label for="ra">Alice's secret $a$ <input id="ra" type="range" min="2" max="21" value="{A_SEC}"><output id="oa" for="ra">{A_SEC}</output></label>
+      <label for="rb">Bob's secret $b$ <input id="rb" type="range" min="2" max="21" value="{B_SEC}"><output id="ob" for="rb">{B_SEC}</output></label>
       <p id="tryout" aria-live="polite">Alice sends {A_PUB}, Bob sends {B_PUB}, and both compute {S}.</p>
     </div>
-    <p>The two results match because of a rule of exponents: <span class="math">(gᵇ)ᵃ = gᵇᵃ = gᵃᵇ = (gᵃ)ᵇ</span>, and taking remainders along the way does not change the final remainder. The table below works every step by hand. Alice multiplies one step at a time; Bob uses repeated squaring, which is how computers do it with exponents hundreds of digits long.</p>
+    <p>The two results match because of a rule of exponents: $(g^b)^a = g^{{ba}} = g^{{ab}} = (g^a)^b$, and taking remainders along the way does not change the final remainder. The table below works every step by hand. Alice multiplies one step at a time; Bob uses repeated squaring, which is how computers do it with exponents hundreds of digits long.</p>
     {steps_table()}
   </div>
 </section>
@@ -332,9 +332,9 @@ def build():
   <div class="wrap">
     <p class="num">4 · What Eve can do</p>
     <h2>Eve sees {P}, {G}, {A_PUB} and {B_PUB}, and still has to search for a secret exponent</h2>
-    <p>Eve can combine the public values, but that does not give the secret. Multiplying them gives <span class="math">{A_PUB}·{B_PUB} mod 23 = {EVE_SUM}</span>, which is <span class="math">5²¹</span>: the exponents add, <span class="math">6 + 15</span>, where the shared secret needs them multiplied. This is the paint picture's extra pour of common color. To get <span class="math">{S}</span>, she needs <span class="math">a</span> or <span class="math">b</span>, and the only general way to find one is to try exponents until one matches.</p>
-    {figure(f_search, "The powers of 5 mod 23 in order. Every nonzero remainder appears exactly once before the sequence repeats, in an order with no visible pattern.")}
-    <p>With <span class="math">p = {P}</span> there are only 22 exponents to try. A real modulus has at least 2048 bits, about {DIGITS_2048} decimal digits, and NIST rates it at 112 bits of security: the best known attack takes on the order of 2¹¹² operations. A billion computers each doing a billion operations per second would need about {YEARS_112} million years. Elliptic curves, the subject of <a href="{EC}">the companion page</a>, give the same protection with much shorter numbers.</p>
+    <p>Eve can combine the public values, but that does not give the secret. Multiplying them gives ${A_PUB} \cdot {B_PUB} \bmod 23 = {EVE_SUM}$, which is $5^{{21}}$: the exponents add, $6 + 15$, where the shared secret needs them multiplied. This is the paint picture's extra pour of common color. To get {S}, she needs $a$ or $b$, and the only general way to find one is to try exponents until one matches.</p>
+    {figure(f_search, "The powers of 5 modulo 23 in order. Every nonzero remainder appears exactly once before the sequence repeats, in an order with no visible pattern.")}
+    <p>With $p = {P}$ there are only 22 exponents to try. A real modulus has at least 2048 bits, about {DIGITS_2048} decimal digits, and NIST rates it at 112 bits of security: the best known attack takes on the order of $2^{{112}}$ operations. A billion computers each doing a billion operations per second would need about {YEARS_112} million years. Elliptic curves, the subject of <a href="{EC}">the companion page</a>, give the same protection with much shorter numbers.</p>
   </div>
 </section>
 
@@ -343,15 +343,15 @@ def build():
     <p class="layer">For readers who know cryptography</p>
     <p class="num">5 · Hardness</p>
     <h2>Three problems, from hardest to easiest to break</h2>
-    <p>Let <span class="math">G = ⟨g⟩</span> be a cyclic group of order <span class="math">q</span>. Three problems carry the security argument:</p>
+    <p>Let $G = \langle g \rangle$ be a cyclic group of order $q$. Three problems carry the security argument:</p>
     <div class="tw"><table><thead><tr><th>Problem</th><th>Given</th><th>Find</th></tr></thead><tbody>
-      <tr><td>Discrete logarithm (DLP)</td><td class="mono">g, gᵃ</td><td class="mono">a</td></tr>
-      <tr><td>Computational Diffie-Hellman (CDH)</td><td class="mono">g, gᵃ, gᵇ</td><td class="mono">gᵃᵇ</td></tr>
-      <tr><td>Decisional Diffie-Hellman (DDH)</td><td class="mono">g, gᵃ, gᵇ, z</td><td>whether <span class="math">z = gᵃᵇ</span> or a random element</td></tr>
+      <tr><td>Discrete logarithm (DLP)</td><td>$g,\ g^a$</td><td>$a$</td></tr>
+      <tr><td>Computational Diffie-Hellman (CDH)</td><td>$g,\ g^a,\ g^b$</td><td>$g^{{ab}}$</td></tr>
+      <tr><td>Decisional Diffie-Hellman (DDH)</td><td>$g,\ g^a,\ g^b,\ z$</td><td>whether $z = g^{{ab}}$ or a random element</td></tr>
     </tbody></table></div>
-    <p>A DLP solver solves CDH, and a CDH solver solves DDH, so DDH is the strongest assumption of the three: it claims the most, so it is the easiest of the three to break. Eve needs to break CDH to recover the key; whether CDH is as hard as DLP in every group is not proven. Protocols are proved secure from CDH or DDH, usually with a hash or key-derivation function applied to <span class="math">gᵃᵇ</span>: even under DDH, <span class="math">gᵃᵇ</span> looks like a random group element, which is not the same as a uniformly random bit string.</p>
-    <p>The group has to be chosen with care. By the Pohlig-Hellman reduction, a discrete log in a group of order <span class="math">n</span> is no harder than the discrete logs in its subgroups of prime-power order, so <span class="math">n</span> needs a large prime factor. In the full group of nonzero remainders mod <span class="math">p</span>, DDH fails outright: the Legendre symbol of <span class="math">gᵃ</span>, which says whether it is a square mod <span class="math">p</span> and takes one exponentiation to compute, reveals whether <span class="math">a</span> is even, and that predicts the symbol of <span class="math">gᵃᵇ</span>. Deployments therefore use a <dfn>safe prime</dfn> <span class="math">p = 2q + 1</span> with <span class="math">q</span> prime and work in the subgroup of order <span class="math">q</span>. The toy modulus is a safe prime, <span class="math">23 = 2·11 + 1</span>, but its generator 5 has order 22, the whole group, so the toy keeps that leak. A receiver also checks each public value: <span class="math">1 &lt; B &lt; p − 1</span>, and <span class="math">B<sup>q</sup> mod p = 1</span>, which confirms <span class="math">B</span> is in the order-<span class="math">q</span> subgroup.</p>
-    <p>The best known attack on DLP mod <span class="math">p</span> is the number field sieve, which runs in subexponential time. NIST SP 800-57 Part 1 Rev. 5 rates a 2048-bit modulus at 112 bits of security and a 3072-bit modulus at 128. RFC 7919 defines the named groups <code>ffdhe2048</code> through <code>ffdhe8192</code> for TLS. Elliptic-curve groups have no known subexponential attack, which is why 256-bit curves reach 128-bit security (<a href="{EC}">the elliptic-curve page</a>).</p>
+    <p>A DLP solver solves CDH, and a CDH solver solves DDH, so DDH is the strongest assumption of the three: it claims the most, so it is the easiest of the three to break. Eve needs to break CDH to recover the key; whether CDH is as hard as DLP in every group is not proven. Protocols are proved secure from CDH or DDH, usually with a hash or key-derivation function applied to $g^{{ab}}$: even under DDH, $g^{{ab}}$ looks like a random group element, which is not the same as a uniformly random bit string.</p>
+    <p>The group has to be chosen with care. By the Pohlig-Hellman reduction, a discrete log in a group of order $n$ is no harder than the discrete logs in its subgroups of prime-power order, so $n$ needs a large prime factor. In the full group of nonzero remainders modulo $p$, DDH fails outright: the Legendre symbol of $g^a$, which says whether it is a square modulo $p$ and takes one exponentiation to compute, reveals whether $a$ is even, and that predicts the symbol of $g^{{ab}}$. Deployments therefore use a <dfn>safe prime</dfn> $p = 2q + 1$ with $q$ prime and work in the subgroup of order $q$. The toy modulus is a safe prime, $23 = 2 \cdot 11 + 1$, but its generator 5 has order 22, the whole group, so the toy keeps that leak. A receiver also checks each public value: $1 &lt; B &lt; p - 1$, and $B^q \bmod p = 1$, which confirms $B$ is in the order-$q$ subgroup.</p>
+    <p>The best known attack on DLP modulo $p$ is the number field sieve, which runs in subexponential time. NIST SP 800-57 Part 1 Rev. 5 rates a 2048-bit modulus at 112 bits of security and a 3072-bit modulus at 128. RFC 7919 defines the named groups <code>ffdhe2048</code> through <code>ffdhe8192</code> for TLS. Elliptic-curve groups have no known subexponential attack, which is why 256-bit curves reach 128-bit security (<a href="{EC}">the elliptic-curve page</a>).</p>
   </div>
 </section>
 
@@ -371,7 +371,7 @@ def build():
     <p class="layer">For readers who know cryptography</p>
     <p class="num">7 · Authentication</p>
     <h2>An unauthenticated exchange is open to a man in the middle</h2>
-    <p>The exchange proves that each side shares a key with whoever sent the other public value, and nothing about who that was. An active attacker, called Mallory, who can change messages in transit replaces <span class="math">A</span> with her own <span class="math">gᵐ</span> toward Bob and <span class="math">B</span> with <span class="math">gᵐ′</span> toward Alice. She then shares one key with Alice and another with Bob, decrypts each message, and re-encrypts it for the other side. Neither side sees anything wrong.</p>
+    <p>The exchange proves that each side shares a key with whoever sent the other public value, and nothing about who that was. An active attacker, called Mallory, who can change messages in transit replaces $A$ with her own $g^m$ toward Bob and $B$ with $g^{{m'}}$ toward Alice. She then shares one key with Alice and another with Bob, decrypts each message, and re-encrypts it for the other side. Neither side sees anything wrong.</p>
     {figure(f_mitm, "Top: two separate exchanges, both completed with Mallory. Bottom: a signature over Bob's public value ties it to a key Alice already trusts.")}
     <p>The fix is to bind the public values to an identity the other side can verify, with a signature or with a public key known in advance.</p>
     <p>The first is a signature. Bob signs his public value with a long-term signing key, and Alice checks the signature against Bob's certificate. A replaced value fails the check. In TLS 1.3 the signed data is a hash of the handshake so far, which includes both key shares, and the message that carries the signature is CertificateVerify. The exchange stays ephemeral, so forward secrecy is kept.</p>
@@ -384,10 +384,10 @@ def build():
     <p class="layer">For readers who know cryptography</p>
     <p class="num">8 · In hybrid encryption</p>
     <h2>The agreed secret, through HKDF, becomes the key that locks the content key</h2>
-    <p><a href="{HYBRID}">Hybrid encryption</a> encrypts a message once with a random <dfn>content key</dfn>, then locks a copy of that key for each reader. Diffie-Hellman with a known public key does the locking. For each reader, the sender makes a one-time secret <span class="math">e</span>, computes <span class="math">E = gᵉ</span>, and combines <span class="math">e</span> with the reader's public key <span class="math">R = gʳ</span> to get <span class="math">Rᵉ = gʳᵉ</span>. The reader gets <span class="math">E</span> with the message and computes <span class="math">Eʳ</span>, the same value. In the figure, AEAD is authenticated encryption with associated data: a symmetric cipher that encrypts and also detects any change to the ciphertext.</p>
-    {figure(f_hyb, "One reader's share of an envelope, colored as on the hybrid-encryption page: green is the content key and what it locks, blue is the public-key step. The one-time secret e is erased after use; the reader rebuilds the wrap key from E and the private key r.")}
-    <p>The raw Diffie-Hellman output is never used as a key directly. <dfn>HKDF</dfn>, the HMAC-based key derivation function of RFC 5869, derives one: it extracts a pseudorandom key, <span class="math">PRK = HMAC(salt, IKM)</span>, from the input keying material <span class="math">IKM</span> (here the Diffie-Hellman output), then expands it, <span class="math">T(i) = HMAC(PRK, T(i−1) ‖ info ‖ i)</span>, where HMAC is the keyed hash of RFC 2104. The salt and the <code>info</code> label bind the key to its context.</p>
-    <p>Two real formats show the pattern. In age, a widely used file-encryption tool, an X25519 recipient's wrap key is HKDF-SHA-256 with the shared secret as input, <span class="math">E ‖ R</span> as salt and <code>age-encryption.org/v1/X25519</code> as the label; the AEAD ChaCha20-Poly1305 then encrypts the 16-byte file key under that wrap key, with an all-zero nonce, which is safe because each wrap key is used once. HPKE (Hybrid Public Key Encryption, RFC 9180) does the same through DHKEM, its key encapsulation mechanism (KEM) built on Diffie-Hellman, which feeds <span class="math">E ‖ R</span> into the derivation as the KEM context.</p>
+    <p><a href="{HYBRID}">Hybrid encryption</a> encrypts a message once with a random <dfn>content key</dfn>, then locks a copy of that key for each reader. Diffie-Hellman with a known public key does the locking. For each reader, the sender makes a one-time secret $e$, computes $E = g^e$, and combines $e$ with the reader's public key $R = g^r$ to get $R^e = g^{{re}}$. The reader gets $E$ with the message and computes $E^r$, the same value. In the figure, AEAD is authenticated encryption with associated data: a symmetric cipher that encrypts and also detects any change to the ciphertext.</p>
+    {figure(f_hyb, "One reader's share of an envelope, colored as on the hybrid-encryption page: green is the content key and what it locks, blue is the public-key step. The one-time secret $e$ is erased after use; the reader rebuilds the wrap key from $E$ and the private key $r$.")}
+    <p>The raw Diffie-Hellman output is never used as a key directly. <dfn>HKDF</dfn>, the HMAC-based key derivation function of RFC 5869, derives one: it extracts a pseudorandom key, $\mathrm{{PRK}} = \mathrm{{HMAC}}(\mathrm{{salt}}, \mathrm{{IKM}})$, from the input keying material IKM (here the Diffie-Hellman output), then expands it, $T(i) = \mathrm{{HMAC}}\bigl(\mathrm{{PRK}},\ T(i-1) \mathbin{{\|}} \mathrm{{info}} \mathbin{{\|}} i\bigr)$, where HMAC is the keyed hash of RFC 2104. The salt and the <code>info</code> label bind the key to its context.</p>
+    <p>Two real formats show the pattern. In age, a widely used file-encryption tool, an X25519 recipient's wrap key is HKDF-SHA-256 with the shared secret as input, $E \mathbin{{\|}} R$ as salt and <code>age-encryption.org/v1/X25519</code> as the label; the AEAD ChaCha20-Poly1305 then encrypts the 16-byte file key under that wrap key, with an all-zero nonce, which is safe because each wrap key is used once. HPKE (Hybrid Public Key Encryption, RFC 9180) does the same through DHKEM, its key encapsulation mechanism (KEM) built on Diffie-Hellman, which feeds $E \mathbin{{\|}} R$ into the derivation as the KEM context.</p>
     <p>Because the reader's key is static, a stolen reader key opens every envelope sent to it. Post-quantum hybrids add ML-KEM beside X25519 so that a future quantum computer, which would break the discrete logarithm, does not open recorded envelopes; the <a href="{HYBRID}#pq">hybrid-encryption page</a> covers that.</p>
   </div>
 </section>

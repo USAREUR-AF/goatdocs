@@ -7,6 +7,7 @@ caps, coordinates rounded to a fine grid, sorted by row and written as short rel
 thousand primes stays a few tens of kilobytes.
 """
 import math
+import re
 
 from kit import Svg, esc, f
 
@@ -234,26 +235,31 @@ def fig_count():
 
 PANELS = [
     ("ulam", fig_ulam, "Ulam spiral: wound on a square spiral, the primes gather along diagonals",
-     "Stanisław Ulam, 1963. Each diagonal is a quadratic such as 4k² + 2k + 1; some quadratics give primes far more often "
+     "Stanisław Ulam, 1963. Each diagonal is a quadratic such as $4k^2 + 2k + 1$; some quadratics give primes far more often "
      "than others."),
     ("sacks", fig_sacks, "Sacks spiral: the perfect squares fall on one ray, and the primes trace curves",
-     "Robert Sacks, 1994. One turn of the spiral per perfect square; the curves are quadratics, and Euler's k² + k + 41 "
+     "Robert Sacks, 1994. One turn of the spiral per perfect square; the curves are quadratics, and Euler's $k^2 + k + 41$ "
      "(1772) is one of them."),
     ("gauss", fig_gauss, "Gaussian primes: a lattice pattern with the symmetry of a square",
      "Gaussian integers: Carl Friedrich Gauss, 1832. A Gaussian prime cannot be split into a product of smaller "
      "Gaussian integers; turning one by a quarter or reflecting it gives another."),
-    ("count", fig_count, "Counting primes: li(x) tracks the count closely, x / ln x runs below it",
+    ("count", fig_count, r"Counting primes: $\operatorname{li}(x)$ tracks the count closely, $x / \ln x$ runs below it",
      "The prime number theorem: guessed by Gauss and Legendre around 1800, proved by Hadamard and de la Vallée Poussin "
      "in 1896. The primes thin out at a known average rate."),
 ]
-POLAR = ("Primes as polar points (p, p): spiral arms at one zoom, straight rays at a larger one",
+POLAR = ("Primes as polar points $(p, p)$: spiral arms at one zoom, straight rays at a larger one",
          f"Popularized by 3Blue1Brown, 2019. 44 radians is close to 7 turns and 710 close to 113, so primes that share a "
-         f"remainder mod 44 line up in the first view and mod 710 in the second; only the {ARMS_44} and {RAYS_710} remainders sharing no "
+         f"remainder modulo 44 line up in the first view and modulo 710 in the second; only the {ARMS_44} and {RAYS_710} remainders sharing no "
          f"factor with 44 and 710 can hold primes, and Dirichlet's theorem fills them evenly.")
 
 
+def plain(t):
+    """A title with its LaTeX read out as plain text, for an aria-label."""
+    return re.sub(r"\\operatorname\{(\w+)\}|\\(\w+)", lambda m: m.group(1) or m.group(2), t).replace("$", "")
+
+
 def panel(svg, title, caption, cls="pg"):
-    return (f'<div class="{cls}" role="group" aria-label="{esc(title)}"><p class="pg-t">{title}</p>'
+    return (f'<div class="{cls}" role="group" aria-label="{esc(plain(title))}"><p class="pg-t">{title}</p>'
             f'<div class="pg-s">{svg.render()}</div><p class="pg-c">{caption}</p></div>')
 
 
@@ -263,7 +269,7 @@ def gallery():
     c_, d = (panel(fn(), t, c) for _, fn, t, c in PANELS[2:])
     left = fig_polar("fig-polar-a", PA, f"{ARMS_44} spiral arms")
     right = fig_polar("fig-polar-b", PB, f"{RAYS_710} near-straight rays")
-    polar = (f'<div class="pg pg-w" role="group" aria-label="{esc(POLAR[0])}"><p class="pg-t">{POLAR[0]}</p>'
+    polar = (f'<div class="pg pg-w" role="group" aria-label="{esc(plain(POLAR[0]))}"><p class="pg-t">{POLAR[0]}</p>'
              f'<div class="pg-two"><div class="pg-s">{left.render()}</div><div class="pg-s">{right.render()}</div></div>'
              f'<p class="pg-c">{POLAR[1]}</p></div>')
     return f'<figure class="wide pgal"><div class="pgrid">{a}{b}{polar}{c_}{d}</div></figure>'

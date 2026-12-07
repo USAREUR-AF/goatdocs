@@ -1,0 +1,9 @@
+{
+  "name": "goatdocs-katex",
+  "private": true,
+  "description": "Pre-renders the crypto pages' mathematics to HTML+MathML at build time (docs/goat/crypto-kit/texmath.py).",
+  "type": "module",
+  "dependencies": {
+    "katex": "0.19.1"
+  }
+}

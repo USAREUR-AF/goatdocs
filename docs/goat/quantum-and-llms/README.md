@@ -11,7 +11,16 @@ claim with its source and date.
 
 - `article.md` is the page's text. Its `[HIGHLIGHT]` passages, `[PULL QUOTE]` and `[QUOTE]` blocks,
   `[[sidenotes]]` and fenced `[FIGURE n]` specifications are read by the renderer in `build.py`, which
-  replaces each figure specification with the figure it draws.
+  replaces each figure specification with the figure it draws. An indented line that is `$$...$$` is a
+  display equation.
+- Mathematics is written in LaTeX in the text, `$...$` inline and `$$...$$` for a display equation, and
+  typeset at build time by `../crypto-kit/texmath.py` with KaTeX 0.19.1: the page carries KaTeX's
+  HTML+MathML and loads its stylesheet and fonts from `../crypto-kit/katex/`, served with the site;
+  no mathematics is rendered in the browser and nothing comes from a CDN. The renderings
+  are kept in `math.json` beside the page, so `--check` needs only Python. A new or changed formula
+  needs Node once: `npm ci --prefix .github/pages/katex`, then this build. The build fails on a
+  formula left in plain characters (a caret, a Unicode superscript, `mod`, a Greek letter) in body
+  text outside code.
 - `build.py` writes `index.html`. Every computed number (the period tables, the measurement
   probabilities, the GNFS and Gidney-Ekerå work estimates, the learning-with-errors miniature, the Figure 1 times from the measured X25519 rate) comes from
   the script, which prints them, and the build fails if `article.md` states a different value. Every

@@ -122,6 +122,17 @@ jobs:
           python3 -I docs/goat/elliptic-curves/build.py --check
           python3 -I docs/goat/quantum-and-llms/build.py --check
 
+      # The four crypto pages' mathematics is pre-rendered by KaTeX into each page's math.json
+      # (docs/goat/crypto-kit/texmath.py): every stored rendering, and the copy of KaTeX's stylesheet and fonts in
+      # docs/goat/crypto-kit/katex/, is what the pinned katex package writes.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: check the crypto pages' typeset mathematics against KaTeX
+        run: |
+          npm ci --prefix .github/pages/katex
+          node .github/pages/katex/render.mjs --check docs/goat/diffie-hellman/math.json docs/goat/elliptic-curves/math.json docs/goat/hybrid-encryption/math.json docs/goat/quantum-and-llms/math.json
+
       # The catalogue of every landing page is written from catalog.json (collected
       # from the live pages by collect.py): it is current and lists every page of
       # the skill's examples.md, each with its captures.

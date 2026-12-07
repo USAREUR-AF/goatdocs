@@ -16,6 +16,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "design-system"))
 import sitebar  # noqa: E402
+import texmath  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGE_CSS = open(os.path.join(HERE, "page.css")).read()
@@ -71,15 +72,14 @@ svg .hit { fill: transparent; stroke: none; }
 .story p { font-size: 19px; line-height: 1.6; }
 .handoff { border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 22px; }
 .expert-start { border-top: 3px solid var(--rule); }
-.math { font-family: var(--mono); font-size: .9em; white-space: nowrap; }
-.eq { font: 16px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; overflow-x: auto; }
 .expert-start { border-top: 3px solid var(--accent); }
 """
 
 def write_or_check(path, out):
     """Write the page, or with --check fail when the committed page differs from what this script writes.
-    The site bar, contents list and pager come from the design system's sitebar.py."""
-    out = sitebar.apply(out, sitebar.page_of(path))
+    The site bar, contents list and pager come from the design system's sitebar.py; the mathematics is
+    typeset by texmath.py."""
+    out = sitebar.apply(texmath.typeset(out, path), sitebar.page_of(path))
     if "--check" in sys.argv:
         with open(path, encoding="utf-8") as fh:
             if fh.read() != out:

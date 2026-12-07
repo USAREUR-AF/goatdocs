@@ -287,23 +287,23 @@ def build():
         f'<tr><td class="n">{sec}</td><td class="n">{rsa:,}</td><td class="n">{ec}</td><td class="n">{rsa / int(ec.split("-")[0].rstrip("+")):.0f}×</td></tr>'
         for sec, rsa, ec in M.SIZES)
     g, two_g = M.GEN, M.TWO_G
-    body = f"""
+    body = rf"""
 <header class="hero">
   <div class="wrap">
     <p class="kicker">Elliptic-curve cryptography</p>
     <h1>Elliptic-curve cryptography, and why it is called that</h1>
     <p class="lede">The points on a certain kind of curve can be added together like numbers. Adding a point to itself many times is fast, and working out afterward how many times it was added is, for the curves in use, beyond any computer. That one-way step gives the same protection as RSA, the older public-key system, with keys about a twelfth the size.</p>
     <div class="btns"><a class="btn fill" href="#curve">Start reading</a><a class="btn" href="#sizes">For readers who know cryptography</a><a class="btn" href="#ecdh">Diffie-Hellman on a curve</a></div>
-    {figure(figs['chord'], 'Adding two points: draw the line through them, find where it meets the curve a third time, and reflect that point across the x-axis.<span id="hc-hint" hidden> Drag P or Q along the curve, or focus one and use the arrow keys.</span>')}
+    {figure(figs['chord'], 'Adding two points: draw the line through them, find where it meets the curve a third time, and reflect that point across the x-axis.<span id="hc-hint" hidden> Drag $P$ or $Q$ along the curve, or focus one and use the arrow keys.</span>')}
   </div>
 </header>
 
 <section id="curve">
   <div class="wrap">
     <p class="num">1 · The curve</p>
-    <h2>An elliptic curve is the set of points that solve y² = x³ + ax + b</h2>
-    <p>Pick two numbers <span class="math">a</span> and <span class="math">b</span>. Every point <span class="math">(x, y)</span> that makes <span class="math">y² = x³ + ax + b</span> true lies on the curve. This page uses <span class="math">a = −3</span> and <span class="math">b = 6</span> throughout. Over ordinary real numbers the result is the smooth line in the figure above: it comes in from the lower right, turns at <span class="math">x ≈ {M.ROOT:.3f}</span>, and goes back out to the upper right.</p>
-    <p>Because only <span class="math">y²</span> appears, the curve is mirror-symmetric across the x-axis: if <span class="math">(x, y)</span> is on it, so is <span class="math">(x, −y)</span>. One condition rules out a few bad choices of <span class="math">a</span> and <span class="math">b</span>: <span class="math">4a³ + 27b² ≠ 0</span>, which guarantees the curve has no sharp point or self-crossing. Here <span class="math">4·(−3)³ + 27·6² = {4 * M.A ** 3 + 27 * M.B ** 2}</span>.</p>
+    <h2>An elliptic curve is the set of points that solve $y^2 = x^3 + ax + b$</h2>
+    <p>Pick two numbers $a$ and $b$. Every point $(x, y)$ that makes $y^2 = x^3 + ax + b$ true lies on the curve. This page uses $a = -3$ and $b = 6$ throughout. Over ordinary real numbers the result is the smooth line in the figure above: it comes in from the lower right, turns at $x \approx {M.ROOT:.3f}$, and goes back out to the upper right.</p>
+    <p>Because only $y^2$ appears, the curve is mirror-symmetric across the x-axis: if $(x, y)$ is on it, so is $(x, -y)$. One condition rules out a few bad choices of $a$ and $b$: $4a^3 + 27b^2 \neq 0$, which guarantees the curve has no sharp point or self-crossing. Here $4 \cdot (-3)^3 + 27 \cdot 6^2 = {4 * M.A ** 3 + 27 * M.B ** 2}$.</p>
   </div>
 </section>
 
@@ -311,9 +311,9 @@ def build():
   <div class="wrap">
     <p class="num">2 · The name</p>
     <h2>The name comes from the arc length of an ellipse, and the curve is not an ellipse</h2>
-    <p>Measuring the distance around an ellipse that is not a circle turns out to have no formula built from ordinary functions such as roots, powers, sines and logarithms. An ellipse twice as wide as it is tall, with half-axes 2 and 1, has a perimeter of {M.PERIM_2_1:.4f}, and that number can only be computed by approximation. The integrals that arise here, studied from the 1700s on, are called <dfn>elliptic integrals</dfn> after the ellipse where they first appeared. Their defining feature is the square root of a cubic or quartic polynomial, such as <span class="math">√(x³ + ax + b)</span>.</p>
+    <p>Measuring the distance around an ellipse that is not a circle turns out to have no formula built from ordinary functions such as roots, powers, sines and logarithms. An ellipse twice as wide as it is tall, with half-axes 2 and 1, has a perimeter of {M.PERIM_2_1:.4f}, and that number can only be computed by approximation. The integrals that arise here, studied from the 1700s on, are called <dfn>elliptic integrals</dfn> after the ellipse where they first appeared. Their defining feature is the square root of a cubic or quartic polynomial, such as $\sqrt{{x^3 + ax + b}}$.</p>
     {figure(figs['name'], 'The curve is the graph of the square root that sits inside an elliptic integral.')}
-    <p>The curve <span class="math">y² = x³ + ax + b</span> is exactly where that square root lives: on it, <span class="math">y = ±√(x³ + ax + b)</span>. The connection runs deeper. Abel and Jacobi studied the inverse functions of elliptic integrals, now called <dfn>elliptic functions</dfn>, and the Weierstrass elliptic function <span class="math">℘</span> together with its derivative satisfies <span class="math">(℘′)² = 4℘³ − g₂℘ − g₃</span>, an equation of the same form. So the curve carries the ellipse's name through two steps, and shares none of its shape.</p>
+    <p>The curve $y^2 = x^3 + ax + b$ is exactly where that square root lives: on it, $y = \pm\sqrt{{x^3 + ax + b}}$. The connection runs deeper. Abel and Jacobi studied the inverse functions of elliptic integrals, now called <dfn>elliptic functions</dfn>, and the Weierstrass elliptic function $\wp$ together with its derivative satisfies $(\wp')^2 = 4\wp^3 - g_2\wp - g_3$, an equation of the same form. So the curve carries the ellipse's name through two steps, and shares none of its shape.</p>
   </div>
 </section>
 
@@ -321,31 +321,31 @@ def build():
   <div class="wrap">
     <p class="num">3 · Adding points</p>
     <h2>A straight line through two points finds a third, and its reflection is their sum</h2>
-    <p>Draw a straight line through two points <span class="math">P</span> and <span class="math">Q</span> on the curve. Because the equation is a cubic, the line meets the curve at exactly one more point, <span class="math">R</span>. Reflect <span class="math">R</span> across the x-axis, and the result is defined as <span class="math">P + Q</span>. In the figure at the top, <span class="math">P = (−2, 2)</span> and <span class="math">Q = (1, −2)</span>, the line meets the curve again at <span class="math">R = ({R[0]:.2f}, {R[1]:.2f})</span>, and <span class="math">P + Q = ({S[0]:.2f}, {S[1]:.2f})</span>.</p>
-    <p>Two cases need their own rule. To add a point to itself there is no second point to draw through, so the line is the tangent at <span class="math">P</span>. And a point plus its mirror image has a vertical line, which meets the curve nowhere else; the sum is defined as an extra point, the <dfn>point at infinity</dfn> <span class="math">O</span>, which plays the part of zero: <span class="math">P + O = P</span>.</p>
-    {figure(figs['double'], 'Left: the tangent rule gives 2P. Right: the vertical line gives O, the zero of this addition.')}
-    <p>This addition behaves like ordinary addition. The order does not matter, <span class="math">P + Q = Q + P</span>; grouping does not matter, <span class="math">(P + Q) + T = P + (Q + T)</span>; and every point has a negative, its mirror image: <span class="math">−(x, y) = (x, −y)</span>. The geometry turns into formulas. For two different points, the slope is <span class="math">λ = (y₂ − y₁) / (x₂ − x₁)</span>; for doubling, <span class="math">λ = (3x₁² + a) / (2y₁)</span>. Then</p>
-    <div class="eq">x₃ = λ² − x₁ − x₂<br>y₃ = λ(x₁ − x₃) − y₁</div>
+    <p>Draw a straight line through two points $P$ and $Q$ on the curve. Because the equation is a cubic, the line meets the curve at exactly one more point, $R$. Reflect $R$ across the x-axis, and the result is defined as $P + Q$. In the figure at the top, $P = (-2, 2)$ and $Q = (1, -2)$, the line meets the curve again at $R = ({R[0]:.2f}, {R[1]:.2f})$, and $P + Q = ({S[0]:.2f}, {S[1]:.2f})$.</p>
+    <p>Two cases need their own rule. To add a point to itself there is no second point to draw through, so the line is the tangent at $P$. And a point plus its mirror image has a vertical line, which meets the curve nowhere else; the sum is defined as an extra point, the <dfn>point at infinity</dfn> $O$, which plays the part of zero: $P + O = P$.</p>
+    {figure(figs['double'], 'Left: the tangent rule gives $2P$. Right: the vertical line gives $O$, the zero of this addition.')}
+    <p>This addition behaves like ordinary addition. The order does not matter, $P + Q = Q + P$; grouping does not matter, $(P + Q) + T = P + (Q + T)$; and every point has a negative, its mirror image: $-(x, y) = (x, -y)$. The geometry turns into formulas. For two different points, the slope is $\lambda = (y_2 - y_1) / (x_2 - x_1)$; for doubling, $\lambda = (3x_1^2 + a) / (2y_1)$. Then</p>
+    $$\begin{{aligned}} x_3 &= \lambda^2 - x_1 - x_2 \\ y_3 &= \lambda(x_1 - x_3) - y_1 \end{{aligned}}$$
   </div>
 </section>
 
 <section id="field">
   <div class="wrap">
     <p class="num">4 · Whole numbers only</p>
-    <h2>Over whole numbers mod a prime, the curve becomes a scatter of points</h2>
-    <p>Cryptography cannot use real numbers, which need infinite precision. It uses the same equation with whole numbers from 0 to <span class="math">p − 1</span>, keeping only remainders after division by a prime <span class="math">p</span> (the same "mod" as on <a href="{DH}">the Diffie-Hellman page</a>). With <span class="math">p = 97</span>, the equation <span class="math">y² = x³ − 3x + 6 (mod 97)</span> has {len(M.POINTS)} solutions. Adding the point at infinity makes {M.ORDER}, a prime number.</p>
-    {figure(figs['field'], 'The same equation as the smooth curve, solved in whole numbers mod 97. The mirror symmetry survives: −y becomes 97 − y.')}
-    <p>The addition formulas carry over unchanged, with one adjustment: division becomes multiplication by an inverse mod 97. For example, doubling <span class="math">G = {g}</span> needs <span class="math">λ = (3·3² − 3) / (2·11) = {M.NUM_2G} / {M.DEN_2G}</span>. The inverse of {M.DEN_2G} mod 97 is {M.INV_DEN}, because <span class="math">{M.DEN_2G}·{M.INV_DEN} = {M.DEN_2G * M.INV_DEN} = {M.DEN_2G * M.INV_DEN // 97}·97 + 1</span>. So <span class="math">λ = {M.NUM_2G}·{M.INV_DEN} mod 97 = {M.LAM_2G}</span>, and the formulas give <span class="math">2G = {two_g}</span>.</p>
+    <h2>Over whole numbers modulo a prime, the curve becomes a scatter of points</h2>
+    <p>Cryptography cannot use real numbers, which need infinite precision. It uses the same equation with whole numbers from $0$ to $p - 1$, keeping only remainders after division by a prime $p$ (the same "mod" as on <a href="{DH}">the Diffie-Hellman page</a>). With $p = 97$, the equation $y^2 \equiv x^3 - 3x + 6 \pmod{{97}}$ has {len(M.POINTS)} solutions. Adding the point at infinity makes {M.ORDER}, a prime number.</p>
+    {figure(figs['field'], 'The same equation as the smooth curve, solved in whole numbers modulo 97. The mirror symmetry survives: $-y$ becomes $97 - y$.')}
+    <p>The addition formulas carry over unchanged, with one adjustment: division becomes multiplication by an inverse modulo 97. For example, doubling $G = {g}$ needs $\lambda = (3 \cdot 3^2 - 3) / (2 \cdot 11) = {M.NUM_2G} / {M.DEN_2G}$. The inverse of {M.DEN_2G} modulo 97 is {M.INV_DEN}, because ${M.DEN_2G} \cdot {M.INV_DEN} = {M.DEN_2G * M.INV_DEN} = {M.DEN_2G * M.INV_DEN // 97} \cdot 97 + 1$. So $\lambda = {M.NUM_2G} \cdot {M.INV_DEN} \bmod 97 = {M.LAM_2G}$, and the formulas give $2G = {two_g}$.</p>
   </div>
 </section>
 
 <section id="multiply">
   <div class="wrap">
     <p class="num">5 · The one-way step</p>
-    <h2>Adding a point to itself k times is fast; recovering k is the hard problem</h2>
-    <p>Write <span class="math">kG</span> for <span class="math">G + G + … + G</span>, with <span class="math">k</span> copies. This is <dfn>scalar multiplication</dfn>, and <span class="math">k</span> is the <dfn>scalar</dfn>. Computing it does not take <span class="math">k</span> additions. Doubling repeatedly gives <span class="math">2G, 4G, 8G, …</span>, and adding the right ones together reaches any <span class="math">k</span> with at most two operations per binary digit, so a 256-bit <span class="math">k</span> costs a few hundred operations.</p>
-    {figure(figs['hops'], 'The first eight multiples of G on the mod-97 curve. Each step lands somewhere that gives no hint of the step count.')}
-    <p>Going backward, from <span class="math">kG</span> to <span class="math">k</span>, is the <dfn>elliptic-curve discrete logarithm problem</dfn>. On the toy curve someone can try all {M.ORDER - 1} values. On a real curve the number of points is roughly <span class="math">2²⁵⁶</span>, and the best known method still has to take on the order of <span class="math">2¹²⁸</span> steps. That is the source of the shorter keys: a 256-bit curve key resists attack about as well as a 3072-bit RSA key, because RSA and ordinary Diffie-Hellman can be attacked with cleverer methods that have no counterpart on a well-chosen curve.</p>
+    <h2>Adding a point to itself $k$ times is fast; recovering $k$ is the hard problem</h2>
+    <p>Write $kG$ for $G + G + \dots + G$, with $k$ copies. This is <dfn>scalar multiplication</dfn>, and $k$ is the <dfn>scalar</dfn>. Computing it does not take $k$ additions. Doubling repeatedly gives $2G, 4G, 8G, \dots$, and adding the right ones together reaches any $k$ with at most two operations per binary digit, so a 256-bit $k$ costs a few hundred operations.</p>
+    {figure(figs['hops'], 'The first eight multiples of $G$ on the curve modulo 97. Each step lands somewhere that gives no hint of the step count.')}
+    <p>Going backward, from $kG$ to $k$, is the <dfn>elliptic-curve discrete logarithm problem</dfn>. On the toy curve someone can try all {M.ORDER - 1} values. On a real curve the number of points is roughly $2^{{256}}$, and the best known method still has to take on the order of $2^{{128}}$ steps. That is the source of the shorter keys: a 256-bit curve key resists attack about as well as a 3072-bit RSA key, because RSA and ordinary Diffie-Hellman can be attacked with cleverer methods that have no counterpart on a well-chosen curve.</p>
   </div>
 </section>
 
@@ -354,13 +354,13 @@ def build():
     <p class="layer">For readers who know cryptography</p>
     <p class="num">6 · Key sizes</p>
     <h2>A 256-bit curve matches 3072-bit RSA because the best attack on a curve is generic</h2>
-    <p>For RSA and for Diffie-Hellman mod <span class="math">p</span>, the general number field sieve runs in subexponential time, <span class="math">L_N[1/3, (64/9)^(1/3)]</span> in the usual notation, which written out is</p>
-    <p class="eq">exp((64/9)^(1/3) · (ln N)^(1/3) · (ln ln N)^(2/3))</p>
-    <p>The modulus therefore has to grow quickly with the security target. For a prime-order elliptic-curve group with no special structure, the best known attack is Pollard's rho, a generic method that needs about <span class="math">√(πn/4)</span> group operations for a group of order <span class="math">n</span>. For the subgroup of Curve25519 (section 7) that is <span class="math">2<sup>{M.RHO_25519:.1f}</sup></span> operations; for the NIST curve P-256, <span class="math">2<sup>{M.RHO_P256:.1f}</sup></span>. Security in bits is about half the key length in bits, so a 256-bit curve gives about 128 bits of security.</p>
+    <p>For RSA and for Diffie-Hellman modulo $p$, the general number field sieve runs in subexponential time, $L_N\left[\tfrac13, \sqrt[3]{{64/9}}\right]$ in the usual notation, which written out is</p>
+    $$L_N\left[\tfrac13, \sqrt[3]{{64/9}}\right] = \exp\!\left(\left(\tfrac{{64}}{{9}}\right)^{{1/3}} (\ln N)^{{1/3}} (\ln\ln N)^{{2/3}}\right)$$
+    <p>The modulus therefore has to grow quickly with the security target. For a prime-order elliptic-curve group with no special structure, the best known attack is Pollard's rho, a generic method that needs about $\sqrt{{\pi n/4}}$ group operations for a group of order $n$. For the subgroup of Curve25519 (section 7) that is $2^{{{M.RHO_25519:.1f}}}$ operations; for the NIST curve P-256, $2^{{{M.RHO_P256:.1f}}}$. Security in bits is about half the key length in bits, so a 256-bit curve gives about 128 bits of security.</p>
     {figure(figs['sizes'], 'Key sizes for equal security, drawn to one scale. Source: NIST SP 800-57 Part 1 Rev. 5, Table 2.')}
     <div class="tw"><table><thead><tr><th>Security strength (bits)</th><th>RSA modulus (bits)</th><th>Elliptic-curve key (bits)</th><th>RSA modulus ÷ shortest curve key</th></tr></thead><tbody>{sizes_rows}</tbody></table></div>
     <p>On the wire the difference is larger still. An X25519 public key is {M.X25519_PUB} bytes, a P-256 public point is {M.P256_COMP} bytes compressed or {M.P256_UNCOMP} uncompressed, and an RSA-3072 modulus alone is {M.RSA3072_MOD} bytes.</p>
-    <p>"No special structure" excludes known weak classes: <dfn>anomalous</dfn> curves, whose number of points equals <span class="math">p</span> (solved in polynomial time by Smart's attack), and curves with a small <dfn>embedding degree</dfn>, such as supersingular curves, whose discrete logs map into a finite field by the Menezes-Okamoto-Vanstone (MOV) attack. The toy curve has {M.ORDER} points over a field of 97 elements, so it is not anomalous.</p>
+    <p>"No special structure" excludes known weak classes: <dfn>anomalous</dfn> curves, whose number of points equals $p$ (solved in polynomial time by Smart's attack), and curves with a small <dfn>embedding degree</dfn>, such as supersingular curves, whose discrete logs map into a finite field by the Menezes-Okamoto-Vanstone (MOV) attack. The toy curve has {M.ORDER} points over a field of 97 elements, so it is not anomalous.</p>
   </div>
 </section>
 
@@ -370,16 +370,16 @@ def build():
     <p class="num">7 · Two named curves</p>
     <h2>Two curves in wide use: Curve25519 and P-256</h2>
     <div class="tw"><table><thead><tr><th></th><th>Curve25519 (X25519)</th><th>P-256 (secp256r1)</th></tr></thead><tbody>
-      <tr><td>Equation</td><td class="mono">y² = x³ + 486662x² + x</td><td class="mono">y² = x³ − 3x + b</td></tr>
+      <tr><td>Equation</td><td>$y^2 = x^3 + 486662x^2 + x$</td><td>$y^2 = x^3 - 3x + b$</td></tr>
       <tr><td>Form</td><td>Montgomery</td><td>short Weierstrass</td></tr>
-      <tr><td>Field prime</td><td class="mono">2²⁵⁵ − 19</td><td class="mono">2²⁵⁶ − 2²²⁴ + 2¹⁹² + 2⁹⁶ − 1</td></tr>
-      <tr><td>Base point</td><td>x = 9</td><td>a fixed point G</td></tr>
-      <tr><td>Group order</td><td>8 · ℓ, with <code>ℓ = 2²⁵² + 27742317777372353535851937790883648493</code></td><td>n, prime (cofactor 1)</td></tr>
+      <tr><td>Field prime</td><td>$2^{{255}} - 19$</td><td>$2^{{256}} - 2^{{224}} + 2^{{192}} + 2^{{96}} - 1$</td></tr>
+      <tr><td>Base point</td><td>$x = 9$</td><td>a fixed point $G$</td></tr>
+      <tr><td>Group order</td><td>$8\ell$, with $\ell = 2^{{252}} + 27742317777372353535851937790883648493$</td><td>$n$, prime (cofactor 1)</td></tr>
       <tr><td>Defined in</td><td>Bernstein, 2006; RFC 7748</td><td>NIST SP 800-186 (earlier FIPS 186), SEC 2</td></tr>
       <tr><td>Used in</td><td>TLS 1.3, SSH, WireGuard, age, Signal</td><td>TLS, WebAuthn, smart cards, goat's current envelope for sealed data (<code>v1-ecdh-p256</code>)</td></tr>
     </tbody></table></div>
-    <p>For P-256, <code>b = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b</code>. The curve is in short Weierstrass form, the form used on this page, with the same <span class="math">a = −3</span> as the toy curve; that choice speeds up point doubling.</p>
-    <p>Curve25519 is written in Montgomery form, <span class="math">By² = x³ + Ax² + x</span> with <span class="math">A = 486662</span> and <span class="math">B = 1</span>, which a change of variables converts to short Weierstrass form. X25519, the Diffie-Hellman function defined in RFC 7748, uses only x-coordinates and computes <span class="math">kP</span> with the Montgomery ladder, which runs the same sequence of operations for every scalar. It also fixes three bits of every private scalar ("clamping"): the low three bits are cleared, so the scalar is a multiple of the cofactor 8 and any small-order part of the input point drops out; bit 255 is cleared and bit 254 set, so every scalar has the same bit length.</p>
+    <p>For P-256, <code>b = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b</code>. The curve is in short Weierstrass form, the form used on this page, with the same $a = -3$ as the toy curve; that choice speeds up point doubling.</p>
+    <p>Curve25519 is written in Montgomery form, $By^2 = x^3 + Ax^2 + x$ with $A = 486662$ and $B = 1$, which a change of variables converts to short Weierstrass form. X25519, the Diffie-Hellman function defined in RFC 7748, uses only x-coordinates and computes $kP$ with the Montgomery ladder, which runs the same sequence of operations for every scalar. It also fixes three bits of every private scalar ("clamping"): the low three bits are cleared, so the scalar is a multiple of the cofactor 8 and any small-order part of the input point drops out; bit 255 is cleared and bit 254 set, so every scalar has the same bit length.</p>
   </div>
 </section>
 
@@ -388,9 +388,9 @@ def build():
     <p class="layer">For readers who know cryptography</p>
     <p class="num">8 · Elliptic-curve Diffie-Hellman (ECDH)</p>
     <h2>Elliptic-curve Diffie-Hellman is Diffie-Hellman with points in place of powers</h2>
-    <p><a href="{DH}">Diffie-Hellman</a> works in any group where the discrete logarithm is hard. On a curve, <span class="math">gᵃ mod p</span> becomes <span class="math">aG</span>. Alice publishes <span class="math">A = aG</span>, Bob publishes <span class="math">B = bG</span>, and both compute <span class="math">abG</span>: Alice as <span class="math">aB</span>, Bob as <span class="math">bA</span>. The security argument is the elliptic-curve version of computational Diffie-Hellman: from <span class="math">G</span>, <span class="math">aG</span> and <span class="math">bG</span>, computing <span class="math">abG</span> is hard.</p>
-    {figure(figs['ecdh'], 'The exchange on the toy curve. Only the curve, G and the two public points cross the wire.')}
-    <p>In practice the shared value is the x-coordinate of <span class="math">abG</span>, passed through a key-derivation function such as HKDF (RFC 5869). A receiver of a P-256 point checks that it lies on the curve before using it; skipping that check lets an attacker send points on weaker curves and learn the private key a few bits at a time (an invalid-curve attack). X25519 needs no such check, because Curve25519 is twist-secure: any 32-byte input names an x-coordinate on either the curve or its twist, a companion curve, and both have a large prime-order subgroup. RFC 7748 lets a protocol reject an all-zero output, which only an input of small order produces.</p>
+    <p><a href="{DH}">Diffie-Hellman</a> works in any group where the discrete logarithm is hard. On a curve, $g^a \bmod p$ becomes $aG$. Alice publishes $A = aG$, Bob publishes $B = bG$, and both compute $abG$: Alice as $aB$, Bob as $bA$. The security argument is the elliptic-curve version of computational Diffie-Hellman: from $G$, $aG$ and $bG$, computing $abG$ is hard.</p>
+    {figure(figs['ecdh'], 'The exchange on the toy curve. Only the curve, $G$ and the two public points cross the wire.')}
+    <p>In practice the shared value is the x-coordinate of $abG$, passed through a key-derivation function such as HKDF (RFC 5869). A receiver of a P-256 point checks that it lies on the curve before using it; skipping that check lets an attacker send points on weaker curves and learn the private key a few bits at a time (an invalid-curve attack). X25519 needs no such check, because Curve25519 is twist-secure: any 32-byte input names an x-coordinate on either the curve or its twist, a companion curve, and both have a large prime-order subgroup. RFC 7748 lets a protocol reject an all-zero output, which only an input of small order produces.</p>
   </div>
 </section>
 
