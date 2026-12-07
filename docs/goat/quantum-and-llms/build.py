@@ -510,7 +510,7 @@ def build():
     <div class="hero-art">{hero_img()}</div>
     <p class="kicker">Quantum computers, AI models and public-key cryptography</p>
     <h1>Why today's public-key math is under threat</h1>
-    <p class="lede">Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.<sup><a href="#lede-note">*</a></sup> Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.</p>
+    <p class="lede">Your bank, your email and every website you open rest on one gap: a laptop does the forward math in less than a ten-thousandth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.<sup><a href="#lede-note">*</a></sup> Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.</p>
     <p id="lede-note"><small>* For X25519, the key exchange nearly all browser connections use: about 2<sup>125.8</sup> operations, some 2.4 trillion years at a billion billion (10<sup>18</sup>) operations per second, against the universe's 13.8 billion years.</small></p>
   </div>
 </header>
