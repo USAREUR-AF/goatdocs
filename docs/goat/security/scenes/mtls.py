@@ -628,8 +628,8 @@ FIPS_SESSION = ("One session, two ends: a connection is only as validated as its
 FIPS_DESIGNED = ["Every connection between two services encrypted, and both ends authenticated, on a validated module, "
                  "on one machine or between machines.",
                  "Encryption of data streams for the machines granted them (grant-crypto), on a validated module.",
-                 "The simple boundary node's host on validated OpenSSL (Ubuntu Pro FIPS): real data may cross to "
-                 "another organization only over IPsec on a validated module."]
+                 "The boundary host on OpenSSL with a validated FIPS provider, loaded and enforced: real data may "
+                 "cross to another organization only over IPsec on a validated module."]
 
 
 def _fips_alt():
