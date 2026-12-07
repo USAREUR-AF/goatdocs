@@ -9,8 +9,11 @@ written by figures.py beside it, and every size it states for age is computed by
 the age format (age-encryption.org/v1). The sample header in AGE_SAMPLE was written by age 1.2.1
 encrypting the five bytes "hello" to three throwaway X25519 keys. Standard library only.
 """
+import html
 import importlib.util
+import json
 import pathlib
+import re
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -28,6 +31,183 @@ uIi9yi4BRQ1R70FJCpGjUdpmI3p3H1AaARCOyWLvgHY
 Kat6rTNGKR1+1Zd+RzRyBcmVvK/PA4SFtk5oPghlbAo
 --- YrDWkGXQI7ZgeAM+KgBQtx4bhqkRc1w6qV/V8SibKrQ"""
 AGE_SAMPLE_TOTAL = 401   # bytes of the whole file, header and payload
+
+# The page's glossary, one entry per term: (term, what it stands for or None, its meaning in one
+# sentence, the id of the section or table row that covers it or None, the spellings that mark it).
+# It writes the "Words used here" list, the term cards' data block, and the term marks: the first
+# use of each term in the text, and in each figure, becomes a term that opens a card.
+GLOSSARY = [
+    ("AAD", "Additional authenticated data, or associated data",
+     "Data an AEAD authenticates but does not encrypt, such as a header.", "aead", ["AAD", "associated data"]),
+    ("AEAD", "Authenticated encryption with associated data",
+     "A symmetric cipher whose 16-byte tag fails if any byte of the ciphertext or the associated data has changed.",
+     "aead", ["AEAD"]),
+    ("AES-256-GCM", "AES with a 256-bit key in Galois/Counter Mode",
+     "NIST's AEAD (SP 800-38D), with a 32-byte key, 12-byte nonce and 16-byte tag; goat's payload and wrap cipher.",
+     "aead", ["AES-256-GCM"]),
+    ("age", "A file encryption tool; format age-encryption.org/v1",
+     "A widely used open-source tool whose files are envelopes: one stanza per recipient, a header MAC, then the payload.",
+     "age", ["age"]),
+    ("ChaCha20-Poly1305", "The ChaCha20 cipher with the Poly1305 authenticator",
+     "The AEAD of RFC 8439, fast in software on any processor; age uses it.", "aead",
+     ["ChaCha20-Poly1305", "ChaCha20Poly1305"]),
+    ("Ciphertext (ct)", None, "Encrypted data; on this page usually followed by its 16-byte tag.", None, ["ct"]),
+    ("Content key", None,
+     "The random key that encrypts one message or stream once; also called CEK, DEK, file key or session key.",
+     "idea", ["content key"]),
+    ("DEK", "Data-encryption key", "goat's name for the content key: one 32-byte key per release set and generation.",
+     "goat", ["DEK"]),
+    ("DEM", "Data encapsulation mechanism", "The symmetric half of a hybrid scheme, in practice an AEAD.", "kem-dem",
+     ["DEM"]),
+    ("Diffie-Hellman", "Key agreement, after Whitfield Diffie and Martin Hellman",
+     "Each party combines its own private key with the other's public key, and both get the same secret.", "share",
+     ["Diffie-Hellman"]),
+    ("ECDH", "Elliptic-curve Diffie-Hellman", "Diffie-Hellman on an elliptic curve such as P-256 or X25519.", "share",
+     ["ECDH"]),
+    ("ECDSA", "Elliptic Curve Digital Signature Algorithm",
+     "The signature on goat's key bundle, on P-256 over SHA-256.", "goat", ["ECDSA"]),
+    ("Encap, Decap", "Encapsulate, decapsulate",
+     "A KEM's two operations: Encap(pk) makes a secret and its encapsulation; Decap(sk, enc) recovers the secret.",
+     "kem-dem", ["Encap", "Decap"]),
+    ("Encapsulation (enc)", None,
+     "The public output of a KEM, sent to the recipient, from which only the private key recovers the shared secret.",
+     "kem-dem", ["enc"]),
+    ("Envelope encryption", None,
+     "Another name for hybrid encryption: the data under one key, that key wrapped per recipient.", "idea",
+     ["envelope encryption"]),
+    ("Ephemeral key (epk)", None, "A key pair made for one wrap or message and then erased.", "share",
+     ["ephemeral", "epk"]),
+    ("Generation (gen)", None, "In goat, one data key of a release set; a change of members starts a new generation.",
+     "members", ["generation", "gen"]),
+    ("Harvest now, decrypt later", None, "Recording ciphertext today to decrypt it once a quantum computer exists.",
+     "pq", ["harvest now, decrypt later"]),
+    ("HKDF", "HMAC-based key derivation function, RFC 5869",
+     "Extracts a uniform key from a secret, then expands it into keys for named purposes.", "share",
+     ["HKDF-SHA256", "HKDF-SHA-256", "HKDF"]),
+    ("HMAC", "Hash-based message authentication code, RFC 2104",
+     "A keyed hash; unlike an AEAD tag, it commits to its key.", "aead", ["HMAC-SHA-256", "HMAC"]),
+    ("HPKE", "Hybrid Public Key Encryption, RFC 9180",
+     "A KEM, a KDF and an AEAD combined into one standard per-recipient operation.", "hpke", ["HPKE"]),
+    ("KDF", "Key derivation function",
+     "Turns a shared secret into one or more keys for named purposes; on this page, HKDF.", "kem-dem", ["KDF"]),
+    ("KEK", "Key-encryption key", "The key derived for one recipient that wraps the content key.", "share", ["KEK"]),
+    ("KEM", "Key encapsulation mechanism",
+     "Makes a random shared secret and an encapsulation that only the private key's holder can turn back into it.",
+     "kem-dem", ["KEM"]),
+    ("Key agreement", None,
+     "Two parties compute the same secret from their own private key and the other's public key.", "share",
+     ["key agreement"]),
+    ("Key bundle", None, "In goat, the signed list of one generation's DEK wrapped to every member.", "goat",
+     ["key bundle", "KeyBundle"]),
+    ("Key transport", None, "Encrypting the content key itself under the recipient's public key, as RSA-OAEP does.",
+     "row-rsa-oaep", ["key transport"]),
+    ("MAC", "Message authentication code",
+     "A value computed with a secret key that shows the data was not changed by anyone without that key.", "bind",
+     ["MAC"]),
+    ("ML-KEM", "Module-Lattice-Based Key-Encapsulation Mechanism, FIPS 203",
+     "The standard post-quantum KEM, in three sizes: 512, 768 and 1024.", "pq", ["ML-KEM"]),
+    ("ML-KEM-768", "Module-Lattice-Based Key-Encapsulation Mechanism (FIPS 203), the middle of its three sizes",
+     "A 1,184-byte public key, a 1,088-byte ciphertext and a 32-byte shared secret; the size TLS and age use, and goat's suite v2, which is built and stays off until its draft revision is pinned.",
+     "row-ml-kem-768", ["ML-KEM-768"]),
+    ("Nk, Nn, Nt, Nh", "Length names in RFC 9180",
+     "The AEAD's key, nonce and tag lengths and the KDF's hash-output length, in bytes.", "hpke",
+     ["Nk", "Nn", "Nt", "Nh"]),
+    ("Nonce", "Number used once", "A value that must never repeat under the same key; the AEADs here take 12 bytes.",
+     "aead", ["nonce"]),
+    ("OAEP", "Optimal asymmetric encryption padding, RFC 8017",
+     "RSA's randomized encryption padding; with SHA-256 it leaves 190 of a 2048-bit key's 256 bytes for the message.",
+     "row-rsa-oaep", ["OAEP"]),
+    ("P-256", "The NIST elliptic curve P-256",
+     "The curve of goat's certificate keys and of its v1 wrap; approved for FIPS use.", "goat", ["P-256"]),
+    ("pkR, pkS, pkE, skE", "Key names in RFC 9180",
+     "pk a public key, sk a private key; R the recipient, S the sender, E the ephemeral key pair.", "hpke",
+     ["pkR", "pkS", "pkE", "skE"]),
+    ("Private key, public key", None,
+     "A key pair: the public key locks or verifies and can be shared; the private key unlocks or signs and never "
+     "leaves its owner.", "why", ["public key", "private key"]),
+    ("Release set (rs)", None, "In goat, the audience a data owner grants a stream to.", "goat", ["release set", "rs"]),
+    ("RSA", "Rivest-Shamir-Adleman", "Public-key encryption and signatures whose security rests on factoring.",
+     "row-rsa-oaep", ["RSA"]),
+    ("RSA-OAEP", "RSA encryption with OAEP padding, RFC 8017",
+     "Key transport: the content key itself is encrypted under the recipient's RSA public key.", "row-rsa-oaep",
+     ["RSA-OAEP"]),
+    ("SHA3-256", "Secure Hash Algorithm 3 with a 256-bit output, FIPS 202",
+     "The hash the X-Wing combiner and goat's v2 combiner use.", "pq", ["SHA3-256"]),
+    ("Shared secret (ss)", None, "The secret a KEM or a key agreement produces on both sides; it is never sent.",
+     "share", ["shared secret", "ss"]),
+    ("Stanza", None, "In age, one recipient's entry in the header.", "age", ["stanza"]),
+    ("Suite", None, "The identifier naming the algorithms a structure uses; goat binds it into every AAD.", "goat",
+     ["suite"]),
+    ("Tag", "Authentication tag", "The 16-byte value an AEAD appends; a wrong key or any changed byte makes it fail.",
+     "aead", ["tag"]),
+    ("TLS", "Transport Layer Security", "The protocol that encrypts network connections, HTTPS among them.", None,
+     ["TLS"]),
+    ("Wrap", None, "To encrypt one key under another, with an AEAD or a key-wrap algorithm.", "kem-dem",
+     ["wrap", "wrapped"]),
+    ("wct", "Wrapped ciphertext", "goat's field for a wrapped DEK: the 32-byte key and its 16-byte tag.", "goat",
+     ["wct"]),
+    ("X25519", "Diffie-Hellman on Curve25519, RFC 7748",
+     "Key agreement with 32-byte keys and a 32-byte shared value.", "share", ["X25519", "Curve25519"]),
+    ("X-Wing", "A hybrid KEM of X25519 and ML-KEM-768, draft-connolly-cfrg-xwing-kem",
+     "Combines the two secrets with SHA3-256, so the result holds while either one is unbroken.", "pq", ["X-Wing"]),
+]
+
+
+def term_tables():
+    """The alias pattern, alias -> term, and term -> native tooltip, from GLOSSARY."""
+    key, tip = {}, {}
+    for term, x, m, _, aliases in GLOSSARY:
+        tip[term] = f"{term}: {x}" if x else f"{term}: {m}"
+        for a in aliases:
+            if a in key:
+                raise SystemExit(f"glossary: {a!r} marks both {key[a]!r} and {term!r}")
+            key[a] = term
+
+    def pat(a):
+        a = re.escape(a)
+        return f"[{a[0]}{a[0].upper()}]{a[1:]}" if a[0].islower() else a
+    rx = re.compile(r"(?<![\w-])(" + "|".join(pat(a) for a in sorted(key, key=len, reverse=True)) + r")(?![\w-])")
+    return rx, key, tip
+
+
+TAG = re.compile(r"<!--.*?-->|<(/?)([a-zA-Z][\w-]*)([^>]*)>", re.S)
+NO_MARK = {"head", "script", "style", "svg", "h1", "h2", "h3", "a", "code", "pre", "th", "title", "nav", "button"}
+NO_MARK_CLASS = re.compile(r'class="[^"]*\b(num|kicker|layer)\b')
+VOID = {"meta", "link", "br", "img", "input", "hr", "source", "wbr"}
+
+
+def mark_terms(page, rx, key, tip):
+    """Wrap the first use of each glossary term in the text in a term element (never in a heading, link or code)."""
+    out, pos, stack, seen = [], 0, [], set()
+
+    def wrap(text):
+        res, at = [], 0
+        for m in rx.finditer(text):
+            k = key.get(m.group(0)) or key.get(m.group(0)[:1].lower() + m.group(0)[1:])
+            if k in seen:
+                continue
+            seen.add(k)
+            res.append(text[at:m.start()])
+            res.append(f'<span class="term" data-term="{html.escape(k)}" title="{html.escape(tip[k])}">{m.group(0)}</span>')
+            at = m.end()
+        res.append(text[at:])
+        return "".join(res)
+
+    for m in TAG.finditer(page):
+        text = page[pos:m.start()]
+        out.append(text if any(skip for _, skip in stack) else wrap(text))
+        out.append(m.group(0))
+        pos = m.end()
+        if m.group(2) is None:
+            continue
+        close, name, attrs = m.group(1), m.group(2).lower(), m.group(3)
+        if close:
+            while stack and stack.pop()[0] != name:
+                pass
+        elif name not in VOID and not attrs.rstrip().endswith("/"):
+            stack.append((name, name in NO_MARK or bool(NO_MARK_CLASS.search(attrs))))
+    out.append(page[pos:] if any(skip for _, skip in stack) else wrap(page[pos:]))
+    return "".join(out)
 
 
 def load(name):
@@ -142,6 +322,201 @@ svg .ka { fill: none; stroke: var(--asym); stroke-width: 2.2; }
 svg .dotg { fill: var(--sym); }
 svg .doto { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
 svg .stopbar { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+/* term cards: a dotted underline marks a term; hover, focus or tap opens its card. Nothing moves the layout. */
+.term { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; cursor: help; border-radius: 3px; }
+.term:hover, .term[aria-expanded="true"] { text-decoration-style: solid; }
+.term:focus { outline: none; }
+.term:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg .term { text-decoration: underline dotted; }
+/* in a figure the hue stays: green and blue keep their meaning, so a term is marked by a grey band behind it */
+svg .term:hover, svg .term:focus-visible, svg .term[aria-expanded="true"] { text-decoration: underline; paint-order: stroke fill; stroke: var(--rule); stroke-width: 7px; stroke-linejoin: round; }
+svg .term:focus-visible { outline-color: var(--ink); }
+#term-card { position: absolute; z-index: 20; left: 0; top: 0; width: max-content; max-width: min(340px, calc(100vw - 16px)); background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px 12px; box-shadow: 0 6px 24px rgb(0 0 0 / .2); font: 15px/1.45 var(--sans); }
+#term-card[hidden], #term-back[hidden] { display: none; }
+#term-card:focus { outline: none; }
+#term-card p { margin: 0; }
+#term-card .tc-x { display: block; color: var(--quiet); font-size: 14px; }
+#term-card .tc-m { margin: 4px 0 0; }
+#term-card a { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 600; }
+#term-back { position: fixed; z-index: 21; right: 16px; bottom: max(16px, env(safe-area-inset-bottom, 0px)); padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--accent); background: var(--accent); color: var(--on-accent); font: 600 15px/1.2 var(--sans); cursor: pointer; box-shadow: 0 4px 16px rgb(0 0 0 / .2); }
+#term-back:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.term-flash { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 4px; animation: term-flash 3s ease-out forwards; }
+tr.term-flash > td { background: color-mix(in srgb, var(--accent) 16%, transparent); animation: term-flash-bg 3s ease-out forwards; }
+@keyframes term-flash { 0%, 70% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
+@keyframes term-flash-bg { 0%, 70% { background: color-mix(in srgb, var(--accent) 16%, transparent); } 100% { background: transparent; } }
+[data-term-target]:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .term-flash, tr.term-flash > td { animation: none; } }
+@media print { .term { text-decoration: none; } svg .term { text-decoration: none; } #term-card, #term-back { display: none !important; } }
+"""
+
+# Term cards: one script, no library. The terms carry a native tooltip (title) for a reader without
+# script; with script the card replaces it. The card is a tooltip on hover or focus and a dialog
+# once pinned by a click, a tap, Enter or Space. "Go to section" pushes a history entry, so the
+# browser's Back returns; the floating button restores the same scroll position.
+CARD_JS = r"""
+(() => {
+  const data = JSON.parse(document.getElementById('glossary-data').textContent);
+  const card = document.getElementById('term-card'), back = document.getElementById('term-back');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let cur = null, pinned = false, hideT = 0, backT = 0, backY = null, backTerm = null, arriving = false, quiet = null;
+  const terms = document.querySelectorAll('.term');
+  terms.forEach(t => {
+    t.removeAttribute('title');
+    const tip = t.querySelector(':scope > title');
+    if (tip) tip.remove();
+    t.setAttribute('tabindex', '0');
+    t.setAttribute('role', 'button');
+    t.setAttribute('aria-expanded', 'false');
+  });
+  const termOf = n => n && n.closest ? n.closest('.term') : null;
+  function where(id) {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    const sec = el.closest('section'), num = sec && sec.querySelector('.num');
+    return num ? num.textContent : null;
+  }
+  function fill(t) {
+    const k = t.dataset.term, d = data[k];
+    card.replaceChildren();
+    const h = document.createElement('p'), b = document.createElement('b');
+    h.id = 'term-card-h'; b.textContent = k; h.append(b);
+    if (d.x) { const x = document.createElement('span'); x.className = 'tc-x'; x.textContent = d.x; h.append(x); }
+    const m = document.createElement('p');
+    m.className = 'tc-m'; m.textContent = d.m;
+    card.append(h, m);
+    const label = d.a && where(d.a);
+    if (label) {
+      const a = document.createElement('a');
+      a.href = '#' + encodeURIComponent(d.a); a.textContent = 'Go to section ' + label;
+      a.addEventListener('click', e => { e.preventDefault(); go(d.a, t); });
+      card.append(a);
+    }
+  }
+  function place(t) {
+    const r = t.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = innerHeight;
+    const cw = card.offsetWidth, ch = card.offsetHeight;
+    const x = Math.max(8, Math.min(r.left + r.width / 2 - cw / 2, vw - cw - 8));
+    let y = r.bottom + 8;
+    if (y + ch > vh - 8 && r.top - ch - 8 > 8) y = r.top - ch - 8;
+    card.style.left = (x + scrollX) + 'px';
+    card.style.top = (y + scrollY) + 'px';
+  }
+  function show(t, pin) {
+    clearTimeout(hideT);
+    if (cur && cur !== t) close(false);
+    cur = t; pinned = pin;
+    fill(t);
+    card.setAttribute('role', pin ? 'dialog' : 'tooltip');
+    if (pin) card.setAttribute('aria-labelledby', 'term-card-h'); else card.removeAttribute('aria-labelledby');
+    t.setAttribute('aria-describedby', 'term-card');
+    t.setAttribute('aria-expanded', String(pin));
+    card.hidden = false;
+    place(t);
+  }
+  function close(refocus) {
+    clearTimeout(hideT);
+    if (!cur) return;
+    const t = cur;
+    cur = null; pinned = false; card.hidden = true;
+    t.removeAttribute('aria-describedby');
+    t.setAttribute('aria-expanded', 'false');
+    if (refocus) { quiet = t; t.focus({ preventScroll: true }); }
+  }
+  const later = () => { clearTimeout(hideT); hideT = setTimeout(() => { if (!pinned) close(false); }, 200); };
+  function pin(t, byKey) {
+    if (cur === t && pinned && !byKey) { close(false); return; }
+    show(t, true);
+    if (byKey) (card.querySelector('a') || card).focus({ preventScroll: true });
+  }
+  document.addEventListener('pointerover', e => {
+    if (e.pointerType !== 'mouse') return;
+    const t = termOf(e.target);
+    if (t && !pinned) show(t, false);
+    else if (t || card.contains(e.target)) clearTimeout(hideT);
+  });
+  document.addEventListener('pointerout', e => {
+    if (e.pointerType !== 'mouse' || !cur) return;
+    const to = e.relatedTarget;
+    if (to && (to === cur || cur.contains(to) || card.contains(to))) return;
+    if (termOf(e.target) || card.contains(e.target)) later();
+  });
+  document.addEventListener('pointerdown', e => {
+    if (cur && !card.contains(e.target) && !termOf(e.target)) close(false);
+  });
+  document.addEventListener('click', e => {
+    const t = termOf(e.target);
+    if (t) { e.preventDefault(); pin(t, false); }
+  });
+  document.addEventListener('focusin', e => {
+    const t = termOf(e.target);
+    if (t && t === quiet) { quiet = null; return; }
+    if (t && t.matches(':focus-visible') && !(pinned && cur === t)) show(t, false);
+  });
+  document.addEventListener('focusout', () => {
+    setTimeout(() => {
+      const a = document.activeElement;
+      if (cur && a !== cur && !card.contains(a)) close(false);
+    }, 0);
+  });
+  document.addEventListener('keydown', e => {
+    const t = termOf(e.target);
+    if (t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pin(t, true); return; }
+    if (e.key === 'Escape' && cur) {
+      const a = document.activeElement;
+      close(a === cur || card.contains(a));
+      return;
+    }
+    if (e.key === 'Tab' && cur && card.contains(e.target)) {
+      const t0 = cur;
+      if (e.shiftKey) e.preventDefault();
+      close(false);
+      t0.focus({ preventScroll: true });
+    }
+  });
+  addEventListener('resize', () => { if (cur) place(cur); });
+  function hideBack() { back.hidden = true; clearTimeout(backT); backT = 0; }
+  function go(id, t) {
+    const target = document.getElementById(id);
+    if (!target) return;
+    const y = scrollY;
+    history.replaceState(Object.assign({}, history.state, { termY: y }), '');
+    history.pushState({ termAt: id }, '', '#' + id);
+    close(false);
+    backY = y; backTerm = t;
+    const sec = target.matches('section');
+    const flash = sec ? target.querySelector('h2') : target;
+    arriving = true;
+    target.scrollIntoView({ block: sec ? 'start' : 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+    const done = () => { arriving = false; };
+    addEventListener('scrollend', done, { once: true });
+    setTimeout(done, 1500);
+    flash.classList.remove('term-flash');
+    void flash.offsetWidth;
+    flash.classList.add('term-flash');
+    setTimeout(() => flash.classList.remove('term-flash'), 3200);
+    if (!target.hasAttribute('tabindex')) { target.setAttribute('tabindex', '-1'); target.setAttribute('data-term-target', ''); }
+    target.focus({ preventScroll: true });
+    clearTimeout(backT); backT = 0;
+    back.hidden = false;
+  }
+  addEventListener('scroll', () => {
+    if (!back.hidden && !arriving && !backT) backT = setTimeout(hideBack, 20000);
+  }, { passive: true });
+  back.addEventListener('click', () => {
+    if (history.state && history.state.termAt) { history.back(); return; }
+    if (backY !== null) scrollTo({ top: backY, behavior: 'instant' });
+    if (backTerm) backTerm.focus({ preventScroll: true });
+    hideBack();
+  });
+  addEventListener('popstate', e => {
+    const y = e.state && typeof e.state.termY === 'number' ? e.state.termY : null;
+    if (y !== null) {
+      scrollTo({ top: y, behavior: 'instant' });
+      if (backTerm && document.contains(backTerm)) backTerm.focus({ preventScroll: true });
+    }
+    hideBack();
+  });
+})();
 """
 
 GOAT_TREE = """<style>/* goat-tree: the same strip on every goat landing page, back to the catalogue of them all */
@@ -172,16 +547,17 @@ def section(sid, num, title, *body, layer=None):
 </section>"""
 
 
-def short(x):
-    return f'    <div class="short"><b>In one sentence</b><p>{x}</p></div>'
+def short(label, x):
+    return f'    <div class="short"><b>{label}</b><p>{x}</p></div>'
 
 
-def table(head, rows, num_cols=()):
+def table(head, rows, num_cols=(), ids=None):
     th = "".join(f"<th>{h}</th>" for h in head)
     body = []
-    for r in rows:
+    for n, r in enumerate(rows):
         tds = "".join(f'<td class="n">{c}</td>' if i in num_cols else f"<td>{c}</td>" for i, c in enumerate(r))
-        body.append(f"<tr>{tds}</tr>")
+        rid = f' id="{ids[n]}"' if ids and n in ids else ""
+        body.append(f"<tr{rid}>{tds}</tr>")
     return f'    <div class="tw"><table><thead><tr>{th}</tr></thead><tbody>{"".join(body)}</tbody></table></div>'
 
 
@@ -195,6 +571,8 @@ def ul(*xs):
 
 def render():
     F = load("figures")
+    rx, key, tip = term_tables()
+    F.TERM_RX, F.TERM_KEY, F.TERM_TIP = rx, key, tip
     copies, env = F.scale_points()
     one, ten = env[0][1], env[-1][1]
     stanza, hdr0 = F.AGE_X25519_STANZA, F.AGE_VERSION_LINE + F.AGE_MAC_LINE
@@ -231,29 +609,52 @@ def render():
     parts.append(section("why", "1 · The problem", "Why not lock the whole message with each reader's public key?",
         P("There are two kinds of encryption, and each one alone fails at this job.",
           "<dfn>Symmetric encryption</dfn> uses one secret key to lock and to unlock. It is fast and handles a message of any length. Its weakness is the key itself: the sender and every reader must already share it, and getting it to them safely is the whole problem.",
-          "<dfn>Public-key encryption</dfn> gives each person two keys. The <dfn>public key</dfn> can be handed to anyone and only locks. The <dfn>private key</dfn> never leaves its owner and is the only thing that unlocks. No secret needs to be shared beforehand. Its weaknesses are cost and size. One RSA operation with a 2048-bit key and the standard OAEP padding can carry at most 190 bytes, and it costs far more computation per byte than symmetric encryption. The elliptic-curve method most systems use today, X25519, carries no message at all: two parties use it to agree on a 32-byte secret, and nothing more.",
+          "<dfn>Public-key encryption</dfn> gives each person two keys. The <dfn>public key</dfn> can be handed to anyone and only locks. The <dfn>private key</dfn> never leaves its owner and is the only thing that unlocks. No secret needs to be shared beforehand. Its weaknesses are cost and size. One RSA operation with a 2048-bit key and the standard OAEP padding with SHA-256 can carry at most 190 bytes, and it costs far more computation per byte than symmetric encryption. The elliptic-curve method most systems use today, X25519, carries no message at all: two parties use it to agree on a 32-byte secret, and nothing more.",
           "Encrypting a message separately for each reader also means sending one full copy per reader. Ten readers of a one-megabyte file means ten megabytes."),
         fig(F.tools_svg(), "Each tool fails one row. Hybrid encryption uses each tool only where it is strong."),
-        fig(F.scale_svg(), f"Computed from the age file format for a 1 MiB message. Ten full copies: {copies[-1][1]:,} bytes. "
+        fig(F.scale_svg(), f"Computed from the file format of age, a widely used open-source file encryption tool (section 10 takes one of its files apart), for a 1 MiB message. Ten full copies: {copies[-1][1]:,} bytes. "
             f"One envelope for ten readers: {ten:,} bytes, {ten - one:,} bytes more than for one reader. "
             f"Hover a point for its value; the table below has the same numbers."),
         table(["Readers", "A full copy each", "One envelope", "Envelope overhead"],
               [(str(n), f"{c:,} B", f"{e:,} B", f"{e - F.MIB:,} B") for (n, c), (_, e) in zip(copies, env) if n in (1, 2, 5, 10)],
-              num_cols=(1, 2, 3)),
-        short("Public-key encryption solves who can unlock but is small and slow; symmetric encryption is fast and unlimited but needs a shared key; one ciphertext per reader does not scale.")))
+              num_cols=(1, 2, 3))))
 
     parts.append(section("idea", "2 · The idea", "Lock the message once with a random key, then lock that key for each reader",
         P("Hybrid encryption, also called <dfn>envelope encryption</dfn>, uses each tool for the one thing it does well.",
           "The sender makes a new random key for this one message: the <dfn>content key</dfn>. It is 16 or 32 bytes long and nobody has seen it before. The message is encrypted once, symmetrically, with that key.",
           "Then the sender takes each reader's public key and uses it to lock a copy of the content key. A locked copy of a 32-byte key is tens of bytes, so public-key cryptography is only ever asked to carry something small. The locked copies go in a list at the front of the message: the <dfn>header</dfn>.",
           "A reader looks through the header for the copy locked for them, unlocks it with their private key, and uses the content key to decrypt the message. The content key is then thrown away.",
-          "Picture a strongbox holding the document, and one key to the strongbox. Copies of that key are put into small personal lockboxes, one for each person, and each lockbox opens only with that person's own key. The strongbox is sent once, with all the small lockboxes taped to its lid."),
-        short("A fresh random key encrypts the message once, and that small key, not the message, is what gets locked for each reader.")))
+          "Picture a strongbox holding the document, and one key to the strongbox. Copies of that key are put into small personal lockboxes, one for each person, and each lockbox opens only with that person's own key. The strongbox is sent once, with all the small lockboxes taped to its lid.")))
 
-    parts.append(section("kem-dem", "3 · Two tools, one construction", "Public-key cryptography carries a key; symmetric cryptography carries the data",
-        P("A cryptographer who knows symmetric ciphers and public-key systems as separate tools knows the parts already. Hybrid encryption is the standard way to join them, and the join has a name: <dfn>KEM/DEM</dfn>.",
+    dek_go = f'<a href="{GC}ops/grant-crypto/envelope/dek.go"><code>envelope/dek.go</code></a>'
+    pqc_rs = f'<a href="{GC}ops/grant-crypto/sdk/core/src/pqc.rs"><code>sdk/core/src/pqc.rs</code></a>'
+    parts.append(section("share", "3 · Sharing the key", "How the sender and a reader end up with the same secret without sending it",
+        '    <p class="layer">In plain words</p>',
+        P("Section 2 says each reader's copy of the content key is locked with that reader's public key. With the elliptic-curve methods most systems use today, the public key is not itself the lock. The sender and the reader first arrive at a secret number that only the two of them know, without ever sending it, and that number becomes the key to the small lock. This step is called <dfn>key agreement</dfn>.",
+          "Each reader has a key pair: a private key that never leaves them, and a public key made from it that anyone may have. For every copy it locks, the sender makes a key pair of its own, used once and then erased. Combining one side's private key with the other side's public key gives a number, and the mathematics makes both combinations equal: the sender's private key with the reader's public key, and the reader's private key with the sender's public key. Only the two public keys cross the wire.",
+          "Someone who records every public key still cannot compute that number. Making a public key from a private key takes a computer a fraction of a millisecond. Going back from a public key to its private key is out of reach for any existing computer, and no way is known to combine the two public keys into the shared number without one of the private keys.",
+          "The sender then uses the shared number for one job only. A key derivation step turns it into a <dfn>key-encryption key</dfn>, and that key locks the 32-byte content key, adding a 16-byte check value that fails if anything was changed. The locked copy, 48 bytes, travels beside the sender's one-time public key. The reader repeats the combination on their side, derives the same key-encryption key and unlocks the content key. The sender erases its one-time private key, so nobody can recompute the number from the sender's side afterwards.",
+          "A large quantum computer could do the going-back step. goat's post-quantum suite therefore adds a second way to arrive at a shared secret, ML-KEM, built on a different hard problem, and mixes both secrets into the key-encryption key, so an attacker has to break both. That suite is built and not yet switched on (section 11)."),
+        fig(F.agree_svg(), "Both sides compute the same secret S; only the public keys E and R and the 48-byte locked content key travel. The letters are the ones the next paragraphs use."),
+        '    <p class="layer">For cryptographers</p>',
+        P("<b>One equation.</b> On an elliptic curve with base point <code>G</code>, a private key is a scalar and its public key the point that scalar multiplies <code>G</code> into: the sender's ephemeral pair is <code>e</code>, <code>E = e·G</code>, and the reader's static pair is <code>r</code>, <code>R = r·G</code>. Both sides reach <code>e·R = e·r·G = r·E</code>. With X25519 (RFC 7748) that is <code>X25519(esk, rpk) = X25519(rsk, epk)</code>. goat's v1 suite does the same on P-256, with the member's certificate key as <code>R</code>: the sender computes <code>eph.ECDH(recipient)</code> and the member <code>recipient.ECDH(ephPub)</code> (" + dek_go + ").",
+          "<b>Why an observer cannot compute it.</b> Finding <code>e</code> from <code>E</code> is the elliptic-curve discrete-logarithm problem. Computing <code>e·r·G</code> from <code>E</code> and <code>R</code> alone is the computational Diffie-Hellman problem, which is no harder than the discrete logarithm and, for these curves, has no known attack better than solving it. The best known classical attack, Pollard's rho, takes about 2<sup>126</sup> group operations for X25519 and 2<sup>128</sup> for P-256. Shor's algorithm solves the discrete logarithm on a large quantum computer, which is the reason for the ML-KEM leg below.",
+          "<b>From the shared value to the KEK.</b> The Diffie-Hellman output is a curve coordinate, not a uniform key, and nothing in it says which exchange it came from. It goes through HKDF (RFC 5869), which extracts a uniform key and expands it under a purpose label, and each format binds both public keys to the result, so a wrap cannot be presented as made for another recipient. They bind them in different places:"),
+        table(["Format", "KEK derivation", "Where E and R are bound"],
+              [("age, X25519", "<code>HKDF-SHA-256(X25519(e, R), salt = E ‖ R, \"age-encryption.org/v1/X25519\")</code>", "the HKDF salt"),
+               ("HPKE, DHKEM", "<code>LabeledExpand(eae_prk, \"shared_secret\", kem_context)</code>", "<code>kem_context = enc ‖ pkR</code>"),
+               ("goat <code>v1-ecdh-p256</code>", "<code>HKDF-SHA256(ECDH(e, R), salt empty, \"grant-crypto/dek-wrap/v1\", 32)</code>", "the wrap's associated data (AAD): <code>len8(suite) ‖ suite ‖ E ‖ R</code>"),
+               ("goat <code>v2-x25519-mlkem768</code>", "<code>HKDF-SHA256(xwing_ss, salt empty, \"grant-crypto/dek-wrap/v2\", 32)</code>", "the combiner hash: <code>ct_X</code> is <code>E</code>, <code>pk_X</code> is <code>R</code>")]),
+        P("The KEK is used once, to lock the 32-byte content key. In goat v1 that is AES-256-GCM, an AEAD (authenticated encryption with associated data, section 4), with a random 12-byte nonce, a value never repeated under one key, and the AAD above. It gives the 48-byte <code>wct</code>: the key and a 16-byte tag that fails if the key or any byte is wrong. A wrap moved to another member, given another ephemeral key or relabeled to another suite fails that tag (<a href=\"" + GC + "ops/grant-crypto/WIRE-FORMAT.md\"><code>WIRE-FORMAT.md</code></a>).",
+          "<b>ML-KEM: encapsulation, not agreement.</b> ML-KEM (FIPS 203) is a KEM. <code>Encap(ek)</code> returns a fresh 32-byte secret and, for ML-KEM-768, a 1,088-byte ciphertext; <code>Decap(dk, ct)</code> returns the same secret. Only the ciphertext travels. Its security rests on the module learning-with-errors problem, for which no efficient quantum algorithm is known. A changed ciphertext raises no error: decapsulation returns an unrelated pseudorandom value (implicit rejection), so the wrap's tag fails instead. goat's v2 code wraps with <code>ek.encapsulate</code> and unwraps with <code>mlkem_dk.decapsulate</code> (" + pqc_rs + ").",
+          "<b>The hybrid combiner.</b> v2 runs both legs for each member, X25519 from a fresh ephemeral key to the member's X25519 key and ML-KEM-768 to the member's ML-KEM key, and hashes the two secrets with the X25519 public values: <code>xwing_ss = SHA3-256(label ‖ ss_M ‖ ss_X ‖ ct_X ‖ pk_X)</code>, where the label is the six bytes <code>&#92;.//^&#92;</code>. The KEK then stays secret while either <code>ss_M</code> or <code>ss_X</code> does. The inputs are X-Wing's, but goat hashes the label first where the X-Wing draft hashes it last, so the outputs differ; v2 stays inert until the draft revision is pinned and the specification's test vectors gate it. With the public values inside the combiner, v2's wrap AAD is the suite identifier alone. v1 is the FIPS-capable suite; v2 is defense in depth beyond FIPS, never a FIPS-mode tier.",
+          "<b>The contrast: RSA-OAEP key transport.</b> RSA-OAEP (RFC 8017) agrees on nothing. The sender picks <code>K</code> and encrypts it directly under the recipient's RSA public key, and only the private key's holder can decrypt it. Its security rests on the RSA problem, inverting <code>x ↦ x<sup>e</sup> mod n</code> without the factors of <code>n</code>, and OAEP's random padding makes two encryptions of the same <code>K</code> differ. The block is the size of the modulus, 256 bytes at 2048 bits, of which at most 190 can be <code>K</code> with SHA-256, and Shor's algorithm breaks it too. goat does not use RSA: a member's key comes from its certificate, and <code>RecipientFromCert</code> rejects a certificate whose key is not elliptic-curve (" + dek_go + ").")))
+
+    parts.append(section("kem-dem", "4 · Two tools, one construction", "Public-key cryptography carries a key; symmetric cryptography carries the data",
+        short("Sections 1 to 3 in brief", "A random key encrypts the message once. That key, a few dozen bytes, is then locked separately for each reader, under a key that only the sender and that reader can compute."),
+        P("This construction is called <dfn>KEM/DEM</dfn>. Three terms first. <dfn>Diffie-Hellman</dfn> (<dfn>ECDH</dfn> when done on an elliptic curve such as X25519 or P-256) lets two parties who each hold a key pair compute the same secret from their own private key and the other's public key; <a href=\"#share\">section 3</a> shows why nobody else can. An <dfn>ephemeral</dfn> key pair is one made for a single message or wrap and then discarded. A <dfn>KDF</dfn> (key derivation function, here HKDF) turns a shared secret into one or more keys for named purposes.",
           "A <dfn>key encapsulation mechanism</dfn> (KEM) has three functions. <code>KeyGen()</code> makes a key pair. <code>Encap(pk)</code> makes a fresh random shared secret <code>ss</code> and an encapsulation <code>enc</code>; only <code>enc</code> is sent. <code>Decap(sk, enc)</code> gives back the same <code>ss</code>. The sender does not choose <code>ss</code>; the KEM does. ECDH with an ephemeral key is a KEM: <code>enc</code> is the ephemeral public key and <code>ss</code> is derived from the Diffie-Hellman value. ML-KEM is a KEM by design.",
-          "A <dfn>data encapsulation mechanism</dfn> (DEM) is an authenticated symmetric cipher, an <dfn>AEAD</dfn>: AES-256-GCM or ChaCha20-Poly1305. It encrypts any length under a key, with a nonce, and authenticates both the ciphertext and some unencrypted <dfn>associated data</dfn> (AAD).",
+          "A <dfn>data encapsulation mechanism</dfn> (DEM) is an <dfn>AEAD</dfn>, authenticated encryption with associated data: AES-256-GCM or ChaCha20-Poly1305. It encrypts any length under a key and a <dfn>nonce</dfn> (a value that must never repeat under that key), and appends a 16-byte <dfn>tag</dfn> that fails if any byte of the ciphertext, or of some unencrypted <dfn>associated data</dfn> (AAD) such as a header, has changed.",
           "For one recipient, <code>ss</code> could key the DEM directly. With many recipients each <code>Encap</code> gives a different <code>ss</code>, so one more layer is needed: the payload is encrypted under one content key <code>K</code>, and for each recipient <code>K</code> is <dfn>wrapped</dfn>, encrypted with an AEAD under a key-encryption key (KEK) derived from that recipient's <code>ss</code>. RSA-OAEP does it differently, by <dfn>key transport</dfn>: it encrypts <code>K</code> itself under the recipient's public key."),
         fig(F.kem_svg(), "Key transport puts the sender's key inside the public-key ciphertext. A KEM makes its own secret, and the content key is wrapped under a key derived from it."),
         P("The names differ between systems and mean the same thing: content-encryption key (CEK) in CMS and JOSE, data-encryption key (DEK) in key-management services and in goat, file key in age, session key in OpenPGP."),
@@ -264,10 +665,10 @@ def render():
                ("RSA-OAEP-2048 (RFC 8017)", "256 B modulus", "256 B, carries at most 190 B", "RSA decryption and OAEP decoding give K"),
                ("RSA-OAEP-3072", "384 B modulus", "384 B, carries at most 318 B", "the same"),
                ("ML-KEM-768 (FIPS 203)", "1,184 B", "1,088 B ciphertext + wrapped K", "Decap gives a 32 B secret, then a KEK"),
-               ("X25519 + ML-KEM-768", "1,216 B", "1,120 B + wrapped K", "both, combined into one 32 B secret")]),
-        short("A KEM per recipient carries one content key; one AEAD carries the data; the content key is the only thing they share.")))
+               ("X25519 + ML-KEM-768", "1,216 B", "1,120 B + wrapped K", "both, combined into one 32 B secret")],
+              ids={2: "row-rsa-oaep"})))
 
-    parts.append(section("encrypt", "4 · Encrypting", "Encrypting for three recipients, step by step",
+    parts.append(section("encrypt", "5 · Encrypting", "Encrypting for three recipients, step by step",
         fig(F.encrypt_svg()),
         ol("<b>Generate the content key.</b> <code>K</code> is 32 bytes from the operating system's cryptographic random generator (16 in age). It exists only in memory.",
            "<b>Wrap <code>K</code> once per recipient.</b> For each public key <code>pk_i</code>: run <code>Encap(pk_i)</code> to get <code>enc_i</code> and <code>ss_i</code>; derive <code>KEK_i = HKDF(ss_i, context)</code>; compute <code>wrap_i = AEAD(KEK_i, K)</code>, which is 32 bytes of key and a 16-byte tag. The entry is <code>enc_i</code> and <code>wrap_i</code>, plus a key identifier if the format has one. Each wrap uses a fresh ephemeral key, so no two entries share a KEK.",
@@ -276,7 +677,7 @@ def render():
            "<b>Erase <code>K</code></b> and send the header, the nonce, the ciphertext and the tag."),
         P("The cost: one pass of symmetric encryption over the payload, and one public-key operation per recipient. For a file of a megabyte and ten recipients the public-key work is ten small operations; the payload work is done once.")))
 
-    parts.append(section("decrypt", "5 · Decrypting", "Decrypting as one of the recipients, with every check that can stop it",
+    parts.append(section("decrypt", "6 · Decrypting", "Decrypting as one of the recipients, with every check that can stop it",
         fig(F.decrypt_svg()),
         ol("<b>Find the entry.</b> Some formats label each entry with a key identifier (CMS, OpenPGP, goat's member id). Others do not (age's X25519 stanzas), and the reader tries to unwrap each entry in turn: a wrong entry fails its tag check, cheaply.",
            "<b>Decapsulate.</b> <code>ss = Decap(sk, enc)</code>, then the same KDF the sender used gives <code>KEK</code>.",
@@ -285,20 +686,19 @@ def render():
            "<b>Decrypt and verify.</b> Open the payload chunk by chunk. Plaintext from a chunk whose tag fails is never released; a missing final chunk is detected because the last chunk is marked."),
         P("A failed tag is reported as one opaque error, without saying whether the key, a label or the bytes were wrong; a more specific error would tell an attacker which guess was closer.")))
 
-    parts.append(section("aead", "6 · The symmetric half", "The AEAD: key, nonce, tag, and associated data",
+    parts.append(section("aead", "7 · The symmetric half", "The AEAD: key, nonce, tag, and associated data",
         table(["", "AES-256-GCM", "ChaCha20-Poly1305"],
               [("Defined in", "NIST SP 800-38D", "RFC 8439"),
                ("Key", "32 B", "32 B"),
                ("Nonce", "12 B", "12 B"),
                ("Tag", "16 B", "16 B"),
                ("Fast on", "processors with AES instructions", "any processor, in software"),
-               ("Random nonces per key", "at most 2<sup>32</sup> messages (SP 800-38D)", "no separate limit; 12-byte random nonces collide at the same rate")]),
+               ("Random nonces per key", "at most 2<sup>32</sup> messages (SP 800-38D)", "the same bound applies: any 12-byte random nonce collides at that rate")]),
         P("The <dfn>nonce</dfn> must never repeat under the same key. Both ciphers turn the key and nonce into a keystream that is XORed with the message, so two messages under one key and nonce leak the XOR of the two plaintexts. Worse, the authentication breaks: from two GCM tags under a repeated nonce an attacker can solve for the hash key <code>H</code> and forge messages; with ChaCha20-Poly1305 the one-time Poly1305 key repeats, with the same result.",
           "Hybrid formats avoid the danger by design. age makes a fresh random 16-byte nonce per file and derives the payload key from it, <code>HKDF-SHA-256(file key, salt = nonce, \"payload\")</code>, so every file has its own key, and inside a file the chunk nonces are a counter. Its X25519 wraps use an all-zero nonce, which is safe because each wrapping key is derived from a fresh ephemeral key and used once. goat keeps one data key for many messages and uses random 12-byte nonces, so its SDK refuses to seal more than 2<sup>24</sup> messages under one key and requires a rotation first, far below the 2<sup>32</sup> bound.",
-          "Neither AEAD <dfn>commits</dfn> to its key: a sender who chooses two keys can build one ciphertext that decrypts validly under both, to different plaintexts. With many recipients that would let a dishonest sender show different readers different messages. age closes this with its header MAC: HMAC-SHA-256 does commit to its key, so a header that verifies under one file key will not verify under another, and every reader who accepts a file used the same file key."),
-        short("The content key is used with an AEAD whose nonce never repeats, and whose tag covers both the ciphertext and the header.")))
+          "Neither AEAD <dfn>commits</dfn> to its key: a sender who chooses two keys can build one ciphertext that decrypts validly under both, to different plaintexts. With many recipients that would let a dishonest sender show different readers different messages. age closes this with its header MAC: HMAC-SHA-256 does commit to its key, so a header that verifies under one file key will not verify under another, and every reader who accepts a file used the same file key.")))
 
-    parts.append(section("hpke", "7 · The public-key half", "HPKE: one standard for the per-recipient step",
+    parts.append(section("hpke", "8 · The public-key half", "HPKE: one standard for the per-recipient step",
         P("<dfn>HPKE</dfn>, Hybrid Public Key Encryption (RFC 9180), standardizes the step from a recipient's public key to an AEAD key. One call, <code>SealBase(pkR, info, aad, pt)</code>, returns <code>enc</code> and a ciphertext. In a multi-recipient envelope, <code>pt</code> is the content key <code>K</code> and HPKE is called once per recipient. TLS Encrypted Client Hello, Messaging Layer Security, and age's post-quantum recipients use it."),
         fig(F.hpke_svg()),
         P("Every derivation goes through <code>LabeledExtract</code> and <code>LabeledExpand</code>, which prefix the input with <code>\"HPKE-v1\"</code>, the suite identifier, and a label such as <code>\"eae_prk\"</code> or <code>\"base_nonce\"</code>. A secret derived for one purpose, in one suite, can therefore never equal a secret derived for another. The KEM context includes the recipient's public key, so an entry cannot be presented as if it were made for someone else."),
@@ -314,33 +714,32 @@ def render():
                ("HKDF-SHA256", "KDF 0x0001", "Nh 32 B"),
                ("AES-128-GCM, AES-256-GCM", "AEAD 0x0001, 0x0002", "Nk 16 or 32 B, Nn 12 B, Nt 16 B"),
                ("ChaCha20Poly1305", "AEAD 0x0003", "Nk 32 B, Nn 12 B, Nt 16 B")]),
+        '    <p style="font-size:15px;color:var(--quiet)"><code>pkR</code> and <code>pkS</code> are the recipient\'s and sender\'s public keys. Nk, Nn, Nt and Nh are the key, nonce, tag and hash-output lengths in bytes, as RFC 9180 names them.</p>',
         P("The suite identifier that goes into every label is <code>\"HPKE\"</code> followed by the three two-byte identifiers: for X25519, HKDF-SHA256 and AES-256-GCM it is <code>HPKE 0x0020 0x0001 0x0002</code>.",
-          "Authenticated mode does not give a multi-recipient message a proven author. It proves to reader B that the wrap for B came from the holder of <code>skS</code>. But the payload is encrypted under <code>K</code>, and every reader knows <code>K</code>: reader A can replace the payload, keep B's genuine wrap, and B cannot tell. A proven author takes a signature over the whole envelope."),
-        short("HPKE turns a recipient's public key into a one-time AEAD key with labeled derivations; in an envelope it wraps the content key once per recipient.")))
+          "Authenticated mode does not give a multi-recipient message a proven author. It proves to reader B that the wrap for B came from the holder of <code>skS</code>. But the payload is encrypted under <code>K</code>, and every reader knows <code>K</code>: reader A can replace the payload, keep B's genuine wrap, and B cannot tell. A proven author takes a signature over the whole envelope.")))
 
-    parts.append(section("pq", "8 · Post-quantum", "Two KEMs, one secret: protection against a future quantum computer",
+    parts.append(section("pq", "9 · Post-quantum", "Two KEMs, one secret: protection against a future quantum computer",
         P("A large quantum computer would break X25519, P-256 and RSA. Nobody has one, but ciphertext recorded today can be stored and decrypted when one exists: <dfn>harvest now, decrypt later</dfn>. In an envelope only the per-recipient wraps use public-key cryptography, so only the wraps need replacing; AES-256 and ChaCha20 with 256-bit keys are not the weak point.",
           "<dfn>ML-KEM</dfn> (FIPS 203, from the CRYSTALS-Kyber design) is the standard post-quantum KEM. Its keys and ciphertexts are much larger than X25519's. Because it is newer, deployments run it together with X25519 and combine the two secrets, so the result holds while either one is unbroken."),
         table(["Parameter set", "Encapsulation key", "Decapsulation key", "Ciphertext", "Shared secret"],
               [("ML-KEM-512", "800 B", "1,632 B", "768 B", "32 B"),
                ("ML-KEM-768", "1,184 B", "2,400 B", "1,088 B", "32 B"),
-               ("ML-KEM-1024", "1,568 B", "3,168 B", "1,568 B", "32 B")], num_cols=(1, 2, 3, 4)),
+               ("ML-KEM-1024", "1,568 B", "3,168 B", "1,568 B", "32 B")], num_cols=(1, 2, 3, 4), ids={1: "row-ml-kem-768"}),
         fig(F.hybrid_svg()),
-        P("The combiner hashes more than the two secrets. ML-KEM's secret already depends on its own ciphertext, but an X25519 secret does not depend on who it was meant for, so X-Wing also hashes the X25519 ciphertext and public key. That binds the combined secret to this exchange, for this recipient.",
-          "age 1.3 adds a post-quantum recipient type, <code>mlkem768x25519</code>, with public keys that start <code>age1pq1</code>. It wraps the file key with HPKE using the MLKEM768-X25519 KEM, HKDF-SHA256 and ChaCha20Poly1305, so each stanza carries a 1,120-byte encapsulation. age refuses to mix these recipients with classical ones in one file: one classical wrap would leave the file open to a quantum attacker however many post-quantum wraps sit beside it."),
-        short("Only the per-recipient wraps need post-quantum protection, and a hybrid KEM keeps them safe while either X25519 or ML-KEM holds.")))
+        P("The combiner hashes more than the two secrets. ML-KEM's secret already depends on its own ciphertext, but an X25519 secret does not depend on who it was meant for, so X-Wing, a hybrid KEM specified in an Internet-Draft for exactly this pairing (<code>draft-connolly-cfrg-xwing-kem</code>), also hashes the X25519 ciphertext and public key. That binds the combined secret to this exchange, for this recipient.",
+          "age 1.3 adds a post-quantum recipient type, <code>mlkem768x25519</code>, with public keys that start <code>age1pq1</code>. It wraps the file key with HPKE using the MLKEM768-X25519 KEM, HKDF-SHA256 and ChaCha20Poly1305, so each stanza carries a 1,120-byte encapsulation. age refuses to mix these recipients with classical ones in one file: one classical wrap would leave the file open to a quantum attacker however many post-quantum wraps sit beside it.")))
 
     hdr_lines = AGE_SAMPLE.split("\n")
     pre = "\n".join(hdr_lines)
-    parts.append(section("age", "9 · A real envelope", "Anatomy of an age file",
+    parts.append(section("age", "10 · A real envelope", "Anatomy of an age file",
         P("<dfn>age</dfn> (format <code>age-encryption.org/v1</code>) is a file encryption tool whose format is a plain example of an envelope: a text header with one <dfn>stanza</dfn> per recipient and a MAC, then a binary payload. goat's tools use it to protect a development certificate authority's private key, below."),
-        fig(F.age_svg(), f"Sizes computed from the format. With X25519 recipients the header is {hdr0} bytes plus {stanza} bytes per recipient; the payload adds 16 bytes of nonce and 16 bytes per 64 KiB chunk."),
+        fig(F.age_svg(), f"Sizes computed from the format. With X25519 recipients the header is {hdr0} bytes plus {stanza} bytes per recipient: the 64 bytes of key material in the bar chart in section 4, written as base64 text with the stanza's labels and line breaks. The payload adds 16 bytes of nonce and 16 bytes per 64 KiB chunk."),
         f'    <pre data-box="output">{pre}\n<span class="mono">[37 bytes of binary payload]</span></pre>',
         f'    <p style="font-size:15px;color:var(--quiet)">A real file: age 1.2.1 encrypting the five bytes <code>hello</code> to three keys made for this example. {AGE_SAMPLE_TOTAL} bytes: a {sample_header}-byte header, a 16-byte nonce, 5 bytes of ciphertext and a 16-byte tag. On a narrow screen the box scrolls sideways.</p>',
         P("Each X25519 stanza holds the base64 of a fresh 32-byte ephemeral public key, and on the next line the 32-byte wrapped file key: the 16-byte file key encrypted with ChaCha20-Poly1305 under <code>HKDF-SHA-256(ikm = X25519(e, R), salt = E ‖ R, info = \"age-encryption.org/v1/X25519\")</code>, where <code>E</code> and <code>R</code> are the ephemeral and recipient public keys. The stanza does not name its recipient; a reader tries each one. A reader skips stanza types it does not recognize, which lets new recipient types be added without a new version. age's <code>ssh-ed25519</code> and <code>ssh-rsa</code> stanzas do carry a 4-byte tag of the recipient's SSH key, so they reveal which known key a file is for.",
           "The last header line, <code>---</code> and a MAC, is HMAC-SHA-256 over the header up to and including <code>---</code>, keyed with <code>HKDF-SHA-256(file key, salt empty, \"header\")</code>. The payload then starts with a 16-byte random nonce and is cut into 64 KiB chunks (STREAM), each encrypted with ChaCha20-Poly1305 under the payload key; each chunk's nonce is an 11-byte counter and a final byte that is 1 only on the last chunk, so truncating the file or reordering chunks fails a tag.")))
 
-    parts.append(section("goat", "10 · goat's envelope", "goat seals data to a list of machines the data's owner names",
+    parts.append(section("goat", "11 · goat's envelope", "goat seals data to a list of machines the data's owner names",
         P(f"In goat, a data owner names who may read a stream of data, a <dfn>release set</dfn>, and the machines on the mesh carry the data without being able to read it. This is <dfn>grant-keyed encryption</dfn>, specified in <a href=\"{GC}ops/grant-crypto/WIRE-FORMAT.md\"><code>ops/grant-crypto/WIRE-FORMAT.md</code></a> and decided in <a href=\"{GC}docs/adr/1094-grant-keyed-payload-encryption.md\">ADR 1094</a>. It is envelope encryption with one difference from age: the header and the payload are sent separately. Where it sits among goat's other protections is on the <a href=\"../security/#readers\">security page</a>.",
           "A per-site key service, <code>grant-keyd</code>, watches the grant rows, makes a 32-byte data key (DEK) for each release set and <dfn>generation</dfn>, wraps it to each member's certificate key, publishes the wrapped list as a signed <dfn>key bundle</dfn> on the topic <code>keys/&lt;release-set&gt;/&lt;generation&gt;</code>, and then drops the DEK. It keeps only its signing key and a generation counter, so it cannot decrypt anything itself. The publisher seals every message on the data topic with the DEK; each message names its release set and generation, and a member uses the matching key from its bundle."),
         fig(F.goat_svg(), "The two structures of suite v1-ecdh-p256. The bundle travels once per generation; the envelope, once per message."),
@@ -351,59 +750,40 @@ def render():
                ("Reader order", "verify the signature, find the member's entry, unwrap, open; each step rejects on failure")]),
         P(f"The post-quantum suite, <code>v2-x25519-mlkem768</code>, wraps the DEK with X25519 and ML-KEM-768 together: each entry carries a 32-byte ephemeral key, the 1,088-byte ML-KEM ciphertext, a nonce and the 48-byte wrap, and the combined secret goes through HKDF-SHA256 with info <code>\"grant-crypto/dek-wrap/v2\"</code> (<a href=\"{GC}ops/grant-crypto/sdk/core/src/pqc.rs\"><code>sdk/core/src/pqc.rs</code></a>). The suite identifier is inside every AAD and transcript, so a v2 envelope cannot be relabeled as v1, and a reader that does not implement a suite refuses it before touching a key."),
         '    <ul class="status">',
-        f'      <li class="on"><b>In use</b><span>Sealing and opening with <code>v1-ecdh-p256</code>, the key service, grant, rotate and revoke, on the environments that deploy <code>grant-keyd</code> (<a href="{GC}docs/adr/1094-grant-keyed-payload-encryption.md">ADR 1094</a>). The SDK with Rust, Go, Python and TypeScript bindings is released as <code>grant-crypto-sdk-v0.1.0</code> (<a href="{GC}docs/adr/1106-grant-crypto-sdk-and-endpoint-forward-secrecy.md">ADR 1106</a>).</span></li>',
+        f'      <li class="on"><b>In use</b><span>Turned on per release set, for the data an owner seals: sealing and opening with <code>v1-ecdh-p256</code>, the key service, grant, rotate and revoke, on the environments that deploy <code>grant-keyd</code> (<a href="{GC}docs/adr/1094-grant-keyed-payload-encryption.md">ADR 1094</a>). The SDK with Rust, Go, Python and TypeScript bindings is released as <code>grant-crypto-sdk-v0.1.0</code> (<a href="{GC}docs/adr/1106-grant-crypto-sdk-and-endpoint-forward-secrecy.md">ADR 1106</a>).</span></li>',
         f'      <li class="on"><b>Built</b><span>The development CA key encrypted with age to at least two recipients, all classical or all post-quantum: <a href="{GC}ops/enrollment/cmd/ca-init/main.go"><code>ops/enrollment/cmd/ca-init</code></a> refuses one recipient unless told <code>--allow-single-recipient</code>, because a key encrypted to a single identity is lost with it.</span></li>',
-        '      <li class="off"><b>Built, off</b><span>The <code>v2-x25519-mlkem768</code> wrap: implemented and round-trip tested, not switched on. It needs members to hold X25519 and ML-KEM keys, which today\'s certificates do not carry.</span></li>',
+        f'      <li class="off"><b>Built</b><span>Not switched on: the <code>v2-x25519-mlkem768</code> wrap, implemented and round-trip tested. It stays inert until the exact X-Wing draft revision is pinned in the wire format and tested against the specification\'s vectors (<a href="{GC}docs/design/grant-crypto-sdk.md">grant-crypto SDK design</a>), and it needs members to hold X25519 and ML-KEM keys, which today\'s certificates do not carry.</span></li>',
         f'      <li class="off"><b>Not built</b><span>A partner\'s recipient key crossing a federation boundary, so a member in another environment can be wrapped to. Proposed in <a href="{GC}docs/adr/1223-federated-recipient-key-crosses-the-boundary-signed-and-long-lived.md">ADR 1223</a>.</span></li>',
-        "    </ul>",
-        short("goat seals each stream once with a data key and publishes that key wrapped to every member in a signed bundle, from a key service that keeps no copy.")))
+        "    </ul>"))
 
-    parts.append(section("bind", "11 · Binding", "The header must be tied to the payload",
+    parts.append(section("bind", "12 · Binding", "The header must be tied to the payload",
         P("The header travels in the clear: suite, labels, the list of entries. If nothing ties it to the payload, someone on the path can change it without touching the ciphertext. Binding means the payload's tag, or a MAC keyed from the content key, covers every header byte; any change then fails a check before any plaintext is released."),
         fig(F.bind_svg()),
         P("Binding stops outsiders, who do not know the content key. It does not stop a recipient, who does: reader A can add an entry for someone else, or replace the payload, and recompute the MAC. goat signs the key bundle, so a member cannot change who the DEK was given to without breaking the key service's signature; the envelope's AAD binds the release set, generation and data topic, so a message cannot be moved to another stream or generation. Neither proves which member sealed a message, below.")))
 
-    parts.append(section("learn", "12 · What leaks", "What each party can and cannot learn",
+    parts.append(section("learn", "13 · What leaks", "What each party can and cannot learn",
         table(["", "A recipient", "Anyone who sees the envelope"],
               [("The message", "reads it", "nothing; only its length, to within the tag and chunk overhead"),
                ("How many recipients", "yes", "yes, from the number of entries (age, goat, CMS, OpenPGP)"),
                ("Who the recipients are", "age X25519: no. goat: the member ids. CMS: issuer and serial or key id. OpenPGP: key ids unless hidden", "the same"),
                ("Other recipients' private keys", "no; each entry is a separate KEM to a separate key", "no"),
                ("The content key", "yes, and can pass it on", "no"),
-               ("Who sent it", "nothing, unless the envelope is signed. In goat, the router lets each certificate publish only on its own key space", "nothing, unless signed"),
+               ("Who sent it", "nothing, unless the envelope is signed. In goat, the data router lets each certificate publish only under its own topic prefix", "nothing, unless signed"),
                ("Earlier or later messages", "only those wrapped to it", "nothing")]),
         P("A recipient can always re-encrypt what it read to anyone else; encryption controls who receives the first copy, not what happens after. A goat member holding a DEK could also seal messages that other members open, which is why who may publish on a data topic is enforced separately, by the router's per-certificate write rules, and not by the envelope.",
           "Nothing in an envelope protects a recipient's private key itself. A stolen private key opens every past envelope that was wrapped to it and is still stored somewhere. goat's SDK therefore rotates a member's certificate key and erases the old private key by default; the member gives up re-reading old data, and that loss is the protection.")))
 
-    parts.append(section("members", "13 · Changing the list", "Adding a reader is a re-wrap; removing one needs a new key",
+    parts.append(section("members", "14 · Changing the list", "Adding a reader is a re-wrap; removing one needs a new key",
         fig(F.members_svg()),
         P("To add a reader, someone who holds the content key wraps it once more and adds the entry. Nothing else changes, and the new reader can then read everything under that key, including what was sent before they were added. SOPS works this way: <code>sops updatekeys</code> re-wraps a file's data key for a changed recipient list without re-encrypting the values.",
           "To remove a reader, deleting their entry is not enough: they may have unwrapped and kept the content key. The only way to keep them out of new data is a new content key, wrapped to everyone who remains, and every later message encrypted under it. <code>sops rotate</code> does this for a file. What the removed reader already decrypted, or could still decrypt from stored copies, stays theirs.",
           "goat does both through generations. Because <code>grant-keyd</code> keeps no DEK, it cannot re-wrap an old key for a new member: adding and removing both start a new generation, a new member reads only from the generation it joins, and nobody, the platform included, can open data for someone it was not sealed to when it was published. Messages carry their generation, so readers move to the new key as messages arrive, without a coordinated switch.",
-          "The cost scales with the list. Each change is one new key and one wrap per remaining member; the payload is never re-wrapped, only new data uses the new key. ADR 1094 keeps this flat list for audiences of tens to low thousands, and names a key tree (MLS, TreeKEM), where a change costs a number of wraps that grows with the logarithm of the group size, as the step beyond that."),
-        short("Adding a reader costs one wrap; removing one costs a new content key for everyone who remains, and never takes back what they already read.")))
+          "The cost scales with the list. Each change is one new key and one wrap per remaining member; the payload is never re-wrapped, only new data uses the new key. ADR 1094 keeps this flat list for audiences of tens to low thousands, and names a key tree (MLS, TreeKEM), where a change costs a number of wraps that grows with the logarithm of the group size, as the step beyond that.")))
 
-    words = [
-        ("AAD, associated data", "Data an AEAD authenticates but does not encrypt, such as a header."),
-        ("AEAD", "Authenticated encryption with associated data: a symmetric cipher whose tag detects any change to the ciphertext or the associated data. AES-256-GCM and ChaCha20-Poly1305."),
-        ("Content key", "The random key that encrypts one message or stream once. Also called CEK, DEK, file key or session key."),
-        ("DEM", "Data encapsulation mechanism: the symmetric half of a hybrid scheme, in practice an AEAD."),
-        ("Encapsulation (enc)", "The public output of a KEM, sent to the recipient, from which only the private key recovers the shared secret."),
-        ("Envelope encryption", "Another name for hybrid encryption: the data under one key, that key wrapped per recipient."),
-        ("Generation", "In goat, one data key of a release set. A change of members starts a new generation."),
-        ("HKDF", "The HMAC-based key derivation function of RFC 5869: extract a uniform key from a secret, then expand it into keys for named purposes."),
-        ("HPKE", "Hybrid Public Key Encryption, RFC 9180: a KEM, a KDF and an AEAD combined into one standard per-recipient operation."),
-        ("KEK", "Key-encryption key: the key derived for one recipient that wraps the content key."),
-        ("KEM", "Key encapsulation mechanism: makes a random shared secret and an encapsulation that only the holder of the private key can turn back into that secret."),
-        ("ML-KEM", "The post-quantum KEM of FIPS 203, in three sizes: 512, 768 and 1024."),
-        ("Nonce", "A number used once per key. An AEAD requires that it never repeat under the same key."),
-        ("Private key, public key", "A key pair: the public key locks or verifies and can be shared; the private key unlocks or signs and never leaves its owner."),
-        ("Release set", "In goat, the audience a data owner grants a stream to."),
-        ("Tag", "The 16-byte authenticator an AEAD appends; a wrong key or any changed byte makes it fail."),
-        ("Wrap", "To encrypt one key under another, with an AEAD or a key-wrap algorithm."),
-        ("X25519", "Diffie-Hellman on Curve25519 (RFC 7748), with 32-byte keys and a 32-byte shared value."),
-    ]
-    dl = "\n".join(f"      <dt>{t}</dt><dd>{d}</dd>" for t, d in words)
+    def slug(t):
+        return "w-" + re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
+    dl = "\n".join(f'      <dt id="{slug(t)}">{t}</dt><dd>{x + ". " if x else ""}{m}</dd>'
+                   for t, x, m, _, _ in sorted(GLOSSARY, key=lambda g: g[0].lower()))
     srcs = [
         ("RFC 9180, Hybrid Public Key Encryption", "https://www.rfc-editor.org/rfc/rfc9180"),
         ("FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard", "https://csrc.nist.gov/pubs/fips/203/final"),
@@ -419,6 +799,10 @@ def render():
         ("goat grant-crypto wire format", f"{GC}ops/grant-crypto/WIRE-FORMAT.md"),
     ]
     sl = "\n".join(f'      <li><a href="{u}">{t}</a></li>' for t, u in srcs)
+    page = mark_terms("".join(parts), rx, key, tip)
+    cards = json.dumps({t: {k: v for k, v in (("x", x), ("m", m), ("a", anchor)) if v}
+                        for t, x, m, anchor, _ in GLOSSARY}, ensure_ascii=False, separators=(",", ":"))
+    parts = [page]
     parts.append(f"""
 <section id="words">
   <div class="wrap">
@@ -439,6 +823,10 @@ def render():
     <p>Portions written by U.S. Federal government employees within the scope of their employment are in the public domain in the United States. Part of <a href="https://github.com/USAREUR-AF/goatcore">goat</a>.</p>
   </div>
 </footer>
+<div id="term-card" role="tooltip" tabindex="-1" hidden></div>
+<button id="term-back" type="button" hidden><span aria-hidden="true">&#8617;</span> Back to where you were</button>
+<script type="application/json" id="glossary-data">{cards.replace("</", "<\\/")}</script>
+<script>{CARD_JS}</script>
 </body>
 </html>
 """)
