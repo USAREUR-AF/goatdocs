@@ -484,6 +484,20 @@
    "tree": true
   },
   {
+   "name": "cost-calculator",
+   "url": "https://usareur-af.github.io/goatdocs/goat/cost-calculator/",
+   "shows": "the cost of a goat site, a three-environment lab or a federated pair, and of cloud relays as traffic grows",
+   "kind": "subpage",
+   "repo": "https://github.com/USAREUR-AF/goatdocs",
+   "slug": "cost-calculator",
+   "title": "goat cost calculator",
+   "tagline": "Hardware, links, firewall subscriptions and cloud relays for a goatnet, priced from public list prices.",
+   "lede": "Choose a shape, change any part, and read one-time, monthly and 3-year cost. Four OnLogic Karbon 802 machines are 85% of a site's hardware. Satellite internet and a few other items have no public price: enter yours. Prices checked 7 Dec 2026.",
+   "numbers": [],
+   "measured": 0,
+   "tree": true
+  },
+  {
    "name": "goat-cli",
    "url": "https://usareur-af.github.io/goatdocs/goat/goat-cli/",
    "shows": "goat, the command-line tool in goatcore that operates a goatnet",

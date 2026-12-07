@@ -1,0 +1,668 @@
+{
+ "checked": "7 Dec 2026",
+ "horizon_months": 36,
+ "spares_percent": 10,
+ "items": [
+  {
+   "id": "k802core",
+   "g": "Computers",
+   "name": "OnLogic Karbon 802, core configuration",
+   "short": "Karbon 802 · 32 GB, 2 TB",
+   "spec": "i7-13700TE, 32 GB ECC (2 × 16 GB), 2 TB NVMe Gen4 OPAL wide-temp, TPM 2.0, Ubuntu 24.04",
+   "how": "sum of the configurator's part prices: base $1,981 + CPU $602 + RAM 2 × $1,198 + NVMe $2,875 + TPM $24 + OS $10",
+   "one": 7888,
+   "mo": 0,
+   "quote": false,
+   "src": "OnLogic store configurator",
+   "url": "https://www.onlogic.com/store/k802/"
+  },
+  {
+   "id": "k802obs",
+   "g": "Computers",
+   "name": "OnLogic Karbon 802, obs configuration",
+   "short": "Karbon 802 · 64 GB, 2 TB",
+   "spec": "i7-13700TE, 64 GB (2 × 32 GB), 2 TB NVMe Gen4 OPAL wide-temp, TPM 2.0, Ubuntu 24.04",
+   "how": "base $1,981 + CPU $602 + RAM 2 × $2,820 + NVMe $2,875 + TPM $24 + OS $10",
+   "one": 11132,
+   "mo": 0,
+   "quote": false,
+   "src": "OnLogic store configurator",
+   "url": "https://www.onlogic.com/store/k802/"
+  },
+  {
+   "id": "k802lean",
+   "g": "Computers",
+   "name": "OnLogic Karbon 802, lean configuration",
+   "short": "Karbon 802 · 16 GB, 1 TB",
+   "spec": "i7-13700TE, 16 GB ECC, 1 TB NVMe Gen4 OPAL wide-temp, TPM 2.0, Ubuntu 24.04",
+   "how": "base $1,981 + CPU $602 + RAM $1,198 + NVMe $1,460 + TPM $24 + OS $10",
+   "one": 5275,
+   "mo": 0,
+   "quote": false,
+   "src": "OnLogic store configurator",
+   "url": "https://www.onlogic.com/store/k802/"
+  },
+  {
+   "id": "k801core",
+   "g": "Computers",
+   "name": "OnLogic Karbon 801, core configuration",
+   "short": "Karbon 801 · 32 GB, 2 TB",
+   "spec": "same parts as the Karbon 802 core configuration",
+   "how": "base $1,953 + the same parts as the Karbon 802 core",
+   "one": 7860,
+   "mo": 0,
+   "quote": false,
+   "src": "OnLogic store configurator",
+   "url": "https://www.onlogic.com/store/k801/"
+  },
+  {
+   "id": "k801obs",
+   "g": "Computers",
+   "name": "OnLogic Karbon 801, obs configuration",
+   "short": "Karbon 801 · 64 GB, 2 TB",
+   "spec": "same parts as the Karbon 802 obs configuration",
+   "how": "base $1,953 + the same parts as the Karbon 802 obs",
+   "one": 11104,
+   "mo": 0,
+   "quote": false,
+   "src": "OnLogic store configurator",
+   "url": "https://www.onlogic.com/store/k801/"
+  },
+  {
+   "id": "pa440",
+   "g": "Network gear",
+   "name": "Palo Alto PA-440 firewall (PAN-PA-440)",
+   "short": "Palo Alto PA-440 firewall (PAN-PA-440)",
+   "spec": "hardware",
+   "how": "",
+   "one": 1797.28,
+   "mo": 0,
+   "quote": false,
+   "src": "Network Devices Inc. (reseller)",
+   "url": "https://networkdevicesinc.com/products/pan-pa-440"
+  },
+  {
+   "id": "pa440sub",
+   "g": "Network gear",
+   "name": "PA-440 security subscriptions, 3 years (PAN-PA-440-BND-PRECISIONAI-3YR)",
+   "short": "PA-440 security subscriptions, 3 years (PAN-PA-440-BND-PRECISIONAI-3YR)",
+   "spec": "Advanced Threat Prevention, WildFire, URL Filtering, DNS Security, SD-WAN, Device Security; $3,220.50 for 3 years, spread per month",
+   "how": "",
+   "one": 0,
+   "mo": 89.46,
+   "quote": false,
+   "src": "Network Devices Inc. (reseller)",
+   "url": "https://networkdevicesinc.com/products/pan-pa-440-bnd-precisionai-3yr"
+  },
+  {
+   "id": "pa440sup",
+   "g": "Network gear",
+   "name": "PA-440 Premium support (PAN-SVC-PREM-440)",
+   "short": "PA-440 Premium support (PAN-SVC-PREM-440)",
+   "spec": "1 or 3 years",
+   "how": "",
+   "one": 0,
+   "mo": 0,
+   "quote": true,
+   "src": "CDW and Connection list it as request pricing",
+   "url": "https://www.cdw.com/search/?key=PAN-SVC-PREM-440"
+  },
+  {
+   "id": "sw9200",
+   "g": "Network gear",
+   "name": "Cisco Catalyst 9200CX-12T-2X2G-E switch",
+   "short": "Cisco 9200CX-12T",
+   "spec": "12 × 1G, 2 × 10G uplinks, managed",
+   "how": "",
+   "one": 1585,
+   "mo": 0,
+   "quote": false,
+   "src": "Network Devices Inc. (reseller)",
+   "url": "https://networkdevicesinc.com/products/c9200cx-12t-2x2g-e"
+  },
+  {
+   "id": "sw1300",
+   "g": "Network gear",
+   "name": "Cisco Catalyst 1300-24T-4X switch",
+   "short": "Cisco 1300-24T",
+   "spec": "24 × 1G, 4 × 10G uplinks, managed",
+   "how": "",
+   "one": 866,
+   "mo": 0,
+   "quote": false,
+   "src": "Network Devices Inc. (reseller)",
+   "url": "https://networkdevicesinc.com/products/c1300-24t-4x"
+  },
+  {
+   "id": "swunifi",
+   "g": "Network gear",
+   "name": "UniFi USW-Pro-Max-16 switch",
+   "short": "UniFi Pro Max 16",
+   "spec": "16 ports, managed",
+   "how": "",
+   "one": 279,
+   "mo": 0,
+   "quote": false,
+   "src": "Ubiquiti store",
+   "url": "https://store.ui.com/us/en/category/switching-pro-max/products/usw-pro-max-16"
+  },
+  {
+   "id": "cl260",
+   "g": "Network gear",
+   "name": "Network-gear jump box: OnLogic CL260",
+   "short": "OnLogic CL260",
+   "spec": "Intel N250, 8 GB LPDDR5, 256 GB NVMe Gen4 OPAL, two 1 GbE ports, onboard TPM 2.0, Ubuntu Server 24.04",
+   "how": "starting price $1,028 − N150 $564 + N250 $543 − 128 GB $370 + 256 GB NVMe OPAL $525 + Ubuntu $10",
+   "one": 1172,
+   "mo": 0,
+   "quote": false,
+   "src": "OnLogic store configurator",
+   "url": "https://www.onlogic.com/store/cl260/"
+  },
+  {
+   "id": "bgcl260",
+   "g": "Network gear",
+   "name": "Break-glass node: OnLogic CL260",
+   "short": "OnLogic CL260",
+   "spec": "same configuration as the jump box",
+   "how": "",
+   "one": 1172,
+   "mo": 0,
+   "quote": false,
+   "src": "OnLogic store configurator",
+   "url": "https://www.onlogic.com/store/cl260/"
+  },
+  {
+   "id": "jumphx",
+   "g": "Network gear",
+   "name": "Network-gear jump box: OnLogic Helix 330",
+   "short": "OnLogic Helix 330",
+   "spec": "starting configuration, 4 GB, 128 GB",
+   "how": "",
+   "one": 1504,
+   "mo": 0,
+   "quote": false,
+   "src": "OnLogic store configurator",
+   "url": "https://www.onlogic.com/store/hx330/"
+  },
+  {
+   "id": "bgzima",
+   "g": "Network gear",
+   "name": "Break-glass node: ZimaBoard 2 (Intel N150, 16 GB / 64 GB)",
+   "short": "ZimaBoard 2 · N150, 16 GB",
+   "spec": "board",
+   "how": "",
+   "one": 399,
+   "mo": 0,
+   "quote": false,
+   "src": "ZimaSpace store",
+   "url": "https://shop.zimaspace.com/products/zimaboard2-single-board-server"
+  },
+  {
+   "id": "bglte",
+   "g": "Network gear",
+   "name": "Break-glass node LTE router: Teltonika RUT241 (US)",
+   "short": "Break-glass node LTE router: Teltonika RUT241 (US)",
+   "spec": "its own LTE line, separate from the environment's backup puck",
+   "how": "",
+   "one": 237,
+   "mo": 0,
+   "quote": false,
+   "src": "5Gstore (reseller)",
+   "url": "https://5gstore.com/product/20566_rut241_industrial_cellular_router"
+  },
+  {
+   "id": "bgups",
+   "g": "Network gear",
+   "name": "Break-glass node power: APC BE600M1",
+   "short": "Break-glass node power: APC BE600M1",
+   "spec": "600 VA battery backup",
+   "how": "",
+   "one": 83.99,
+   "mo": 0,
+   "quote": false,
+   "src": "Staples (reseller)",
+   "url": "https://www.staples.com/product_2240683"
+  },
+  {
+   "id": "ups",
+   "g": "Network gear",
+   "name": "Rack UPS: APC SMT1500RM2UC",
+   "short": "Rack UPS: APC SMT1500RM2UC",
+   "spec": "1500 VA, 2U, line-interactive",
+   "how": "",
+   "one": 1100,
+   "mo": 0,
+   "quote": false,
+   "src": "Markertek (reseller)",
+   "url": "https://www.markertek.com/product/apc-smt1500rm2uc"
+  },
+  {
+   "id": "rack",
+   "g": "Network gear",
+   "name": "Rack: StarTech RK12WALLO",
+   "short": "Rack: StarTech RK12WALLO",
+   "spec": "12U wall-mount open frame",
+   "how": "",
+   "one": 128.95,
+   "mo": 0,
+   "quote": false,
+   "src": "Markertek (reseller)",
+   "url": "https://www.markertek.com/product/st-rk12wallo"
+  },
+  {
+   "id": "ispatt",
+   "g": "Links",
+   "name": "Commercial ISP: AT&T Business Fiber 1 GIG",
+   "short": "AT&T Business Fiber 1 GIG",
+   "spec": "install waived when ordered online; static IP not priced on the page",
+   "how": "",
+   "one": 0,
+   "mo": 160,
+   "quote": false,
+   "src": "AT&T Business",
+   "url": "https://www.business.att.com/products/business-fiber-internet.html"
+  },
+  {
+   "id": "ispcom",
+   "g": "Links",
+   "name": "Commercial ISP: Comcast Business 1.25 Gbps",
+   "short": "Comcast Business 1.25 Gbps",
+   "spec": "1-year price; install and static IP not listed",
+   "how": "",
+   "one": 0,
+   "mo": 150,
+   "quote": false,
+   "src": "Comcast Business",
+   "url": "https://business.comcast.com/internet/business-internet"
+  },
+  {
+   "id": "lte",
+   "g": "Links",
+   "name": "LTE backup puck: Teltonika RUT241 (US)",
+   "short": "LTE backup puck: Teltonika RUT241 (US)",
+   "spec": "Ethernet to the PA-440",
+   "how": "",
+   "one": 237,
+   "mo": 0,
+   "quote": false,
+   "src": "5Gstore (reseller)",
+   "url": "https://5gstore.com/product/20566_rut241_industrial_cellular_router"
+  },
+  {
+   "id": "lteplan",
+   "g": "Links",
+   "name": "LTE data plan (backup puck, and again for the break-glass node)",
+   "short": "LTE data plan (backup puck, and again for the break-glass node)",
+   "spec": "T-Mobile Business Internet Backup, regular price",
+   "how": "",
+   "one": 0,
+   "mo": 30,
+   "quote": false,
+   "src": "PhoneArena (secondary, 2024 article; $15 promotional, $30 regular)",
+   "url": "https://www.phonearena.com/news/t-mobile-announces-a-new-remarkably-cheap-backup-internet-plan_id156654"
+  },
+  {
+   "id": "satterm",
+   "g": "Links",
+   "name": "Satellite internet (LEO) terminal",
+   "short": "Satellite terminal",
+   "spec": "enter your provider's price; public consumer and business price lists put a terminal at about $350 to $2,000",
+   "how": "",
+   "one": 0,
+   "mo": 0,
+   "quote": true,
+   "src": "your provider's quote",
+   "url": ""
+  },
+  {
+   "id": "satplan",
+   "g": "Links",
+   "name": "Satellite internet (LEO) service",
+   "short": "Satellite service",
+   "spec": "enter your provider's price; public business price lists put service at about $55 to $530 a month for 50 GB to 2 TB",
+   "how": "",
+   "one": 0,
+   "mo": 0,
+   "quote": true,
+   "src": "your provider's quote",
+   "url": ""
+  },
+  {
+   "id": "blade",
+   "g": "Optional, later",
+   "name": "Blade chassis with four blades (Dell PowerEdge MX7000 class)",
+   "short": "Blade chassis",
+   "spec": "an optional larger host added later",
+   "how": "",
+   "one": 0,
+   "mo": 0,
+   "quote": true,
+   "src": "Dell shows no public price",
+   "url": "https://www.dell.com/en-us/shop/povw/poweredge-mx7000"
+  },
+  {
+   "id": "ext",
+   "g": "Optional, later",
+   "name": "Rugged short-depth server (HPE Edgeline EL8000 class)",
+   "short": "Short-depth server",
+   "spec": "an optional external-services host",
+   "how": "",
+   "one": 0,
+   "mo": 0,
+   "quote": true,
+   "src": "HPE shows no public price",
+   "url": "https://buy.hpe.com/"
+  }
+ ],
+ "slots": [
+  {
+   "k": "core",
+   "label": "Core A and core B",
+   "qty": 2,
+   "choices": [
+    "k802core",
+    "k802lean",
+    "k801core"
+   ]
+  },
+  {
+   "k": "obs",
+   "label": "Obs A and obs B",
+   "qty": 2,
+   "choices": [
+    "k802obs",
+    "k802core",
+    "k801obs"
+   ]
+  },
+  {
+   "k": "sw",
+   "label": "Switch",
+   "qty": 1,
+   "choices": [
+    "sw9200",
+    "sw1300",
+    "swunifi"
+   ]
+  },
+  {
+   "k": "jump",
+   "label": "Network-gear jump box",
+   "qty": 1,
+   "choices": [
+    "cl260",
+    "jumphx"
+   ]
+  },
+  {
+   "k": "bg",
+   "label": "Break-glass node",
+   "qty": 1,
+   "choices": [
+    "bgzima",
+    "bgcl260"
+   ]
+  },
+  {
+   "k": "isp",
+   "label": "Commercial ISP circuit",
+   "qty": 1,
+   "choices": [
+    "ispatt",
+    "ispcom"
+   ]
+  }
+ ],
+ "fixed": [
+  [
+   "pa440",
+   1
+  ],
+  [
+   "pa440sub",
+   1
+  ],
+  [
+   "pa440sup",
+   1
+  ],
+  [
+   "bglte",
+   1
+  ],
+  [
+   "bgups",
+   1
+  ],
+  [
+   "ups",
+   1
+  ],
+  [
+   "rack",
+   1
+  ],
+  [
+   "lte",
+   1
+  ],
+  [
+   "lteplan",
+   2
+  ],
+  [
+   "satterm",
+   1
+  ],
+  [
+   "satplan",
+   1
+  ]
+ ],
+ "toggles": [
+  {
+   "k": "blade",
+   "label": "Blade chassis (quote needed)",
+   "items": [
+    "blade"
+   ],
+   "on": false
+  },
+  {
+   "k": "ext",
+   "label": "Short-depth server (quote needed)",
+   "items": [
+    "ext"
+   ],
+   "on": false
+  }
+ ],
+ "your_prices": [
+  {
+   "id": "pa440sup",
+   "f": "mo",
+   "label": "PA-440 Premium support, USD per month"
+  },
+  {
+   "id": "satterm",
+   "f": "one",
+   "label": "Satellite internet (LEO) terminal, USD"
+  },
+  {
+   "id": "satplan",
+   "f": "mo",
+   "label": "Satellite internet (LEO) service, USD per month"
+  },
+  {
+   "id": "blade",
+   "f": "one",
+   "label": "Blade chassis, USD per environment"
+  },
+  {
+   "id": "ext",
+   "f": "one",
+   "label": "Short-depth server, USD per environment"
+  }
+ ],
+ "relay_classes": [
+  {
+   "id": "prod",
+   "short": "Production, c7i.2xlarge",
+   "name": "Production class: c7i.2xlarge relays",
+   "type": "c7i.2xlarge",
+   "per": 297.4,
+   "regions": 3,
+   "spec": "8 vCPU, 16 GiB"
+  },
+  {
+   "id": "std",
+   "short": "Standard, c7i.xlarge",
+   "name": "Standard class: c7i.xlarge relays",
+   "type": "c7i.xlarge",
+   "per": 148.7,
+   "regions": 3,
+   "spec": "4 vCPU, 8 GiB"
+  },
+  {
+   "id": "small",
+   "short": "Small, c7i.large",
+   "name": "Small class: c7i.large relays",
+   "type": "c7i.large",
+   "per": 74.35,
+   "regions": 3,
+   "spec": "2 vCPU, 4 GiB"
+  },
+  {
+   "id": "dev",
+   "short": "Development, t3.micro",
+   "name": "Development class: t3.micro relays",
+   "type": "t3.micro",
+   "per": 8.76,
+   "regions": 4,
+   "spec": "2 vCPU, 1 GiB; burstable"
+  }
+ ],
+ "relay_capacity_mbps": {
+  "c7i.2xlarge": {
+   "tier": "prod",
+   "mbps": 871
+  },
+  "t3.micro": {
+   "tier": "dev",
+   "mbps": 190
+  }
+ },
+ "support_per_month": {
+  "health": 23.07,
+  "boundary": 22.69,
+  "relay_extra": 5.55
+ },
+ "data_out_tiers": [
+  [
+   10240,
+   0.09
+  ],
+  [
+   40960,
+   0.085
+  ],
+  [
+   102400,
+   0.07
+  ],
+  [
+   null,
+   0.05
+  ]
+ ],
+ "gb_per_mbps_month": 328.5,
+ "presets": {
+  "site": {
+   "envs": 1,
+   "nets": [
+    {
+     "name": "zagros",
+     "tier": "prod",
+     "relays": 3,
+     "bn": 1,
+     "tb": 1
+    }
+   ]
+  },
+  "lab": {
+   "envs": 3,
+   "nets": [
+    {
+     "name": "zagros-dev",
+     "tier": "dev",
+     "relays": 3,
+     "bn": 0,
+     "tb": 0.2
+    },
+    {
+     "name": "zagros-preprod",
+     "tier": "std",
+     "relays": 3,
+     "bn": 1,
+     "tb": 1
+    },
+    {
+     "name": "zagros",
+     "tier": "prod",
+     "relays": 3,
+     "bn": 1,
+     "tb": 1
+    }
+   ]
+  },
+  "pair": {
+   "envs": 2,
+   "nets": [
+    {
+     "name": "zagros",
+     "tier": "prod",
+     "relays": 3,
+     "bn": 1,
+     "tb": 1
+    },
+    {
+     "name": "zagros-partner",
+     "tier": "prod",
+     "relays": 3,
+     "bn": 1,
+     "tb": 1
+    }
+   ]
+  }
+ },
+ "scale_defaults": {
+  "P": 200,
+  "C": 50,
+  "r": 10,
+  "s": 1000,
+  "f": 100,
+  "h": 25,
+  "k": 2,
+  "R": 3,
+  "m": 1,
+  "cls": "c7i.2xlarge",
+  "u": 50
+ },
+ "aws_list_prices": {
+  "source": "AWS Price List API, on-demand Linux in eu-central-1, effective 1 December 2026; data transfer price list (eu-central-1 and us-east-1 are the same) effective 1 November 2026",
+  "hours_per_month": 730,
+  "ec2_usd_per_hour": {
+   "eu-central-1 c7i.large": 0.10185,
+   "eu-central-1 c7i.xlarge": 0.2037,
+   "eu-central-1 c7i.2xlarge": 0.4074,
+   "us-east-1 c7i.xlarge": 0.1785,
+   "us-east-1 c7i.2xlarge": 0.357,
+   "eu-central-1 t3.micro": 0.012,
+   "eu-central-1 t3.small": 0.024,
+   "us-east-1 t3.micro": 0.0104
+  },
+  "gp3_usd_per_gb_month": 0.0952,
+  "public_ipv4_usd_per_hour": 0.005
+ }
+}

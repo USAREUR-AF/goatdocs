@@ -70,9 +70,10 @@
   {
    "id": "run",
    "title": "Run the estate",
-   "says": "Keeping a deployment's cloud estate accounted for.",
+   "says": "Keeping a deployment's cloud estate accounted for, and what a deployment costs.",
    "pages": [
-    "goat-cloud"
+    "goat-cloud",
+    "cost-calculator"
    ]
   },
   {

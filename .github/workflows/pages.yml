@@ -94,6 +94,11 @@ jobs:
       - name: check the security page against its run record
         run: python3 -I docs/goat/security/build.py --check
 
+      # The cost calculator is written by a script from defaults.json: it is current, and
+      # every headline number on it is computed from the prices there.
+      - name: check the cost calculator page against its defaults
+        run: python3 -I docs/goat/cost-calculator/build.py --check
+
       # The plain-words security page is written by a script; its two times come from the
       # security page's run record, so the two pages cannot disagree.
       - name: check the sec4laymen page
