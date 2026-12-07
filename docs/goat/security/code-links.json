@@ -831,7 +831,7 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "A data router on a FIPS 140-3 validated module, on every site goatlite renders",
+   "claim": "A data router on a FIPS 140-3 validated module, on every goatnet in the fleet pin table",
    "code": [
     [
      "the FIPS image: AWS-LC FIPS 3.1.0, CMVP 5298 and 5314",
@@ -840,10 +840,16 @@
      9
     ],
     [
-     "goatlite sets the FIPS flag with the fleet pin",
-     "ops/scripts/goatlite-render.py",
-     790,
-     791
+     "the fleet pin is written into every goatnet in the pin table",
+     "ops/pins/generate-pins.py",
+     4,
+     9
+    ],
+    [
+     "the standup preflight refuses the FIPS image without the FIPS flag",
+     "ops/scripts/standup-config-preflight.py",
+     1215,
+     1229
     ],
     [
      "the deploy fails unless the module is active",
@@ -860,7 +866,7 @@
      16
     ]
    ],
-   "note": "The role's own default image is not the FIPS image.",
+   "note": "A goatnet in the pin table that declares a deviation, and a site outside the pin table, run another image; the role's own default image is not the FIPS image.",
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
