@@ -1,20 +1,31 @@
 # quantum-and-llms
 
 The page that explains why the mathematics under RSA, Diffie-Hellman and elliptic curves is under threat
-from quantum computers and from what AI models have shown in 2026. A short plain-language story under a
-photo collage of Diffie and Hellman, then Shor's algorithm (factoring as finding a period, worked on 15 and 21),
-discrete logarithms, Grover, harvest now and decrypt later, what ML-KEM rests on, published resource
-estimates and why they fell, and a table of what is known and not known, each claim with its source and
-date.
+from quantum computers and from what AI models have shown in 2026, set as a long-form feature. A short
+version for anyone under a photo collage of Diffie and Hellman, then the long version: key exchange
+against signatures, Shor's algorithm worked on 15 and 21, discrete logarithms, Grover, error correction,
+why small factoring demonstrations say nothing about RSA-2048, the week of 30 November to 5 December 2026
+sorted into shown, claimed and guessed, what a hybrid key exchange buys, published resource estimates,
+harvest now and decrypt later, goat's status by layer, and a table of what is known and not known, each
+claim with its source and date.
 
+- `article.md` is the page's text. Its `[HIGHLIGHT]` passages, `[PULL QUOTE]` and `[QUOTE]` blocks,
+  `[[sidenotes]]` and fenced `[FIGURE n]` specifications are read by the renderer in `build.py`, which
+  replaces each figure specification with the figure it draws.
 - `build.py` writes `index.html`. Every computed number (the period tables, the measurement
-  probabilities, the GNFS and Gidney-Ekera work estimates) comes from the script, which prints them;
-  every other number is cited on the page with its source and date. Run
+  probabilities, the GNFS and Gidney-Ekerå work estimates, the learning-with-errors miniature) comes from
+  the script, which prints them, and the build fails if `article.md` states a different value. Every
+  other number is cited on the page with its source and date. Run
   `python3 -I docs/goat/quantum-and-llms/build.py` after any change; the pages workflow runs it with
   `--check`.
+- `editorial.css` is this page's own type and layout over the crypto-kit sheet: Source Serif 4 (Google
+  Fonts) for reading, Geist (the site bar's face) for labels, figures and tables; blue, teal and warm
+  neutrals; light and dark. `figure-metrics.json` holds the per-character widths the figure builder
+  measures labels with: the larger of the crypto-kit table and Geist, so a label that fits in one fits
+  in the other.
+- Figures are hand-built SVG, drawn by `build.py` with the crypto-kit `Svg` builder, which refuses a
+  figure whose labels overlap or leave the canvas.
 - `hero.jpg` (1600 x 840) is the collage at the top of the page and `thumb.jpg` (1200 x 630) the
   link preview named by the page's `og:image` and `twitter:image` tags. `hero/collage.py` cuts both from
   openly licensed photographs listed in `hero/CREDITS.md`; `hero/variant-b.jpg` and `hero/variant-c.jpg`
   are two other arrangements of the same cut-outs.
-- The shell, stylesheet and SVG builder are shared with the other two crypto pages in
-  `../crypto-kit/`. Figures use blue and grey only.

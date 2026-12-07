@@ -75,6 +75,9 @@ exclude_docs: |
   goat/elliptic-curves/ecmath.py
   goat/quantum-and-llms/README.md
   goat/quantum-and-llms/build.py
+  goat/quantum-and-llms/article.md
+  goat/quantum-and-llms/editorial.css
+  goat/quantum-and-llms/figure-metrics.json
   goat/crypto-kit/*.py
   goat/crypto-kit/*.css
   goat/crypto-kit/*.json

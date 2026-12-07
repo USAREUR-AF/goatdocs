@@ -38,7 +38,7 @@ PAGES = {
     "goat/hybrid-encryption/": ("Hybrid encryption", [("why", "Why"), ("idea", "The idea"), ("share", "Shared secret"), ("encrypt", "Step by step"), ("pq", "Post-quantum"), ("goat", "In goat"), ("words", "Words")]),
     "goat/diffie-hellman/": ("Diffie-Hellman", [("exchange", "The exchange"), ("eve", "What Eve sees"), ("forward", "Forward secrecy"), ("mitm", "Authentication"), ("hybrid", "In hybrid encryption")]),
     "goat/elliptic-curves/": ("Elliptic curves", [("curve", "The curve"), ("name", "The name"), ("add", "Adding points"), ("sizes", "Key sizes"), ("ecdh", "ECDH"), ("quantum", "Quantum")]),
-    "goat/quantum-and-llms/": ("Quantum and AI threats", [("problems", "The two problems"), ("shor", "Shor"), ("llm", "AI models"), ("hndl", "Harvest now"), ("estimates", "Estimates"), ("sources", "Sources")]),
+    "goat/quantum-and-llms/": ("Quantum and AI threats", [("jobs", "Two jobs"), ("shor", "Shor"), ("qec", "Error correction"), ("week", "The week"), ("hybrid", "Hybrid"), ("estimates", "Estimates"), ("hndl", "Harvest now"), ("sources", "Sources")]),
     "goat/security/notes/": ("Security notes and sources", [("layers", "Layers"), ("mtls", "Mutual TLS"), ("boundary", "Boundary"), ("clocks", "Clocks"), ("zero-trust", "Four checks"), ("quantum", "Quantum"), ("code", "In the code")]),
     "goat/goatbuilder/": ("goatbuilder", [("roles", "Roles"), ("billie", "Billie kids"), ("services", "Services"), ("path", "One path"), ("metal", "From the metal"), ("try", "Try it")]),
     "goat/goat-cli/": ("goat command line", [("health", "Health"), ("who", "Who"), ("access", "Access"), ("errors", "Errors"), ("verbs", "Verbs"), ("try", "Try it")]),
