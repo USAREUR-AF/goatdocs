@@ -183,6 +183,13 @@ MARGIN = [("AES-128", 128, 64, "Grover"),
           ("AES-256", 256, 128, "Grover"),
           ("RSA-2048", 112, math.log2(GID25_T), "Shor"),
           ("256-bit curve", 128, math.log2(BAB26_T), "Shor")]
+# ML-KEM-768 (Kyber768): core-SVP hardness, classical and quantum, Kyber round-3 specification (4 Aug 2021),
+# Table 4: 183 and 166 bits. Shor does not apply.
+MLKEM768_CORESVP = (183, 166)
+# Post-quantum candidates broken by ordinary computers. Both were designed for NIST security level 1: at least as hard
+# as an AES-128 key search, 2^128.
+BROKEN = [("SIKE", "about ten minutes on one processor core", "Castryck and Decru, 2022"),     # ePrint 2022/975
+          ("Rainbow", "53 hours on a laptop", "Beullens, 2022")]                                # ePrint 2022/214
 
 # discrete log as a two-dimensional period: p = 23, g = 5, h = 5^6 (the Diffie-Hellman page's numbers)
 DP, DG, DS = 23, 5, 6
@@ -316,7 +323,7 @@ def fig_scale():
     s.text(x1 + 10, Y(log2_gnfs(bmax)) + 5, "number field", 15, 700, "tb")
     s.text(x1 + 10, Y(log2_gnfs(bmax)) + 24, "sieve", 15, 700, "tb")
     s.text(x1 + 10, Y(math.log2(toffoli_ge2019(bmax))) + 5, "Shor", 15, 700, "ta")
-    s.text(x1 + 10, Y(math.log2(toffoli_ge2019(bmax))) + 24, "(quantum)", 14, 400, "tq")
+    s.text(x1 + 10, Y(math.log2(toffoli_ge2019(bmax))) + 24, "(quantum)", 14, 400, "ta")
     s.path(f"M{f(X(2048))} {f(Y(vmax))}V{yb}", "lnd")
     s.circle(X(2048), Y(GNFS2048), 6, "ptb")
     s.circle(X(2048), Y(SHOR2048), 6, "pta")
@@ -372,17 +379,22 @@ def fig_dlog():
 
 
 def fig_margin():
-    s = Svg("fig-margin", 640, 318,
+    cs, cq = MLKEM768_CORESVP
+    s = Svg("fig-margin", 640, 560,
             "A bar chart of work in bits. AES-128: 128 bits classically, 64 with Grover's algorithm. AES-256: 256 and 128. "
             f"RSA-2048: 112 bits classically, about {round(math.log2(GID25_T))} with Shor's algorithm. A 256-bit elliptic curve: "
-            f"128 bits classically, about {round(math.log2(BAB26_T))} with Shor's algorithm. Grover's steps cannot be shared "
-            "out: a million times faster needs a trillion machines.")
+            f"128 bits classically, about {round(math.log2(BAB26_T))} with Shor's algorithm. ML-KEM-768: {cs} bits classically "
+            f"and {cq} with a quantum computer; Shor does not apply. Grover's steps cannot be shared out: a million times "
+            "faster needs a trillion machines. Below, two post-quantum candidates designed to be as hard as AES-128 and "
+            f"broken on ordinary computers: SIKE, in {BROKEN[0][1]} ({BROKEN[0][2]}), and Rainbow, in {BROKEN[1][1]} "
+            f"({BROKEN[1][2]}).")
     x0, wmax = 150, 400
     sc = wmax / 256
     y = 44
     s.rect(x0, 12, 14, 12, "fgy", rx=2); s.text(x0 + 20, 23, "best classical attack", 14, 400, "tq")
     s.rect(x0 + 210, 12, 14, 12, "fs", rx=2); s.text(x0 + 230, 23, "with a quantum computer", 14, 400, "tq")
-    for name, c, qv, alg in MARGIN:
+    rows = MARGIN + [("ML-KEM-768", cs, cq, "no Shor")]
+    for name, c, qv, alg in rows:
         s.text(x0 - 14, y + 29, name, 15, 700, "t", "end")
         s.rect(x0, y + 4, c * sc, 18, "fgy", rx=3)
         s.text(x0 + c * sc + 8, y + 19, p2(c), 14, 700, "t")
@@ -394,6 +406,18 @@ def fig_margin():
         s.text(410, 52 + 18 * k, line, 14, 400, "tq")
     s.path(f"M{x0} 38V{y - 8}", "axis")
     s.text(x0, y + 14, "work in bits: each extra bit doubles the effort", 14, 400, "tq")
+    y += 44
+    s.path(f"M20 {y - 16}H620", "rule")
+    s.text(20, y + 4, "post-quantum candidates broken on ordinary computers", 14, 700, "t")
+    y += 14
+    for name, how, who in BROKEN:
+        s.text(x0 - 14, y + 29, name, 15, 700, "t", "end")
+        s.rect(x0, y + 4, 128 * sc, 18, "hollow", rx=3)
+        s.text(x0 + 128 * sc + 8, y + 19, "designed to be as hard as AES-128", 14, 400, "tq")
+        s.path(f"M{x0 + 2} {y + 30}l11 11M{x0 + 13} {y + 30}l-11 11", "xmark")
+        s.text(x0 + 22, y + 41, f"broken: {how}", 14, 700, "t")
+        s.text(x0 + 22, y + 59, f"({who})", 14, 400, "t")
+        y += 76
     return s
 
 
@@ -432,40 +456,45 @@ def fig_bugmath():
     return s
 
 
+def lab(s, x, y, letter, lines, cls):
+    """A figure label in one color: the letter or word in bold, then its text, wrapped onto the lines given."""
+    s.text(x, y, letter + ":", 14, 700, cls)
+    s.text(x + text_width(letter + ":", 14, 700) + 3, y, lines[0], 14, 400, cls)
+    for k, line in enumerate(lines[1:], 1):
+        s.text(x, y + 18 * k, line, 14, 400, cls)
+
+
 def fig_hndl():
-    s = Svg("fig-hndl", 640, 468,
-            "Two timelines starting today. Top: migration takes y, and data encrypted at the end of migration must stay "
-            "secret for a further x. A quantum computer or a new attack arrives after z. Because y + x runs past z, the "
-            "overlap is shaded: data recorded before migration finishes can be decrypted while it still matters. Bottom: "
-            "migration is short enough that y + x ends before z, and nothing is exposed.")
+    s = Svg("fig-hndl", 640, 488,
+            "Two timelines starting today. Top: moving to post-quantum encryption takes y years, and data sent until then "
+            "must stay secret for x more years. A quantum computer or a new attack can break today's encryption after z "
+            "years. Because y and x together run past z, the overlap is shaded: data recorded before the move finishes "
+            "can still be read while it matters. Bottom: the move is short enough that the secret ends before the break, "
+            "and nothing is exposed.")
     x0, x1 = 24, 616
     # state 1: y + x > z
     ye, xe, ze = 216, 520, 404
-    s.text(x0, 20, "Migration too slow: x + y > z", 15, 700, "t")
-    s.text(x0, 50, "y: time to finish migrating", 14, 700, "t")
-    s.text(x0, 68, "to post-quantum encryption", 14, 400, "tq")
-    s.text(ye + 10, 50, "x: how long data encrypted at the end of", 14, 700, "ta")
-    s.text(ye + 10, 68, "migration must stay secret", 14, 400, "tq")
+    s.text(x0, 20, "Moving too slowly: the secret outlasts the break", 15, 700, "t")
+    lab(s, x0, 50, "y", ["years to finish moving", "to post-quantum encryption"], "t")
+    lab(s, ye + 10, 50, "x", ["years that data sent until then", "must stay secret"], "ta")
     s.rect(ze, 80, xe - ze, 136, "expo", rx=0)
     s.rect(x0, 80, ye - x0, 28, "bgy", rx=4)
     s.rect(ye, 80, xe - ye, 28, "bs", rx=4)
     s.rect(ze, 80, xe - ze, 28, "expob", rx=0)
-    s.text(x0, 140, "z: until a quantum computer (or a new attack)", 14, 700, "t")
-    s.text(x0, 158, "can break today's key exchange", 14, 400, "tq")
+    lab(s, x0, 140, "z", ["years until a quantum computer or a new attack", "can break today's encryption"], "t")
     s.rect(x0, 168, ze - x0, 28, "bzz", rx=4)
     s.path(f"M{ze} 74V216", "lnd")
     s.arrow([(x0, 216), (x1, 216)], "axis", "fl")
     s.path(f"M{x0} 209V223", "axis")
     s.text(x0, 238, "today", 14, 700, "tq")
     s.text(x1, 238, "time", 14, 400, "tq", "end")
-    s.text(x1, 262, "exposed: data recorded before migration", 14, 700, "tx", "end")
-    s.text(x1, 280, "finishes can be decrypted while it still matters", 14, 400, "tq", "end")
+    lab(s, 330, 262, "exposed", ["data recorded before", "the move finishes can still be read", "while it matters"], "tx")
     s.path(f"M{(ze + xe) / 2} 222V246", "ln")
     # state 2: y + x < z
-    top = 318
+    top = 338
     ye2, xe2, ze2 = 104, 384, 500
     s.path(f"M{x0} {top - 22}H{x1}", "rule")
-    s.text(x0, top, "Migration early enough: x + y < z", 15, 700, "t")
+    s.text(x0, top, "Moving early enough: the secret ends before the break", 15, 700, "t")
     s.rect(x0, top + 12, ye2 - x0, 32, "bgy", rx=4)
     s.rect(ye2, top + 12, xe2 - ye2, 32, "bs", rx=4)
     s.text((x0 + ye2) / 2, top + 33, "y", 15, 700, "t", "middle")
@@ -477,7 +506,7 @@ def fig_hndl():
     s.path(f"M{x0} {top + 93}V{top + 107}", "axis")
     s.text(x0, top + 122, "today", 14, 700, "tq")
     s.text(xe2 + 10, top + 122, "secrecy ends before the break:", 14, 700, "ta")
-    s.text(xe2 + 10, top + 140, "nothing exposed", 14, 400, "tq")
+    s.text(xe2 + 10, top + 140, "nothing exposed", 14, 400, "ta")
     return s
 
 
@@ -773,10 +802,10 @@ def fig_jobs():
     s.rect(528, 34, 92, 140, "bx", rx=8); s.text(574, 109, "server", 15, 700, "t", "middle")
     s.path("M112 72H528", "lsa")
     s.text(320, 60, "1 · key exchange: agree on a secret", 15, 700, "ta", "middle")
-    s.text(320, 92, "X25519", 14, 400, "tq", "middle")
+    s.text(320, 92, "X25519", 14, 400, "ta", "middle")
     s.path("M112 140H528", "lk")
     s.text(320, 128, "2 · signature: prove who you are", 15, 700, "t", "middle")
-    s.text(320, 160, "certificate, ECDSA or RSA", 14, 400, "tq", "middle")
+    s.text(320, 160, "certificate, ECDSA or RSA", 14, 400, "t", "middle")
     ya = 236
     s.arrow([(20, ya), (626, ya)], "axis", "fl")
     marks = [(92, "recorded"), (300, "today"), (500, "the day the math breaks")]
@@ -831,7 +860,7 @@ def fig_qec():
     s.text(bx0 - 16, 28, "one logical qubit", 15, 700, "ta")
     for k, line in enumerate(["Google Willow, 2024:", "101 qubits hold one logical", "qubit; each step up in size",
                               "cuts the error by 2.14"]):
-        s.text(bx0 - 16, 272 + 18 * k, line, 14, 700 if k == 0 else 400, "t" if k == 0 else "tq")
+        s.text(bx0 - 16, 272 + 18 * k, line, 14, 700 if k == 0 else 400, "t")
     # C: 1,399 logical qubits as a dense pattern, 38 x 37 cells (1,406; the last row is partial)
     cx0, cy0, cp = 408, 50, 5.4
     cols, full = 38, 1399 // 38
@@ -841,7 +870,7 @@ def fig_qec():
     s.raw(f'<rect x="{cx0}" y="{f(cy0 + full * cp)}" width="{f((1399 - cols * full) * cp)}" height="{f(cp)}" fill="url(#lq)"/>')
     s.text(cx0, 28, "the machine for RSA-2048", 15, 700, "t")
     for k, line in enumerate(["1,399 logical qubits ≈", "just under 1,000,000 physical", "qubits (Gidney, 2025)"]):
-        s.text(cx0, 272 + 18 * k, line, 14, 700 if k == 0 else 400, "t" if k == 0 else "tq")
+        s.text(cx0, 272 + 18 * k, line, 14, 700 if k == 0 else 400, "t")
     s.rect(cx0, 334, 3, 3, "spk", rx=0)
     s.text(cx0 + 12, 340, "largest chips today: hundreds to", 13, 400, "tq")
     s.text(cx0 + 12, 356 - 1, "thousands of physical qubits", 13, 400, "tq")
@@ -868,10 +897,10 @@ def fig_gates():
     s.path(f"M{f(a)} {ya - 8}V100", "ln")
     for k, line in enumerate(["factoring 21 (2012)", "a handful of gates, circuit", "shortened using the answer",
                               "also achieved by: abacus, dog", "(Gutmann and Neuhaus, 2025)"]):
-        s.text(20, 18 + 18 * k, line, 14, 700 if k == 0 else 400, "t" if k == 0 else "tq")
+        s.text(20, 18 + 18 * k, line, 14, 700 if k == 0 else 400, "t")
     s.path(f"M{f(c)} {ya - 9}V82", "ln")
     for k, line in enumerate(["RSA-2048 (Gidney, 2025)", "6.5 billion Toffoli gates", "on 1,399 logical qubits"]):
-        s.text(620, 18 + 18 * k, line, 14, 700 if k == 0 else 400, "tb" if k == 0 else "tq", "end")
+        s.text(620, 18 + 18 * k, line, 14, 700 if k == 0 else 400, "tb", "end")
     s.path(f"M{f(b + 10)} 140V132H{f(c - 10)}V140", "brkd")
     s.text((b + c) / 2, 122, "what error correction has to cover", 14, 700, "tq", "middle", halo=True)
     s.path(f"M{f(b)} {ya + 8}V{ya + 34}", "ln")
@@ -907,7 +936,7 @@ def fig_bits():
         lead = f"{b} ·"
         w = s.text(rx + 46, ly, lead, 14, 700, "tq" if dashed else "t")
         for k, line in enumerate(lab):
-            s.text(rx + 52 + w, ly + 18 * k, line, 14, 700 if k == 0 and not dashed else 400, "tq" if dashed or k else "t")
+            s.text(rx + 52 + w, ly + 18 * k, line, 14, 700 if k == 0 and not dashed else 400, "tq" if dashed else "t")
     bx = rx - 64
     s.path(f"M{bx + 6} {f(Y(128))}H{bx}V{f(Y(85))}H{bx + 6}", "brk")
     s.text(bx - 8, Y(106.5) - 4, "margin that", 14, 700, "ta", "end")
@@ -919,70 +948,105 @@ def fig_bits():
     return s
 
 
-# Figure 12: the same lattice in a good and a bad basis. The good basis is short and nearly square; the bad basis
-# is a unimodular change of it (det 1), so both generate exactly the same points.
-LG1, LG2 = (34, 6), (-5, 31)
-LUM = ((5, 2), (2, 1))
+# Figure 12: one lattice, two descriptions. The secret key is a short, nearly square basis; the public key is a
+# unimodular change of it (det 1), so both describe exactly the same dots. The published point is the hidden point
+# plus small noise. Rounding to the nearest corner of the cell the published point falls in finds the hidden point
+# with the short basis and a wrong dot with the long one; the asserts below check both.
+LG1, LG2 = (44, 5), (-5, 44)                          # secret key: short, nearly square directions (px, y up)
+LUM = ((2, 1), (3, 2))
 assert LUM[0][0] * LUM[1][1] - LUM[0][1] * LUM[1][0] == 1
 LB1 = (LUM[0][0] * LG1[0] + LUM[0][1] * LG2[0], LUM[0][0] * LG1[1] + LUM[0][1] * LG2[1])
 LB2 = (LUM[1][0] * LG1[0] + LUM[1][1] * LG2[0], LUM[1][0] * LG1[1] + LUM[1][1] * LG2[1])
+LNOISE = (-4, -20)                                    # published point - hidden point (px, y up)
 
 
-def babai_round(t, u, v):
-    """Coefficients of t in the basis (u, v), rounded: Babai's rounding."""
+def lat_coords(t, u, v):
+    """Coordinates of t in the basis (u, v)."""
     det = u[0] * v[1] - u[1] * v[0]
-    a = (t[0] * v[1] - t[1] * v[0]) / det
-    b = (u[0] * t[1] - u[1] * t[0]) / det
-    return round(a), round(b), a, b
+    return (t[0] * v[1] - t[1] * v[0]) / det, (u[0] * t[1] - u[1] * t[0]) / det
 
 
 def fig_basis():
-    s = Svg("fig-basis", 640, 366,
-            "Two panels showing the same lattice of dots and the same published point, just off one lattice point. Left, the "
-            "private key: two short, nearly perpendicular basis arrows; rounding in that basis lands on the hidden point. "
-            "Right, the public key: two long, nearly parallel arrows that generate the same dots; the cell they span is a "
-            "long thin sliver, and rounding lands on a wrong, distant point. Two dimensions shown; ML-KEM-768 works in 768.")
-    pw, ph, top = 290, 228, 50
-    panels = [(20, "private key: a good basis", LG1, LG2, "round to the corner: correct", "ta"),
-              (330, "public key: a bad basis", LB1, LB2, "round to the corner: wrong point", "tb")]
-    hid = (4, 2)                                      # hidden point, in good-basis coordinates from the origin
-    noise = (-7, -4)
-    for px, title, u, v, cap, ccls in panels:
-        ox, oy = px + 100, top + ph - 80
-        P = lambda a, b: (ox + a * LG1[0] + b * LG2[0], oy - (a * LG1[1] + b * LG2[1]))
-        s.raw(f'<clipPath id="cl{px}"><rect x="{px}" y="{top}" width="{pw}" height="{ph}" rx="6"/></clipPath>')
+    s = Svg("fig-basis", 640, 404,
+            "Two panels showing the same dots and, in the same place in both, a hidden dot circled and a published point "
+            "marked x just beside it. Left, the secret key: two short, square directions tile the plane in small square "
+            "cells; the x sits in one, and rounding to that cell's nearest corner lands on the hidden dot. Right, the public "
+            "key: two long, slanted directions for the same dots tile the plane in long thin slanted cells; the x sits in "
+            "one whose nearest corner is a different dot, so rounding lands on the wrong point.")
+    pw, ph, top = 290, 236, 58
+    panels = [(20, "the secret key: short, square directions", LG1, LG2, "the hidden point", True),
+              (330, "the public key: long, slanted directions", LB1, LB2, "the wrong point", False)]
+    for px, title, u, v, result, good in panels:
+        hx, hy = px + 160, top + 104                  # hidden dot, same place in both panels
+        tx, ty = hx + LNOISE[0], hy - LNOISE[1]       # published point
+        S = lambda dx, dy: (hx + dx, hy - dy)         # lattice offset (px, y up) -> screen
+        P = lambda a, b, p=u, q=v: S(a * p[0] + b * q[0], a * p[1] + b * q[1])
+        clip = f"cl{px}"
+        s.raw(f'<clipPath id="{clip}"><rect x="{px}" y="{top}" width="{pw}" height="{ph}" rx="6"/></clipPath>')
         s.rect(px, top, pw, ph, "plate", rx=6)
-        s.text(px, top - 14, title, 15, 700, ccls)
-        hx, hy = P(*hid)
-        tx, ty = hx + noise[0], hy + noise[1]
-        ra, rb, fa, fb = babai_round((tx - ox, oy - ty), u, v)
-        ca, cb = math.floor(fa), math.floor(fb)
-        corner = lambda a, b: (ox + a * u[0] + b * v[0], oy - (a * u[1] + b * v[1]))
-        cell = [corner(ca, cb), corner(ca + 1, cb), corner(ca + 1, cb + 1), corner(ca, cb + 1)]
-        s.raw(f'<path d="M' + "L".join(f"{f(x)} {f(y)}" for x, y in cell) + f'Z" class="{"cellg" if ccls == "ta" else "cellb"}" clip-path="url(#cl{px})"/>')
-        for a in range(-6, 9):
-            for b in range(-4, 8):
-                x, y = P(a, b)
+        s.text(px, top - 30, title.split(": ")[0] + ":", 15, 700, "ta" if good else "tb")
+        s.text(px, top - 11, title.split(": ")[1] + ("" if good else " for the same dots"), 14, 400, "t")
+        # the tiling: a patch of cells around the published point, each the parallelogram the two directions span
+        a, b = lat_coords(LNOISE, u, v)
+        ca, cb = math.floor(a), math.floor(b)
+        d, dz = "", ""                                # every other cell shaded, so each cell reads as a shape
+        for i in range(ca - 16, ca + 17):
+            for j in range(cb - 16, cb + 17):
+                q = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)]
+                if min(abs(x - hx) for x, _ in q) > pw or min(abs(y - hy) for _, y in q) > ph:
+                    continue
+                seg = "M" + "L".join(f"{f(x)} {f(y)}" for x, y in q) + "Z"
+                if (i + j) % 2:
+                    dz += seg
+                else:
+                    d += seg
+        s.raw(f'<path d="{dz}" class="tilez" clip-path="url(#{clip})"/>')
+        s.raw(f'<path d="{d}" class="tile" clip-path="url(#{clip})"/>')
+        cell = [P(ca, cb), P(ca + 1, cb), P(ca + 1, cb + 1), P(ca, cb + 1)]
+        s.raw(f'<path d="M' + "L".join(f"{f(x)} {f(y)}" for x, y in cell) +
+              f'Z" class="{"cellg" if good else "cellb"}" clip-path="url(#{clip})"/>')
+        # the dots: the same lattice in both panels, drawn from the secret basis
+        for i in range(-8, 9):
+            for j in range(-8, 9):
+                x, y = S(i * LG1[0] + j * LG2[0], i * LG1[1] + j * LG2[1])
                 if px + 8 <= x <= px + pw - 8 and top + 8 <= y <= top + ph - 8:
-                    s.circle(x, y, 3, "dotl")
-        s.arrow([(ox, oy), (ox + u[0], oy - u[1])], "lsa" if ccls == "ta" else "lna", "fs" if ccls == "ta" else "fa", 9)
-        s.arrow([(ox, oy), (ox + v[0], oy - v[1])], "lsa" if ccls == "ta" else "lna", "fs" if ccls == "ta" else "fa", 9)
-        gx, gy = corner(ra, rb)
-        assert px + 6 <= gx <= px + pw - 6 and top + 6 <= gy <= top + ph - 6, (title, gx, gy)
-        if ccls == "ta":
-            assert (round(gx), round(gy)) == (round(hx), round(hy))
-            s.circle(hx, hy, 9, "ringa")
+                    s.circle(x, y, 3.2, "dotl")
+        # the two directions, drawn from a nearby dot
+        bx, by = S(-3 * LG1[0] - 2 * LG2[0] if good else -3 * LG1[0] - 1 * LG2[0],
+                   -3 * LG1[1] - 2 * LG2[1] if good else -3 * LG1[1] - 1 * LG2[1])
+        for w in (u, v):
+            s.arrow([(bx, by), (bx + w[0], by - w[1])], "lsa" if good else "lna", "fs" if good else "fa", 10)
+        s.circle(bx, by, 4, "fs" if good else "fa")
+        # rounding: the corner of the cell nearest the published point, which Babai rounding also picks
+        corners = [(ca, cb), (ca + 1, cb), (ca, cb + 1), (ca + 1, cb + 1)]
+        near = min(corners, key=lambda c: math.hypot(P(*c)[0] - tx, P(*c)[1] - ty))
+        assert near == (round(a), round(b)), (title, near)
+        gx, gy = P(*near)
+        assert px + 10 <= gx <= px + pw - 10 and top + 10 <= gy <= top + ph - 10, (title, gx, gy)
+        if good:
+            assert near == (0, 0)
         else:
-            assert math.hypot(gx - hx, gy - hy) > 60
-            s.circle(hx, hy, 9, "ringq")
+            assert (0, 0) not in corners and math.hypot(gx - hx, gy - hy) > 55
+        s.circle(hx, hy, 9, "ringa" if good else "ringq")
+        if not good:
             s.circle(gx, gy, 9, "ringb")
-            L = math.hypot(gx - tx, gy - ty)
-            s.arrow([(tx + (gx - tx) * 7 / L, ty + (gy - ty) * 7 / L), (gx - (gx - tx) * 11 / L, gy - (gy - ty) * 11 / L)], "lna", "fa", 8)
-        s.path(f"M{f(tx - 4.5)} {f(ty - 4.5)}l9 9M{f(tx + 4.5)} {f(ty - 4.5)}l-9 9", "xmarkb")
-        s.text(px, top + ph + 24, cap, 14, 700, ccls)
-    s.path(f"M20 {top + ph + 44}l7 7M27 {top + ph + 44}l-7 7", "xmarkb")
-    s.text(36, top + ph + 52, "published point = hidden point + small noise", 14, 400, "tq")
-    s.text(20, top + ph + 76, "two dimensions shown; ML-KEM-768 works in 768", 14, 700, "tq")
+        L = math.hypot(gx - tx, gy - ty)
+        ux, uy = (gx - tx) / L, (gy - ty) / L
+        s.arrow([(tx + ux * 7, ty + uy * 7), (gx - ux * 11, gy - uy * 11)], "lsa" if good else "lna", "fs" if good else "fa", 8)
+        s.path(f"M{f(tx - 4.5)} {f(ty - 4.5)}l9 9M{f(tx + 4.5)} {f(ty - 4.5)}l-9 9", "xmarki")
+        mx, my = (hx + 22, hy - 20) if good else (gx - 24, gy + 18)   # a check or cross badge by the point rounded to
+        s.circle(mx, my, 10, "fs" if good else "fa")
+        if good:
+            s.path(f"M{f(mx - 5)} {f(my)}l3.5 3.8l6.5 -7.6", "badgemk")
+        else:
+            s.path(f"M{f(mx - 4)} {f(my - 4)}l8 8M{f(mx + 4)} {f(my - 4)}l-8 8", "badgemk")
+        s.text(px, top + ph + 24, "round to the nearest corner:", 14, 400, "tq")
+        s.text(px, top + ph + 42, result, 14, 700, "ta" if good else "tb")
+    ly = top + ph + 74
+    s.path(f"M24 {ly - 9}l9 9M33 {ly - 9}l-9 9", "xmarki")
+    s.text(42, ly, "published point = hidden point + small noise", 14, 400, "tq")
+    s.circle(352, ly - 4.5, 8, "ringq")
+    s.text(368, ly, "hidden point", 14, 400, "tq")
     return s
 
 
@@ -1011,9 +1075,9 @@ def fig_hybrid():
     padlock(s, 268, 128, True, "lkb", 30)
     s.path("M245 128V116M283 128V104", "hasp")
     s.text(318, 70, "1 · X25519: elliptic curve, 32 bytes,", 14, 700, "ta")
-    s.text(318, 88, "decades of attacks survived", 14, 400, "tq")
+    s.text(318, 88, "decades of attacks survived", 14, 400, "ta")
     s.text(318, 128, "2 · ML-KEM-768: lattice, 1,088 bytes,", 14, 700, "tb")
-    s.text(318, 146, "standardized 2024", 14, 400, "tq")
+    s.text(318, 146, "standardized 2024", 14, 400, "tb")
     s.path("M298 66H312M298 124H312", "ln")
     cases = [(20, "curve broken", False, True, "box stays shut"), (178, "lattice broken", True, False, "box stays shut"),
              (336, "both broken", False, False, "box open")]
@@ -1029,18 +1093,18 @@ def fig_hybrid():
         s.text(x, 314, res, 14, 700 if not ok else 400, "t" if not ok else "tq")
     s.rect(458, 214, 170, 64, "plateq", rx=6)
     s.text(543, 240, "certificate: signature,", 13, 700, "t", "middle")
-    s.text(543, 258, "still ECDSA or RSA", 13, 400, "tq", "middle")
+    s.text(543, 258, "still ECDSA or RSA", 13, 400, "t", "middle")
     s.text(543, 300, "not covered", 14, 700, "tq", "middle")
     return s
 
 
 def fig_shrink():
-    s = Svg("fig-shrink", 640, 390,
+    s = Svg("fig-shrink", 640, 360,
             "A chart of physical qubits needed to break RSA-2048, log scale, by year. A falling staircase through about a "
-            "billion in 2012, 20 million in 2019 (Gidney and Ekerå) and under a million in 2025 (Gidney). Two hollow points "
-            "in 2026 are designs for hardware not yet built: 22,593 cat qubits (Alice & Bob) and 26,000 neutral atoms for "
-            "P-256 (Cain et al.). A gray bar at 2026 marks the largest machines built: about 100 qubits in an error-corrected "
-            "patch, and over 6,000 atoms trapped. A question mark sits in the gap between them.")
+            "billion in 2012 (Fowler et al.), 20 million in 2019 (Gidney and Ekerå) and under a million in 2025 (Gidney). "
+            "At 2026 a hollow point marks a design for hardware not yet built: 22,593 cat qubits (Alice & Bob). Below it a "
+            "gray bar marks the largest machines built: about 100 qubits in an error-corrected patch, and 6,100 atoms "
+            "trapped. Beside the design: when a machine this size will exist: unknown.")
     x0, x1, yb, yt = 96, 414, 300, 34
     X = lambda yr: x0 + (yr - 2012) * (x1 - x0) / 14
     Y = lambda lg: yb - (lg - 1) * (yb - yt) / 8
@@ -1059,32 +1123,32 @@ def fig_shrink():
     for yr, lg in pts:
         s.circle(X(yr), Y(lg), 6, "ptk")
     s.text(X(2012) + 10, Y(9) + 24, "2012 · about 1 billion", 14, 700, "t")
-    s.text(X(2012) + 10, Y(9) + 42, "(Fowler et al.)", 14, 400, "tq", halo=True)
+    s.text(X(2012) + 10, Y(9) + 42, "(Fowler et al.)", 14, 400, "t", halo=True)
     s.text(X(2019) + 10, Y(math.log10(2e7)) - 26, "2019 · 20 million", 14, 700, "t", halo=True)
-    s.text(X(2019) + 10, Y(math.log10(2e7)) - 8, "(Gidney and Ekerå)", 14, 400, "tq", halo=True)
-    s.text(X(2025) - 10, Y(6) + 24, "2025 · under", 14, 700, "t", "end", halo=True)
-    s.text(X(2025) - 10, Y(6) + 42, "1 million (Gidney)", 14, 400, "tq", "end", halo=True)
-    s.circle(X(2026) - 5, Y(math.log10(22593)), 6, "hollowa")
-    s.circle(X(2026) + 7, Y(math.log10(26000)), 6, "hollowa")
-    s.rect(X(2026) - 7, Y(math.log10(6000)), 14, Y(2) - Y(math.log10(6000)), "band", rx=3)
-    s.text(X(2026) - 18, (Y(math.log10(6000)) + Y(math.log10(22593))) / 2 + 6, "?", 18, 700, "tq", "end", halo=True)
-    lx = 446
-    s.path(f"M{f(X(2026) + 14)} {f(Y(4.4))}H{lx - 6}", "ln")
-    for k, (line, cls, w) in enumerate([("designs for hardware", "ta", 700), ("not yet built:", "ta", 700),
-                                        ("22,593 cat qubits", "tq", 400), ("(Alice & Bob, RSA-2048)", "tq", 400),
-                                        ("26,000 atoms, P-256", "tq", 400), ("(Cain et al.)", "tq", 400)]):
-        s.text(lx, Y(4.4) + 5 - 36 + 18 * k, line, 14, w, cls)
-    yb2 = Y(4.4) + 5 - 36 + 18 * 6 + 22
-    s.path(f"M{f(X(2026) + 10)} {f(Y(2.6))}L{lx - 14} {f(yb2 - 5)}H{lx - 6}", "ln")
-    for k, (line, cls, w) in enumerate([("largest machines built:", "t", 700), ("about 100", "tq", 400), ("(superconducting,", "tq", 400),
-                                        ("error-corrected patch)", "tq", 400), ("6,000+ atoms trapped", "tq", 400)]):
-        s.text(lx, yb2 + 18 * k, line, 14, w, cls)
+    s.text(X(2019) + 10, Y(math.log10(2e7)) - 8, "(Gidney and Ekerå)", 14, 400, "t", halo=True)
+    s.text(X(2025) - 12, Y(6) + 5, "2025 · under 1 million", 14, 700, "t", "end", halo=True)
+    s.text(X(2025) - 12, Y(6) + 23, "(Gidney)", 14, 400, "t", "end", halo=True)
+    # 2026: one design for hardware not yet built, and the largest machines built, each labeled beside its mark
+    xd, yd = X(2026), Y(math.log10(22593))
+    s.circle(xd, yd, 6, "hollowa")
+    lx = xd + 16
+    for k, (line, cls, w) in enumerate([("design, not built:", "ta", 700), ("22,593 cat qubits", "ta", 400),
+                                        ("for RSA-2048", "ta", 400), ("(Alice & Bob, 2026)", "ta", 400)]):
+        s.text(lx, yd + 5 - 18 * (3 - k), line, 14, w, cls)
+    ytop = Y(math.log10(6100))
+    s.rect(xd - 7, ytop, 14, Y(2) - ytop, "band", rx=3)
+    for k, (line, w) in enumerate([("largest machines built:", 700), ("about 100 qubits in one", 400),
+                                   ("error-corrected patch", 400), ("(Google, 2024); 6,100 atoms", 400),
+                                   ("trapped (Caltech, 2025)", 400)]):
+        s.text(lx, ytop + 16 + 18 * k, line, 14, w, "t")
+    s.path(f"M{f(xd - 14)} {f(yd)}H{f(xd - 30)}", "brkd")
+    s.text(xd - 38, yd + 5, "when a machine this size will exist: unknown", 14, 400, "ta", "end", halo=True)
     return s
 
 
 # ---- the article ----------------------------------------------------------------------------------------
 # article.md is the page's text. This renderer reads the small subset it uses: headings, paragraphs, **bold**,
-# *italic*, `code`, [links](url), $inline$ and $$display$$ LaTeX (typeset by crypto-kit/texmath.py), tables, lists, indented equations, [HIGHLIGHT] passages, [PULL QUOTE] and
+# *italic*, `code`, [links](url), $inline$ and $$display$$ LaTeX (typeset by crypto-kit/texmath.py), tables, lists, indented equations, [KEY] passages, [PULL QUOTE] and
 # [QUOTE] blocks, [[sidenotes]], and fenced [FIGURE n] specifications, which it replaces with the figure drawn here.
 import re  # noqa: E402
 
@@ -1303,11 +1367,8 @@ class Article:
                 i += 1
             else:
                 t = l.strip()
-                if t.startswith("[HIGHLIGHT]"):
-                    t = t[len("[HIGHLIGHT]"):].replace("[/HIGHLIGHT]", "").strip()
-                    m = re.match(r"\*\*(.+?)\*\*\s*(.*)", t)
-                    lead, rest = (m.group(1), m.group(2)) if m else (t, "")
-                    out.append(("p", f'<p class="key"><mark class="hl"><strong>{self.inline(lead)}</strong></mark> {self.inline(rest)}</p>'))
+                if t.startswith("[KEY]"):                 # a key passage: a left rule and slightly larger type
+                    out.append(("p", f'<p class="key">{self.inline(t[len("[KEY]"):].strip())}</p>'))
                 else:
                     para = f"<p>{self.inline(t)}</p>"
                     if self.pending:
@@ -1347,13 +1408,17 @@ class Article:
         title = bl[0][1]
         dek = re.sub(r"</?p>", "", bl[1][1])
         k = 2
+        about = ""                                    # [ABOUT]: who publishes the page, under the dek
+        if "[ABOUT]" in bl[k][1]:
+            about = '<p class="about">' + re.sub(r"</?p>", "", bl[k][1]).replace("[ABOUT]", "").strip() + "</p>"
+            k += 1
         story = []
         while bl[k][0] != "rule":
             story.append(bl[k][1])
             k += 1
         k += 1
         html = [f'<header class="hero"><div class="wrap"><p class="kicker">goat · security explainers</p>'
-                f'<h1>{self.inline(title).replace("public-key", "<span class=\"nw\">public-key</span>")}</h1><p class="lede">{dek}</p></div>'
+                f'<h1>{self.inline(title).replace("public-key", "<span class=\"nw\">public-key</span>")}</h1><p class="lede">{dek}</p>{about}</div>'
                 f'<div class="hero-art">{hero}</div></header>',
                 '<section id="story" class="story"><div class="wrap">' + "\n".join(story) + "</div></section>"]
         deep, sec, tail = [], None, []
@@ -1445,18 +1510,19 @@ def build():
         assert want in md, f"article.md does not state the computed value: {want!r}"
     body = Article(figs).render(md, hero_img()) + IMAGE_CREDITS
     title = "Why today's public-key math is under threat"
-    desc = ("Banks, email and every website rest on one-way math that has held for fifty years without proof; "
-            "what AI labs and quantum computing have shown against it, what is not known, and why goat pairs it with ML-KEM.")
+    desc = ("Banks, email and every website rest on one-way math that has held for fifty years without proof. What AI labs "
+            "and quantum computers have shown against it, what is not known, and what to do about it.")
     thumb = PAGE_URL + THUMB
     head = (f'<meta property="og:type" content="article">\n<meta property="og:title" content="{esc(title)}">\n'
             f'<meta property="og:description" content="{esc(desc)}">\n<meta property="og:url" content="{PAGE_URL}">\n'
             f'<meta property="og:image" content="{thumb}">\n<meta property="og:image:width" content="1200">\n'
             f'<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{esc(HERO_ALT)}">\n'
             f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{esc(title)}">\n'
-            f'<meta name="twitter:description" content="{esc(desc)}">\n<meta name="twitter:image" content="{thumb}">\n')
+            f'<meta name="twitter:description" content="{esc(desc)}">\n<meta name="twitter:image" content="{thumb}">\n'
+            + '<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox=\'0 0 64 64\' xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' stroke=\'%231c6a3d\' stroke-width=\'4\'%3E%3Cpath d=\'M24 22L12 18L6 28L10 40L18 44M40 22L52 18L58 28L54 40L46 44M24 22L26 38L32 48L38 38L40 22\'/%3E%3C/svg%3E">\n')
     out = page(title, desc, body, head=head,
                search="A two-part explainer of why the mathematics under RSA, Diffie-Hellman and elliptic curves is under threat. "
-                      "A short plain-language story for anyone, under a photo collage of Diffie and Hellman holding up the world, "
+                      "A short story under a photo collage of Diffie and Hellman holding up the world, "
                       "then the detail: key exchange against signatures, factoring 21 and 15 by period finding, the quantum "
                       "measurement spikes, Grover, error correction and logical qubits, the week of 30 November to 5 December "
                       "2026 sorted into shown, claimed and guessed, what a hybrid key exchange buys, ML-KEM's lattices, "
