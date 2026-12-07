@@ -1,5 +1,6 @@
-/* sitenav: the top navigation of every hand-built goat page.
-   Markup, rules and an example: docs/design-system/README.md, "Site navigation", and preview/components-sitenav.html.
+/* sitenav: the top navigation of every hand-built goat page. One component, two copies that must stay equal:
+   goatdocs docs/design-system/ (the canonical one: README.md, SITE NAVIGATION, and preview/components-sitenav.html)
+   and the splash-page skill's templates/site/assets/, which every new page copies.
    Colors come from the page's roles (--paper, --ink, --quiet, --rule, --accent), else from this design system's
    semantic tokens; there is no color literal in this file. The face is Geist, self-hosted beside this file. */
 

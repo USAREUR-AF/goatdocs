@@ -1,7 +1,7 @@
 # site
 
 The landing page published to GitHub Pages by `.github/workflows/pages.yml`.
-One static page: no framework, no external requests, no web fonts, light and dark.
+One static page: no framework, no external requests, no third-party fonts (the top bar's Geist ships in `assets/fonts/`), light and dark.
 
 ## Files
 

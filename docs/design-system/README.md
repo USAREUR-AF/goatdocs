@@ -281,7 +281,9 @@ tokens do not change.
 ## SITE NAVIGATION
 
 `sitenav.css` and `sitenav.js` are the top bar of every hand-built page under
-`docs/goat/` and `docs/hello-galaxy/`. Preview:
+`docs/goat/` and `docs/hello-galaxy/`, and of every page the splash-page skill
+lays down: the skill carries a copy in `templates/site/assets/`, and
+`docs/goat/splash-page/build.py --check` fails when the copies differ. Preview:
 `preview/components-sitenav.html`.
 
 ```html
