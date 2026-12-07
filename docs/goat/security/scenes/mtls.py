@@ -17,7 +17,7 @@ from _kit import Fig, INK, QUIET, PAPER, PANEL, ACC, SOFT, ONACC, RULE, LINE, MO
 COMMIT = "b174654255451103cf4da8742589ef2b402a272a"
 REPO = "https://github.com/USAREUR-AF/goatcore"
 # TLS on hops 2 and 3: decided in ADR 1302, proposed in this pull request and not merged.
-ADR1302 = ('<a href="https://github.com/USAREUR-AF/goatcore/pull/2690">decision record 1302 (proposed, PR #2690)</a>, '
+ADR1302 = ("decision record 1302, designed and not yet merged: "
            "the decision that every hop is encrypted and authenticated on a FIPS 140-3 validated module")
 
 # ---- the encodings, used by the map, the list and the legend ------------------------------------
@@ -67,7 +67,7 @@ HOPS = [
      "sign-in. What limits exposure today: the traffic stays on one machine, so to read or change it an attacker must already control "
      "that machine or run code in a container on that network. That limits who can reach the traffic; it is not encryption of the hop.",
      "plain", [("in use", "plain HTTP, no encryption on this hop"),
-               ("designed", "TLS from Traefik to each service, which presents a certificate Traefik verifies; mutual where the service acts on identity; the decision that every hop is encrypted and authenticated (proposed: goatcore #2690)")],
+               ("designed", "TLS from Traefik to each service, which presents a certificate Traefik verifies; mutual where the service acts on identity; the decision that every hop is encrypted and authenticated (decision record 1302, designed, not yet merged)")],
      "Every hop should be encrypted and authenticated; this one is not yet, and relies only on staying inside one machine."),
     ("3", "Web services to database",
      "No encryption on this hop (sslmode=disable). The services reach the database on the same machine's container network and log in "
@@ -76,7 +76,7 @@ HOPS = [
      "Neither is encryption of the database connection itself.",
      "plain", [("in use", "no TLS to the database; a password is the only check"),
                ("built", "a standby copy over the site's own network, unencrypted, where a site pairs two management machines"),
-               ("designed", "TLS on every database connection, same machine or not: sslmode=verify-full and a client certificate; the decision that every hop is encrypted and authenticated (proposed: goatcore #2690)")],
+               ("designed", "TLS on every database connection, same machine or not: sslmode=verify-full and a client certificate; the decision that every hop is encrypted and authenticated (decision record 1302, designed, not yet merged)")],
      "Every database connection should be encrypted and the server verified; today none is, and a password is the only check."),
     ("4", "Program to data router",
      "Mutual TLS, required. The router accepts only a certificate that chains to goat's own authority, and on goatlite (the lite preset: a first "
@@ -609,14 +609,14 @@ FIPS = [
       "Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service "
       "acts on identity.",
       "designed", "decided, not built",
-      "plain HTTP or h2c today. The fix: the decision that every hop is encrypted and authenticated (proposed: goatcore #2690)"),
+      "plain HTTP or h2c today. The fix: the decision that every hop is encrypted and authenticated (decision record 1302, designed, not yet merged)"),
      ("Web services to database (PostgreSQL)",
       "Carries what the web services store and read, sign-in records included.",
       "No encryption on this hop; the database checks a password only.",
       "Closes the gap: TLS on every database connection, checking the server's name, with a client certificate.",
       "designed", "decided, not built",
       "today sslmode=disable and a scram-sha-256 password; designed: sslmode=verify-full. Between two machines the "
-      "connection rides the mesh tunnel. The fix: the decision that every hop is encrypted and authenticated (proposed: goatcore #2690)")],
+      "connection rides the mesh tunnel. The fix: the decision that every hop is encrypted and authenticated (decision record 1302, designed, not yet merged)")],
 ]
 FIPS_SESSION = ("One session, two ends: a connection is only as validated as its weaker end; today a program talking to "
                 "the data router is validated only at the router end.")
