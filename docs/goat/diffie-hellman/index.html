@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffie-Hellman: agreeing on a secret in public</title>
+<meta name="description" content="How two parties agree on a secret key when every message between them is overheard: the paint picture, a worked example with p = 23, the hardness assumptions, forward secrecy, man-in-the-middle attacks, and how hybrid encryption uses the agreed secret.">
+<style>/* goat-tree: the same strip on every goat landing page, back to the catalogue of them all */
+.goat-tree{font:600 13px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;padding:7px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent)}
+.goat-tree a{color:inherit;text-decoration:none}.goat-tree a:hover,.goat-tree a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+@media print{.goat-tree{display:none}}</style>
+<style>
+/* Layout: the goat pages' field-map sheet, set as a reading page. Two colors carry meaning everywhere:
+   green is the symmetric tool (the content key and what it locks), blue is the public-key tool
+   (recipient keys and the locked copies of the content key). System fonts only; light and dark. */
+:root {
+  --paper: #f1f2e8; --panel: #fafbf3; --ink: #1b2118; --quiet: #525a4a; --rule: #d3d6c4; --line: #7f8770;
+  --accent: #1c6a3d; --on-accent: #ffffff; --code-bg: #e8eadb;
+  --sym: #1c6a3d; --sym-soft: #d9e8d3; --asym: #2b5c95; --asym-soft: #dde6f2;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12160f; --panel: #1a2016; --ink: #e6e9da; --quiet: #a7ae98; --rule: #2f3728; --line: #7d866e;
+    --accent: #74cf93; --on-accent: #0e140c; --code-bg: #0d110b;
+    --sym: #4fae73; --sym-soft: #1a3223; --asym: #5a92dd; --asym-soft: #172538;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.62 var(--sans); }
+a { color: var(--accent); text-underline-offset: 3px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+.hero { padding: 36px 0 24px; }
+.kicker { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 10px; }
+h1 { font: 700 34px/1.18 var(--sans); margin: 0 0 16px; letter-spacing: -.01em; }
+.lede { font-size: 20px; line-height: 1.5; color: var(--quiet); margin: 0 0 20px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+.btn { display: inline-block; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--accent); text-decoration: none; font-weight: 600; font-size: 16px; }
+.btn.fill { background: var(--accent); color: var(--on-accent); }
+figure { margin: 22px 0 18px; }
+figure .sheet { background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; padding: 10px; }
+figcaption { font-size: 15px; color: var(--quiet); margin-top: 8px; }
+section { padding: 34px 0 10px; border-top: 1px solid var(--rule); }
+.num { font: 700 14px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+h2 { font: 700 27px/1.22 var(--sans); margin: 0 0 12px; letter-spacing: -.005em; }
+h3 { font: 700 19px/1.3 var(--sans); margin: 26px 0 8px; }
+p, ol, ul { margin: 0 0 16px; }
+p, li, td, th, dd, figcaption, h1, h2, h3 { text-wrap: pretty; }
+li { margin: 0 0 6px; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+dfn { font-style: normal; font-weight: 700; }
+.layer { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 10px; margin: 0 0 10px; }
+.short { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 18px; margin: 6px 0 20px; }
+.short b { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.short p { margin: 0; }
+.tw { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+tr:last-child td { border-bottom: none; }
+th { font-size: 14px; letter-spacing: .03em; color: var(--quiet); font-weight: 700; }
+td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+pre { margin: 0 0 6px; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: 14px/1.5 var(--mono); }
+.status { list-style: none; padding: 0; margin: 0 0 20px; }
+.status li { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); margin: 0; }
+.status li:last-child { border-bottom: none; }
+.status b { font-size: 14px; letter-spacing: .04em; text-transform: uppercase; padding-top: 2px; }
+.status .on b { color: var(--sym); }
+.status .off b { color: var(--quiet); }
+dl.words dt { font-weight: 700; margin-top: 14px; }
+dl.words dd { margin: 2px 0 0; color: var(--quiet); }
+footer { border-top: 1px solid var(--rule); margin-top: 30px; padding: 22px 0 40px; font-size: 15px; color: var(--quiet); }
+footer a { margin-right: 16px; }
+@media (min-width: 760px) {
+  body { font-size: 19px; }
+  h1 { font-size: 44px; }
+  h2 { font-size: 31px; }
+  .hero { padding-top: 52px; }
+}
+@media (max-width: 420px) { .status li { grid-template-columns: 1fr; gap: 2px; } }
+/* figures: fixed-layout SVG from figures.py, colored by these classes only */
+svg.viz { display: block; width: 100%; height: auto; font-family: var(--sans); }
+svg .t { fill: var(--ink); } svg .tq { fill: var(--quiet); } svg .ton { fill: var(--on-accent); }
+svg .mono { font-family: var(--mono); }
+svg .halo { paint-order: stroke fill; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
+svg .bx { fill: var(--panel); stroke: var(--line); stroke-width: 1.25; }
+svg .bs { fill: var(--sym-soft); stroke: var(--sym); stroke-width: 1.5; }
+svg .ba { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.5; }
+svg .bxa { fill: var(--sym-soft); stroke: var(--sym); stroke-width: 1.5; }
+svg .bxd { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .chip { fill: var(--paper); stroke: var(--line); stroke-width: 1.25; }
+svg .chipa { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.25; }
+svg .bar { fill: var(--asym); }
+svg .ln { fill: none; stroke: var(--line); stroke-width: 1.5; }
+svg .lnd { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 5 5; }
+svg .ls { fill: none; stroke: var(--sym); stroke-width: 2; }
+svg .lsd { fill: none; stroke: var(--sym); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+svg .la { fill: none; stroke: var(--asym); stroke-width: 2; }
+svg .rule { fill: none; stroke: var(--rule); stroke-width: 1.25; }
+svg .grid { fill: none; stroke: var(--rule); stroke-width: 1; }
+svg .axis { fill: none; stroke: var(--line); stroke-width: 1.25; }
+svg .seriesa { fill: none; stroke: var(--sym); stroke-width: 2.5; stroke-linejoin: round; }
+svg .seriesb { fill: none; stroke: var(--asym); stroke-width: 2.5; stroke-linejoin: round; }
+svg .pta { fill: var(--sym); stroke: var(--panel); stroke-width: 2; }
+svg .ptb { fill: var(--asym); stroke: var(--panel); stroke-width: 2; }
+svg .pta:hover, svg .ptb:hover { stroke: var(--ink); }
+svg .fl { fill: var(--line); } svg .fs { fill: var(--sym); } svg .fa { fill: var(--asym); } svg .fi { fill: var(--ink); }
+svg .ks { fill: none; stroke: var(--sym); stroke-width: 2.4; stroke-linecap: round; }
+svg .ka { fill: none; stroke: var(--asym); stroke-width: 2.2; }
+svg .dotg { fill: var(--sym); }
+svg .doto { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+svg .stopbar { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+
+:root[data-theme=dark] {
+    --paper: #12160f; --panel: #1a2016; --ink: #e6e9da; --quiet: #a7ae98; --rule: #2f3728; --line: #7d866e;
+    --accent: #74cf93; --on-accent: #0e140c; --code-bg: #0d110b;
+    --sym: #4fae73; --sym-soft: #1a3223; --asym: #5a92dd; --asym-soft: #172538;
+   color-scheme: dark; }
+:root[data-theme=light] {
+  --paper: #f1f2e8; --panel: #fafbf3; --ink: #1b2118; --quiet: #525a4a; --rule: #d3d6c4; --line: #7f8770;
+  --accent: #1c6a3d; --on-accent: #ffffff; --code-bg: #e8eadb;
+  --sym: #1c6a3d; --sym-soft: #d9e8d3; --asym: #2b5c95; --asym-soft: #dde6f2;
+ color-scheme: light; }
+
+/* added for the crypto explainers: same tokens, a few more figure classes */
+svg .pg { fill: var(--line); } svg .pa { fill: var(--sym); } svg .pb { fill: var(--asym); }
+svg .potsep { fill: none; stroke: var(--panel); stroke-width: 2; }
+svg .potrim { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+svg .cv { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+svg .cvq { fill: none; stroke: var(--line); stroke-width: 1.5; }
+svg .dot { fill: var(--quiet); }
+svg .dotq { fill: var(--rule); }
+svg .fq { fill: var(--quiet); } svg .fp { fill: var(--panel); }
+svg .ptk { fill: var(--ink); stroke: var(--panel); stroke-width: 2; }
+svg .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg .ringa { fill: none; stroke: var(--sym); stroke-width: 2.5; }
+svg .ringb { fill: none; stroke: var(--asym); stroke-width: 2.5; }
+svg .ta { fill: var(--sym); } svg .tb { fill: var(--asym); }
+svg .lad { fill: none; stroke: var(--asym); stroke-width: 2; stroke-dasharray: 5 5; }
+svg .lk { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg .lkd { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+svg .xmark { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+svg .drag { cursor: grab; }
+svg .hit { fill: transparent; stroke: none; }
+.layer { color: var(--accent); border-color: var(--accent); }
+.try { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 18px; margin: 0 0 20px; }
+.try label { display: grid; grid-template-columns: 9.5em 1fr 2.2em; align-items: center; gap: 12px; font-size: 16px; margin: 4px 0; }
+.try input[type=range] { width: 100%; accent-color: var(--accent); }
+.try output { font: 600 16px/1 var(--mono); text-align: right; }
+.try p { margin: 8px 0 0; font-size: 16px; color: var(--quiet); }
+.hero-art { margin: 0 0 22px; }
+.hero-art svg, .hero-art img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--rule); }
+.story p { font-size: 19px; line-height: 1.6; }
+.handoff { border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 22px; }
+.expert-start { border-top: 3px solid var(--rule); }
+.math { font-family: var(--mono); font-size: .9em; white-space: nowrap; }
+.eq { font: 16px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; overflow-x: auto; }
+.expert-start { border-top: 3px solid var(--accent); }
+</style>
+<link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../design-system/sitenav.css">
+<script src="../../design-system/sitenav.js" defer></script>
+</head>
+<body>
+<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/"><span aria-hidden="true">&larr;</span> All goat pages</a></nav>
+<header class="sitenav" style="--sitenav-max: 760px; --sitenav-pad: 20px">
+  <div class="sitenav__bar">
+    <a class="sitenav__brand" href="../" aria-label="goat"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M24 22L12 18L6 28L10 40L18 44"/><path d="M40 22L52 18L58 28L54 40L46 44"/><path d="M24 22L26 38L32 48L38 38L40 22"/><path d="M28 30h2M34 30h2"/></svg><span>goat</span></a>
+    <div class="sitenav__links">
+      <nav class="sitenav__sections" aria-label="On this page"><a class="sitenav__link" href="#exchange">The exchange</a><a class="sitenav__link" href="#eve">What Eve sees</a><a class="sitenav__link" href="#forward">Forward secrecy</a><a class="sitenav__link" href="#mitm">Authentication</a><a class="sitenav__link" href="#hybrid">In hybrid encryption</a></nav>
+      <nav class="sitenav__site" aria-label="Other pages"><a class="sitenav__link" href="../elliptic-curves/">Elliptic curves</a><a class="sitenav__link" href="../quantum-and-llms/">Quantum threat</a><a class="sitenav__link" href="../hybrid-encryption/">Hybrid encryption</a><a class="sitenav__link" href="../security/">goat security</a></nav>
+    </div>
+    <a class="sitenav__gh" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  </div>
+</header>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Diffie-Hellman</p>
+    <h1>Agreeing on a secret in public</h1>
+    <p class="lede">Two people who have never met can end up holding the same secret number, even though every message between them is overheard. Each keeps one number private, sends one number openly, and combines what arrives with what was kept.</p>
+    <div class="btns"><a class="btn fill" href="#problem">Start reading</a><a class="btn" href="#assumptions">For readers who know cryptography</a><a class="btn" href="#hybrid">How hybrid encryption uses it</a></div>
+    <figure><div class="sheet"><svg id="fig-paint" class="viz" viewBox="0 0 600 388" role="img" aria-label="Alice and Bob each keep a secret color and share a common color in public. Each mixes the common color with a secret one and sends the mix across the open channel. Each then adds their own secret color to the mix they received, and both end up with the same three-color paint. Eve sees the common color and both mixes, and cannot separate a mix back into its colors.">
+<rect x="196" y="10" width="208" height="368" rx="14" class="bxd"/>
+<text x="92" y="32" text-anchor="middle" class="ta" font-size="16" font-weight="700">Alice</text>
+<text x="508" y="32" text-anchor="middle" class="tb" font-size="16" font-weight="700">Bob</text>
+<text x="300" y="34" text-anchor="middle" class="t" font-size="15" font-weight="700">open channel</text>
+<text x="300" y="52" text-anchor="middle" class="tq" font-size="13">anyone can see it</text>
+<circle cx="92" cy="100" r="20" class="pa"/>
+<circle cx="92" cy="100" r="20" class="potrim"/>
+<text x="92" y="138" text-anchor="middle" class="t" font-size="14">her secret</text>
+<circle cx="300" cy="100" r="20" class="pg"/>
+<circle cx="300" cy="100" r="20" class="potrim"/>
+<text x="300" y="138" text-anchor="middle" class="t" font-size="14">common color</text>
+<circle cx="508" cy="100" r="20" class="pb"/>
+<circle cx="508" cy="100" r="20" class="potrim"/>
+<text x="508" y="138" text-anchor="middle" class="t" font-size="14">his secret</text>
+<path d="M92 212L92 192A20 20 0 0 1 92 232Z" class="pg" data-lint="nohead"/>
+<path d="M92 212L92 232A20 20 0 0 1 92 192Z" class="pa" data-lint="nohead"/>
+<path d="M92 212L92 192" class="potsep" data-lint="nohead"/>
+<path d="M92 212L92 232" class="potsep" data-lint="nohead"/>
+<circle cx="92" cy="212" r="20" class="potrim"/>
+<text x="92" y="250" text-anchor="middle" class="t" font-size="14">her mix</text>
+<path d="M508 212L508 192A20 20 0 0 1 508 232Z" class="pg" data-lint="nohead"/>
+<path d="M508 212L508 232A20 20 0 0 1 508 192Z" class="pb" data-lint="nohead"/>
+<path d="M508 212L508 192" class="potsep" data-lint="nohead"/>
+<path d="M508 212L508 232" class="potsep" data-lint="nohead"/>
+<circle cx="508" cy="212" r="20" class="potrim"/>
+<text x="508" y="250" text-anchor="middle" class="t" font-size="14">his mix</text>
+<path d="M254 212L254 192A20 20 0 0 1 254 232Z" class="pg" data-lint="nohead"/>
+<path d="M254 212L254 232A20 20 0 0 1 254 192Z" class="pa" data-lint="nohead"/>
+<path d="M254 212L254 192" class="potsep" data-lint="nohead"/>
+<path d="M254 212L254 232" class="potsep" data-lint="nohead"/>
+<circle cx="254" cy="212" r="20" class="potrim"/>
+<path d="M346 212L346 192A20 20 0 0 1 346 232Z" class="pg" data-lint="nohead"/>
+<path d="M346 212L346 232A20 20 0 0 1 346 192Z" class="pb" data-lint="nohead"/>
+<path d="M346 212L346 192" class="potsep" data-lint="nohead"/>
+<path d="M346 212L346 232" class="potsep" data-lint="nohead"/>
+<circle cx="346" cy="212" r="20" class="potrim"/>
+<text x="300" y="178" text-anchor="middle" class="t" font-size="14">both mixes sent</text>
+<path d="M118 212L221 212" class="ls"/>
+<path d="M230 212L221 216.5L221 207.5Z" class="fs"/>
+<path d="M482 212L379 212" class="la"/>
+<path d="M370 212L379 207.5L379 216.5Z" class="fa"/>
+<path d="M262 240L471.39 303.39" class="ls"/>
+<path d="M480 306L470.08 307.7L472.69 299.09Z" class="fs"/>
+<path d="M338 240L128.61 303.39" class="la"/>
+<path d="M120 306L127.31 299.09L129.92 307.7Z" class="fa"/>
+<path d="M92 316L92 296A20 20 0 0 1 109.32 326Z" class="pg" data-lint="nohead"/>
+<path d="M92 316L109.32 326A20 20 0 0 1 74.68 326Z" class="pa" data-lint="nohead"/>
+<path d="M92 316L74.68 326A20 20 0 0 1 92 296Z" class="pb" data-lint="nohead"/>
+<path d="M92 316L92 296" class="potsep" data-lint="nohead"/>
+<path d="M92 316L109.32 326" class="potsep" data-lint="nohead"/>
+<path d="M92 316L74.68 326" class="potsep" data-lint="nohead"/>
+<circle cx="92" cy="316" r="20" class="potrim"/>
+<path d="M508 316L508 296A20 20 0 0 1 525.32 326Z" class="pg" data-lint="nohead"/>
+<path d="M508 316L525.32 326A20 20 0 0 1 490.68 326Z" class="pa" data-lint="nohead"/>
+<path d="M508 316L490.68 326A20 20 0 0 1 508 296Z" class="pb" data-lint="nohead"/>
+<path d="M508 316L508 296" class="potsep" data-lint="nohead"/>
+<path d="M508 316L525.32 326" class="potsep" data-lint="nohead"/>
+<path d="M508 316L490.68 326" class="potsep" data-lint="nohead"/>
+<circle cx="508" cy="316" r="20" class="potrim"/>
+<text x="92" y="354" text-anchor="middle" class="t" font-size="14">his mix + her secret</text>
+<text x="508" y="354" text-anchor="middle" class="t" font-size="14">her mix + his secret</text>
+<text x="92" y="372" text-anchor="middle" class="t" font-size="14" font-weight="700">= the shared color</text>
+<text x="508" y="372" text-anchor="middle" class="t" font-size="14" font-weight="700">= the shared color</text>
+<circle cx="270" cy="332" r="5.5" class="fq"/>
+<path d="M260 350a10 9 0 0 1 20 0Z" class="fq" data-lint="nohead"/>
+<text x="286" y="338" class="t" font-size="14" font-weight="700">Eve</text>
+<text x="286" y="356" class="tq" font-size="13">cannot unmix</text>
+</svg></div><figcaption>The paint picture. Mixing is easy and unmixing is hard, so the two mixes can travel in the open. Eve could pour her two mixes together, but that holds the common color twice and is a different shade.</figcaption></figure>
+  </div>
+</header>
+
+<section id="problem">
+  <div class="wrap">
+    <p class="num">1 · The problem</p>
+    <h2>Two strangers need a shared key, and someone hears everything they say</h2>
+    <p>Fast encryption needs a <dfn>secret key</dfn>: a number that both the sender and the reader hold and nobody else does. Alice and Bob have never met, and every message they send each other can be read by an eavesdropper, called Eve in cryptography texts. If Alice sends a key, Eve reads it too.</p>
+    <p>Whitfield Diffie and Martin Hellman published a way out in 1976. Alice and Bob each pick a private number and never send it. They exchange two numbers in the open, and each combines the number received with the private one. Both arrive at the same result, and Eve, who saw everything sent, cannot compute it in any practical amount of time.</p>
+    <p>The picture above uses paint. Mixing two paints is easy; separating a mix back into its colors is hard. Alice and Bob agree on a common color in public, each mixes it with a secret color, and they swap the mixes. Each then adds their own secret color to the mix they received. Both pots now hold the common color plus both secret colors, so they match.</p>
+  </div>
+</section>
+
+<section id="clock">
+  <div class="wrap">
+    <p class="num">2 · The one-way step</p>
+    <h2>Raising a number to a power is easy; working backward from the remainder is hard</h2>
+    <p>The real method replaces paint with arithmetic on remainders. <span class="math">x mod p</span> means the remainder when <span class="math">x</span> is divided by <span class="math">p</span>, the way a clock shows 2 o'clock after 14 hours. Alice and Bob agree in public on a prime number <span class="math">p</span>, the <dfn>modulus</dfn>, and a starting number <span class="math">g</span>, the <dfn>generator</dfn>. Here <span class="math">p = 23</span> and <span class="math">g = 5</span>.</p>
+    <p>Raising <span class="math">g</span> to a power and keeping the remainder plays the part of mixing paint. For example <span class="math">5⁶ = 15,625</span>, and <span class="math">15,625 = 679·23 + 8</span>, so <span class="math">5⁶ mod 23 = 8</span>. Going forward takes a few multiplications. Going backward, from <span class="math">8</span> to the exponent 6, has no shortcut known for well-chosen numbers: the remainders jump around too much to follow.</p>
+  </div>
+</section>
+
+<section id="exchange">
+  <div class="wrap">
+    <p class="num">3 · The exchange</p>
+    <h2>With p = 23, both sides arrive at 2</h2>
+    <p>Alice picks the secret <span class="math">a = 6</span> and Bob picks <span class="math">b = 15</span>. Each computes a <dfn>public value</dfn> and sends it: Alice sends <span class="math">A = gᵃ mod p</span> and Bob sends <span class="math">B = gᵇ mod p</span>. Each then raises the value received to their own secret.</p>
+    <figure><div class="sheet"><svg id="fig-exchange" class="viz" viewBox="0 0 600 374" role="img" aria-label="Everyone knows p = 23 and g = 5. Alice keeps a = 6 and Bob keeps b = 15. Alice sends A = 5 to the power 6 mod 23 = 8; Bob sends B = 5 to the power 15 mod 23 = 19. Alice computes 19 to the power 6 mod 23 and Bob computes 8 to the power 15 mod 23; both get 2. Only 23, 5, 8 and 19 crossed the wire.">
+<text x="116" y="26" text-anchor="middle" class="ta" font-size="16" font-weight="700">Alice</text>
+<text x="300" y="26" text-anchor="middle" class="t" font-size="15" font-weight="700">public wire</text>
+<text x="484" y="26" text-anchor="middle" class="tb" font-size="16" font-weight="700">Bob</text>
+<rect x="16" y="40" width="568" height="40" rx="10" class="bx"/>
+<text x="300" y="66" text-anchor="middle" id="ex-pg" class="t" font-size="15">everyone knows  p = 23,  g = 5</text>
+<rect x="16" y="96" width="200" height="52" rx="10" class="bs"/>
+<rect x="384" y="96" width="200" height="52" rx="10" class="ba"/>
+<text x="30" y="118" class="tq" font-size="13">secret</text>
+<text x="30" y="138" id="ex-a" class="t" font-size="15" font-weight="700">a = 6</text>
+<text x="398" y="118" class="tq" font-size="13">secret</text>
+<text x="398" y="138" id="ex-b" class="t" font-size="15" font-weight="700">b = 15</text>
+<text x="300" y="127" text-anchor="middle" class="tq" font-size="13">never sent</text>
+<rect x="16" y="164" width="200" height="72" rx="10" class="bx"/>
+<rect x="384" y="164" width="200" height="72" rx="10" class="bx"/>
+<text x="30" y="186" class="tq" font-size="13">public value</text>
+<text x="30" y="219" id="ex-A" class="t" font-size="14">A = 5⁶ mod 23 = 8</text>
+<text x="398" y="186" class="tq" font-size="13">public value</text>
+<text x="398" y="219" id="ex-B" class="t" font-size="14">B = 5¹⁵ mod 23 = 19</text>
+<rect x="250" y="166" width="100" height="32" rx="16" class="chip"/>
+<text x="300" y="187" text-anchor="middle" id="ex-cA" class="t" font-size="14" font-weight="700">A = 8</text>
+<rect x="250" y="202" width="100" height="32" rx="16" class="chipa"/>
+<text x="300" y="223" text-anchor="middle" id="ex-cB" class="t" font-size="14" font-weight="700">B = 19</text>
+<path d="M216 182H250" class="ls" data-lint="nohead"/>
+<path d="M350 182L375 182" class="ls"/>
+<path d="M384 182L375 186.5L375 177.5Z" class="fs"/>
+<path d="M384 218H350" class="la" data-lint="nohead"/>
+<path d="M250 218L225 218" class="la"/>
+<path d="M216 218L225 213.5L225 222.5Z" class="fa"/>
+<rect x="16" y="252" width="200" height="62" rx="10" class="bs"/>
+<rect x="384" y="252" width="200" height="62" rx="10" class="ba"/>
+<text x="30" y="271" class="tq" font-size="13">Alice computes</text>
+<text x="30" y="301" id="ex-sa" class="t" font-size="14" font-weight="700">Bᵃ = 19⁶ mod 23 = 2</text>
+<text x="398" y="271" class="tq" font-size="13">Bob computes</text>
+<text x="398" y="301" id="ex-sb" class="t" font-size="14" font-weight="700">Aᵇ = 8¹⁵ mod 23 = 2</text>
+<text x="300" y="289" text-anchor="middle" class="tq" font-size="13">never sent</text>
+<rect x="16" y="328" width="568" height="34" rx="10" class="bx"/>
+<text x="300" y="350" text-anchor="middle" id="ex-band" class="t" font-size="14" font-weight="700">both hold 2; the wire carried only 23, 5, 8, 19</text>
+</svg></div><figcaption>Only the public values cross the wire. Alice computes (gᵇ)ᵃ and Bob computes (gᵃ)ᵇ; both equal gᵃᵇ mod p, so they are the same number.</figcaption></figure>
+    <div class="try" id="try" hidden>
+      <label for="ra">Alice's secret a <input id="ra" type="range" min="2" max="21" value="6"><output id="oa" for="ra">6</output></label>
+      <label for="rb">Bob's secret b <input id="rb" type="range" min="2" max="21" value="15"><output id="ob" for="rb">15</output></label>
+      <p id="tryout" aria-live="polite">Alice sends 8, Bob sends 19, and both compute 2.</p>
+    </div>
+    <p>The two results match because of a rule of exponents: <span class="math">(gᵇ)ᵃ = gᵇᵃ = gᵃᵇ = (gᵃ)ᵇ</span>, and taking remainders along the way does not change the final remainder. The table below works every step by hand. Alice multiplies one step at a time; Bob uses repeated squaring, which is how computers do it with exponents hundreds of digits long.</p>
+    <div class="tw"><table><thead><tr><th>Who</th><th>Computes</th><th>Steps</th><th>Result</th></tr></thead><tbody><tr><td>Alice, public value</td><td class="n mono">5¹ … 5⁶ mod 23</td><td>multiply by 5, keep the remainder: 5, 2, 10, 4, 20, 8</td><td class="n mono">A = 8</td></tr><tr><td>Bob, public value</td><td class="n mono">5¹⁵ mod 23</td><td>square: 5¹ = 5, 5² = 2, 5⁴ = 4, 5⁸ = 16; then 5¹⁵ = 5⁸·5⁴·5²·5¹ = 16·4·2·5 = 640 = 27·23 + 19</td><td class="n mono">B = 19</td></tr><tr><td>Alice, secret</td><td class="n mono">19¹ … 19⁶ mod 23</td><td>multiply by 19, keep the remainder: 19, 16, 5, 3, 11, 2</td><td class="n mono">s = 2</td></tr><tr><td>Bob, secret</td><td class="n mono">8¹⁵ mod 23</td><td>square: 8¹ = 8, 8² = 18, 8⁴ = 2, 8⁸ = 4; then 8¹⁵ = 4·2·18·8 = 1152 = 50·23 + 2</td><td class="n mono">s = 2</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<section id="eve">
+  <div class="wrap">
+    <p class="num">4 · What Eve can do</p>
+    <h2>Eve sees 23, 5, 8 and 19, and still has to search for a secret exponent</h2>
+    <p>Eve can combine the public values, but that does not give the secret. Multiplying them gives <span class="math">8·19 mod 23 = 14</span>, which is <span class="math">5²¹</span>: the exponents add, <span class="math">6 + 15</span>, where the shared secret needs them multiplied. This is the paint picture's extra pour of common color. To get <span class="math">2</span>, she needs <span class="math">a</span> or <span class="math">b</span>, and the only general way to find one is to try exponents until one matches.</p>
+    <figure><div class="sheet"><svg id="fig-search" class="viz" viewBox="0 0 600 300" role="img" aria-label="A dot chart of 5 to the power k, mod 23, for k from 1 to 22. The values jump around with no pattern: 5, 2, 10, 4, 20, 8, and so on. To find Alice&#x27;s secret from A = 8, Eve walks the sequence and finds 8 at k = 6. Bob&#x27;s 19 sits at k = 15.">
+<path d="M64 248.0H584" class="grid" data-lint="nohead"/>
+<text x="54" y="253" text-anchor="end" class="tq" font-size="13">0</text>
+<path d="M64 200.7H584" class="grid" data-lint="nohead"/>
+<text x="54" y="205.73" text-anchor="end" class="tq" font-size="13">5</text>
+<path d="M64 153.5H584" class="grid" data-lint="nohead"/>
+<text x="54" y="158.45" text-anchor="end" class="tq" font-size="13">10</text>
+<path d="M64 106.2H584" class="grid" data-lint="nohead"/>
+<text x="54" y="111.18" text-anchor="end" class="tq" font-size="13">15</text>
+<path d="M64 58.9H584" class="grid" data-lint="nohead"/>
+<text x="54" y="63.91" text-anchor="end" class="tq" font-size="13">20</text>
+<text x="64" y="270" text-anchor="middle" class="tq" font-size="13">1</text>
+<text x="163.05" y="270" text-anchor="middle" class="tq" font-size="13">5</text>
+<text x="286.86" y="270" text-anchor="middle" class="tq" font-size="13">10</text>
+<text x="410.67" y="270" text-anchor="middle" class="tq" font-size="13">15</text>
+<text x="534.48" y="270" text-anchor="middle" class="tq" font-size="13">20</text>
+<text x="584" y="270" text-anchor="middle" class="tq" font-size="13">22</text>
+<text x="584" y="292" text-anchor="end" class="tq" font-size="13" font-weight="700">exponent k</text>
+<text x="24" y="22" class="tq" font-size="13" font-weight="700">5ᵏ mod 23</text>
+<path d="M64 200.73L88.76 229.09L113.52 153.45L138.29 210.18L163.05 58.91L187.81 172.36L212.57 87.27L237.33 96.73L262.1 144L286.86 162.91L311.62 40L336.38 77.82L361.14 49.45L385.9 125.09L410.67 68.36L435.43 219.64L460.19 106.18L484.95 191.27L509.71 181.82L534.48 134.55L559.24 115.64L584 238.55" class="cvq" data-lint="nohead"/>
+<circle cx="64" cy="200.73" r="6" class="pta"/>
+<circle cx="88.76" cy="229.09" r="6" class="pta"/>
+<circle cx="113.52" cy="153.45" r="6" class="pta"/>
+<circle cx="138.29" cy="210.18" r="6" class="pta"/>
+<circle cx="163.05" cy="58.91" r="6" class="pta"/>
+<circle cx="187.81" cy="172.36" r="6" class="pta"/>
+<circle cx="212.57" cy="87.27" r="6" class="ptk"/>
+<circle cx="237.33" cy="96.73" r="6" class="ptk"/>
+<circle cx="262.1" cy="144" r="6" class="ptk"/>
+<circle cx="286.86" cy="162.91" r="6" class="ptk"/>
+<circle cx="311.62" cy="40" r="6" class="ptk"/>
+<circle cx="336.38" cy="77.82" r="6" class="ptk"/>
+<circle cx="361.14" cy="49.45" r="6" class="ptk"/>
+<circle cx="385.9" cy="125.09" r="6" class="ptk"/>
+<circle cx="410.67" cy="68.36" r="6" class="ptk"/>
+<circle cx="435.43" cy="219.64" r="6" class="ptk"/>
+<circle cx="460.19" cy="106.18" r="6" class="ptk"/>
+<circle cx="484.95" cy="191.27" r="6" class="ptk"/>
+<circle cx="509.71" cy="181.82" r="6" class="ptk"/>
+<circle cx="534.48" cy="134.55" r="6" class="ptk"/>
+<circle cx="559.24" cy="115.64" r="6" class="ptk"/>
+<circle cx="584" cy="238.55" r="6" class="ptk"/>
+<circle cx="187.81" cy="172.36" r="11" class="ringa"/>
+<text x="203.81" y="177.36" class="t halo" font-size="14" font-weight="700">A = 8: found on try 6</text>
+<circle cx="410.67" cy="68.36" r="11" class="ringb"/>
+<text x="426.67" y="73.36" class="t halo" font-size="14" font-weight="700">B = 19 at k = 15</text>
+</svg></div><figcaption>The powers of 5 mod 23 in order. Every nonzero remainder appears exactly once before the sequence repeats, in an order with no visible pattern.</figcaption></figure>
+    <p>With <span class="math">p = 23</span> there are only 22 exponents to try. A real modulus has at least 2048 bits, about 617 decimal digits, and NIST rates it at 112 bits of security: the best known attack takes on the order of 2¹¹² operations. A billion computers each doing a billion operations per second would need about 165 million years. Elliptic curves, the subject of <a href="../elliptic-curves/">the companion page</a>, give the same protection with much shorter numbers.</p>
+  </div>
+</section>
+
+<section id="assumptions" class="expert-start">
+  <div class="wrap">
+    <p class="layer">For readers who know cryptography</p>
+    <p class="num">5 · Hardness</p>
+    <h2>Three problems, from hardest to easiest to break</h2>
+    <p>Let <span class="math">G = ⟨g⟩</span> be a cyclic group of order <span class="math">q</span>. Three problems carry the security argument:</p>
+    <div class="tw"><table><thead><tr><th>Problem</th><th>Given</th><th>Find</th></tr></thead><tbody>
+      <tr><td>Discrete logarithm (DLP)</td><td class="mono">g, gᵃ</td><td class="mono">a</td></tr>
+      <tr><td>Computational Diffie-Hellman (CDH)</td><td class="mono">g, gᵃ, gᵇ</td><td class="mono">gᵃᵇ</td></tr>
+      <tr><td>Decisional Diffie-Hellman (DDH)</td><td class="mono">g, gᵃ, gᵇ, z</td><td>whether <span class="math">z = gᵃᵇ</span> or a random element</td></tr>
+    </tbody></table></div>
+    <p>A DLP solver solves CDH, and a CDH solver solves DDH, so DDH is the strongest assumption of the three. Eve needs to break CDH to recover the key; whether CDH is as hard as DLP in every group is not proven. Protocols are proved secure from CDH or DDH, usually with a hash or key-derivation function applied to <span class="math">gᵃᵇ</span>, because <span class="math">gᵃᵇ</span> is a uniformly random group element, not a uniformly random bit string.</p>
+    <p>The group has to be chosen with care. By the Pohlig-Hellman reduction, a discrete log in a group of order <span class="math">n</span> is no harder than the discrete logs in its subgroups of prime-power order, so <span class="math">n</span> needs a large prime factor. In the full group of nonzero remainders mod <span class="math">p</span>, DDH fails outright: the Legendre symbol of <span class="math">gᵃ</span> reveals whether <span class="math">a</span> is even, and that predicts the symbol of <span class="math">gᵃᵇ</span>. Deployments therefore use a <dfn>safe prime</dfn> <span class="math">p = 2q + 1</span> with <span class="math">q</span> prime and work in the subgroup of order <span class="math">q</span>. The toy modulus is a safe prime, <span class="math">23 = 2·11 + 1</span>, but its generator 5 has order 22, the whole group, so the toy keeps that leak. A receiver also checks each public value: <span class="math">1 &lt; B &lt; p − 1</span>, and <span class="math">Bᵠ mod p = 1</span>, which confirms <span class="math">B</span> is in the order-<span class="math">q</span> subgroup.</p>
+    <p>The best known attack on DLP mod <span class="math">p</span> is the number field sieve, which runs in subexponential time. NIST SP 800-57 Part 1 Rev. 5 rates a 2048-bit modulus at 112 bits of security and a 3072-bit modulus at 128. RFC 7919 defines the named groups <code>ffdhe2048</code> through <code>ffdhe8192</code> for TLS. Elliptic-curve groups have no known subexponential attack, which is why 256-bit curves reach 128-bit security (<a href="../elliptic-curves/">page B</a>).</p>
+  </div>
+</section>
+
+<section id="forward">
+  <div class="wrap">
+    <p class="layer">For readers who know cryptography</p>
+    <p class="num">6 · Forward secrecy</p>
+    <h2>Ephemeral keys keep past sessions safe after a long-term key is stolen</h2>
+    <p>In <dfn>ephemeral Diffie-Hellman</dfn> (DHE, or ECDHE on a curve), both sides generate a fresh key pair for each session and erase the private halves when the session keys have been derived. The long-term keys, the ones in certificates, only sign the exchange. Someone who records the traffic and later steals a long-term key holds nothing that enters any session key, so the recording stays sealed. This property is <dfn>forward secrecy</dfn>.</p>
+    <figure><div class="sheet"><svg id="fig-forward" class="viz" viewBox="0 0 600 236" role="img" aria-label="A timeline. Session 1 and session 2 each make a fresh key pair and erase it when they end. Later, Bob&#x27;s long-term key is stolen. It opens no past session, because it only signed the exchanges and never entered a session key.">
+<rect x="24" y="54" width="180" height="62" rx="10" class="bs"/>
+<text x="38" y="78" class="t" font-size="15" font-weight="700">session 1</text>
+<text x="38" y="100" class="tq" font-size="13">fresh key pair</text>
+<circle cx="30" cy="150" r="6" class="pta"/>
+<path d="M198 143l14 14M212 143l-14 14" class="xmark" data-lint="nohead"/>
+<rect x="234" y="54" width="180" height="62" rx="10" class="bs"/>
+<text x="248" y="78" class="t" font-size="15" font-weight="700">session 2</text>
+<text x="248" y="100" class="tq" font-size="13">fresh key pair</text>
+<circle cx="240" cy="150" r="6" class="pta"/>
+<path d="M408 143l14 14M422 143l-14 14" class="xmark" data-lint="nohead"/>
+<path d="M16 150L575 150" class="axis"/>
+<path d="M584 150L575 154.5L575 145.5Z" class="fl"/>
+<text x="30" y="180" class="tq" font-size="13">keys made</text>
+<text x="210" y="180" text-anchor="end" class="tq" font-size="13">erased</text>
+<text x="420" y="180" text-anchor="end" class="tq" font-size="13">erased</text>
+<path d="M500 46V140" class="lnd" data-lint="nohead"/>
+<circle cx="486" cy="30" r="5.85" class="ka"/>
+<path d="M491.85 30h18M505.35 30v5.4M509.85 30v4.05" class="ka" data-lint="nohead"/>
+<text x="500" y="70" text-anchor="middle" class="t halo" font-size="14" font-weight="700">long-term key</text>
+<text x="500" y="88" text-anchor="middle" class="tq halo" font-size="13">stolen later</text>
+<path d="M486 194L109 194" class="lnd"/>
+<path d="M100 194L109 189.5L109 198.5Z" class="fl"/>
+<text x="296" y="220" text-anchor="middle" class="t" font-size="14" font-weight="700">opens no past session</text>
+</svg></div><figcaption>Each session's key pair exists only while the session is set up. The long-term key authenticated the exchanges and never entered a session key.</figcaption></figure>
+    <p>Every TLS 1.3 handshake (RFC 8446) uses (EC)DHE, except a handshake in the <code>psk_ke</code> mode (resumption, or a key provisioned out of band), which uses only the pre-shared key and has no forward secrecy. TLS 1.2 also allowed static RSA key transport, where the server's long-term key decrypted the premaster secret, so its theft opened every recorded session.</p>
+  </div>
+</section>
+
+<section id="mitm">
+  <div class="wrap">
+    <p class="layer">For readers who know cryptography</p>
+    <p class="num">7 · Authentication</p>
+    <h2>An unauthenticated exchange is open to a man in the middle</h2>
+    <p>The exchange proves that each side shares a key with whoever sent the other public value, and nothing about who that was. An active attacker, called Mallory, who can change messages in transit replaces <span class="math">A</span> with her own <span class="math">gᵐ</span> toward Bob and <span class="math">B</span> with <span class="math">gᵐ′</span> toward Alice. She then shares one key with Alice and another with Bob, decrypts each message, and re-encrypts it for the other side. Neither side sees anything wrong.</p>
+    <figure><div class="sheet"><svg id="fig-mitm" class="viz" viewBox="0 0 600 330" role="img" aria-label="Two panels. Without authentication, Mallory sits between Alice and Bob and runs one exchange with each, so she holds both keys and can read and re-send every message. With Bob&#x27;s signature on his public value, Alice checks it with Bob&#x27;s known public key, and a value Mallory swaps in fails the check.">
+<text x="16" y="26" class="t" font-size="15" font-weight="700">Without authentication</text>
+<circle cx="60" cy="72" r="5.5" class="ta"/>
+<path d="M50 90a10 9 0 0 1 20 0Z" class="ta" data-lint="nohead"/>
+<text x="60" y="112" text-anchor="middle" class="t" font-size="14" font-weight="700">Alice</text>
+<circle cx="300" cy="72" r="5.5" class="fq"/>
+<path d="M290 90a10 9 0 0 1 20 0Z" class="fq" data-lint="nohead"/>
+<text x="300" y="112" text-anchor="middle" class="t" font-size="14" font-weight="700">Mallory</text>
+<circle cx="540" cy="72" r="5.5" class="tb"/>
+<path d="M530 90a10 9 0 0 1 20 0Z" class="tb" data-lint="nohead"/>
+<text x="540" y="112" text-anchor="middle" class="t" font-size="14" font-weight="700">Bob</text>
+<text x="300" y="130" text-anchor="middle" class="tq" font-size="13">reads, then re-sends</text>
+<path d="M84 78H134.0M226.0 78H276" class="lk" data-lint="nohead"/>
+<rect x="134" y="63" width="92" height="30" rx="15" class="chip"/>
+<circle cx="150" cy="78" r="5.2" class="ks"/>
+<path d="M155.2 78h16M167.2 78v4.8M171.2 78v3.6" class="ks" data-lint="nohead"/>
+<text x="182" y="83" class="t" font-size="14">key 1</text>
+<path d="M324 78H374.0M466.0 78H516" class="lk" data-lint="nohead"/>
+<rect x="374" y="63" width="92" height="30" rx="15" class="chip"/>
+<circle cx="390" cy="78" r="5.2" class="ks"/>
+<path d="M395.2 78h16M407.2 78v4.8M411.2 78v3.6" class="ks" data-lint="nohead"/>
+<text x="422" y="83" class="t" font-size="14">key 2</text>
+<path d="M16 158H584" class="rule" data-lint="nohead"/>
+<text x="16" y="190" class="t" font-size="15" font-weight="700">With Bob&#x27;s signature</text>
+<circle cx="60" cy="230" r="5.5" class="ta"/>
+<path d="M50 248a10 9 0 0 1 20 0Z" class="ta" data-lint="nohead"/>
+<text x="60" y="270" text-anchor="middle" class="t" font-size="14" font-weight="700">Alice</text>
+<text x="60" y="288" text-anchor="middle" class="tq" font-size="13">checks with</text>
+<text x="60" y="306" text-anchor="middle" class="tq" font-size="13">Bob&#x27;s public key</text>
+<circle cx="540" cy="230" r="5.5" class="tb"/>
+<path d="M530 248a10 9 0 0 1 20 0Z" class="tb" data-lint="nohead"/>
+<text x="540" y="270" text-anchor="middle" class="t" font-size="14" font-weight="700">Bob</text>
+<text x="540" y="288" text-anchor="middle" class="tq" font-size="13">signs his B</text>
+<path d="M516 236H382" class="la" data-lint="nohead"/>
+<path d="M218 236L93 236" class="la"/>
+<path d="M84 236L93 231.5L93 240.5Z" class="fa"/>
+<rect x="218" y="220" width="164" height="32" rx="16" class="chipa"/>
+<text x="300" y="241" text-anchor="middle" class="t" font-size="14" font-weight="700">B + signature</text>
+<circle cx="300" cy="294" r="5.5" class="fq"/>
+<path d="M290 312a10 9 0 0 1 20 0Z" class="fq" data-lint="nohead"/>
+<path d="M300 282V258" class="lnd" data-lint="nohead"/>
+<path d="M291 263l18 14M309 263l-18 14" class="xmark" data-lint="nohead"/>
+<text x="318" y="298" class="t" font-size="14" font-weight="700">Mallory&#x27;s B′</text>
+<text x="318" y="316" class="tq" font-size="13">fails the check</text>
+</svg></div><figcaption>Top: two separate exchanges, both completed with Mallory. Bottom: a signature over Bob's public value ties it to a key Alice already trusts.</figcaption></figure>
+    <p>The fix is to bind the public values to an identity the other side can verify, with a signature or with a public key known in advance.</p>
+    <p>The first is a signature. Bob signs his public value, or in TLS 1.3 the hash of the handshake transcript up to its certificate, which includes both key shares (the CertificateVerify message), with a long-term signing key, and Alice checks the signature against Bob's certificate. A replaced value fails the check. The exchange stays ephemeral, so forward secrecy is kept.</p>
+    <p>The second is a known public key. If Alice already holds Bob's genuine Diffie-Hellman public key, from a certificate, a pinned value, or a key list distributed in advance, she combines her ephemeral secret with that static key. Only the holder of Bob's private key can compute the result, so Mallory gets nothing. SSH host keys, the Noise protocol patterns that use static keys, and HPKE's base mode work this way. The cost is that Bob's static private key decrypts every message ever sent to it: forward secrecy holds against the sender's key being stolen and fails against the recipient's.</p>
+  </div>
+</section>
+
+<section id="hybrid">
+  <div class="wrap">
+    <p class="layer">For readers who know cryptography</p>
+    <p class="num">8 · In hybrid encryption</p>
+    <h2>The agreed secret, through HKDF, becomes the key that locks the content key</h2>
+    <p><a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/">Hybrid encryption</a> encrypts a message once with a random <dfn>content key</dfn>, then locks a copy of that key for each reader. Diffie-Hellman with a known public key does the locking. For each reader, the sender makes a one-time secret <span class="math">e</span>, computes <span class="math">E = gᵉ</span>, and combines <span class="math">e</span> with the reader's public key <span class="math">R = gʳ</span> to get <span class="math">Rᵉ = gʳᵉ</span>. The reader gets <span class="math">E</span> with the message and computes <span class="math">Eʳ</span>, the same value. In the figure, AEAD is authenticated encryption with associated data: a symmetric cipher that encrypts and also detects any change to the ciphertext.</p>
+    <figure><div class="sheet"><svg id="fig-hybrid" class="viz" viewBox="0 0 600 352" role="img" aria-label="The sender combines a one-time secret e with the recipient&#x27;s public key R in a Diffie-Hellman step. HKDF turns the shared secret into a wrap key. An AEAD uses the wrap key to lock the random content key, and the content key locks the message. The wrapped key and the ciphertext are sent together with E.">
+<rect x="16" y="16" width="136" height="52" rx="10" class="ba"/>
+<text x="28" y="37" class="t" font-size="15" font-weight="700">secret e</text>
+<text x="28" y="56" class="tq" font-size="13">one-time, sender</text>
+<rect x="16" y="86" width="136" height="52" rx="10" class="ba"/>
+<text x="28" y="107" class="t" font-size="15" font-weight="700">public key R</text>
+<text x="28" y="126" class="tq" font-size="13">the recipient&#x27;s</text>
+<rect x="180" y="51" width="140" height="52" rx="10" class="bx"/>
+<text x="192" y="72" class="t" font-size="15" font-weight="700">Diffie-Hellman</text>
+<text x="192" y="91" class="tq" font-size="13">shared secret</text>
+<rect x="344" y="51" width="100" height="52" rx="10" class="bx"/>
+<text x="356" y="72" class="t" font-size="15" font-weight="700">HKDF</text>
+<text x="356" y="91" class="tq" font-size="13">salt and label</text>
+<rect x="474" y="51" width="110" height="52" rx="10" class="ba"/>
+<text x="486" y="72" class="t" font-size="15" font-weight="700">wrap key</text>
+<text x="486" y="91" class="tq" font-size="13">32 bytes</text>
+<rect x="180" y="176" width="140" height="52" rx="10" class="bs"/>
+<text x="192" y="197" class="t" font-size="15" font-weight="700">content key</text>
+<text x="192" y="216" class="tq" font-size="13">random, per file</text>
+<rect x="474" y="176" width="110" height="52" rx="10" class="bx"/>
+<text x="486" y="197" class="t" font-size="15" font-weight="700">AEAD</text>
+<text x="486" y="216" class="tq" font-size="13">wraps the key</text>
+<rect x="16" y="258" width="136" height="52" rx="10" class="bx"/>
+<text x="28" y="279" class="t" font-size="15" font-weight="700">message</text>
+<text x="28" y="298" class="tq" font-size="13">any length</text>
+<rect x="180" y="258" width="140" height="52" rx="10" class="bx"/>
+<text x="192" y="279" class="t" font-size="15" font-weight="700">AEAD</text>
+<text x="192" y="298" class="tq" font-size="13">locks the message</text>
+<rect x="344" y="262" width="100" height="44" rx="10" class="bs"/>
+<text x="394" y="289" text-anchor="middle" class="t" font-size="14">ciphertext</text>
+<rect x="474" y="262" width="110" height="44" rx="10" class="chipa"/>
+<text x="529" y="289" text-anchor="middle" class="t" font-size="14">wrapped key</text>
+<path d="M152 42L166 42L166 70L171 70" class="la"/>
+<path d="M180 70L171 74.5L171 65.5Z" class="fa"/>
+<path d="M152 112L166 112L166 86L171 86" class="la"/>
+<path d="M180 86L171 90.5L171 81.5Z" class="fa"/>
+<path d="M320 77L335 77" class="ln"/>
+<path d="M344 77L335 81.5L335 72.5Z" class="fl"/>
+<path d="M444 77L465 77" class="ln"/>
+<path d="M474 77L465 81.5L465 72.5Z" class="fl"/>
+<path d="M529 103L529 167" class="la"/>
+<path d="M529 176L524.5 167L533.5 167Z" class="fa"/>
+<path d="M320 202L465 202" class="ls"/>
+<path d="M474 202L465 206.5L465 197.5Z" class="fs"/>
+<path d="M250 228L250 249" class="ls"/>
+<path d="M250 258L245.5 249L254.5 249Z" class="fs"/>
+<path d="M152 284L171 284" class="ln"/>
+<path d="M180 284L171 288.5L171 279.5Z" class="fl"/>
+<path d="M320 284L335 284" class="ln"/>
+<path d="M344 284L335 288.5L335 279.5Z" class="fl"/>
+<path d="M529 228L529 253" class="ln"/>
+<path d="M529 262L524.5 253L533.5 253Z" class="fl"/>
+<path d="M344 318v8H584v-8" class="ln" data-lint="nohead"/>
+<text x="464" y="344" text-anchor="middle" class="tq" font-size="14">sent together, with E = gᵉ</text>
+</svg></div><figcaption>One reader's share of an envelope, colored as on the hybrid-encryption page: green is the content key and what it locks, blue is the public-key step. The one-time secret e is erased after use; the reader rebuilds the wrap key from E and the private key r.</figcaption></figure>
+    <p>The raw Diffie-Hellman output is never used as a key directly. <dfn>HKDF</dfn> (RFC 5869) derives one: it extracts a pseudorandom key, <span class="math">PRK = HMAC(salt, IKM)</span>, from the input keying material <span class="math">IKM</span> (here the Diffie-Hellman output), then expands it, <span class="math">T(i) = HMAC(PRK, T(i−1) ‖ info ‖ i)</span>, where HMAC is the keyed hash of RFC 2104. The salt and the <code>info</code> label bind the key to its context. In the file format age, an X25519 recipient's wrap key is HKDF-SHA-256 with the shared secret as input, <span class="math">E ‖ R</span> as salt and <code>age-encryption.org/v1/X25519</code> as the label; the AEAD ChaCha20-Poly1305, with an all-zero nonce, then encrypts the 16-byte file key under that wrap key. HPKE (Hybrid Public Key Encryption, RFC 9180) does the same through DHKEM, its key encapsulation mechanism (KEM) built on Diffie-Hellman, which feeds <span class="math">E ‖ R</span> into the derivation as the KEM context.</p>
+    <p>Because the reader's key is static, a stolen reader key opens every envelope sent to it. Post-quantum hybrids add ML-KEM beside X25519 so that a future quantum computer, which would break the discrete logarithm, does not open recorded envelopes; the <a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/#pq">hybrid-encryption page</a> covers that.</p>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <p class="num">Read next</p>
+    <h2>Where this goes</h2>
+    <p><a href="../elliptic-curves/">Elliptic-curve cryptography, and why it is called that</a>: the same exchange done with points on a curve. X25519 and P-256, the two curves in wide use, work this way.</p>
+    <p><a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/">Hybrid encryption: one message, encrypted once, readable by many people</a>: the envelope that uses this exchange once per reader.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><a href="../">goat</a><a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/">Hybrid encryption</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
+    <p>Portions written by U.S. Federal government employees within the scope of their employment are in the public domain in the United States. Part of <a href="https://github.com/USAREUR-AF/goatcore">goat</a>.</p>
+  </div>
+</footer>
+<script>
+
+(function () {
+  var P = 23, G = 5, SUP = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  function sup(n) { return String(n).split('').map(function (d) { return SUP[+d]; }).join(''); }
+  function pw(b, e) { var r = 1; b %= P; while (e > 0) { if (e & 1) r = r * b % P; b = b * b % P; e >>= 1; } return r; }
+  var box = document.getElementById('try'); box.hidden = false;
+  var ra = document.getElementById('ra'), rb = document.getElementById('rb');
+  function set(id, t) { document.getElementById(id).textContent = t; }
+  function upd() {
+    var a = +ra.value, b = +rb.value, A = pw(G, a), B = pw(G, b), sa = pw(B, a), sb = pw(A, b);
+    set('oa', a); set('ob', b);
+    set('ex-a', 'a = ' + a); set('ex-b', 'b = ' + b);
+    set('ex-A', 'A = 5' + sup(a) + ' mod 23 = ' + A); set('ex-B', 'B = 5' + sup(b) + ' mod 23 = ' + B);
+    set('ex-cA', 'A = ' + A); set('ex-cB', 'B = ' + B);
+    set('ex-sa', 'Bᵃ = ' + B + sup(a) + ' mod 23 = ' + sa); set('ex-sb', 'Aᵇ = ' + A + sup(b) + ' mod 23 = ' + sb);
+    set('ex-band', 'both hold ' + sa + '; the wire carried only 23, 5, ' + A + ', ' + B);
+    set('tryout', 'Alice sends ' + A + ', Bob sends ' + B + ', and both compute ' + sa + '.');
+  }
+  ra.addEventListener('input', upd); rb.addEventListener('input', upd);
+})();
+
+</script>
+</body>
+</html>

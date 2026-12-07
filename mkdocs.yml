@@ -68,6 +68,16 @@ exclude_docs: |
   goat/hybrid-encryption/README.md
   goat/hybrid-encryption/build.py
   goat/hybrid-encryption/figures.py
+  goat/diffie-hellman/README.md
+  goat/diffie-hellman/build.py
+  goat/elliptic-curves/README.md
+  goat/elliptic-curves/build.py
+  goat/elliptic-curves/ecmath.py
+  goat/quantum-and-llms/README.md
+  goat/quantum-and-llms/build.py
+  goat/crypto-kit/*.py
+  goat/crypto-kit/*.css
+  goat/crypto-kit/*.json
   goat/pages/README.md
   goat/pages/page.html
   goat/pages/build.py

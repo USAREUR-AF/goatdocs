@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elliptic-curve cryptography, and why it is called that</title>
+<meta name="description" content="What an elliptic curve is, why it is named after the ellipse, how points are added, the same curve over a finite field, scalar multiplication and the discrete logarithm, key sizes against RSA, Curve25519 and P-256, and ECDH.">
+<style>/* goat-tree: the same strip on every goat landing page, back to the catalogue of them all */
+.goat-tree{font:600 13px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;padding:7px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent)}
+.goat-tree a{color:inherit;text-decoration:none}.goat-tree a:hover,.goat-tree a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+@media print{.goat-tree{display:none}}</style>
+<style>
+/* Layout: the goat pages' field-map sheet, set as a reading page. Two colors carry meaning everywhere:
+   green is the symmetric tool (the content key and what it locks), blue is the public-key tool
+   (recipient keys and the locked copies of the content key). System fonts only; light and dark. */
+:root {
+  --paper: #f1f2e8; --panel: #fafbf3; --ink: #1b2118; --quiet: #525a4a; --rule: #d3d6c4; --line: #7f8770;
+  --accent: #1c6a3d; --on-accent: #ffffff; --code-bg: #e8eadb;
+  --sym: #1c6a3d; --sym-soft: #d9e8d3; --asym: #2b5c95; --asym-soft: #dde6f2;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12160f; --panel: #1a2016; --ink: #e6e9da; --quiet: #a7ae98; --rule: #2f3728; --line: #7d866e;
+    --accent: #74cf93; --on-accent: #0e140c; --code-bg: #0d110b;
+    --sym: #4fae73; --sym-soft: #1a3223; --asym: #5a92dd; --asym-soft: #172538;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.62 var(--sans); }
+a { color: var(--accent); text-underline-offset: 3px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+.hero { padding: 36px 0 24px; }
+.kicker { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 10px; }
+h1 { font: 700 34px/1.18 var(--sans); margin: 0 0 16px; letter-spacing: -.01em; }
+.lede { font-size: 20px; line-height: 1.5; color: var(--quiet); margin: 0 0 20px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
+.btn { display: inline-block; padding: 10px 16px; border-radius: 999px; border: 1.5px solid var(--accent); text-decoration: none; font-weight: 600; font-size: 16px; }
+.btn.fill { background: var(--accent); color: var(--on-accent); }
+figure { margin: 22px 0 18px; }
+figure .sheet { background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; padding: 10px; }
+figcaption { font-size: 15px; color: var(--quiet); margin-top: 8px; }
+section { padding: 34px 0 10px; border-top: 1px solid var(--rule); }
+.num { font: 700 14px/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 8px; }
+h2 { font: 700 27px/1.22 var(--sans); margin: 0 0 12px; letter-spacing: -.005em; }
+h3 { font: 700 19px/1.3 var(--sans); margin: 26px 0 8px; }
+p, ol, ul { margin: 0 0 16px; }
+p, li, td, th, dd, figcaption, h1, h2, h3 { text-wrap: pretty; }
+li { margin: 0 0 6px; }
+code, .mono { font-family: var(--mono); font-size: .86em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+dfn { font-style: normal; font-weight: 700; }
+.layer { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); border: 1px solid var(--rule); border-radius: 999px; padding: 1px 10px; margin: 0 0 10px; }
+.short { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 18px; margin: 6px 0 20px; }
+.short b { display: block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px; }
+.short p { margin: 0; }
+.tw { overflow-x: auto; margin: 0 0 20px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 16px; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--rule); }
+tr:last-child td { border-bottom: none; }
+th { font-size: 14px; letter-spacing: .03em; color: var(--quiet); font-weight: 700; }
+td.n { white-space: nowrap; font-variant-numeric: tabular-nums; }
+pre { margin: 0 0 6px; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 12px; padding: 14px 16px; overflow-x: auto; font: 14px/1.5 var(--mono); }
+.status { list-style: none; padding: 0; margin: 0 0 20px; }
+.status li { display: grid; grid-template-columns: 7.2em 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--rule); margin: 0; }
+.status li:last-child { border-bottom: none; }
+.status b { font-size: 14px; letter-spacing: .04em; text-transform: uppercase; padding-top: 2px; }
+.status .on b { color: var(--sym); }
+.status .off b { color: var(--quiet); }
+dl.words dt { font-weight: 700; margin-top: 14px; }
+dl.words dd { margin: 2px 0 0; color: var(--quiet); }
+footer { border-top: 1px solid var(--rule); margin-top: 30px; padding: 22px 0 40px; font-size: 15px; color: var(--quiet); }
+footer a { margin-right: 16px; }
+@media (min-width: 760px) {
+  body { font-size: 19px; }
+  h1 { font-size: 44px; }
+  h2 { font-size: 31px; }
+  .hero { padding-top: 52px; }
+}
+@media (max-width: 420px) { .status li { grid-template-columns: 1fr; gap: 2px; } }
+/* figures: fixed-layout SVG from figures.py, colored by these classes only */
+svg.viz { display: block; width: 100%; height: auto; font-family: var(--sans); }
+svg .t { fill: var(--ink); } svg .tq { fill: var(--quiet); } svg .ton { fill: var(--on-accent); }
+svg .mono { font-family: var(--mono); }
+svg .halo { paint-order: stroke fill; stroke: var(--panel); stroke-width: 5px; stroke-linejoin: round; }
+svg .bx { fill: var(--panel); stroke: var(--line); stroke-width: 1.25; }
+svg .bs { fill: var(--sym-soft); stroke: var(--sym); stroke-width: 1.5; }
+svg .ba { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.5; }
+svg .bxa { fill: var(--sym-soft); stroke: var(--sym); stroke-width: 1.5; }
+svg .bxd { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .chip { fill: var(--paper); stroke: var(--line); stroke-width: 1.25; }
+svg .chipa { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.25; }
+svg .bar { fill: var(--asym); }
+svg .ln { fill: none; stroke: var(--line); stroke-width: 1.5; }
+svg .lnd { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 5 5; }
+svg .ls { fill: none; stroke: var(--sym); stroke-width: 2; }
+svg .lsd { fill: none; stroke: var(--sym); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; }
+svg .la { fill: none; stroke: var(--asym); stroke-width: 2; }
+svg .rule { fill: none; stroke: var(--rule); stroke-width: 1.25; }
+svg .grid { fill: none; stroke: var(--rule); stroke-width: 1; }
+svg .axis { fill: none; stroke: var(--line); stroke-width: 1.25; }
+svg .seriesa { fill: none; stroke: var(--sym); stroke-width: 2.5; stroke-linejoin: round; }
+svg .seriesb { fill: none; stroke: var(--asym); stroke-width: 2.5; stroke-linejoin: round; }
+svg .pta { fill: var(--sym); stroke: var(--panel); stroke-width: 2; }
+svg .ptb { fill: var(--asym); stroke: var(--panel); stroke-width: 2; }
+svg .pta:hover, svg .ptb:hover { stroke: var(--ink); }
+svg .fl { fill: var(--line); } svg .fs { fill: var(--sym); } svg .fa { fill: var(--asym); } svg .fi { fill: var(--ink); }
+svg .ks { fill: none; stroke: var(--sym); stroke-width: 2.4; stroke-linecap: round; }
+svg .ka { fill: none; stroke: var(--asym); stroke-width: 2.2; }
+svg .dotg { fill: var(--sym); }
+svg .doto { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+svg .stopbar { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+
+:root[data-theme=dark] {
+    --paper: #12160f; --panel: #1a2016; --ink: #e6e9da; --quiet: #a7ae98; --rule: #2f3728; --line: #7d866e;
+    --accent: #74cf93; --on-accent: #0e140c; --code-bg: #0d110b;
+    --sym: #4fae73; --sym-soft: #1a3223; --asym: #5a92dd; --asym-soft: #172538;
+   color-scheme: dark; }
+:root[data-theme=light] {
+  --paper: #f1f2e8; --panel: #fafbf3; --ink: #1b2118; --quiet: #525a4a; --rule: #d3d6c4; --line: #7f8770;
+  --accent: #1c6a3d; --on-accent: #ffffff; --code-bg: #e8eadb;
+  --sym: #1c6a3d; --sym-soft: #d9e8d3; --asym: #2b5c95; --asym-soft: #dde6f2;
+ color-scheme: light; }
+
+/* added for the crypto explainers: same tokens, a few more figure classes */
+svg .pg { fill: var(--line); } svg .pa { fill: var(--sym); } svg .pb { fill: var(--asym); }
+svg .potsep { fill: none; stroke: var(--panel); stroke-width: 2; }
+svg .potrim { fill: none; stroke: var(--ink); stroke-width: 1.5; }
+svg .cv { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linejoin: round; }
+svg .cvq { fill: none; stroke: var(--line); stroke-width: 1.5; }
+svg .dot { fill: var(--quiet); }
+svg .dotq { fill: var(--rule); }
+svg .fq { fill: var(--quiet); } svg .fp { fill: var(--panel); }
+svg .ptk { fill: var(--ink); stroke: var(--panel); stroke-width: 2; }
+svg .ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg .ringa { fill: none; stroke: var(--sym); stroke-width: 2.5; }
+svg .ringb { fill: none; stroke: var(--asym); stroke-width: 2.5; }
+svg .ta { fill: var(--sym); } svg .tb { fill: var(--asym); }
+svg .lad { fill: none; stroke: var(--asym); stroke-width: 2; stroke-dasharray: 5 5; }
+svg .lk { fill: none; stroke: var(--ink); stroke-width: 2; }
+svg .lkd { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+svg .xmark { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+svg .drag { cursor: grab; }
+svg .hit { fill: transparent; stroke: none; }
+.layer { color: var(--accent); border-color: var(--accent); }
+.try { background: var(--panel); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 18px; margin: 0 0 20px; }
+.try label { display: grid; grid-template-columns: 9.5em 1fr 2.2em; align-items: center; gap: 12px; font-size: 16px; margin: 4px 0; }
+.try input[type=range] { width: 100%; accent-color: var(--accent); }
+.try output { font: 600 16px/1 var(--mono); text-align: right; }
+.try p { margin: 8px 0 0; font-size: 16px; color: var(--quiet); }
+.hero-art { margin: 0 0 22px; }
+.hero-art svg, .hero-art img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--rule); }
+.story p { font-size: 19px; line-height: 1.6; }
+.handoff { border-top: 1px solid var(--rule); padding-top: 14px; margin-top: 22px; }
+.expert-start { border-top: 3px solid var(--rule); }
+.math { font-family: var(--mono); font-size: .9em; white-space: nowrap; }
+.eq { font: 16px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 12px; padding: 12px 16px; margin: 0 0 16px; overflow-x: auto; }
+.expert-start { border-top: 3px solid var(--accent); }
+</style>
+<link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../design-system/sitenav.css">
+<script src="../../design-system/sitenav.js" defer></script>
+</head>
+<body>
+<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/"><span aria-hidden="true">&larr;</span> All goat pages</a></nav>
+<header class="sitenav" style="--sitenav-max: 760px; --sitenav-pad: 20px">
+  <div class="sitenav__bar">
+    <a class="sitenav__brand" href="../" aria-label="goat"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M24 22L12 18L6 28L10 40L18 44"/><path d="M40 22L52 18L58 28L54 40L46 44"/><path d="M24 22L26 38L32 48L38 38L40 22"/><path d="M28 30h2M34 30h2"/></svg><span>goat</span></a>
+    <div class="sitenav__links">
+      <nav class="sitenav__sections" aria-label="On this page"><a class="sitenav__link" href="#curve">The curve</a><a class="sitenav__link" href="#name">The name</a><a class="sitenav__link" href="#add">Adding points</a><a class="sitenav__link" href="#sizes">Key sizes</a><a class="sitenav__link" href="#ecdh">ECDH</a><a class="sitenav__link" href="#quantum">Quantum</a></nav>
+      <nav class="sitenav__site" aria-label="Other pages"><a class="sitenav__link" href="../diffie-hellman/">Diffie-Hellman</a><a class="sitenav__link" href="../quantum-and-llms/">Quantum threat</a><a class="sitenav__link" href="../hybrid-encryption/">Hybrid encryption</a><a class="sitenav__link" href="../security/">goat security</a></nav>
+    </div>
+    <a class="sitenav__gh" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  </div>
+</header>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Elliptic-curve cryptography</p>
+    <h1>Elliptic-curve cryptography, and why it is called that</h1>
+    <p class="lede">The points on a certain kind of curve can be added together like numbers. Adding a point to itself many times is fast, and working out afterward how many times it was added is, for the curves in use, beyond any computer. That one-way step gives the same protection as RSA, the older public-key system, with keys about a twelfth the size.</p>
+    <div class="btns"><a class="btn fill" href="#curve">Start reading</a><a class="btn" href="#sizes">For readers who know cryptography</a><a class="btn" href="#ecdh">Diffie-Hellman on a curve</a></div>
+    <figure><div class="sheet"><svg id="fig-chord" class="viz" viewBox="0 0 600 420" role="img" aria-label="The curve y squared = x cubed minus 3x plus 6, drawn over the real numbers: one smooth branch, mirror-symmetric about the x-axis. A straight line through P = (-2, 2) and Q = (1, -2) meets the curve at a third point R = (2.78, -4.37). Reflecting R across the x-axis gives P + Q = (2.78, 4.37).">
+<path d="M24 210H586" class="axis" data-lint="nohead"/>
+<path d="M279.45 14V406" class="axis" data-lint="nohead"/>
+<text x="582" y="202" text-anchor="end" class="tq" font-size="13" font-weight="700">x</text>
+<text x="287.45" y="28" class="tq" font-size="13" font-weight="700">y</text>
+<path d="M551.91 406L546.02 399.6L540.16 393.34L534.34 387.22L528.56 381.25L522.81 375.42L517.1 369.73L511.43 364.19L505.8 358.8L500.2 353.56L494.64 348.48L489.11 343.56L483.62 338.79L478.17 334.2L472.76 329.77L467.38 325.51L462.04 321.44L456.74 317.54L451.47 313.83L446.24 310.32L441.05 307L435.9 303.88L430.78 300.97L425.7 298.26L420.65 295.78L415.65 293.51L410.67 291.46L405.74 289.63L400.84 288.02L395.99 286.63L391.16 285.46L386.38 284.5L381.63 283.74L376.92 283.19L372.24 282.82L367.6 282.63L363 282.6L358.44 282.73L353.91 283L349.42 283.4L344.97 283.92L340.55 284.53L336.17 285.24L331.83 286.03L327.53 286.88L323.26 287.79L319.03 288.74L314.83 289.73L310.68 290.75L306.56 291.79L302.47 292.84L298.43 293.9L294.42 294.95L290.44 296.01L286.51 297.05L282.61 298.08L278.75 299.09L274.92 300.08L271.13 301.05L267.38 301.98L263.67 302.89L259.99 303.77L256.35 304.61L252.75 305.41L249.18 306.18L245.65 306.91L242.16 307.59L238.71 308.24L235.29 308.85L231.91 309.41L228.56 309.93L225.26 310.4L221.98 310.83L218.75 311.22L215.55 311.56L212.4 311.85L209.27 312.1L206.19 312.3L203.14 312.46L200.13 312.57L197.15 312.64L194.21 312.66L191.31 312.64L188.45 312.57L185.62 312.45L182.83 312.3L180.08 312.09L177.36 311.85L174.68 311.56L172.04 311.22L169.44 310.84L166.87 310.42L164.34 309.96L161.84 309.46L159.38 308.91L156.96 308.33L154.58 307.7L152.23 307.03L149.92 306.33L147.65 305.58L145.42 304.8L143.22 303.98L141.05 303.12L138.93 302.23L136.84 301.3L134.79 300.33L132.78 299.33L130.8 298.29L128.86 297.22L126.96 296.11L125.09 294.97L123.26 293.81L121.47 292.6L119.71 291.37L117.99 290.11L116.31 288.82L114.67 287.49L113.06 286.14L111.49 284.76L109.96 283.36L108.46 281.92L107 280.46L105.58 278.98L104.19 277.47L102.84 275.94L101.53 274.38L100.26 272.8L99.02 271.19L97.82 269.57L96.65 267.92L95.53 266.26L94.44 264.57L93.38 262.86L92.37 261.14L91.39 259.4L90.45 257.64L89.54 255.86L88.67 254.07L87.84 252.27L87.05 250.44L86.29 248.61L85.57 246.76L84.88 244.9L84.24 243.03L83.63 241.14L83.05 239.25L82.52 237.34L82.02 235.43L81.56 233.51L81.13 231.58L80.74 229.64L80.39 227.69L80.08 225.74L79.8 223.79L79.56 221.82L79.36 219.86L79.19 217.89L79.06 215.92L78.97 213.95L78.92 211.97L78.9 210L78.92 208.03L78.97 206.05L79.06 204.08L79.19 202.11L79.36 200.14L79.56 198.18L79.8 196.21L80.08 194.26L80.39 192.31L80.74 190.36L81.13 188.42L81.56 186.49L82.02 184.57L82.52 182.66L83.05 180.75L83.63 178.86L84.24 176.97L84.88 175.1L85.57 173.24L86.29 171.39L87.05 169.56L87.84 167.73L88.67 165.93L89.54 164.14L90.45 162.36L91.39 160.6L92.37 158.86L93.38 157.14L94.44 155.43L95.53 153.74L96.65 152.08L97.82 150.43L99.02 148.81L100.26 147.2L101.53 145.62L102.84 144.06L104.19 142.53L105.58 141.02L107 139.54L108.46 138.08L109.96 136.64L111.49 135.24L113.06 133.86L114.67 132.51L116.31 131.18L117.99 129.89L119.71 128.63L121.47 127.4L123.26 126.19L125.09 125.03L126.96 123.89L128.86 122.78L130.8 121.71L132.78 120.67L134.79 119.67L136.84 118.7L138.93 117.77L141.05 116.88L143.22 116.02L145.42 115.2L147.65 114.42L149.92 113.67L152.23 112.97L154.58 112.3L156.96 111.67L159.38 111.09L161.84 110.54L164.34 110.04L166.87 109.58L169.44 109.16L172.04 108.78L174.68 108.44L177.36 108.15L180.08 107.91L182.83 107.7L185.62 107.55L188.45 107.43L191.31 107.36L194.21 107.34L197.15 107.36L200.13 107.43L203.14 107.54L206.19 107.7L209.27 107.9L212.4 108.15L215.55 108.44L218.75 108.78L221.98 109.17L225.26 109.6L228.56 110.07L231.91 110.59L235.29 111.15L238.71 111.76L242.16 112.41L245.65 113.09L249.18 113.82L252.75 114.59L256.35 115.39L259.99 116.23L263.67 117.11L267.38 118.02L271.13 118.95L274.92 119.92L278.75 120.91L282.61 121.92L286.51 122.95L290.44 123.99L294.42 125.05L298.43 126.1L302.47 127.16L306.56 128.21L310.68 129.25L314.83 130.27L319.03 131.26L323.26 132.21L327.53 133.12L331.83 133.97L336.17 134.76L340.55 135.47L344.97 136.08L349.42 136.6L353.91 137L358.44 137.27L363 137.4L367.6 137.37L372.24 137.18L376.92 136.81L381.63 136.26L386.38 135.5L391.16 134.54L395.99 133.37L400.84 131.98L405.74 130.37L410.67 128.54L415.65 126.49L420.65 124.22L425.7 121.74L430.78 119.03L435.9 116.12L441.05 113L446.24 109.68L451.47 106.17L456.74 102.46L462.04 98.56L467.38 94.49L472.76 90.23L478.17 85.8L483.62 81.21L489.11 76.44L494.64 71.52L500.2 66.44L505.8 61.2L511.43 55.81L517.1 50.27L522.81 44.58L528.56 38.75L534.34 32.78L540.16 26.66L546.02 20.4L551.91 14" class="cv" data-lint="nohead" id="hc-curve"/>
+<path id="hc-chord" d="M24 89.01L581.74 406" class="la" data-lint="nohead"/>
+<path id="hc-refl" d="M515.99 368.63L515.99 51.37" class="lnd" data-lint="nohead"/>
+<circle cx="109.15" cy="137.41" r="7" class="ptk" id="hc-P"/>
+<text x="117.15" y="171.41" id="hc-tP" class="t halo" font-size="16" font-weight="700">P</text>
+<circle cx="364.61" cy="282.59" r="7" class="ptk" id="hc-Q"/>
+<text x="364.61" y="264.59" text-anchor="middle" id="hc-tQ" class="t halo" font-size="16" font-weight="700">Q</text>
+<circle cx="515.99" cy="368.63" r="6.5" class="doto" id="hc-R"/>
+<text x="503.99" y="374.63" text-anchor="end" id="hc-tR" class="t halo" font-size="16" font-weight="700">R</text>
+<circle cx="515.99" cy="51.37" r="6.5" class="pta" id="hc-S"/>
+<text x="503.99" y="57.37" text-anchor="end" id="hc-tS" class="ta halo" font-size="16" font-weight="700">P + Q</text>
+<text x="40" y="40" class="t halo" font-size="16" font-weight="700">y² = x³ − 3x + 6</text>
+<text x="40" y="62" class="tq halo" font-size="13">over the real numbers</text>
+<circle id="hc-hP" cx="109.15" cy="137.41" r="13" class="hit drag" tabindex="0" role="slider" aria-label="point P: drag along the curve, or use the arrow keys"/>
+<circle id="hc-hQ" cx="364.61" cy="282.59" r="13" class="hit drag" tabindex="0" role="slider" aria-label="point Q: drag along the curve, or use the arrow keys"/>
+</svg></div><figcaption>Adding two points: draw the line through them, find where it meets the curve a third time, and reflect that point across the x-axis.<span id="hc-hint" hidden> Drag P or Q along the curve, or focus one and use the arrow keys.</span></figcaption></figure>
+  </div>
+</header>
+
+<section id="curve">
+  <div class="wrap">
+    <p class="num">1 · The curve</p>
+    <h2>An elliptic curve is the set of points that solve y² = x³ + ax + b</h2>
+    <p>Pick two numbers <span class="math">a</span> and <span class="math">b</span>. Every point <span class="math">(x, y)</span> that makes <span class="math">y² = x³ + ax + b</span> true lies on the curve. This page uses <span class="math">a = −3</span> and <span class="math">b = 6</span> throughout. Over ordinary real numbers the result is the smooth line in the figure above: it comes in from the lower right, turns at <span class="math">x ≈ -2.355</span>, and goes back out to the upper right.</p>
+    <p>Because only <span class="math">y²</span> appears, the curve is mirror-symmetric across the x-axis: if <span class="math">(x, y)</span> is on it, so is <span class="math">(x, −y)</span>. One condition rules out a few bad choices of <span class="math">a</span> and <span class="math">b</span>: <span class="math">4a³ + 27b² ≠ 0</span>, which guarantees the curve has no sharp point or self-crossing. Here <span class="math">4·(−3)³ + 27·6² = 864</span>.</p>
+  </div>
+</section>
+
+<section id="name">
+  <div class="wrap">
+    <p class="num">2 · The name</p>
+    <h2>The name comes from the arc length of an ellipse, and the curve is not an ellipse</h2>
+    <p>Measuring the distance around an ellipse that is not a circle turns out to have no formula built from ordinary functions such as roots, powers, sines and logarithms. An ellipse twice as wide as it is tall, with half-axes 2 and 1, has a perimeter of 9.6884, and that number can only be computed by approximation. The integrals that arise here, studied from the 1700s on, are called <dfn>elliptic integrals</dfn> after the ellipse where they first appeared. Their defining feature is the square root of a cubic or quartic polynomial, such as <span class="math">√(x³ + ax + b)</span>.</p>
+    <figure><div class="sheet"><svg id="fig-name" class="viz" viewBox="0 0 600 236" role="img" aria-label="Three panels. The arc length of an ellipse leads to elliptic integrals, which contain the square root of a cubic in x. The curve y squared = x cubed + ax + b is where that square root lives: y is the square root. The curve took its name from the integrals, and it is not an ellipse.">
+<ellipse cx="104" cy="92" rx="80" ry="40" class="cvq"/>
+<path d="M184 92A80 40 0 0 0 104 52" class="ks" data-lint="nohead"/>
+<text x="104" y="168" text-anchor="middle" class="t" font-size="14" font-weight="700">length of an arc</text>
+<text x="104" y="186" text-anchor="middle" class="t" font-size="14" font-weight="700">of an ellipse</text>
+<text x="104" y="206" text-anchor="middle" class="tq" font-size="13">no elementary formula</text>
+<path d="M196 92L221 92" class="ln"/>
+<path d="M230 92L221 96.5L221 87.5Z" class="fl"/>
+<rect x="230" y="54" width="164" height="84" rx="10" class="bx"/>
+<text x="312" y="80" text-anchor="middle" class="t" font-size="15" font-weight="700">elliptic integral</text>
+<text x="312" y="108" text-anchor="middle" class="t" font-size="14">∫ dx / √(x³ + ax + b)</text>
+<text x="312" y="128" text-anchor="middle" class="tq" font-size="13">a square root of a cubic</text>
+<path d="M394 92L411 92" class="ln"/>
+<path d="M420 92L411 96.5L411 87.5Z" class="fl"/>
+<path d="M436 92H580" class="axis" data-lint="nohead"/>
+<path d="M501.45 22V162" class="axis" data-lint="nohead"/>
+<path d="M571.27 162L569.76 159.71L568.26 157.48L566.76 155.29L565.28 153.16L563.81 151.08L562.35 149.05L560.89 147.07L559.45 145.14L558.01 143.27L556.59 141.46L555.17 139.7L553.77 138L552.37 136.36L550.98 134.77L549.61 133.26L548.24 131.8L546.88 130.41L545.53 129.08L544.19 127.83L542.86 126.64L541.54 125.53L540.23 124.49L538.93 123.52L537.63 122.63L536.35 121.82L535.08 121.09L533.81 120.44L532.56 119.86L531.31 119.37L530.08 118.95L528.85 118.61L527.63 118.34L526.43 118.14L525.23 118.01L524.04 117.94L522.86 117.93L521.69 117.98L520.53 118.07L519.38 118.22L518.24 118.4L517.11 118.62L515.99 118.87L514.88 119.15L513.77 119.46L512.68 119.78L511.59 120.12L510.52 120.48L509.45 120.84L508.4 121.21L507.35 121.59L506.32 121.96L505.29 122.34L504.27 122.72L503.26 123.09L502.26 123.46L501.27 123.82L500.29 124.17L499.32 124.52L498.36 124.85L497.41 125.18L496.47 125.49L495.54 125.79L494.61 126.08L493.7 126.35L492.79 126.61L491.9 126.86L491.01 127.09L490.14 127.3L489.27 127.5L488.41 127.69L487.57 127.86L486.73 128.01L485.9 128.15L485.08 128.27L484.27 128.38L483.47 128.46L482.68 128.54L481.9 128.59L481.13 128.63L480.37 128.66L479.61 128.66L478.87 128.66L478.14 128.63L477.41 128.59L476.7 128.53L475.99 128.46L475.3 128.37L474.61 128.27L473.93 128.15L473.26 128.02L472.61 127.87L471.96 127.7L471.32 127.52L470.69 127.33L470.07 127.12L469.46 126.89L468.86 126.66L468.27 126.4L467.68 126.14L467.11 125.86L466.55 125.56L465.99 125.26L465.45 124.94L464.91 124.61L464.39 124.26L463.87 123.9L463.37 123.53L462.87 123.15L462.38 122.75L461.9 122.35L461.43 121.93L460.97 121.5L460.52 121.06L460.08 120.61L459.65 120.15L459.23 119.68L458.82 119.19L458.42 118.7L458.02 118.2L457.64 117.69L457.27 117.17L456.9 116.64L456.55 116.1L456.2 115.55L455.87 114.99L455.54 114.43L455.22 113.85L454.91 113.27L454.62 112.69L454.33 112.09L454.05 111.49L453.78 110.88L453.52 110.26L453.27 109.64L453.03 109.01L452.79 108.38L452.57 107.74L452.36 107.1L452.15 106.44L451.96 105.79L451.78 105.13L451.6 104.46L451.43 103.8L451.28 103.12L451.13 102.45L450.99 101.77L450.87 101.08L450.75 100.4L450.64 99.71L450.54 99.01L450.45 98.32L450.37 97.62L450.3 96.92L450.24 96.22L450.18 95.52L450.14 94.82L450.11 94.11L450.09 93.41L450.07 92.71L450.07 92L450.07 91.29L450.09 90.59L450.11 89.89L450.14 89.18L450.18 88.48L450.24 87.78L450.3 87.08L450.37 86.38L450.45 85.68L450.54 84.99L450.64 84.29L450.75 83.6L450.87 82.92L450.99 82.23L451.13 81.55L451.28 80.88L451.43 80.2L451.6 79.54L451.78 78.87L451.96 78.21L452.15 77.56L452.36 76.9L452.57 76.26L452.79 75.62L453.03 74.99L453.27 74.36L453.52 73.74L453.78 73.12L454.05 72.51L454.33 71.91L454.62 71.31L454.91 70.73L455.22 70.15L455.54 69.57L455.87 69.01L456.2 68.45L456.55 67.9L456.9 67.36L457.27 66.83L457.64 66.31L458.02 65.8L458.42 65.3L458.82 64.81L459.23 64.32L459.65 63.85L460.08 63.39L460.52 62.94L460.97 62.5L461.43 62.07L461.9 61.65L462.38 61.25L462.87 60.85L463.37 60.47L463.87 60.1L464.39 59.74L464.91 59.39L465.45 59.06L465.99 58.74L466.55 58.44L467.11 58.14L467.68 57.86L468.27 57.6L468.86 57.34L469.46 57.11L470.07 56.88L470.69 56.67L471.32 56.48L471.96 56.3L472.61 56.13L473.26 55.98L473.93 55.85L474.61 55.73L475.3 55.63L475.99 55.54L476.7 55.47L477.41 55.41L478.14 55.37L478.87 55.34L479.61 55.34L480.37 55.34L481.13 55.37L481.9 55.41L482.68 55.46L483.47 55.54L484.27 55.62L485.08 55.73L485.9 55.85L486.73 55.99L487.57 56.14L488.41 56.31L489.27 56.5L490.14 56.7L491.01 56.91L491.9 57.14L492.79 57.39L493.7 57.65L494.61 57.92L495.54 58.21L496.47 58.51L497.41 58.82L498.36 59.15L499.32 59.48L500.29 59.83L501.27 60.18L502.26 60.54L503.26 60.91L504.27 61.28L505.29 61.66L506.32 62.04L507.35 62.41L508.4 62.79L509.45 63.16L510.52 63.52L511.59 63.88L512.68 64.22L513.77 64.54L514.88 64.85L515.99 65.13L517.11 65.38L518.24 65.6L519.38 65.78L520.53 65.93L521.69 66.02L522.86 66.07L524.04 66.06L525.23 65.99L526.43 65.86L527.63 65.66L528.85 65.39L530.08 65.05L531.31 64.63L532.56 64.14L533.81 63.56L535.08 62.91L536.35 62.18L537.63 61.37L538.93 60.48L540.23 59.51L541.54 58.47L542.86 57.36L544.19 56.17L545.53 54.92L546.88 53.59L548.24 52.2L549.61 50.74L550.98 49.23L552.37 47.64L553.77 46L555.17 44.3L556.59 42.54L558.01 40.73L559.45 38.86L560.89 36.93L562.35 34.95L563.81 32.92L565.28 30.84L566.76 28.71L568.26 26.52L569.76 24.29L571.27 22" class="cv" data-lint="nohead"/>
+<text x="508" y="186" text-anchor="middle" class="t" font-size="14" font-weight="700">y = √(x³ + ax + b)</text>
+<text x="508" y="206" text-anchor="middle" class="tq" font-size="13">the elliptic curve</text>
+</svg></div><figcaption>The curve is the graph of the square root that sits inside an elliptic integral.</figcaption></figure>
+    <p>The curve <span class="math">y² = x³ + ax + b</span> is exactly where that square root lives: on it, <span class="math">y = ±√(x³ + ax + b)</span>. The connection runs deeper. Abel and Jacobi studied the inverse functions of elliptic integrals, now called <dfn>elliptic functions</dfn>, and the Weierstrass elliptic function <span class="math">℘</span> together with its derivative satisfies <span class="math">(℘′)² = 4℘³ − g₂℘ − g₃</span>, an equation of the same form. So the curve carries the ellipse's name through two steps, and shares none of its shape.</p>
+  </div>
+</section>
+
+<section id="add">
+  <div class="wrap">
+    <p class="num">3 · Adding points</p>
+    <h2>A straight line through two points finds a third, and its reflection is their sum</h2>
+    <p>Draw a straight line through two points <span class="math">P</span> and <span class="math">Q</span> on the curve. Because the equation is a cubic, the line meets the curve at exactly one more point, <span class="math">R</span>. Reflect <span class="math">R</span> across the x-axis, and the result is defined as <span class="math">P + Q</span>. In the figure at the top, <span class="math">P = (−2, 2)</span> and <span class="math">Q = (1, −2)</span>, the line meets the curve again at <span class="math">R = (2.78, -4.37)</span>, and <span class="math">P + Q = (2.78, 4.37)</span>.</p>
+    <p>Two cases need their own rule. To add a point to itself there is no second point to draw through, so the line is the tangent at <span class="math">P</span>. And a point plus its mirror image has a vertical line, which meets the curve nowhere else; the sum is defined as an extra point, the <dfn>point at infinity</dfn> <span class="math">O</span>, which plays the part of zero: <span class="math">P + O = P</span>.</p>
+    <figure><div class="sheet"><svg id="fig-double" class="viz" viewBox="0 0 600 316" role="img" aria-label="Two panels. Left: to add P to itself, take the tangent line at P = (0.5, 2.15); it meets the curve again at R, and the reflection of R is 2P = (-0.73, -2.79). Right: the vertical line through P and its mirror image -P meets the curve nowhere else, so P + (-P) is the point at infinity, written O, which acts as zero.">
+<rect x="16" y="10" width="272" height="296" rx="12" class="bx"/>
+<text x="30" y="34" class="t" font-size="15" font-weight="700">doubling: P + P</text>
+<text x="30" y="54" class="tq" font-size="13">use the tangent at P</text>
+<path d="M26 182H278" class="axis" data-lint="nohead"/>
+<path d="M140.55 66V298" class="axis" data-lint="nohead"/>
+<path d="M262.72 298L260.07 294.21L257.45 290.51L254.84 286.89L252.24 283.35L249.67 279.9L247.11 276.53L244.56 273.25L242.04 270.06L239.53 266.97L237.03 263.96L234.55 261.04L232.09 258.23L229.65 255.5L227.22 252.88L224.81 250.37L222.42 247.95L220.04 245.65L217.68 243.45L215.33 241.37L213.01 239.41L210.69 237.56L208.4 235.84L206.12 234.24L203.86 232.77L201.61 231.42L199.38 230.21L197.17 229.13L194.98 228.17L192.8 227.35L190.64 226.66L188.49 226.09L186.36 225.64L184.25 225.31L182.15 225.1L180.07 224.98L178.01 224.97L175.96 225.05L173.93 225.21L171.92 225.44L169.92 225.75L167.94 226.11L165.98 226.53L164.03 227L162.1 227.5L160.19 228.04L158.29 228.6L156.41 229.19L154.55 229.79L152.7 230.4L150.87 231.03L149.05 231.65L147.25 232.28L145.47 232.9L143.71 233.52L141.96 234.13L140.23 234.73L138.51 235.31L136.81 235.88L135.13 236.44L133.47 236.98L131.82 237.49L130.19 237.99L128.57 238.47L126.97 238.92L125.39 239.35L123.82 239.76L122.27 240.14L120.74 240.5L119.23 240.83L117.73 241.14L116.24 241.42L114.78 241.68L113.33 241.9L111.89 242.1L110.48 242.28L109.08 242.43L107.69 242.55L106.33 242.64L104.97 242.71L103.64 242.75L102.32 242.76L101.02 242.74L99.74 242.7L98.47 242.64L97.22 242.54L95.99 242.42L94.77 242.28L93.57 242.1L92.38 241.91L91.21 241.68L90.06 241.43L88.93 241.16L87.81 240.86L86.71 240.54L85.62 240.19L84.55 239.82L83.5 239.43L82.46 239.01L81.44 238.57L80.44 238.11L79.46 237.62L78.49 237.11L77.53 236.58L76.6 236.03L75.68 235.46L74.78 234.87L73.89 234.25L73.02 233.62L72.17 232.96L71.33 232.29L70.51 231.6L69.7 230.89L68.92 230.16L68.15 229.41L67.39 228.65L66.66 227.86L65.94 227.06L65.23 226.25L64.54 225.42L63.87 224.57L63.22 223.7L62.58 222.82L61.96 221.93L61.35 221.02L60.77 220.1L60.19 219.17L59.64 218.22L59.1 217.25L58.58 216.28L58.07 215.29L57.58 214.3L57.11 213.29L56.66 212.27L56.22 211.24L55.79 210.19L55.39 209.14L55 208.08L54.63 207.01L54.27 205.94L53.93 204.85L53.61 203.76L53.3 202.66L53.01 201.55L52.74 200.43L52.48 199.31L52.24 198.18L52.02 197.05L51.81 195.91L51.62 194.77L51.44 193.62L51.29 192.47L51.15 191.32L51.02 190.16L50.91 189L50.82 187.84L50.75 186.67L50.69 185.5L50.65 184.34L50.62 183.17L50.62 182L50.62 180.83L50.65 179.66L50.69 178.5L50.75 177.33L50.82 176.16L50.91 175L51.02 173.84L51.15 172.68L51.29 171.53L51.44 170.38L51.62 169.23L51.81 168.09L52.02 166.95L52.24 165.82L52.48 164.69L52.74 163.57L53.01 162.45L53.3 161.34L53.61 160.24L53.93 159.15L54.27 158.06L54.63 156.99L55 155.92L55.39 154.86L55.79 153.81L56.22 152.76L56.66 151.73L57.11 150.71L57.58 149.7L58.07 148.71L58.58 147.72L59.1 146.75L59.64 145.78L60.19 144.83L60.77 143.9L61.35 142.98L61.96 142.07L62.58 141.18L63.22 140.3L63.87 139.43L64.54 138.58L65.23 137.75L65.94 136.94L66.66 136.14L67.39 135.35L68.15 134.59L68.92 133.84L69.7 133.11L70.51 132.4L71.33 131.71L72.17 131.04L73.02 130.38L73.89 129.75L74.78 129.13L75.68 128.54L76.6 127.97L77.53 127.42L78.49 126.89L79.46 126.38L80.44 125.89L81.44 125.43L82.46 124.99L83.5 124.57L84.55 124.18L85.62 123.81L86.71 123.46L87.81 123.14L88.93 122.84L90.06 122.57L91.21 122.32L92.38 122.09L93.57 121.9L94.77 121.72L95.99 121.58L97.22 121.46L98.47 121.36L99.74 121.3L101.02 121.26L102.32 121.24L103.64 121.25L104.97 121.29L106.33 121.36L107.69 121.45L109.08 121.57L110.48 121.72L111.89 121.9L113.33 122.1L114.78 122.32L116.24 122.58L117.73 122.86L119.23 123.17L120.74 123.5L122.27 123.86L123.82 124.24L125.39 124.65L126.97 125.08L128.57 125.53L130.19 126.01L131.82 126.51L133.47 127.02L135.13 127.56L136.81 128.12L138.51 128.69L140.23 129.27L141.96 129.87L143.71 130.48L145.47 131.1L147.25 131.72L149.05 132.35L150.87 132.97L152.7 133.6L154.55 134.21L156.41 134.81L158.29 135.4L160.19 135.96L162.1 136.5L164.03 137L165.98 137.47L167.94 137.89L169.92 138.25L171.92 138.56L173.93 138.79L175.96 138.95L178.01 139.03L180.07 139.02L182.15 138.9L184.25 138.69L186.36 138.36L188.49 137.91L190.64 137.34L192.8 136.65L194.98 135.83L197.17 134.87L199.38 133.79L201.61 132.58L203.86 131.23L206.12 129.76L208.4 128.16L210.69 126.44L213.01 124.59L215.33 122.63L217.68 120.55L220.04 118.35L222.42 116.05L224.81 113.63L227.22 111.12L229.65 108.5L232.09 105.77L234.55 102.96L237.03 100.04L239.53 97.03L242.04 93.94L244.56 90.75L247.11 87.47L249.67 84.1L252.24 80.65L254.84 77.11L257.45 73.49L260.07 69.79L262.72 66" class="cv" data-lint="nohead"/>
+<path d="M26 96.47L278 170.64" class="la" data-lint="nohead"/>
+<path d="M112.81 122.02L112.81 241.98" class="lnd" data-lint="nohead"/>
+<circle cx="159.64" cy="135.8" r="6.5" class="ptk"/>
+<circle cx="112.81" cy="122.02" r="6" class="doto"/>
+<circle cx="112.81" cy="241.98" r="6" class="pta"/>
+<text x="163.64" y="121.8" class="t halo" font-size="15" font-weight="700">P</text>
+<text x="112.81" y="108.02" text-anchor="middle" class="t halo" font-size="15" font-weight="700">R</text>
+<text x="112.81" y="265.98" text-anchor="middle" class="ta halo" font-size="15" font-weight="700">2P</text>
+<rect x="312" y="10" width="272" height="296" rx="12" class="bx"/>
+<text x="326" y="34" class="t" font-size="15" font-weight="700">P + (−P) = O</text>
+<text x="326" y="54" class="tq" font-size="13">a vertical line</text>
+<path d="M322 182H574" class="axis" data-lint="nohead"/>
+<path d="M436.55 66V298" class="axis" data-lint="nohead"/>
+<path d="M558.72 298L556.07 294.21L553.45 290.51L550.84 286.89L548.24 283.35L545.67 279.9L543.11 276.53L540.56 273.25L538.04 270.06L535.53 266.97L533.03 263.96L530.55 261.04L528.09 258.23L525.65 255.5L523.22 252.88L520.81 250.37L518.42 247.95L516.04 245.65L513.68 243.45L511.33 241.37L509.01 239.41L506.69 237.56L504.4 235.84L502.12 234.24L499.86 232.77L497.61 231.42L495.38 230.21L493.17 229.13L490.98 228.17L488.8 227.35L486.64 226.66L484.49 226.09L482.36 225.64L480.25 225.31L478.15 225.1L476.07 224.98L474.01 224.97L471.96 225.05L469.93 225.21L467.92 225.44L465.92 225.75L463.94 226.11L461.98 226.53L460.03 227L458.1 227.5L456.19 228.04L454.29 228.6L452.41 229.19L450.55 229.79L448.7 230.4L446.87 231.03L445.05 231.65L443.25 232.28L441.47 232.9L439.71 233.52L437.96 234.13L436.23 234.73L434.51 235.31L432.81 235.88L431.13 236.44L429.47 236.98L427.82 237.49L426.19 237.99L424.57 238.47L422.97 238.92L421.39 239.35L419.82 239.76L418.27 240.14L416.74 240.5L415.23 240.83L413.73 241.14L412.24 241.42L410.78 241.68L409.33 241.9L407.89 242.1L406.48 242.28L405.08 242.43L403.69 242.55L402.33 242.64L400.97 242.71L399.64 242.75L398.32 242.76L397.02 242.74L395.74 242.7L394.47 242.64L393.22 242.54L391.99 242.42L390.77 242.28L389.57 242.1L388.38 241.91L387.21 241.68L386.06 241.43L384.93 241.16L383.81 240.86L382.71 240.54L381.62 240.19L380.55 239.82L379.5 239.43L378.46 239.01L377.44 238.57L376.44 238.11L375.46 237.62L374.49 237.11L373.53 236.58L372.6 236.03L371.68 235.46L370.78 234.87L369.89 234.25L369.02 233.62L368.17 232.96L367.33 232.29L366.51 231.6L365.7 230.89L364.92 230.16L364.15 229.41L363.39 228.65L362.66 227.86L361.94 227.06L361.23 226.25L360.54 225.42L359.87 224.57L359.22 223.7L358.58 222.82L357.96 221.93L357.35 221.02L356.77 220.1L356.19 219.17L355.64 218.22L355.1 217.25L354.58 216.28L354.07 215.29L353.58 214.3L353.11 213.29L352.66 212.27L352.22 211.24L351.79 210.19L351.39 209.14L351 208.08L350.63 207.01L350.27 205.94L349.93 204.85L349.61 203.76L349.3 202.66L349.01 201.55L348.74 200.43L348.48 199.31L348.24 198.18L348.02 197.05L347.81 195.91L347.62 194.77L347.44 193.62L347.29 192.47L347.15 191.32L347.02 190.16L346.91 189L346.82 187.84L346.75 186.67L346.69 185.5L346.65 184.34L346.62 183.17L346.62 182L346.62 180.83L346.65 179.66L346.69 178.5L346.75 177.33L346.82 176.16L346.91 175L347.02 173.84L347.15 172.68L347.29 171.53L347.44 170.38L347.62 169.23L347.81 168.09L348.02 166.95L348.24 165.82L348.48 164.69L348.74 163.57L349.01 162.45L349.3 161.34L349.61 160.24L349.93 159.15L350.27 158.06L350.63 156.99L351 155.92L351.39 154.86L351.79 153.81L352.22 152.76L352.66 151.73L353.11 150.71L353.58 149.7L354.07 148.71L354.58 147.72L355.1 146.75L355.64 145.78L356.19 144.83L356.77 143.9L357.35 142.98L357.96 142.07L358.58 141.18L359.22 140.3L359.87 139.43L360.54 138.58L361.23 137.75L361.94 136.94L362.66 136.14L363.39 135.35L364.15 134.59L364.92 133.84L365.7 133.11L366.51 132.4L367.33 131.71L368.17 131.04L369.02 130.38L369.89 129.75L370.78 129.13L371.68 128.54L372.6 127.97L373.53 127.42L374.49 126.89L375.46 126.38L376.44 125.89L377.44 125.43L378.46 124.99L379.5 124.57L380.55 124.18L381.62 123.81L382.71 123.46L383.81 123.14L384.93 122.84L386.06 122.57L387.21 122.32L388.38 122.09L389.57 121.9L390.77 121.72L391.99 121.58L393.22 121.46L394.47 121.36L395.74 121.3L397.02 121.26L398.32 121.24L399.64 121.25L400.97 121.29L402.33 121.36L403.69 121.45L405.08 121.57L406.48 121.72L407.89 121.9L409.33 122.1L410.78 122.32L412.24 122.58L413.73 122.86L415.23 123.17L416.74 123.5L418.27 123.86L419.82 124.24L421.39 124.65L422.97 125.08L424.57 125.53L426.19 126.01L427.82 126.51L429.47 127.02L431.13 127.56L432.81 128.12L434.51 128.69L436.23 129.27L437.96 129.87L439.71 130.48L441.47 131.1L443.25 131.72L445.05 132.35L446.87 132.97L448.7 133.6L450.55 134.21L452.41 134.81L454.29 135.4L456.19 135.96L458.1 136.5L460.03 137L461.98 137.47L463.94 137.89L465.92 138.25L467.92 138.56L469.93 138.79L471.96 138.95L474.01 139.03L476.07 139.02L478.15 138.9L480.25 138.69L482.36 138.36L484.49 137.91L486.64 137.34L488.8 136.65L490.98 135.83L493.17 134.87L495.38 133.79L497.61 132.58L499.86 131.23L502.12 129.76L504.4 128.16L506.69 126.44L509.01 124.59L511.33 122.63L513.68 120.55L516.04 118.35L518.42 116.05L520.81 113.63L523.22 111.12L525.65 108.5L528.09 105.77L530.55 102.96L533.03 100.04L535.53 97.03L538.04 93.94L540.56 90.75L543.11 87.47L545.67 84.1L548.24 80.65L550.84 77.11L553.45 73.49L556.07 69.79L558.72 66" class="cv" data-lint="nohead"/>
+<path d="M497.64 66V298" class="la" data-lint="nohead"/>
+<circle cx="497.64" cy="132.56" r="6.5" class="ptk"/>
+<circle cx="497.64" cy="231.44" r="6.5" class="ptk"/>
+<text x="509.64" y="137.56" class="t halo" font-size="15" font-weight="700">P</text>
+<text x="509.64" y="236.44" class="t halo" font-size="15" font-weight="700">−P</text>
+</svg></div><figcaption>Left: the tangent rule gives 2P. Right: the vertical line gives O, the zero of this addition.</figcaption></figure>
+    <p>This addition behaves like ordinary addition. The order does not matter, <span class="math">P + Q = Q + P</span>; grouping does not matter, <span class="math">(P + Q) + T = P + (Q + T)</span>; and every point has a negative. The geometry turns into formulas. For two different points, the slope is <span class="math">λ = (y₂ − y₁) / (x₂ − x₁)</span>; for doubling, <span class="math">λ = (3x₁² + a) / (2y₁)</span>. Then</p>
+    <div class="eq">x₃ = λ² − x₁ − x₂<br>y₃ = λ(x₁ − x₃) − y₁</div>
+  </div>
+</section>
+
+<section id="field">
+  <div class="wrap">
+    <p class="num">4 · Whole numbers only</p>
+    <h2>Over whole numbers mod a prime, the curve becomes a scatter of points</h2>
+    <p>Cryptography cannot use real numbers, which need infinite precision. It uses the same equation with whole numbers from 0 to <span class="math">p − 1</span>, keeping only remainders after division by a prime <span class="math">p</span> (the same "mod" as on <a href="../diffie-hellman/">the Diffie-Hellman page</a>). With <span class="math">p = 97</span>, the equation <span class="math">y² = x³ − 3x + 6 (mod 97)</span> has 106 solutions. Adding the point at infinity makes 107, a prime number.</p>
+    <figure><div class="sheet"><svg id="fig-field" class="viz" viewBox="0 0 600 410" role="img" aria-label="The 106 whole-number solutions of y squared = x cubed - 3x + 6 mod 97, plotted for x and y from 0 to 96. They look scattered. The pattern is mirror symmetry about the line y = 48.5: each point (x, y) has a partner (x, 97 - y), for example (3, 11) and (3, 86). With the point at infinity, the curve has 107 points.">
+<path d="M56 362H520" class="axis" data-lint="nohead"/>
+<path d="M50 20V356" class="axis" data-lint="nohead"/>
+<text x="56" y="380" text-anchor="middle" class="tq" font-size="13">0</text>
+<text x="44" y="361" text-anchor="end" class="tq" font-size="13">0</text>
+<text x="172" y="380" text-anchor="middle" class="tq" font-size="13">24</text>
+<text x="44" y="277" text-anchor="end" class="tq" font-size="13">24</text>
+<text x="288" y="380" text-anchor="middle" class="tq" font-size="13">48</text>
+<text x="44" y="193" text-anchor="end" class="tq" font-size="13">48</text>
+<text x="404" y="380" text-anchor="middle" class="tq" font-size="13">72</text>
+<text x="44" y="109" text-anchor="end" class="tq" font-size="13">72</text>
+<text x="520" y="380" text-anchor="middle" class="tq" font-size="13">96</text>
+<text x="44" y="25" text-anchor="end" class="tq" font-size="13">96</text>
+<text x="520" y="400" text-anchor="end" class="tq" font-size="13" font-weight="700">x</text>
+<path d="M56 186.25H520" class="lnd" data-lint="nohead"/>
+<circle cx="56" cy="205.5" r="3.4" class="ptk"/>
+<circle cx="56" cy="167" r="3.4" class="ptk"/>
+<circle cx="60.83" cy="349" r="3.4" class="ptk"/>
+<circle cx="60.83" cy="23.5" r="3.4" class="ptk"/>
+<circle cx="65.67" cy="258" r="3.4" class="ptk"/>
+<circle cx="65.67" cy="114.5" r="3.4" class="ptk"/>
+<circle cx="70.5" cy="317.5" r="3.4" class="ptk"/>
+<circle cx="70.5" cy="55" r="3.4" class="ptk"/>
+<circle cx="94.67" cy="345.5" r="3.4" class="ptk"/>
+<circle cx="94.67" cy="27" r="3.4" class="ptk"/>
+<circle cx="104.33" cy="205.5" r="3.4" class="ptk"/>
+<circle cx="104.33" cy="167" r="3.4" class="ptk"/>
+<circle cx="109.17" cy="268.5" r="3.4" class="ptk"/>
+<circle cx="109.17" cy="104" r="3.4" class="ptk"/>
+<circle cx="114" cy="331.5" r="3.4" class="ptk"/>
+<circle cx="114" cy="41" r="3.4" class="ptk"/>
+<circle cx="123.67" cy="237" r="3.4" class="ptk"/>
+<circle cx="123.67" cy="135.5" r="3.4" class="ptk"/>
+<circle cx="138.17" cy="209" r="3.4" class="ptk"/>
+<circle cx="138.17" cy="163.5" r="3.4" class="ptk"/>
+<circle cx="143" cy="233.5" r="3.4" class="ptk"/>
+<circle cx="143" cy="139" r="3.4" class="ptk"/>
+<circle cx="147.83" cy="209" r="3.4" class="ptk"/>
+<circle cx="147.83" cy="163.5" r="3.4" class="ptk"/>
+<circle cx="152.67" cy="237" r="3.4" class="ptk"/>
+<circle cx="152.67" cy="135.5" r="3.4" class="ptk"/>
+<circle cx="157.5" cy="223" r="3.4" class="ptk"/>
+<circle cx="157.5" cy="149.5" r="3.4" class="ptk"/>
+<circle cx="172" cy="324.5" r="3.4" class="ptk"/>
+<circle cx="172" cy="48" r="3.4" class="ptk"/>
+<circle cx="176.83" cy="335" r="3.4" class="ptk"/>
+<circle cx="176.83" cy="37.5" r="3.4" class="ptk"/>
+<circle cx="181.67" cy="275.5" r="3.4" class="ptk"/>
+<circle cx="181.67" cy="97" r="3.4" class="ptk"/>
+<circle cx="191.33" cy="331.5" r="3.4" class="ptk"/>
+<circle cx="191.33" cy="41" r="3.4" class="ptk"/>
+<circle cx="201" cy="314" r="3.4" class="ptk"/>
+<circle cx="201" cy="58.5" r="3.4" class="ptk"/>
+<circle cx="205.83" cy="240.5" r="3.4" class="ptk"/>
+<circle cx="205.83" cy="132" r="3.4" class="ptk"/>
+<circle cx="210.67" cy="223" r="3.4" class="ptk"/>
+<circle cx="210.67" cy="149.5" r="3.4" class="ptk"/>
+<circle cx="225.17" cy="279" r="3.4" class="ptk"/>
+<circle cx="225.17" cy="93.5" r="3.4" class="ptk"/>
+<circle cx="230" cy="272" r="3.4" class="ptk"/>
+<circle cx="230" cy="100.5" r="3.4" class="ptk"/>
+<circle cx="234.83" cy="226.5" r="3.4" class="ptk"/>
+<circle cx="234.83" cy="146" r="3.4" class="ptk"/>
+<circle cx="254.17" cy="303.5" r="3.4" class="ptk"/>
+<circle cx="254.17" cy="69" r="3.4" class="ptk"/>
+<circle cx="259" cy="244" r="3.4" class="ptk"/>
+<circle cx="259" cy="128.5" r="3.4" class="ptk"/>
+<circle cx="268.67" cy="223" r="3.4" class="ptk"/>
+<circle cx="268.67" cy="149.5" r="3.4" class="ptk"/>
+<circle cx="302.5" cy="307" r="3.4" class="ptk"/>
+<circle cx="302.5" cy="65.5" r="3.4" class="ptk"/>
+<circle cx="307.33" cy="307" r="3.4" class="ptk"/>
+<circle cx="307.33" cy="65.5" r="3.4" class="ptk"/>
+<circle cx="331.5" cy="331.5" r="3.4" class="ptk"/>
+<circle cx="331.5" cy="41" r="3.4" class="ptk"/>
+<circle cx="341.17" cy="282.5" r="3.4" class="ptk"/>
+<circle cx="341.17" cy="90" r="3.4" class="ptk"/>
+<circle cx="346" cy="352.5" r="3.4" class="ptk"/>
+<circle cx="346" cy="20" r="3.4" class="ptk"/>
+<circle cx="350.83" cy="209" r="3.4" class="ptk"/>
+<circle cx="350.83" cy="163.5" r="3.4" class="ptk"/>
+<circle cx="360.5" cy="237" r="3.4" class="ptk"/>
+<circle cx="360.5" cy="135.5" r="3.4" class="ptk"/>
+<circle cx="379.83" cy="300" r="3.4" class="ptk"/>
+<circle cx="379.83" cy="72.5" r="3.4" class="ptk"/>
+<circle cx="394.33" cy="296.5" r="3.4" class="ptk"/>
+<circle cx="394.33" cy="76" r="3.4" class="ptk"/>
+<circle cx="399.17" cy="254.5" r="3.4" class="ptk"/>
+<circle cx="399.17" cy="118" r="3.4" class="ptk"/>
+<circle cx="404" cy="188" r="3.4" class="ptk"/>
+<circle cx="404" cy="184.5" r="3.4" class="ptk"/>
+<circle cx="413.67" cy="293" r="3.4" class="ptk"/>
+<circle cx="413.67" cy="79.5" r="3.4" class="ptk"/>
+<circle cx="418.5" cy="265" r="3.4" class="ptk"/>
+<circle cx="418.5" cy="107.5" r="3.4" class="ptk"/>
+<circle cx="433" cy="272" r="3.4" class="ptk"/>
+<circle cx="433" cy="100.5" r="3.4" class="ptk"/>
+<circle cx="437.83" cy="216" r="3.4" class="ptk"/>
+<circle cx="437.83" cy="156.5" r="3.4" class="ptk"/>
+<circle cx="442.67" cy="272" r="3.4" class="ptk"/>
+<circle cx="442.67" cy="100.5" r="3.4" class="ptk"/>
+<circle cx="447.5" cy="212.5" r="3.4" class="ptk"/>
+<circle cx="447.5" cy="160" r="3.4" class="ptk"/>
+<circle cx="462" cy="195" r="3.4" class="ptk"/>
+<circle cx="462" cy="177.5" r="3.4" class="ptk"/>
+<circle cx="471.67" cy="219.5" r="3.4" class="ptk"/>
+<circle cx="471.67" cy="153" r="3.4" class="ptk"/>
+<circle cx="476.5" cy="205.5" r="3.4" class="ptk"/>
+<circle cx="476.5" cy="167" r="3.4" class="ptk"/>
+<circle cx="486.17" cy="321" r="3.4" class="ptk"/>
+<circle cx="486.17" cy="51.5" r="3.4" class="ptk"/>
+<circle cx="491" cy="310.5" r="3.4" class="ptk"/>
+<circle cx="491" cy="62" r="3.4" class="ptk"/>
+<circle cx="495.83" cy="307" r="3.4" class="ptk"/>
+<circle cx="495.83" cy="65.5" r="3.4" class="ptk"/>
+<circle cx="510.33" cy="198.5" r="3.4" class="ptk"/>
+<circle cx="510.33" cy="174" r="3.4" class="ptk"/>
+<circle cx="515.17" cy="349" r="3.4" class="ptk"/>
+<circle cx="515.17" cy="23.5" r="3.4" class="ptk"/>
+<circle cx="520" cy="258" r="3.4" class="ptk"/>
+<circle cx="520" cy="114.5" r="3.4" class="ptk"/>
+<circle cx="70.5" cy="317.5" r="9" class="ringa"/>
+<circle cx="70.5" cy="55" r="9" class="ringa"/>
+<text x="84.5" y="60" class="t halo" font-size="14" font-weight="700">(3, 86)</text>
+<text x="84.5" y="322.5" class="t halo" font-size="14" font-weight="700">(3, 11)</text>
+<text x="534" y="182.25" class="tq" font-size="13" font-weight="700">mirror</text>
+<text x="534" y="200.25" class="tq" font-size="13" font-weight="700">y = 48.5</text>
+</svg></div><figcaption>The same equation as the smooth curve, solved in whole numbers mod 97. The mirror symmetry survives: −y becomes 97 − y.</figcaption></figure>
+    <p>The addition formulas carry over unchanged, with one adjustment: division becomes multiplication by an inverse mod 97. For example, doubling <span class="math">G = (3, 11)</span> needs <span class="math">λ = (3·3² − 3) / (2·11) = 24 / 22</span>. The inverse of 22 mod 97 is 75, because <span class="math">22·75 = 1650 = 17·97 + 1</span>. So <span class="math">λ = 24·75 mod 97 = 54</span>, and the formulas give <span class="math">2G = (0, 54)</span>.</p>
+  </div>
+</section>
+
+<section id="multiply">
+  <div class="wrap">
+    <p class="num">5 · The one-way step</p>
+    <h2>Adding a point to itself k times is fast; recovering k is the hard problem</h2>
+    <p>Write <span class="math">kG</span> for <span class="math">G + G + … + G</span>, with <span class="math">k</span> copies. This is <dfn>scalar multiplication</dfn>, and <span class="math">k</span> is the <dfn>scalar</dfn>. Computing it does not take <span class="math">k</span> additions. Doubling repeatedly gives <span class="math">2G, 4G, 8G, …</span>, and adding the right ones together reaches any <span class="math">k</span> with at most two operations per binary digit, so a 256-bit <span class="math">k</span> costs a few hundred operations.</p>
+    <figure><div class="sheet"><svg id="fig-hops" class="viz" viewBox="0 0 600 410" role="img" aria-label="The same scattered points, faint, with G = (3, 11) and its first multiples marked: 2G = (0, 54), 3G = (30, 85), 4G = (61, 42), 5G = (2, 28), 6G = (90, 13), 7G = (70, 80), 8G = (71, 29). Each step jumps to an unrelated-looking place, so seeing kG gives no hint of k.">
+<path d="M56 362H520" class="axis" data-lint="nohead"/>
+<path d="M50 20V356" class="axis" data-lint="nohead"/>
+<text x="56" y="380" text-anchor="middle" class="tq" font-size="13">0</text>
+<text x="44" y="361" text-anchor="end" class="tq" font-size="13">0</text>
+<text x="172" y="380" text-anchor="middle" class="tq" font-size="13">24</text>
+<text x="44" y="277" text-anchor="end" class="tq" font-size="13">24</text>
+<text x="288" y="380" text-anchor="middle" class="tq" font-size="13">48</text>
+<text x="44" y="193" text-anchor="end" class="tq" font-size="13">48</text>
+<text x="404" y="380" text-anchor="middle" class="tq" font-size="13">72</text>
+<text x="44" y="109" text-anchor="end" class="tq" font-size="13">72</text>
+<text x="520" y="380" text-anchor="middle" class="tq" font-size="13">96</text>
+<text x="44" y="25" text-anchor="end" class="tq" font-size="13">96</text>
+<text x="520" y="400" text-anchor="end" class="tq" font-size="13" font-weight="700">x</text>
+<circle cx="56" cy="205.5" r="3.2" class="dotq"/>
+<circle cx="56" cy="167" r="3.2" class="dotq"/>
+<circle cx="60.83" cy="349" r="3.2" class="dotq"/>
+<circle cx="60.83" cy="23.5" r="3.2" class="dotq"/>
+<circle cx="65.67" cy="258" r="3.2" class="dotq"/>
+<circle cx="65.67" cy="114.5" r="3.2" class="dotq"/>
+<circle cx="70.5" cy="317.5" r="3.2" class="dotq"/>
+<circle cx="70.5" cy="55" r="3.2" class="dotq"/>
+<circle cx="94.67" cy="345.5" r="3.2" class="dotq"/>
+<circle cx="94.67" cy="27" r="3.2" class="dotq"/>
+<circle cx="104.33" cy="205.5" r="3.2" class="dotq"/>
+<circle cx="104.33" cy="167" r="3.2" class="dotq"/>
+<circle cx="109.17" cy="268.5" r="3.2" class="dotq"/>
+<circle cx="109.17" cy="104" r="3.2" class="dotq"/>
+<circle cx="114" cy="331.5" r="3.2" class="dotq"/>
+<circle cx="114" cy="41" r="3.2" class="dotq"/>
+<circle cx="123.67" cy="237" r="3.2" class="dotq"/>
+<circle cx="123.67" cy="135.5" r="3.2" class="dotq"/>
+<circle cx="138.17" cy="209" r="3.2" class="dotq"/>
+<circle cx="138.17" cy="163.5" r="3.2" class="dotq"/>
+<circle cx="143" cy="233.5" r="3.2" class="dotq"/>
+<circle cx="143" cy="139" r="3.2" class="dotq"/>
+<circle cx="147.83" cy="209" r="3.2" class="dotq"/>
+<circle cx="147.83" cy="163.5" r="3.2" class="dotq"/>
+<circle cx="152.67" cy="237" r="3.2" class="dotq"/>
+<circle cx="152.67" cy="135.5" r="3.2" class="dotq"/>
+<circle cx="157.5" cy="223" r="3.2" class="dotq"/>
+<circle cx="157.5" cy="149.5" r="3.2" class="dotq"/>
+<circle cx="172" cy="324.5" r="3.2" class="dotq"/>
+<circle cx="172" cy="48" r="3.2" class="dotq"/>
+<circle cx="176.83" cy="335" r="3.2" class="dotq"/>
+<circle cx="176.83" cy="37.5" r="3.2" class="dotq"/>
+<circle cx="181.67" cy="275.5" r="3.2" class="dotq"/>
+<circle cx="181.67" cy="97" r="3.2" class="dotq"/>
+<circle cx="191.33" cy="331.5" r="3.2" class="dotq"/>
+<circle cx="191.33" cy="41" r="3.2" class="dotq"/>
+<circle cx="201" cy="314" r="3.2" class="dotq"/>
+<circle cx="201" cy="58.5" r="3.2" class="dotq"/>
+<circle cx="205.83" cy="240.5" r="3.2" class="dotq"/>
+<circle cx="205.83" cy="132" r="3.2" class="dotq"/>
+<circle cx="210.67" cy="223" r="3.2" class="dotq"/>
+<circle cx="210.67" cy="149.5" r="3.2" class="dotq"/>
+<circle cx="225.17" cy="279" r="3.2" class="dotq"/>
+<circle cx="225.17" cy="93.5" r="3.2" class="dotq"/>
+<circle cx="230" cy="272" r="3.2" class="dotq"/>
+<circle cx="230" cy="100.5" r="3.2" class="dotq"/>
+<circle cx="234.83" cy="226.5" r="3.2" class="dotq"/>
+<circle cx="234.83" cy="146" r="3.2" class="dotq"/>
+<circle cx="254.17" cy="303.5" r="3.2" class="dotq"/>
+<circle cx="254.17" cy="69" r="3.2" class="dotq"/>
+<circle cx="259" cy="244" r="3.2" class="dotq"/>
+<circle cx="259" cy="128.5" r="3.2" class="dotq"/>
+<circle cx="268.67" cy="223" r="3.2" class="dotq"/>
+<circle cx="268.67" cy="149.5" r="3.2" class="dotq"/>
+<circle cx="302.5" cy="307" r="3.2" class="dotq"/>
+<circle cx="302.5" cy="65.5" r="3.2" class="dotq"/>
+<circle cx="307.33" cy="307" r="3.2" class="dotq"/>
+<circle cx="307.33" cy="65.5" r="3.2" class="dotq"/>
+<circle cx="331.5" cy="331.5" r="3.2" class="dotq"/>
+<circle cx="331.5" cy="41" r="3.2" class="dotq"/>
+<circle cx="341.17" cy="282.5" r="3.2" class="dotq"/>
+<circle cx="341.17" cy="90" r="3.2" class="dotq"/>
+<circle cx="346" cy="352.5" r="3.2" class="dotq"/>
+<circle cx="346" cy="20" r="3.2" class="dotq"/>
+<circle cx="350.83" cy="209" r="3.2" class="dotq"/>
+<circle cx="350.83" cy="163.5" r="3.2" class="dotq"/>
+<circle cx="360.5" cy="237" r="3.2" class="dotq"/>
+<circle cx="360.5" cy="135.5" r="3.2" class="dotq"/>
+<circle cx="379.83" cy="300" r="3.2" class="dotq"/>
+<circle cx="379.83" cy="72.5" r="3.2" class="dotq"/>
+<circle cx="394.33" cy="296.5" r="3.2" class="dotq"/>
+<circle cx="394.33" cy="76" r="3.2" class="dotq"/>
+<circle cx="399.17" cy="254.5" r="3.2" class="dotq"/>
+<circle cx="399.17" cy="118" r="3.2" class="dotq"/>
+<circle cx="404" cy="188" r="3.2" class="dotq"/>
+<circle cx="404" cy="184.5" r="3.2" class="dotq"/>
+<circle cx="413.67" cy="293" r="3.2" class="dotq"/>
+<circle cx="413.67" cy="79.5" r="3.2" class="dotq"/>
+<circle cx="418.5" cy="265" r="3.2" class="dotq"/>
+<circle cx="418.5" cy="107.5" r="3.2" class="dotq"/>
+<circle cx="433" cy="272" r="3.2" class="dotq"/>
+<circle cx="433" cy="100.5" r="3.2" class="dotq"/>
+<circle cx="437.83" cy="216" r="3.2" class="dotq"/>
+<circle cx="437.83" cy="156.5" r="3.2" class="dotq"/>
+<circle cx="442.67" cy="272" r="3.2" class="dotq"/>
+<circle cx="442.67" cy="100.5" r="3.2" class="dotq"/>
+<circle cx="447.5" cy="212.5" r="3.2" class="dotq"/>
+<circle cx="447.5" cy="160" r="3.2" class="dotq"/>
+<circle cx="462" cy="195" r="3.2" class="dotq"/>
+<circle cx="462" cy="177.5" r="3.2" class="dotq"/>
+<circle cx="471.67" cy="219.5" r="3.2" class="dotq"/>
+<circle cx="471.67" cy="153" r="3.2" class="dotq"/>
+<circle cx="476.5" cy="205.5" r="3.2" class="dotq"/>
+<circle cx="476.5" cy="167" r="3.2" class="dotq"/>
+<circle cx="486.17" cy="321" r="3.2" class="dotq"/>
+<circle cx="486.17" cy="51.5" r="3.2" class="dotq"/>
+<circle cx="491" cy="310.5" r="3.2" class="dotq"/>
+<circle cx="491" cy="62" r="3.2" class="dotq"/>
+<circle cx="495.83" cy="307" r="3.2" class="dotq"/>
+<circle cx="495.83" cy="65.5" r="3.2" class="dotq"/>
+<circle cx="510.33" cy="198.5" r="3.2" class="dotq"/>
+<circle cx="510.33" cy="174" r="3.2" class="dotq"/>
+<circle cx="515.17" cy="349" r="3.2" class="dotq"/>
+<circle cx="515.17" cy="23.5" r="3.2" class="dotq"/>
+<circle cx="520" cy="258" r="3.2" class="dotq"/>
+<circle cx="520" cy="114.5" r="3.2" class="dotq"/>
+<path d="M69.64 308.54L57.63 183.92" class="ls"/>
+<path d="M56.86 175.96L61.61 183.54L53.65 184.31Z" class="fs"/>
+<path d="M63.21 161.61L187.39 68.68" class="ls"/>
+<path d="M193.79 63.89L189.79 71.89L184.99 65.48Z" class="fs"/>
+<path d="M207.35 64.88L338.84 196.95" class="ls"/>
+<path d="M344.48 202.62L336 199.77L341.67 194.13Z" class="fs"/>
+<path d="M341.96 210.52L82.42 255.12" class="ls"/>
+<path d="M74.54 256.48L81.74 251.18L83.1 259.06Z" class="fs"/>
+<path d="M74.6 259.1L474.13 308.42" class="ls"/>
+<path d="M482.07 309.4L473.64 312.39L474.62 304.45Z" class="fs"/>
+<path d="M487.57 302.18L400.81 91.72" class="ls"/>
+<path d="M397.76 84.32L404.51 90.19L397.11 93.24Z" class="fs"/>
+<path d="M394.58 85L398.71 237.51" class="ls"/>
+<path d="M398.92 245.5L394.71 237.61L402.71 237.4Z" class="fs"/>
+<circle cx="70.5" cy="317.5" r="6.5" class="pta"/>
+<text x="82.5" y="333.5" class="t halo" font-size="15" font-weight="700">G</text>
+<circle cx="56" cy="167" r="6.5" class="pta"/>
+<text x="68" y="159" class="t halo" font-size="15" font-weight="700">2G</text>
+<circle cx="201" cy="58.5" r="6.5" class="pta"/>
+<text x="213" y="52.5" class="t halo" font-size="15" font-weight="700">3G</text>
+<circle cx="350.83" cy="209" r="6.5" class="pta"/>
+<text x="362.83" y="227" class="t halo" font-size="15" font-weight="700">4G</text>
+<circle cx="65.67" cy="258" r="6.5" class="pta"/>
+<text x="77.67" y="276" class="t halo" font-size="15" font-weight="700">5G</text>
+<circle cx="491" cy="310.5" r="6.5" class="pta"/>
+<text x="479" y="330.5" text-anchor="end" class="t halo" font-size="15" font-weight="700">6G</text>
+<circle cx="394.33" cy="76" r="6.5" class="pta"/>
+<text x="406.33" y="70" class="t halo" font-size="15" font-weight="700">7G</text>
+<circle cx="399.17" cy="254.5" r="6.5" class="pta"/>
+<text x="387.17" y="274.5" text-anchor="end" class="t halo" font-size="15" font-weight="700">8G</text>
+</svg></div><figcaption>The first eight multiples of G on the mod-97 curve. Each step lands somewhere that gives no hint of the step count.</figcaption></figure>
+    <p>Going backward, from <span class="math">kG</span> to <span class="math">k</span>, is the <dfn>elliptic-curve discrete logarithm problem</dfn>. On the toy curve someone can try all 106 values. On a real curve the number of points is roughly <span class="math">2²⁵⁶</span>, and the best known method still has to take on the order of <span class="math">2¹²⁸</span> steps. That is the source of the shorter keys: a 256-bit curve key resists attack about as well as a 3072-bit RSA key, because RSA and ordinary Diffie-Hellman can be attacked with cleverer methods that have no counterpart on a well-chosen curve.</p>
+  </div>
+</section>
+
+<section id="sizes" class="expert-start">
+  <div class="wrap">
+    <p class="layer">For readers who know cryptography</p>
+    <p class="num">6 · Key sizes</p>
+    <h2>A 256-bit curve matches 3072-bit RSA because the best attack on a curve is generic</h2>
+    <p>For RSA and for Diffie-Hellman mod <span class="math">p</span>, the general number field sieve runs in subexponential time, <span class="math">L_N[1/3, (64/9)^(1/3)]</span>, so the modulus must grow quickly with the security target. For a prime-order elliptic-curve group with no special structure, the best known attack is Pollard's rho, a generic method that needs about <span class="math">√(πn/4)</span> group operations for a group of order <span class="math">n</span>. For the subgroup of Curve25519 (section 7) that is <span class="math">2<sup>125.8</sup></span> operations; for the NIST curve P-256, <span class="math">2<sup>127.8</sup></span>. Security in bits is about half the key length in bits, so a 256-bit curve gives about 128 bits of security.</p>
+    <figure><div class="sheet"><svg id="fig-sizes" class="viz" viewBox="0 0 600 304" role="img" aria-label="Bar chart of key sizes for equal security, from NIST SP 800-57 Part 1. At 112-bit security: RSA 2048 bits, curve 224 bits. At 128: RSA 3072, curve 256. At 192: RSA 7680, curve 384. At 256: RSA 15360, curve 512. The curve key is 9 to 30 times shorter.">
+<text x="136" y="56" text-anchor="end" class="t" font-size="14" font-weight="700">112-bit security</text>
+<rect x="150" y="30" width="46.13" height="18" rx="3" class="ba"/>
+<text x="204.13" y="44" class="t" font-size="13">RSA 2,048</text>
+<rect x="150" y="54" width="5.05" height="18" rx="2" class="fs"/>
+<text x="165.05" y="68" class="ta" font-size="13" font-weight="700">curve 224</text>
+<text x="136" y="120" text-anchor="end" class="t" font-size="14" font-weight="700">128-bit security</text>
+<rect x="150" y="94" width="69.2" height="18" rx="3" class="ba"/>
+<text x="227.2" y="108" class="t" font-size="13">RSA 3,072</text>
+<rect x="150" y="118" width="5.77" height="18" rx="2" class="fs"/>
+<text x="165.77" y="132" class="ta" font-size="13" font-weight="700">curve 256</text>
+<text x="136" y="184" text-anchor="end" class="t" font-size="14" font-weight="700">192-bit security</text>
+<rect x="150" y="158" width="173" height="18" rx="3" class="ba"/>
+<text x="331" y="172" class="t" font-size="13">RSA 7,680</text>
+<rect x="150" y="182" width="8.65" height="18" rx="2" class="fs"/>
+<text x="168.65" y="196" class="ta" font-size="13" font-weight="700">curve 384</text>
+<text x="136" y="248" text-anchor="end" class="t" font-size="14" font-weight="700">256-bit security</text>
+<rect x="150" y="222" width="346" height="18" rx="3" class="ba"/>
+<text x="504" y="236" class="t" font-size="13">RSA 15,360</text>
+<rect x="150" y="246" width="11.53" height="18" rx="2" class="fs"/>
+<text x="171.53" y="260" class="ta" font-size="13" font-weight="700">curve 512</text>
+<path d="M150 20V276" class="axis" data-lint="nohead"/>
+<text x="584" y="60" text-anchor="end" class="t" font-size="15" font-weight="700">curve keys are 9 to 30</text>
+<text x="584" y="80" text-anchor="end" class="t" font-size="15" font-weight="700">times shorter</text>
+<text x="150" y="292" class="tq" font-size="13">key size in bits, same scale for both</text>
+</svg></div><figcaption>Key sizes for equal security, drawn to one scale. Source: NIST SP 800-57 Part 1 Rev. 5, Table 2.</figcaption></figure>
+    <div class="tw"><table><thead><tr><th>Security strength (bits)</th><th>RSA modulus (bits)</th><th>Elliptic-curve key (bits)</th><th>RSA ÷ curve, smallest curve</th></tr></thead><tbody><tr><td class="n">112</td><td class="n">2,048</td><td class="n">224-255</td><td class="n">9×</td></tr><tr><td class="n">128</td><td class="n">3,072</td><td class="n">256-383</td><td class="n">12×</td></tr><tr><td class="n">192</td><td class="n">7,680</td><td class="n">384-511</td><td class="n">20×</td></tr><tr><td class="n">256</td><td class="n">15,360</td><td class="n">512+</td><td class="n">30×</td></tr></tbody></table></div>
+    <p>On the wire the difference is larger still. An X25519 public key is 32 bytes, a P-256 public point is 33 bytes compressed or 65 uncompressed, and an RSA-3072 modulus alone is 384 bytes.</p>
+    <p>"No special structure" excludes known weak classes: <dfn>anomalous</dfn> curves, whose number of points equals <span class="math">p</span> (solved in polynomial time by Smart's attack), and curves with a small <dfn>embedding degree</dfn>, such as supersingular curves, whose discrete logs map into a finite field by the Menezes-Okamoto-Vanstone (MOV) attack. The toy curve has 107 points over a field of 97 elements, so it is not anomalous.</p>
+  </div>
+</section>
+
+<section id="curves">
+  <div class="wrap">
+    <p class="layer">For readers who know cryptography</p>
+    <p class="num">7 · Two named curves</p>
+    <h2>Two curves in wide use: Curve25519 and P-256</h2>
+    <div class="tw"><table><thead><tr><th></th><th>Curve25519 (X25519)</th><th>P-256 (secp256r1)</th></tr></thead><tbody>
+      <tr><td>Equation</td><td class="mono">y² = x³ + 486662x² + x</td><td class="mono">y² = x³ − 3x + b</td></tr>
+      <tr><td>Form</td><td>Montgomery</td><td>short Weierstrass</td></tr>
+      <tr><td>Field prime</td><td class="mono">2²⁵⁵ − 19</td><td class="mono">2²⁵⁶ − 2²²⁴ + 2¹⁹² + 2⁹⁶ − 1</td></tr>
+      <tr><td>Base point</td><td>x = 9</td><td>a fixed point G</td></tr>
+      <tr><td>Group order</td><td>8 · ℓ, with <code>ℓ = 2²⁵² + 27742317777372353535851937790883648493</code></td><td>n, prime (cofactor 1)</td></tr>
+      <tr><td>Defined in</td><td>Bernstein, 2006; RFC 7748</td><td>NIST SP 800-186 (earlier FIPS 186), SEC 2</td></tr>
+      <tr><td>Used in</td><td>TLS 1.3, SSH, WireGuard, age, Signal</td><td>TLS, WebAuthn, smart cards, goat's <code>v1-ecdh-p256</code> envelope</td></tr>
+    </tbody></table></div>
+    <p>For P-256, <code>b = 0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b</code>. The choice <span class="math">a = −3</span> speeds up point doubling. The curve is in short Weierstrass form, the form used on this page.</p>
+    <p>Curve25519 is written in Montgomery form, <span class="math">By² = x³ + Ax² + x</span> with <span class="math">A = 486662</span> and <span class="math">B = 1</span>, which a change of variables converts to short Weierstrass form. X25519, the Diffie-Hellman function defined in RFC 7748, uses only x-coordinates and computes <span class="math">kP</span> with the Montgomery ladder, which runs the same sequence of operations for every scalar. It also fixes three bits of every private scalar ("clamping"): the low three bits are cleared, so the scalar is a multiple of the cofactor 8 and any small-order part of the input point drops out; bit 255 is cleared and bit 254 set, so every scalar has the same bit length.</p>
+  </div>
+</section>
+
+<section id="ecdh">
+  <div class="wrap">
+    <p class="layer">For readers who know cryptography</p>
+    <p class="num">8 · Elliptic-curve Diffie-Hellman (ECDH)</p>
+    <h2>Elliptic-curve Diffie-Hellman is Diffie-Hellman with points in place of powers</h2>
+    <p><a href="../diffie-hellman/">Diffie-Hellman</a> works in any group where the discrete logarithm is hard. On a curve, <span class="math">gᵃ mod p</span> becomes <span class="math">aG</span>. Alice publishes <span class="math">A = aG</span>, Bob publishes <span class="math">B = bG</span>, and both compute <span class="math">abG</span>: Alice as <span class="math">aB</span>, Bob as <span class="math">bA</span>. The security argument is the elliptic-curve version of computational Diffie-Hellman: from <span class="math">G</span>, <span class="math">aG</span> and <span class="math">bG</span>, computing <span class="math">abG</span> is hard.</p>
+    <figure><div class="sheet"><svg id="fig-ecdh" class="viz" viewBox="0 0 600 374" role="img" aria-label="Diffie-Hellman on the toy curve mod 97. Everyone knows the curve and the point G = (3, 11). Alice keeps a = 9 and sends A = 9G = (25, 6). Bob keeps b = 23 and sends B = 23G = (57, 7). Alice computes 9B and Bob computes 23A; both get (70, 17), which is 207G = 100G.">
+<text x="116" y="26" text-anchor="middle" class="ta" font-size="16" font-weight="700">Alice</text>
+<text x="300" y="26" text-anchor="middle" class="t" font-size="15" font-weight="700">public wire</text>
+<text x="484" y="26" text-anchor="middle" class="tb" font-size="16" font-weight="700">Bob</text>
+<rect x="16" y="40" width="568" height="40" rx="10" class="bx"/>
+<text x="300" y="66" text-anchor="middle" class="t" font-size="15">everyone knows the curve mod 97 and G = (3, 11)</text>
+<rect x="16" y="96" width="200" height="52" rx="10" class="bs"/>
+<rect x="384" y="96" width="200" height="52" rx="10" class="ba"/>
+<text x="30" y="118" class="tq" font-size="13">secret number</text>
+<text x="30" y="138" class="t" font-size="15" font-weight="700">a = 9</text>
+<text x="398" y="118" class="tq" font-size="13">secret number</text>
+<text x="398" y="138" class="t" font-size="15" font-weight="700">b = 23</text>
+<text x="300" y="127" text-anchor="middle" class="tq" font-size="13">never sent</text>
+<rect x="16" y="164" width="200" height="72" rx="10" class="bx"/>
+<rect x="384" y="164" width="200" height="72" rx="10" class="bx"/>
+<text x="30" y="186" class="tq" font-size="13">public point</text>
+<text x="30" y="219" class="t" font-size="14">A = 9G = (25, 6)</text>
+<text x="398" y="186" class="tq" font-size="13">public point</text>
+<text x="398" y="219" class="t" font-size="14">B = 23G = (57, 7)</text>
+<rect x="240" y="166" width="120" height="32" rx="16" class="chip"/>
+<text x="300" y="187" text-anchor="middle" class="t" font-size="14" font-weight="700">A = (25, 6)</text>
+<rect x="240" y="202" width="120" height="32" rx="16" class="chipa"/>
+<text x="300" y="223" text-anchor="middle" class="t" font-size="14" font-weight="700">B = (57, 7)</text>
+<path d="M216 182H240" class="ls" data-lint="nohead"/>
+<path d="M360 182L375 182" class="ls"/>
+<path d="M384 182L375 186.5L375 177.5Z" class="fs"/>
+<path d="M384 218H360" class="la" data-lint="nohead"/>
+<path d="M240 218L225 218" class="la"/>
+<path d="M216 218L225 213.5L225 222.5Z" class="fa"/>
+<rect x="16" y="252" width="200" height="62" rx="10" class="bs"/>
+<rect x="384" y="252" width="200" height="62" rx="10" class="ba"/>
+<text x="30" y="271" class="tq" font-size="13">Alice computes</text>
+<text x="30" y="301" class="t" font-size="15" font-weight="700">9B = (70, 17)</text>
+<text x="398" y="271" class="tq" font-size="13">Bob computes</text>
+<text x="398" y="301" class="t" font-size="15" font-weight="700">23A = (70, 17)</text>
+<text x="300" y="289" text-anchor="middle" class="tq" font-size="13">never sent</text>
+<rect x="16" y="328" width="568" height="34" rx="10" class="bx"/>
+<text x="300" y="350" text-anchor="middle" class="t" font-size="14" font-weight="700">both hold (70, 17) = 207G; with 107 points, 207G = 100G</text>
+</svg></div><figcaption>The exchange on the toy curve. Only the curve, G and the two public points cross the wire.</figcaption></figure>
+    <p>In practice the shared value is the x-coordinate of <span class="math">abG</span>, passed through a key-derivation function such as HKDF. A receiver of a P-256 point checks that it lies on the curve before using it; skipping that check lets an attacker send a point on a weaker curve and learn the private key bit by bit (an invalid-curve attack). X25519 needs no such check, because Curve25519 is twist-secure: every 32-byte string is a usable input. RFC 7748 lets a protocol reject an all-zero output, which only an input of small order produces.</p>
+  </div>
+</section>
+
+<section id="quantum">
+  <div class="wrap">
+    <p class="layer">For readers who know cryptography</p>
+    <p class="num">9 · Quantum computers</p>
+    <h2>Shor's algorithm breaks curves and RSA alike</h2>
+    <p>A large fault-tolerant quantum computer running Shor's algorithm would solve the elliptic-curve discrete logarithm, ordinary discrete logarithms and factoring in polynomial time, so no curve size protects against it. That is why current key exchanges such as X25519MLKEM768 combine X25519 with the lattice-based ML-KEM, which stays secure if either half holds (<a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/#pq">hybrid encryption, post-quantum section</a>).</p>
+  </div>
+</section>
+
+<section id="next">
+  <div class="wrap">
+    <p class="num">Read next</p>
+    <h2>Where this goes</h2>
+    <p><a href="../diffie-hellman/">Diffie-Hellman: agreeing on a secret in public</a>: the exchange that ECDH runs on a curve, worked with small numbers.</p>
+    <p><a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/">Hybrid encryption: one message, encrypted once, readable by many people</a>: how X25519 and P-256 lock a content key for each reader.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><a href="../">goat</a><a href="https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/">Hybrid encryption</a><a href="https://github.com/USAREUR-AF/goatdocs">Repository</a></p>
+    <p>Portions written by U.S. Federal government employees within the scope of their employment are in the public domain in the United States. Part of <a href="https://github.com/USAREUR-AF/goatcore">goat</a>.</p>
+  </div>
+</footer>
+<script>
+
+(function () {
+  var C = {"box": [24, 14, 586, 406, -3.0, 3.6, -5.4, 5.4], "a": -3, "b": 6, "root": -2.3553013976081196, "xmax": 3.1997113708614346, "P": [-2.0, 2.0], "Q": [1.0, -2.0]}, bx = C.box, px0 = bx[0], py0 = bx[1], px1 = bx[2], py1 = bx[3], x0 = bx[4], x1 = bx[5], y0 = bx[6], y1 = bx[7];
+  var svg = document.getElementById('fig-chord'); if (!svg) return;
+  document.getElementById('hc-hint').hidden = false;
+  function X(x) { return px0 + (x - x0) * (px1 - px0) / (x1 - x0); }
+  function Y(y) { return py1 - (y - y0) * (py1 - py0) / (y1 - y0); }
+  function fx(x) { return x * x * x + C.a * x + C.b; }
+  function onCurve(x, sign) { x = Math.max(C.root + 1e-4, Math.min(C.xmax, x)); return [x, sign * Math.sqrt(Math.max(fx(x), 0))]; }
+  var pts = { P: C.P.slice(), Q: C.Q.slice() };
+  function el(id) { return document.getElementById(id); }
+  function put(name, p, show) {
+    var c = el('hc-' + name), t = el('hc-t' + name), vis = show && p[1] >= y0 && p[1] <= y1 && p[0] <= x1;
+    c.style.display = t.style.display = vis ? '' : 'none';
+    if (!vis) return;
+    var x = X(p[0]), y = Y(p[1]);
+    c.setAttribute('cx', x); c.setAttribute('cy', y);
+    var right = x < (px0 + px1) / 2;
+    t.setAttribute('x', right ? x + 16 : x - 16); t.setAttribute('text-anchor', right ? 'start' : 'end');
+    t.setAttribute('y', y + (p[1] >= 0 ? -12 : 22));
+  }
+  function clipLine(p, lam) {
+    var a = [x0, lam * (x0 - p[0]) + p[1]], b = [x1, lam * (x1 - p[0]) + p[1]];
+    function cl(u, v) {
+      if (u[1] > y1 || u[1] < y0) { var lim = u[1] > y1 ? y1 : y0, t = (lim - u[1]) / (v[1] - u[1]); return [u[0] + t * (v[0] - u[0]), lim]; }
+      return u;
+    }
+    var a2 = cl(a, b), b2 = cl(b, a);
+    return 'M' + X(a2[0]) + ' ' + Y(a2[1]) + 'L' + X(b2[0]) + ' ' + Y(b2[1]);
+  }
+  function draw() {
+    var P = pts.P, Q = pts.Q, lam, R = null, S = null, chord = el('hc-chord'), refl = el('hc-refl'), sumT = el('hc-tS');
+    put('P', P, true); put('Q', Q, true);
+    el('hc-hP').setAttribute('cx', X(P[0])); el('hc-hP').setAttribute('cy', Y(P[1]));
+    el('hc-hQ').setAttribute('cx', X(Q[0])); el('hc-hQ').setAttribute('cy', Y(Q[1]));
+    if (Math.abs(P[0] - Q[0]) < 1e-3 && Math.abs(P[1] + Q[1]) < 1e-3) {
+      chord.setAttribute('d', 'M' + X(P[0]) + ' ' + py0 + 'V' + py1); refl.setAttribute('d', '');
+      put('R', [0, 0], false); put('S', [0, 0], false); return;
+    }
+    if (Math.abs(P[0] - Q[0]) < 1e-3) lam = (3 * P[0] * P[0] + C.a) / (2 * P[1]); else lam = (Q[1] - P[1]) / (Q[0] - P[0]);
+    var x3 = lam * lam - P[0] - Q[0], y3 = lam * (P[0] - x3) - P[1];
+    R = [x3, -y3]; S = [x3, y3];
+    chord.setAttribute('d', clipLine(P, lam));
+    var both = R[1] >= y0 && R[1] <= y1 && S[1] >= y0 && S[1] <= y1 && x3 <= x1;
+    refl.setAttribute('d', both ? 'M' + X(R[0]) + ' ' + Y(R[1]) + 'L' + X(S[0]) + ' ' + Y(S[1]) : '');
+    put('R', R, true); put('S', S, true);
+  }
+  function toData(evt) {
+    var m = svg.getScreenCTM().inverse(), q = new DOMPoint(evt.clientX, evt.clientY).matrixTransform(m);
+    return [x0 + (q.x - px0) * (x1 - x0) / (px1 - px0), y0 + (py1 - q.y) * (y1 - y0) / (py1 - py0)];
+  }
+  ['P', 'Q'].forEach(function (name) {
+    var h = el('hc-h' + name), dragging = false;
+    h.addEventListener('pointerdown', function (e) { dragging = true; h.setPointerCapture(e.pointerId); e.preventDefault(); });
+    h.addEventListener('pointermove', function (e) {
+      if (!dragging) return; var d = toData(e); pts[name] = onCurve(d[0], d[1] >= 0 ? 1 : -1); draw();
+    });
+    h.addEventListener('pointerup', function () { dragging = false; });
+    h.addEventListener('keydown', function (e) {
+      var p = pts[name], sign = p[1] >= 0 ? 1 : -1, step = 0.05;
+      if (e.key === 'ArrowRight') pts[name] = onCurve(p[0] + step, sign);
+      else if (e.key === 'ArrowLeft') pts[name] = onCurve(p[0] - step, sign);
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') pts[name] = onCurve(p[0], -sign);
+      else return;
+      e.preventDefault(); draw();
+    });
+  });
+  svg.style.touchAction = 'none';
+})();
+
+</script>
+</body>
+</html>
