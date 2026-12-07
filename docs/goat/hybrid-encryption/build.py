@@ -387,7 +387,7 @@ CARD_JS = r"""
     const label = d.a && where(d.a);
     if (label) {
       const a = document.createElement('a');
-      a.href = '#' + d.a; a.textContent = 'Go to section ' + label;
+      a.href = '#' + encodeURIComponent(d.a); a.textContent = 'Go to section ' + label;
       a.addEventListener('click', e => { e.preventDefault(); go(d.a, t); });
       card.append(a);
     }
