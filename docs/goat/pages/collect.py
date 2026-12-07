@@ -98,6 +98,8 @@ def numbers(page):
 
 
 def shoot(url, out, scheme):
+    # ?preview: a goatdocs page leaves its contents list and the list's lane out of the capture (sitebar.js)
+    url = url + ("&" if "?" in url else "?") + "preview"
     with tempfile.TemporaryDirectory() as d:
         png = os.path.join(d, "s.png")
         subprocess.run([CHROME, "--headless", "--disable-gpu", "--hide-scrollbars",  # noqa: S603

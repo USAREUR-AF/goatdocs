@@ -37,7 +37,9 @@
 :where(.sitebar) :where(button) { background: none; border: 0; margin: 0; padding: 0; cursor: pointer; }
 :where(.sitebar) :where(svg) { flex: none; }
 /* what a page's own a and button rules most often set, undone at class strength */
-.sitebar a, .sitebar button, .sitebar-pager a, .sitebar-related a { text-decoration: none; }
+.sitebar a, .sitebar button, .sitebar-pager a, .sitebar-related a, .sitebar-toc a { text-decoration: none; }
+/* a page's own a, button and nav rules never reach the bar: every item takes its type from the bar */
+.sitebar a, .sitebar button, .sitebar span, .sitebar li, .sitebar ul, .sitebar nav { font: inherit; letter-spacing: inherit; text-transform: none; }
 .sitebar button { background: none; border: 0; box-shadow: none; text-transform: none; min-height: 0; }
 .sitebar ul, .sitebar-related ul { margin: 0; }
 .sitebar li, .sitebar-related li { margin: 0; padding: 0; list-style: none; }
@@ -52,33 +54,33 @@
 .sitebar__nav { flex: 1 1 auto; min-width: 0; height: 100%; }
 .sitebar__list { display: flex; align-items: stretch; gap: 4px; height: 100%; }
 .sitebar__item { position: relative; display: flex; align-items: stretch; }
-.sitebar__top { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap;
+.sitebar .sitebar__top { position: relative; display: flex; align-items: center; gap: 6px; padding: 0 12px; white-space: nowrap;
   color: var(--sb-quiet); border-radius: 6px; transition: color 90ms ease, background-color 90ms ease; }
-.sitebar__top:hover, .sitebar__top[aria-expanded="true"] { color: var(--sb-ink); }
-.sitebar__top[aria-current="page"], .sitebar__group[data-current] > .sitebar__top { color: var(--sb-ink); }
+.sitebar .sitebar__top:hover, .sitebar .sitebar__top[aria-expanded="true"] { color: var(--sb-ink); }
+.sitebar .sitebar__top[aria-current="page"], .sitebar .sitebar__group[data-current] > .sitebar__top { color: var(--sb-ink); }
 .sitebar__top[aria-current="page"]::after, .sitebar__group[data-current] > .sitebar__top::after {
   content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--sb-accent); border-radius: 2px 2px 0 0; }
 .sitebar__chev { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
   opacity: .8; }
 /* the chevron turns inside its own box, so an open menu never changes a label's width */
 .sitebar__chev path { transform-origin: 6px 6px; transition: transform 120ms ease; }
-.sitebar__top[aria-expanded="true"] .sitebar__chev path, .sitebar__pagebtn[aria-expanded="true"] .sitebar__chev path { transform: rotate(180deg); }
+.sitebar__top[aria-expanded="true"] .sitebar__chev path { transform: rotate(180deg); }
 
 /* a group's menu */
 .sitebar__menu { position: absolute; top: calc(100% - 4px); left: 0; min-width: 248px; padding: 6px;
   background: var(--sb-panel); border: 1px solid var(--sb-rule); border-radius: 10px; box-shadow: var(--sb-shadow); display: none; }
 .sitebar__top[aria-expanded="true"] + .sitebar__menu { display: block; }
-.sitebar__menu a { position: relative; display: block; padding: 10px 12px 10px 14px; border-radius: 6px; white-space: nowrap;
+.sitebar .sitebar__menu a { position: relative; display: block; padding: 10px 12px 10px 14px; border-radius: 6px; white-space: nowrap;
   font-size: 15px; font-weight: 450; line-height: 1.2; color: var(--sb-ink); }
 .sitebar__menu a:hover { background: var(--sb-hover); }
-.sitebar__menu a[aria-current="page"] { font-weight: 600; color: var(--sb-accent); }
+.sitebar .sitebar__menu a[aria-current="page"] { font-weight: 600; color: var(--sb-accent); }
 .sitebar__menu a[aria-current="page"]::before { content: ""; position: absolute; left: 4px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--sb-accent); }
 
-.sitebar__gh { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 4px 0 12px; margin-left: auto; white-space: nowrap; color: var(--sb-quiet); }
-.sitebar__gh:hover { color: var(--sb-ink); }
+.sitebar .sitebar__gh { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 4px 0 12px; margin-left: auto; white-space: nowrap; color: var(--sb-quiet); }
+.sitebar .sitebar__gh:hover { color: var(--sb-ink); }
 .sitebar__gh svg { width: 18px; height: 18px; fill: currentColor; }
 
-.sitebar .sitebar__toggle { display: none; align-items: center; gap: 10px; height: 40px; padding: 0 12px; margin-left: auto;
+.sitebar .sitebar__toggle { display: none; color: var(--sb-ink); background: none; align-items: center; gap: 10px; height: 40px; padding: 0 12px; margin-left: auto;
   border: 1px solid var(--sb-rule); border-radius: 8px; font-weight: 600; white-space: nowrap; }
 .sitebar__burger, .sitebar__burger::before, .sitebar__burger::after { display: block; width: 16px; height: 2px; border-radius: 1px; background: currentColor; transition: transform 120ms ease, opacity 120ms ease; }
 .sitebar__burger { position: relative; }
@@ -92,51 +94,66 @@
   outline: 2px solid var(--sb-accent); outline-offset: 2px; border-radius: 6px; }
 .sitebar__menu a:focus-visible, .sitebar__top:focus-visible { outline-offset: -2px; }
 
-/* ---- "On this page": the same slim row under the bar on every long page ---- */
-.sitebar__page { position: relative; z-index: 1; border-top: 1px solid var(--sb-rule); }
-.sitebar__pagein { position: relative; display: flex; align-items: center; gap: 20px; max-width: var(--sb-max); height: var(--sb-row); margin: 0 auto; padding: 0 var(--sb-pad); }
-.sitebar__pagelabel { flex: none; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sb-quiet); white-space: nowrap; }
-/* wide: every section on one line. It never scrolls and never cuts a label: when the links do not all fit,
-   sitebar.js sets data-compact and the row becomes one button that opens them as a menu */
-.sitebar__pagelinks { display: flex; align-items: stretch; gap: 22px; height: 100%; min-width: 0; margin: 0; padding: 0; list-style: none; }
-.sitebar__pagelinks li { display: flex; flex: none; }
-.sitebar__pagelinks a { position: relative; display: flex; align-items: center; font-size: 14px; white-space: nowrap; color: var(--sb-quiet); }
-.sitebar__pagelinks a:hover, .sitebar__pagelinks a[aria-current] { color: var(--sb-ink); }
-.sitebar__pagelinks a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--sb-accent); border-radius: 2px 2px 0 0; }
-.sitebar__pagelinks a:focus-visible { outline-offset: -2px; }
-.sitebar .sitebar__pagebtn { display: none; align-items: center; gap: 10px; height: 100%; padding: 0; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--sb-ink); }
-.sitebar__pagecur:empty { display: none; }
-
-/* compact: phones always, wider windows when the links do not fit (the same rules twice, no layout shift) */
-@media (max-width: 899px) {
-  .sitebar .sitebar__pagebtn { display: flex; }
-  .sitebar__pagein > .sitebar__pagelabel { display: none; }
-  .sitebar__pagelinks { display: none; position: absolute; top: calc(100% - 2px); left: var(--sb-pad); flex-direction: column; gap: 0; height: auto;
-    min-width: 240px; max-width: calc(100% - 2 * var(--sb-pad)); max-height: 70vh; overflow-y: auto; padding: 6px;
-    background: var(--sb-panel); border: 1px solid var(--sb-rule); border-radius: 10px; box-shadow: var(--sb-shadow); }
-  .sitebar__pagebtn[aria-expanded="true"] + .sitebar__pagelinks { display: flex; }
-  .sitebar__pagelinks a { padding: 10px 12px; border-radius: 6px; font-size: 15px; color: var(--sb-ink); }
-  .sitebar__pagelinks a:hover { background: var(--sb-hover); }
-  .sitebar__pagelinks a[aria-current]::after { left: 4px; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto; }
+/* ---- Contents: the page's sections. Never a second bar. On wide windows (1200 px and up) a vertical list
+   overlaid on the left, in its own lane well below the bar, set in a serif in small capitals so it does not read
+   as part of the bar; the page moves right by the lane's width. Narrower, the Contents button in the bar opens
+   the same list as a menu. Previews and print leave it out. ---- */
+.sitebar .sitebar__contents { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; margin-left: 8px; white-space: nowrap;
+  color: var(--sb-quiet); border-radius: 6px; }
+.sitebar .sitebar__contents:hover, .sitebar .sitebar__contents[aria-expanded="true"] { color: var(--sb-ink); }
+.sitebar__contents[aria-expanded="true"] .sitebar__chev path { transform: rotate(180deg); }
+.sitebar-toc { display: none; position: fixed; z-index: 61; top: 60px; right: max(16px, calc((100vw - 1200px) / 2 + 16px)); width: 280px;
+  max-width: calc(100vw - 32px); max-height: calc(100vh - 80px); overflow-y: auto; margin: 0; padding: 0;
+  font-family: var(--sb-font); -webkit-font-smoothing: antialiased; color: var(--sb-ink);
+  --sb-paper: #f6f7f0; --sb-panel: #ffffff; --sb-ink: #1b2118; --sb-quiet: #6a7262; --sb-rule: #d3d6c4; --sb-accent: #1c6a3d; --sb-hover: #e9ecdd;
+  --sb-shadow: 0 10px 30px rgba(27, 33, 24, .14), 0 1px 3px rgba(27, 33, 24, .08);
+  --sb-font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sb-serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .sitebar-toc { --sb-paper: #12160f; --sb-panel: #1a2016; --sb-ink: #e6e9da; --sb-quiet: #959c87; --sb-rule: #2f3728;
+    --sb-accent: #74cf93; --sb-hover: #232b1e; --sb-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4); }
 }
-.sitebar__page[data-compact] .sitebar__pagebtn { display: flex; }
-.sitebar__page[data-compact] .sitebar__pagein > .sitebar__pagelabel { display: none; }
-.sitebar__page[data-compact] .sitebar__pagelinks { display: none; position: absolute; top: calc(100% - 2px); left: var(--sb-pad); flex-direction: column; gap: 0; height: auto;
-  min-width: 240px; max-width: calc(100% - 2 * var(--sb-pad)); max-height: 70vh; overflow-y: auto; padding: 6px;
-  background: var(--sb-panel); border: 1px solid var(--sb-rule); border-radius: 10px; box-shadow: var(--sb-shadow); }
-.sitebar__page[data-compact] .sitebar__pagebtn[aria-expanded="true"] + .sitebar__pagelinks { display: flex; }
-.sitebar__page[data-compact] .sitebar__pagelinks a { padding: 10px 12px; border-radius: 6px; font-size: 15px; color: var(--sb-ink); }
-.sitebar__page[data-compact] .sitebar__pagelinks a:hover { background: var(--sb-hover); }
-.sitebar__page[data-compact] .sitebar__pagelinks a[aria-current]::after { left: 4px; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto; }
+:root[data-theme="dark"] .sitebar-toc { --sb-paper: #12160f; --sb-panel: #1a2016; --sb-ink: #e6e9da; --sb-quiet: #959c87; --sb-rule: #2f3728;
+  --sb-accent: #74cf93; --sb-hover: #232b1e; --sb-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 1px 3px rgba(0, 0, 0, .4); }
+.sitebar-toc ul { list-style: none; margin: 0; padding: 0; }
+.sitebar-toc li { margin: 0; padding: 0; list-style: none; }
+.sitebar-toc__title { margin: 0 0 18px; font: 400 13px/1.2 var(--sb-serif); font-variant: all-small-caps; letter-spacing: .16em; color: var(--sb-quiet); }
+.sitebar-toc a { position: relative; display: block; padding: 7px 0 7px 16px; font: 400 15px/1.25 var(--sb-serif); font-variant: small-caps;
+  letter-spacing: .04em; color: var(--sb-quiet); text-decoration: none; transition: color 120ms ease; }
+.sitebar-toc a::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 1px; background: currentColor; opacity: .5;
+  transition: width 120ms ease, opacity 120ms ease; }
+.sitebar-toc a:hover { color: var(--sb-ink); }
+.sitebar-toc a[aria-current] { color: var(--sb-ink); }
+.sitebar-toc a[aria-current]::before { width: 12px; left: -2px; height: 2px; margin-top: -0.5px; background: var(--sb-accent); opacity: 1; }
+.sitebar-toc a:focus-visible { outline: 2px solid var(--sb-accent); outline-offset: 2px; border-radius: 3px; }
+
+/* wide: the lane on the left */
+@media (min-width: 1200px) {
+  html:has(.sitebar-toc) body { padding-left: 232px; }
+  html:has(.sitebar-toc) body > header.sitebar { margin-left: -232px; }
+  .sitebar .sitebar__contents { display: none; }
+  .sitebar-toc { display: block; top: 152px; left: 28px; right: auto; width: 188px; max-height: calc(100vh - 184px); z-index: 30; }
+  .sitebar-toc li + li { margin-top: 6px; }
+}
+/* narrower: the same list as a menu under the bar */
+.sitebar-toc[data-open] { display: block; padding: 16px 10px 10px; background: var(--sb-panel); border: 1px solid var(--sb-rule); border-radius: 10px; box-shadow: var(--sb-shadow); }
+.sitebar-toc[data-open] .sitebar-toc__title { padding-left: 12px; margin-bottom: 8px; }
+.sitebar-toc[data-open] a { padding: 10px 12px 10px 26px; border-radius: 6px; font-size: 17px; color: var(--sb-ink); }
+.sitebar-toc[data-open] a::before { left: 12px; }
+.sitebar-toc[data-open] a:hover { background: var(--sb-hover); }
+/* a page capture for a preview (collect.py loads the page with ?preview) leaves the list and its lane out */
+html[data-sb-preview] .sitebar-toc { display: none !important; }
+html[data-sb-preview] body { padding-left: 0 !important; }
+html[data-sb-preview] body > header.sitebar { margin-left: 0 !important; }
+@media print { html body { padding-left: 0 !important; } html body > header.sitebar { margin-left: 0 !important; } }
 
 html:has(.sitebar) { scroll-padding-top: calc(56px + 16px); }
-html:has(.sitebar__page) { scroll-padding-top: calc(56px + 40px + 16px); }
 
 /* ---- phones and narrow windows: one Menu button opens the same structure ---- */
-@media (max-width: 899px) {
+@media (max-width: 999px) {
   .sitebar { --sb-pad: 16px; --sb-h: 56px; }
   .sitebar .sitebar__toggle { display: flex; }
-  .sitebar__gh { margin-left: 0; padding: 0 8px; }
+  .sitebar .sitebar__gh { margin-left: 0; padding: 0 8px; }
   .sitebar__gh span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .sitebar__gh svg { width: 22px; height: 22px; }
   .sitebar__nav { display: none; position: absolute; left: 0; right: 0; top: var(--sb-h); height: auto; max-height: calc(100vh - var(--sb-h));
@@ -145,10 +162,18 @@ html:has(.sitebar__page) { scroll-padding-top: calc(56px + 40px + 16px); }
   .sitebar__list { flex-direction: column; gap: 0; padding: 8px var(--sb-pad) 16px; height: auto; }
   .sitebar__item { flex-direction: column; border-bottom: 1px solid var(--sb-rule); }
   .sitebar__item:last-child { border-bottom: 0; }
-  .sitebar__top { justify-content: space-between; height: 52px; padding: 0 4px; font-size: 16px; font-weight: 600; color: var(--sb-ink); }
+  .sitebar .sitebar__top { justify-content: space-between; height: 52px; padding: 0 4px; font-size: 16px; font-weight: 600; color: var(--sb-ink); }
   .sitebar__top[aria-current="page"]::after, .sitebar__group[data-current] > .sitebar__top::after { left: 4px; right: auto; width: 24px; bottom: 6px; }
   .sitebar__menu { position: static; min-width: 0; padding: 0 0 10px; border: 0; box-shadow: none; background: none; }
-  .sitebar__menu a { padding: 12px 12px 12px 18px; font-size: 16px; }
+  .sitebar .sitebar__menu a { padding: 12px 12px 12px 18px; font-size: 16px; }
+  /* phone row: wordmark, then Contents, Menu and the GitHub mark at the right */
+  .sitebar .sitebar__contents { order: 1; margin-left: auto; border: 1px solid var(--sb-rule); border-radius: 8px; color: var(--sb-ink); font-weight: 600; }
+  .sitebar .sitebar__toggle { order: 2; margin-left: 8px; }
+  .sitebar .sitebar__gh { order: 3; }
+}
+@media (max-width: 599px) {
+  .sitebar .sitebar__brand { padding-right: 8px; margin-right: 0; }
+  .sitebar .sitebar__toggle { width: 44px; justify-content: center; padding: 0; font-size: 0; gap: 0; }
 }
 
 /* ---- previous / next within a group, at the end of every page in one ---- */
@@ -184,4 +209,4 @@ a.sitebar-pager__prev:hover, a.sitebar-pager__next:hover { border-color: var(--s
 .sitebar-related span { font-size: 14px; line-height: 1.4; color: var(--sb-quiet); }
 
 @media (prefers-reduced-motion: reduce) { .sitebar *, .sitebar-pager *, .sitebar-related * { transition: none; } }
-@media print { .sitebar { position: static; } .sitebar__nav, .sitebar__toggle, .sitebar__gh, .sitebar__page, .sitebar-pager { display: none; } }
+@media print { .sitebar { position: static; } .sitebar__nav, .sitebar__toggle, .sitebar__contents, .sitebar__gh, .sitebar-toc, .sitebar-pager { display: none; } }
