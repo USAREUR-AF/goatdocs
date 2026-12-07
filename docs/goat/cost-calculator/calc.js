@@ -49,34 +49,34 @@ function calc() {
 function renderInputs() {
   document.querySelectorAll('.presets button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === S.preset));
   $('envs').value = S.envs; $('spares').value = S.spares;
-  $('slots').innerHTML = D.slots.map(s => '<label class="row"><span>' + esc(s.label) + (s.qty > 1 ? ' (×' + s.qty + ')' : '') + '</span><select data-slot="' + s.k + '">' +
-    s.choices.map(c => { const it = D.items[c]; return '<option value="' + c + '"' + (S.sel[s.k] === c ? ' selected' : '') + '>' + esc(it.short) + ' · ' + (it.one ? usd(it.one) : usd(it.mo) + '/mo') + '</option>'; }).join('') +
+  $('slots').innerHTML = D.slots.map(s => '<label class="row"><span>' + esc(s.label) + (s.qty > 1 ? ' (×' + esc(s.qty) + ')' : '') + '</span><select data-slot="' + esc(s.k) + '">' +
+    s.choices.map(c => { const it = D.items[c]; return '<option value="' + esc(c) + '"' + (S.sel[s.k] === c ? ' selected' : '') + '>' + esc(it.short) + ' · ' + (it.one ? usd(it.one) : usd(it.mo) + '/mo') + '</option>'; }).join('') +
     '</select></label>').join('');
-  $('toggles').innerHTML = D.toggles.map(t => '<label class="chk"><input type="checkbox" data-tog="' + t.k + '"' + (S.tog[t.k] ? ' checked' : '') + '> ' + esc(t.label) + '</label>').join('');
-  $('quotes').innerHTML = D.quotes.map(q => '<label class="row"><span>' + esc(q.label) + '</span><input type="number" min="0" step="1" data-q="' + q.id + '" value="' + (S.q[q.id] || '') + '" placeholder="0"></label>').join('');
+  $('toggles').innerHTML = D.toggles.map(t => '<label class="chk"><input type="checkbox" data-tog="' + esc(t.k) + '"' + (S.tog[t.k] ? ' checked' : '') + '> ' + esc(t.label) + '</label>').join('');
+  $('quotes').innerHTML = D.quotes.map(q => '<label class="row"><span>' + esc(q.label) + '</span><input type="number" min="0" step="1" data-q="' + esc(q.id) + '" value="' + esc(S.q[q.id] || '') + '" placeholder="0"></label>').join('');
   $('nets').innerHTML = S.nets.map((n, i) => '<div class="net"><div class="hd"><input type="text" aria-label="Goatnet name" data-n="' + i + '" data-f="name" value="' + esc(n.name) + '">' +
     '<button class="ghost" data-del="' + i + '" aria-label="Remove ' + esc(n.name) + '">Remove</button></div><div class="grid">' +
-    '<label>Relay class<select data-n="' + i + '" data-f="tier">' + D.tiers.map(t => '<option value="' + t.id + '"' + (t.id === n.tier ? ' selected' : '') + '>' + esc(t.short) + ' · ' + usd(t.per) + '</option>').join('') + '</select></label>' +
-    '<label>Relays<input type="number" min="1" max="12" step="1" data-n="' + i + '" data-f="relays" value="' + n.relays + '"></label>' +
-    '<label>Boundary hosts<input type="number" min="0" max="10" step="1" data-n="' + i + '" data-f="bn" value="' + n.bn + '"></label>' +
-    '<label>Data out, TB/month<input type="number" min="0" max="100" step="0.1" data-n="' + i + '" data-f="tb" value="' + n.tb + '"></label>' +
+    '<label>Relay class<select data-n="' + i + '" data-f="tier">' + D.tiers.map(t => '<option value="' + esc(t.id) + '"' + (t.id === n.tier ? ' selected' : '') + '>' + esc(t.short) + ' · ' + usd(t.per) + '</option>').join('') + '</select></label>' +
+    '<label>Relays<input type="number" min="1" max="12" step="1" data-n="' + i + '" data-f="relays" value="' + esc(n.relays) + '"></label>' +
+    '<label>Boundary hosts<input type="number" min="0" max="10" step="1" data-n="' + i + '" data-f="bn" value="' + esc(n.bn) + '"></label>' +
+    '<label>Data out, TB/month<input type="number" min="0" max="100" step="0.1" data-n="' + i + '" data-f="tb" value="' + esc(n.tb) + '"></label>' +
     '</div><p class="small">' + usd(netMo(n)) + ' a month</p></div>').join('');
 }
 function renderOut() {
   const r = calc();
   $('r1').textContent = usd(r.one); $('r2').textContent = usd(r.mo) + '/mo'; $('r3').textContent = usd(r.tco);
   const max = Math.max(...r.parts.map(p => p[1]), 1);
-  $('bars').innerHTML = r.parts.map(p => '<div class="bar ' + p[2] + '"><div class="lab"><span>' + p[0] + '</span><b>' + usd(p[1]) + '</b></div><div class="tr"><div class="fl" style="width:' + (100 * p[1] / max).toFixed(1) + '%"></div></div></div>').join('');
+  $('bars').innerHTML = r.parts.map(p => '<div class="bar ' + esc(p[2]) + '"><div class="lab"><span>' + esc(p[0]) + '</span><b>' + usd(p[1]) + '</b></div><div class="tr"><div class="fl" style="width:' + (100 * p[1] / max).toFixed(1) + '%"></div></div></div>').join('');
   const q = [...new Set(r.L.filter(([id]) => D.items[id].quote && !(+S.q[id])).map(([id]) => D.items[id].name))];
   const a = [...new Set(r.L.filter(([id]) => D.items[id].approx && !(+S.q[id])).map(([id]) => D.items[id].name))];
   $('qnote').textContent = (q.length ? 'Counted as $0, quote needed: ' + q.join('; ') + '. ' : '') + (a.length ? 'Approximate: ' + a.join('; ') + '.' : '');
   const agg = new Map();
   r.L.forEach(([id, qq]) => { const it = D.items[id], e = agg.get(id) || { it, q: 0 }; e.q += qq * r.e; agg.set(id, e); });
   let rows = [...agg.entries()].map(([id, { it, q }]) => { const o = price(id, 'one'), m = price(id, 'mo'), pending = it.quote && !(+S.q[id]), approx = it.approx && !(+S.q[id]);
-    return '<tr><td>' + esc(it.name) + '</td><td class="num">' + q + '</td><td class="num">' + (pending ? '<span class="qn">quote needed</span>' : o ? usd(o) + (approx ? ' <span class="qn ap">approx.</span>' : '') : '') + '</td><td class="num">' + (o ? usd(o * q) : '') + '</td><td class="num">' + (m ? usd(m * q) + '/mo' + (approx ? ' <span class="qn ap">approx.</span>' : '') : '') + '</td></tr>'; });
-  S.nets.forEach(n => rows.push('<tr><td>Cloud: ' + esc(n.name) + ' (' + n.relays + ' relays, ' + n.bn + ' boundary, ' + n.tb + ' TB out)</td><td class="num">1</td><td></td><td></td><td class="num">' + usd(netMo(n)) + '/mo</td></tr>'));
+    return '<tr><td>' + esc(it.name) + '</td><td class="num">' + esc(q) + '</td><td class="num">' + (pending ? '<span class="qn">quote needed</span>' : o ? usd(o) + (approx ? ' <span class="qn ap">approx.</span>' : '') : '') + '</td><td class="num">' + (o ? usd(o * q) : '') + '</td><td class="num">' + (m ? usd(m * q) + '/mo' + (approx ? ' <span class="qn ap">approx.</span>' : '') : '') + '</td></tr>'; });
+  S.nets.forEach(n => rows.push('<tr><td>Cloud: ' + esc(n.name) + ' (' + esc(n.relays) + ' relays, ' + esc(n.bn) + ' boundary, ' + esc(n.tb) + ' TB out)</td><td class="num">1</td><td></td><td></td><td class="num">' + usd(netMo(n)) + '/mo</td></tr>'));
   if (S.dev) rows.push('<tr><td>Cloud: development hosts as running on 7 Dec</td><td class="num">1</td><td></td><td></td><td class="num">' + usd(D.dev) + '/mo</td></tr>');
-  rows.push('<tr class="tot"><td>Spares (' + S.spares + '% of hardware)</td><td></td><td></td><td class="num">' + usd(r.one - r.one / (1 + S.spares / 100)) + '</td><td></td></tr>');
+  rows.push('<tr class="tot"><td>Spares (' + esc(S.spares) + '% of hardware)</td><td></td><td></td><td class="num">' + usd(r.one - r.one / (1 + S.spares / 100)) + '</td><td></td></tr>');
   $('bom').innerHTML = '<thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit</th><th class="num">One-time</th><th class="num">Monthly</th></tr></thead><tbody>' + rows.join('') + '</tbody>';
   est();
   document.querySelectorAll('.net .small').forEach((p, i) => { if (S.nets[i]) p.textContent = usd(netMo(S.nets[i])) + ' a month'; });
@@ -129,8 +129,8 @@ function scaleCalc(i) {
   return { ing, dlv, rel, gb, dto, peak, cap, need, per, relays, comp, total: dto + comp, tier };
 }
 function renderScaleInputs() {
-  $('sin').innerHTML = SIN.map(([k, l, mn, mx, st]) => '<label>' + esc(l) + '<input type="number" data-s="' + k + '" min="' + mn + '" max="' + mx + '" step="' + st + '" value="' + SC[k] + '"></label>').join('') +
-    '<label>Relay instance<select data-s="cls">' + Object.keys(D.cap).map(c => '<option value="' + c + '"' + (c === SC.cls ? ' selected' : '') + '>' + c + ' · measured ' + D.cap[c].mbps + ' Mbps</option>').join('') + '</select></label>';
+  $('sin').innerHTML = SIN.map(([k, l, mn, mx, st]) => '<label>' + esc(l) + '<input type="number" data-s="' + k + '" min="' + mn + '" max="' + mx + '" step="' + st + '" value="' + esc(SC[k]) + '"></label>').join('') +
+    '<label>Relay instance<select data-s="cls">' + Object.keys(D.cap).map(c => '<option value="' + esc(c) + '"' + (c === SC.cls ? ' selected' : '') + '>' + esc(c) + ' · measured ' + esc(D.cap[c].mbps) + ' Mbps</option>').join('') + '</select></label>';
 }
 function renderScale() {
   const x = scaleCalc(SC), c = D.cap[SC.cls];
@@ -146,7 +146,7 @@ function renderScale() {
     ['8. Relays', 'max(' + SC.m + ' per region, ⌈peak ÷ capacity⌉ = ' + x.need + ' spread over ' + SC.R + ' regions)', x.per + ' per region, ' + x.relays + ' in all'],
     ['9. Relay hosts cost', x.relays + ' × (' + usd(D.tierPer[x.tier]) + ' + ' + usd(D.support.relay_extra) + ' disk and address) + ' + usd(D.support.health) + ' relay health host', usd(x.comp) + '/mo'],
     ['10. Cloud per month', 'data out + relay hosts', usd(x.total) + '/mo']];
-  $('ssteps').innerHTML = rows.map(r => '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td class="num">' + r[2] + '</td></tr>').join('');
+  $('ssteps').innerHTML = rows.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td class="num">' + esc(r[2]) + '</td></tr>').join('');
   try { localStorage.setItem(SKEY, JSON.stringify(SC)); } catch (e) {}
 }
 $('sin').addEventListener('input', e => { const k = e.target.dataset.s; if (!k) return; SC[k] = k === 'cls' ? e.target.value : Math.max(+e.target.min || 0, +e.target.value || 0); if (k !== 'cls' && ['P','C','R','m'].includes(k)) SC[k] = Math.max(1, Math.round(SC[k])); renderScale(); });
