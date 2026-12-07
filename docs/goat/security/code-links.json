@@ -872,7 +872,7 @@
      16
     ]
    ],
-   "note": "A site outside the pin table gets the role's own default image, which is not the FIPS image.",
+   "note": "A goatnet in the pin table that declares a deviation, and a site outside the pin table, run another image; the role's own default image is not the FIPS image.",
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {

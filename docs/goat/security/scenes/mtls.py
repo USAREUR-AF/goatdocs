@@ -549,113 +549,233 @@ def chain_narrow():
 
 
 # ---- the FIPS boundary ----------------------------------------------------------------------------
-# (zone title, [(component, lines, status word or None)])
-FIPS = [
-    ("In a validated module", [
-        ("Data router, FIPS image", ["AWS-LC FIPS 3.1.0,", "CMVP certificates 5298, 5314", "X25519MLKEM768 inside the boundary",
-                                     "the fleet pin of every goatnet;", "the role's default is not FIPS;", "the deploy fails outside FIPS mode"], "in use"),
-    ]),
-    ("Module present, no claim made", [
-        ("Partner IPsec edge", ["strongSwan on Ubuntu Pro", "fips-updates; a claim only once", "an operator records a certificate"], "built"),
-        ("Small-computer image", ["OpenSSL 3.5.9 FIPS provider,", "loaded beside the default,", "not enforced; no certificate", "number recorded"], "built"),
-    ]),
-    ("Not a validated module", [
-        ("Mesh tunnels: WireGuard", ["ChaCha20-Poly1305 and Curve25519", "are not FIPS-approved; a written", "waiver, decision record 0607"], "in use"),
-        ("Front door, sign-in, mesh control", ["Traefik, oauth2-proxy, Ory, NetBird,", "SPIRE: stock Go builds, FIPS", "mode not turned on"], "in use"),
-        ("Programs, tools and the relay", ["aws-lc-rs without FIPS, or ring;", "a session's validated end", "is the router's end only"], "in use"),
-    ]),
+# Three columns, one per state. The legend's sentences are the maintainers' definitions, kept word for word.
+FIPS_LEGEND = [
+    ("Validated", "the encryption runs inside a module NIST has tested and certified, and the software cannot fall back to "
+                  "anything else."),
+    ("Installed, not yet claimed", "a certified module is on the machine, but nothing forces its use or no certificate "
+                                   "is recorded, so we do not count it."),
+    ("Not validated", "ordinary encryption libraries, or methods the standard does not approve."),
 ]
-FIPS_DESIGNED = ["the sign-in service, Ory, built with a validated Go toolchain (decision record 0411)",
-                 "encryption of granted data streams (grant-crypto) on the validated AWS-LC module, through its fips feature",
-                 "validated OpenSSL (Ubuntu Pro FIPS) on the simple boundary node's host (decision record 1263)"]
+FIPS_TONE = [ACC, SOFT, RULE]
 
-FIPS_ALT = ("Which of goat's cryptography runs in a FIPS 140-3 validated module. In a validated module: the data router's FIPS "
-            "image, built on AWS-LC FIPS 3.1.0 (CMVP certificates 5298 and 5314), with the X25519MLKEM768 key exchange inside "
-            "the boundary; it is the fleet pin, the image every goatnet in the pin table runs, and the deploy fails if the module did not start in FIPS "
-            "mode; the role's own default image is not the FIPS image. Module present, no claim made: the partner IPsec edge, strongSwan on Ubuntu Pro fips-updates; and the "
-            "small-computer image, whose OpenSSL 3.5.9 FIPS provider is loaded but not enforced. Not a validated module: the "
-            "WireGuard mesh tunnels, whose algorithms are not FIPS-approved and are covered by a written waiver; Traefik, "
-            "oauth2-proxy, Ory, NetBird and SPIRE, stock Go builds; and the programs, tools and relay, on aws-lc-rs without FIPS "
-            "or ring. Designed: the sign-in service (Ory) built with a validated Go toolchain, grant-crypto's encryption on the "
-            "validated AWS-LC module, and validated OpenSSL on the simple boundary node's host.")
+# A block: (what it is, what it protects or carries, its state, what closes the gap, status word or None,
+#           words after the status word, details: certificate numbers, methods and libraries).
+FIPS = [
+    [("Data router (Zenoh, FIPS image)",
+      "Protects every program's link into the data fabric, and the links between sites.",
+      "Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the "
+      "default image, which is not validated.",
+      "Closes the gap: nothing to close here; the deploy fails unless the router reports the module active.",
+      "in use", "",
+      "AWS-LC FIPS 3.1.0, CMVP certificates 5298 and 5314; the X25519MLKEM768 key exchange runs inside the module")],
+    [("Partner network link (strongSwan IPsec)",
+      "Protects data sent into a partner's network through the partner's own encrypted tunnel.",
+      "A certified module is on the machine, but no certificate number is recorded, so we make no claim.",
+      "Closes the gap: an operator records the module's certificate number.",
+      "built", "the setting is in place",
+      "Ubuntu Pro fips-updates; the setting is peering_edge_cmvp_certificate"),
+     ("Small computers (Raspberry Pi base image)",
+      "Protects the small computer's own connections: SSH, and programs that use the system library.",
+      "A certified module is loaded beside the ordinary one and nothing forces its use; no certificate number is recorded.",
+      "Closes the gap: make the certified module the only one programs can use, and record its number.",
+      None, "no change designed yet",
+      "OpenSSL 3.5.9 FIPS provider beside the default provider, no default_properties; SSH limited to approved methods")],
+    [("Mesh tunnels between machines (WireGuard)",
+      "Protects every link between two machines; all other traffic rides inside it.",
+      "Its encryption methods are not on the approved list, so no change of library can validate it.",
+      "Closes the gap: no library can. A written waiver accepts it inside the mesh, provided data for another "
+      "organization crosses a validated module at the boundary.",
+      None, "",
+      "ChaCha20-Poly1305, Curve25519, BLAKE2s"),
+     ("Front door, sign-in and mesh control (Traefik, oauth2-proxy, Ory, NetBird, SPIRE)",
+      "Protects browser sessions, sign-in, and the mesh's setup and machine identities.",
+      "Standard builds whose encryption library is not switched to its validated mode.",
+      "Closes the gap: sign-in (Ory) built with Go's validated module; nothing yet for the others.",
+      "designed", "",
+      "Go crypto/tls in the upstream images; Go's FIPS mode is not set"),
+     ("Programs, tools and the mesh relay (goat's own software)",
+      "Protects each program's end of its link to the data router, and relayed mesh traffic.",
+      "They use ordinary encryption libraries, so their end of each session is not validated.",
+      "Closes the gap: none planned; by decision, the validated end of a session stays at the router.",
+      None, "",
+      "aws-lc-rs without its FIPS feature, or ring"),
+     ("Front door to web services (Traefik to each service)",
+      "Carries every request the front door passes on, sign-in included.",
+      "Plain HTTP on one machine's container network: no encryption on this hop.",
+      "Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service "
+      "acts on identity.",
+      "designed", "being built",
+      "plain HTTP or h2c today"),
+     ("Web services to database (PostgreSQL)",
+      "Carries what the web services store and read, sign-in records included.",
+      "No encryption on this hop; the database checks a password only.",
+      "Closes the gap: TLS on every database connection, checking the server's name, with a client certificate.",
+      "designed", "being built",
+      "today sslmode=disable and a scram-sha-256 password; designed: sslmode=verify-full. Between two machines the "
+      "connection rides the mesh tunnel")],
+]
+FIPS_SESSION = ("One session, two ends: a connection is only as validated as its weaker end; today a program talking to "
+                "the data router is validated only at the router end.")
+FIPS_DESIGNED = ["Sign-in (Ory) built with Go's validated encryption module.",
+                 "Encryption of data streams for the machines granted them (grant-crypto), on a validated module.",
+                 "The simple boundary node's host on validated OpenSSL (Ubuntu Pro FIPS): real data may cross to "
+                 "another organization only over IPsec on a validated module."]
 
 
-def _fips_item(f, x, y, w, comp, size=14.5, chars=None):
-    name, lines, word = comp
-    h = 40 + len(lines) * 19 + 30
+def _fips_alt():
+    parts = ["Which of goat's encryption runs in a FIPS 140-3 validated module, in three columns."]
+    for (term, sense), blocks in zip(FIPS_LEGEND, FIPS):
+        parts.append(f"{term}: {sense}")
+        for name, prot, state, closes, word, after, _det in blocks:
+            status = ", ".join(s for s in ((word or ""), after) if s)
+            parts.append(f"{name}. {prot} {state} {closes}" + (f" Status: {status}." if status else ""))
+    parts.append(FIPS_SESSION)
+    parts.append("Designed, not built: " + " ".join(FIPS_DESIGNED))
+    return " ".join(parts)
+
+
+FIPS_ALT = _fips_alt()
+
+
+def _wrap(text, chars):
+    return textwrap.wrap(text, chars, break_on_hyphens=False)
+
+
+def _term_lines(f, x, y, term, sense, chars, size, lead=1.36):
+    """A legend sentence, wrapped, its leading term in bold. Returns the y below it."""
+    rows = _wrap(f"{term}: {sense}", chars)
+    head = term + ":"
+    for k, row in enumerate(rows):
+        yy = y + k * size * lead
+        if k == 0:
+            f.raw(f'<text x="{x:.1f}" y="{yy:.1f}" font-size="{size}" fill="{QUIET}"><tspan font-weight="700" fill="{INK}">'
+                  f'{esc(head)}</tspan>{esc(row[len(head):])}</text>')
+        else:
+            f.t(x, yy, row, size, 400, QUIET)
+    return y + len(rows) * size * lead
+
+
+def _fips_legend(f, x, y, cols, w, chars, size, narrow=False):
+    """The three terms. Wide: one entry above each column; narrow: stacked."""
+    bottom = y
+    for k, (term, sense) in enumerate(FIPS_LEGEND):
+        lx, ly = (x, bottom) if narrow else (cols[k], y)
+        f.rect(lx, ly - 13, 14, 14, 3, FIPS_TONE[k], INK, 1.2)
+        end = _term_lines(f, lx + 24, ly, term, sense, chars, size)
+        bottom = max(bottom, end + (10 if narrow else 0))
+    return bottom
+
+
+def _fips_block(f, x, y, w, b, chars, size, dsize, dchars):
+    """One block: what it is, what it protects, its state, what closes the gap and its status, then the details."""
+    name, prot, state, closes, word, after, det = b
+    rows = _wrap(name, chars - 5)
+    lead = size * 1.33
+    yy = y + 26
+    body = []                                   # (y, text, size, weight, fill)
+    for r in rows:
+        body.append((yy, r, size + 1, 700, INK))
+        yy += lead + 1
+    yy += 4
+    for part in (prot, state, closes):
+        for r in _wrap(part, chars):
+            body.append((yy, r, size, 400, INK))
+            yy += lead
+        yy += 5
+    badge_y = None
+    if word or after:
+        badge_y = yy + 4
+        yy += 26
+    drows = _wrap(det, dchars)
+    yy += 4
+    for r in drows:
+        body.append((yy, r, dsize, 400, QUIET))
+        yy += dsize * 1.32
+    h = yy - y + 4
     f.rect(x, y, w, h, 8, PANEL, INK, 2)
-    f.t(x + 14, y + 26, name, 15.5, 700)
-    f.lines(x + 14, y + 48, lines, size, 1.31, fill=QUIET)
-    f.badge(x + 14, y + h - 14, word)
+    if drows:
+        dy = y + h - len(drows) * dsize * 1.32 - 4 - dsize - 2
+        f.path(f"M{x + 14} {dy:.1f} H{x + w - 14}", stroke=RULE, sw=1)
+    for ty, r, s, wt, fill in body:
+        f.t(x + 14, ty, r, s, wt, fill)
+    if badge_y is not None:
+        bx = x + 14
+        if word:
+            bx += f.badge(bx, badge_y, word) + 10
+        if after:
+            f.t(bx, badge_y + 1.5, after, size - 1, 400, QUIET, italic=not word)
     return y + h
 
 
-def fips_wide():
-    f = Fig(1120, 900, FIPS_ALT, uid="mtf")
-    f.t(24, 34, "Which crypto runs in a FIPS 140-3 validated module", 20, 700)
-    xs, w = [24, 386, 748], 348
-    bottoms = []
-    for k, (zone, items) in enumerate(FIPS):
-        x = xs[k]
-        f.rect(x - 8, 58, w + 16, 10, 3, ACC if k == 0 else (SOFT if k == 1 else RULE), "none", 0)
-        f.t(x, 98, zone, 18, 700)
-        y = 116
-        if k == 0:     # one session, drawn: only the router's end is in the module
-            for it in items:
-                y = _fips_item(f, x, y, w, it) + 22
-            f.t(x, y + 6, "One session, two ends:", 15, 700)
-            f.circle(x + 52, y + 52, 15, PAPER, INK, 2.4)
-            f.circle(x + w - 52, y + 52, 15, ACC, INK, 2.4)
-            f.path(f"M{x + 68} {y + 52} H{x + w - 68}", stroke=ACC, sw=4.2)
-            f.t(x + 52, y + 90, "program", 14.5, 400, QUIET, "middle")
-            f.t(x + 52, y + 108, "not validated", 14.5, 700, INK, "middle")
-            f.t(x + w - 52, y + 90, "router", 14.5, 400, QUIET, "middle")
-            f.t(x + w - 52, y + 108, "validated", 14.5, 700, INK, "middle")
-            y += 118
-        else:
-            for it in items:
-                y = _fips_item(f, x, y, w, it) + 16
-        bottoms.append(y)
-    y = max(bottoms) + 18
-    f.t(24, y, "Designed, not built", 16, 700)
+def _fips_session(f, x, y, w, chars, size):
+    """One session, drawn: only the router's end is in the module."""
+    head, rest = FIPS_SESSION.split(": ", 1)
+    f.t(x, y + 6, head + ":", size + 0.5, 700)
+    y = f.lines(x, y + 30, _wrap(rest[0].upper() + rest[1:], chars), size, 1.33, fill=INK)
+    cy = y + 22
+    f.circle(x + 44, cy, 15, PAPER, INK, 2.4)
+    f.circle(x + w - 44, cy, 15, ACC, INK, 2.4)
+    f.path(f"M{x + 60} {cy} H{x + w - 60}", stroke=ACC, sw=4.2)
+    f.t(x + 44, cy + 38, "program", size, 400, QUIET, "middle")
+    f.t(x + 44, cy + 56, "not validated", size, 700, INK, "middle")
+    f.t(x + w - 44, cy + 38, "router", size, 400, QUIET, "middle")
+    f.t(x + w - 44, cy + 56, "validated", size, 700, INK, "middle")
+    return cy + 66
+
+
+def _fips_designed(f, x, y, w, chars, size):
+    f.t(x, y, "Designed, not built", size + 1.5, 700)
     y += 14
-    wrapped = [textwrap.wrap(s, 38) for s in FIPS_DESIGNED]
-    bh = 18 + max(len(r) for r in wrapped) * 19       # one height for the row, tall enough for the longest text
-    for k, rows in enumerate(wrapped):
+    for s in FIPS_DESIGNED:
+        ls = _wrap(s, chars)
+        h = 20 + len(ls) * size * 1.33
+        f.rect(x, y, w, h, 8, "none", INK, 1.6, dash="6 5")
+        f.lines(x + 14, y + 24, ls, size, 1.33)
+        y += h + 10
+    return y
+
+
+def fips_wide():
+    f = Fig(1120, 2000, FIPS_ALT, uid="mtf")
+    f.t(24, 34, "Which encryption runs in a FIPS 140-3 validated module", 20, 700)
+    xs, w = [24, 386, 748], 348
+    y = _fips_legend(f, 0, 76, xs, w, 45, 14.5) + 14
+    f.path(f"M24 {y:.1f} H1096", stroke=RULE, sw=1.2)
+    top = y + 22
+    bottoms = []
+    for k, ((term, _), blocks) in enumerate(zip(FIPS_LEGEND, FIPS)):
         x = xs[k]
-        f.rect(x, y, w, bh, 8, "none", INK, 1.6, dash="6 5")
-        for j, ln in enumerate(rows):
-            f.t(x + 14, y + 23 + j * 19, ln, 14.5, 400, INK)
-    f.h = round(y + bh + 16)
+        f.rect(x - 8, top, w + 16, 10, 3, FIPS_TONE[k], "none", 0)
+        f.t(x, top + 40, term, 18, 700)
+        y = top + 58
+        for b in blocks:
+            y = _fips_block(f, x, y, w, b, 45, 14.5, 13.5, 47) + 14
+        if k == 0:
+            y = _fips_session(f, x, y + 8, w, 46, 14.5) + 10
+        bottoms.append(y)
+    # the designed changes sit under the two shorter columns
+    y = _fips_designed(f, 24, max(bottoms[0], bottoms[1]) + 18, 710, 88, 14.5)
+    f.h = round(max(y, bottoms[2]) + 8)
     return f.svg()
 
 
 def fips_narrow():
-    f = Fig(464, 2200, FIPS_ALT, narrow=True, uid="mtfn")
-    f.lines(14, 30, ["Which crypto runs in a FIPS 140-3", "validated module"], 19, 1.3, weight=700)
-    y = 92
-    for k, (zone, items) in enumerate(FIPS):
-        f.rect(8, y - 22, 448, 8, 3, ACC if k == 0 else (SOFT if k == 1 else RULE), "none", 0)
-        f.t(14, y + 6, zone, 17, 700)
+    f = Fig(464, 4000, FIPS_ALT, narrow=True, uid="mtfn")
+    f.lines(14, 30, ["Which encryption runs in a FIPS 140-3", "validated module"], 19, 1.3, weight=700)
+    y = _fips_legend(f, 14, 96, None, 436, 50, 15, narrow=True) + 4
+    f.path(f"M8 {y:.1f} H456", stroke=RULE, sw=1.2)
+    y += 34
+    for k, ((term, _), blocks) in enumerate(zip(FIPS_LEGEND, FIPS)):
+        f.rect(8, y - 22, 448, 8, 3, FIPS_TONE[k], "none", 0)
+        f.t(14, y + 6, term, 17, 700)
         y += 22
-        for it in items:
-            y = _fips_item(f, 8, y, 448, it) + 14
+        for b in blocks:
+            y = _fips_block(f, 8, y, 448, b, 51, 15, 14, 55) + 14
         if k == 0:
-            f.circle(44, y + 26, 14, PAPER, INK, 2.4)
-            f.circle(420, y + 26, 14, ACC, INK, 2.4)
-            f.path(f"M60 {y + 26} H404", stroke=ACC, sw=4.2)
-            f.t(44, y + 62, "program: not validated", 14.5, 400, INK)
-            f.t(420, y + 62, "router: validated", 14.5, 400, INK, "end")
-            y += 80
+            y = _fips_session(f, 14, y + 6, 436, 52, 15) + 6
         y += 34
-    f.t(14, y, "Designed, not built", 16, 700)
-    y += 14
-    for s in FIPS_DESIGNED:
-        ls = textwrap.wrap(s, 50)
-        h = 22 + len(ls) * 19
-        f.rect(8, y, 448, h, 8, "none", INK, 1.6, dash="6 5")
-        f.lines(22, y + 24, ls, 14.5)
-        y += h + 10
+    y = _fips_designed(f, 8, y, 448, 52, 15)
     f.h = round(y + 6)
     return f.svg()
 
@@ -874,19 +994,21 @@ def notes():
 <p>What limits exposure on each of these hops today, and the designed fix where there is one, is in the next table. A limit on who can reach a hop is not encryption of it.</p>
 """ + _protects() + """</section>
 <section id="fips"><h2>FIPS 140-3</h2>
-<p>One transport runs in a validated module: the data router on the FIPS image, which is the fleet pin, the image every goatnet in the pin table runs unless it declares a deviation. Every other hop uses a library that is not a validated module, or algorithms that are not FIPS-approved.</p>
+<p>One transport runs in a validated module: the data router on the FIPS image. That image is the fleet pin, and <code>generate-pins.py</code> writes it into every goatnet in the pin table that declares no deviation; a site outside the pin table gets the role's default image, which is not the FIPS image. Every other hop uses a library that is not a validated module, uses algorithms that are not FIPS-approved, or has no encryption at all.</p>
 <div class="tw"><table>
 <tr><th>Component</th><th>Crypto</th><th>Validated module</th><th>Where</th></tr>
-<tr><td>Data router, FIPS image <code>zenoh-pqc-fips</code></td><td>rustls <code>fips</code> → aws-lc-rs <code>fips</code> → aws-lc-fips-sys 0.13.11, which is AWS-LC FIPS 3.1.0</td><td>yes: CMVP 5298 (dynamic), 5314 (static), with ML-KEM in the boundary. It is the fleet pin, which <code>generate-pins.py</code> writes into every goatnet in the pin table that declares no deviation; the standup preflight refuses the FIPS image without <code>goat_zenoh_fips_variant: true</code>, and the flag without the image. goatlite sets the flag for every site it renders. A site outside the pin table gets the role's own default image, the non-FIPS <code>zenoh-pqc</code>. The deploy fails unless the router logs that the module is active. X25519MLKEM768 is offered first under SP 800-56C rev2; a classical client falls back to P-256</td><td>{L("Dockerfile.fips", "ops/zenoh/pqc-image/Dockerfile.fips", 1, 9)}<br>{L("fleet pin", "ops/pins/fleet-pins.yaml", 109, 118)}<br>{L("generate-pins.py", "ops/pins/generate-pins.py", 4, 8)}<br>{L("preflight [25]", "ops/scripts/standup-config-preflight.py", 1215, 1229)}<br>{L("role default image", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 45, 48)}<br>{L("goatlite: goat_zenoh_fips_variant", "ops/scripts/goatlite-render.py", 790, 791)}<br>{L("FIPS boot marker", "ops/ansible/roles/goat-zenoh/tasks/main.yml", 1150, 1160)}<br>{L("negotiation", "docs/design/zenoh-pqc-tls.md", 207, 214)}</td></tr>
+<tr><td>Data router, FIPS image <code>zenoh-pqc-fips</code></td><td>rustls <code>fips</code> → aws-lc-rs <code>fips</code> → aws-lc-fips-sys 0.13.11, which is AWS-LC FIPS 3.1.0</td><td>yes: CMVP 5298 (dynamic), 5314 (static), with ML-KEM in the boundary. It is the fleet pin, written into every goatnet in the pin table that declares no deviation (fleet table and goatlite sidecar); the standup preflight refuses that image without <code>goat_zenoh_fips_variant: true</code>. A site outside the pin table gets the role's own default image, the non-FIPS <code>zenoh-pqc</code>. The deploy fails unless the router logs that the module is active. X25519MLKEM768 is offered first under SP 800-56C rev2; a classical client falls back to P-256</td><td>{L("Dockerfile.fips", "ops/zenoh/pqc-image/Dockerfile.fips", 1, 9)}<br>{L("fleet pin", "ops/pins/fleet-pins.yaml", 109, 118)}<br>{L("generate-pins.py: every goatnet in the table", "ops/pins/generate-pins.py", 4, 9)}<br>{L("zenoh_router_image: zenoh-pqc", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 48)}<br>{L("preflight: image and flag together", "ops/scripts/standup-config-preflight.py", 1215, 1229)}<br>{L("FIPS boot marker", "ops/ansible/roles/goat-zenoh/tasks/main.yml", 1150, 1160)}<br>{L("negotiation", "docs/design/zenoh-pqc-tls.md", 207, 214)}</td></tr>
 <tr><td>Programs and tools on the data fabric</td><td>aws-lc-rs without FIPS, or ring</td><td>no: the validated end of a session is the router's end only</td><td>{L("decision record 1086", "docs/adr/1086-pqc-adoption-pattern.md", 40, 42)}</td></tr>
 <tr><td>Front door, Traefik</td><td>Go <code>crypto/tls</code>, upstream image</td><td>no; no Go FIPS mode set. The role's TLS 1.3 list names ChaCha20-Poly1305, which is not FIPS-approved, and Go does not apply a TLS 1.3 suite list</td><td>{L("cipherSuites", "ops/ansible/roles/traefik/templates/dynamic.yml.j2", 14, 23)}</td></tr>
-<tr><td>oauth2-proxy, Ory, NetBird, SPIRE</td><td>Go, upstream images</td><td>no. Ory on a validated Go module is designed</td><td>{L("decision record 0411", "docs/adr/0411-ory-idp-mvp.md", 135, 137)}</td></tr>
-<tr><td>Mesh tunnels</td><td>WireGuard: ChaCha20-Poly1305, Curve25519, BLAKE2s</td><td>no: the algorithms are not FIPS-approved; a written waiver</td><td>{L("decision record 0607", "docs/adr/0607-wireguard-fips-waiver.md", 30, 50)}</td></tr>
+<tr><td>oauth2-proxy, Ory, NetBird, SPIRE</td><td>Go, upstream images (<code>oryd/kratos</code>, <code>oryd/hydra</code>)</td><td>no. Designed: Ory's binaries built with a FIPS-validated Go toolchain, as decided in decision record 0411; not built</td><td>{L("decision record 0411", "docs/adr/0411-ory-idp-mvp.md", 135, 137)}</td></tr>
+<tr><td>Mesh tunnels</td><td>WireGuard: ChaCha20-Poly1305, Curve25519, BLAKE2s</td><td>no: the algorithms are not FIPS-approved, so no library change validates it. A written waiver accepts non-validated encryption inside the mesh, resting on these conditions: data crossing to another organization passes validated cryptography at the boundary node, each pair of machines has its own keys, and a hybrid post-quantum rekey is named as protection inside the mesh. The waiver is re-affirmed periodically and ends when WireGuard's algorithms are validated</td><td>{L("decision record 0607", "docs/adr/0607-wireguard-fips-waiver.md", 30, 50)}</td></tr>
 <tr><td>Mesh relay</td><td>rustls on ring</td><td>no</td><td>{L("Cargo.toml", "goat-relay/Cargo.toml", 22, 23)}</td></tr>
 <tr><td>Small-computer image</td><td>OpenSSL 3.5.9 FIPS provider, built from the release (commit <code>b2f18a5c2</code>, #2543)</td><td>loaded and activated beside the default provider, with no <code>default_properties</code>, so a program that asks for no provider can still use a non-approved algorithm; no certificate number is recorded. sshd is limited to approved algorithms</td><td>{L("OSSL_FIPS_VERSION", "ops/rpi-base-image/05-enable-fips.sh", 114, 117)}<br>{L("activate = 1", "ops/rpi-base-image/05-enable-fips.sh", 194, 200)}</td></tr>
 <tr><td>Partner IPsec edge</td><td>strongSwan <code>openssl</code> plugin on Ubuntu Pro <code>fips-updates</code></td><td>no claim until an operator records a CMVP certificate</td><td>{L("peering_edge_cmvp_certificate", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 246, 254)}<br>{L("aesni, aes disabled", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 236, 240)}</td></tr>
-<tr><td>Grant encryption, sealing one stream for many readers (<a href="../../hybrid-encryption/#goat">how it works</a>)</td><td>RustCrypto</td><td>no; a <code>fips</code> feature on aws-lc-fips is designed</td><td>{L("grant-crypto-sdk.md", "docs/design/grant-crypto-sdk.md", 67)}</td></tr>
-<tr><td>Simple boundary node</td><td>strongSwan on stock Ubuntu 24.04</td><td>no; a validated OpenSSL on the boundary host is designed</td><td>{L("decision record 1263", "docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md", 156, 157)}</td></tr>
+<tr><td>Grant encryption, encrypting data streams for the machines granted them (<a href="../../hybrid-encryption/#goat">how it works</a>)</td><td>RustCrypto</td><td>no. Designed, not built: a <code>fips</code> feature that moves it onto <code>aws-lc-rs</code> / <code>aws-lc-fips-sys</code></td><td>{L("grant-crypto-sdk.md", "docs/design/grant-crypto-sdk.md", 67)}</td></tr>
+<tr><td>Simple boundary node</td><td>strongSwan on stock Ubuntu 24.04</td><td>no. Decision record 1263: real data across an organizational boundary needs IPsec on a validated module. Designed, not built: FIPS-validated OpenSSL (Ubuntu Pro FIPS) on the boundary host</td><td>{L("decision record 1263", "docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md", 156, 157)}</td></tr>
+<tr><td>Front door to web services</td><td>none: plain HTTP or h2c on one machine's container network</td><td>no encryption on this hop. Designed, being built: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity</td><td>{L('url: "http://kratos:4433"', "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2", 1112, 1153)}</td></tr>
+<tr><td>Web services to database (PostgreSQL)</td><td>none: <code>sslmode=disable</code>, a scram-sha-256 password; between machines, the WireGuard tunnel</td><td>no encryption on this hop. Designed, being built: TLS on every database connection with <code>sslmode=verify-full</code> and a client certificate</td><td>{L("sslmode=disable", "ops/ansible/roles/ory/templates/ory/hydra.yaml.j2", 31)}</td></tr>
 </table></div>
-<p>What stands between goat and a validated module on every hop: the WireGuard mesh, whose algorithms are not on the approved list, so no change of library fixes it; the stock Go builds; the clients and the relay on ring or non-FIPS aws-lc-rs; plain HTTP and plain PostgreSQL inside a site, which have no TLS to validate.</p>
+<p>What stands between goat and a validated module on every hop: the WireGuard mesh, whose algorithms are not on the approved list, so no change of library fixes it; the stock Go builds; the clients and the relay on ring or non-FIPS aws-lc-rs; plain HTTP from the front door to the web services and plain PostgreSQL inside a site, which have no encryption to validate until their TLS is built.</p>
 </section>"""
