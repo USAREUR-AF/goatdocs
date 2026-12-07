@@ -1,6 +1,6 @@
 # Hero collage: image credits
 
-`hero.jpg`, `thumb.jpg` and the two alternatives in this folder (`variant-b.jpg`, `variant-c.jpg`) are a
+`hero.jpg`, `thumb.jpg` and the two alternatives in this folder (`variant-a.jpg`, `variant-c.jpg`) are a
 collage cut from the photographs below by `collage.py`. Every cut-out is a real photograph; nothing in a
 cut-out is generated. The script draws only the paper board, the tape, the typed paper labels, the inked
 dotted lines and the pencil limbs, eyes and mouths on the two machines.
@@ -23,6 +23,6 @@ Because several sources are CC BY-SA, the collage is shared under
 | Server | HP Proliant ML350T G4 | Guam | [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/) | [Commons](https://commons.wikimedia.org/wiki/File:HP_Proliant_ML350T_G4.jpg) |
 | Padlocks | Three padlocks | Mx. Granger | CC0 | [Commons](https://commons.wikimedia.org/wiki/File:Three_padlocks.jpg) |
 
-To rebuild, from this folder: `python3 collage.py --cache <dir> --out .. --variant a` writes `../hero.jpg`
-and `../thumb.jpg`; `python3 collage.py --cache <dir> --out . --variant b --name variant-b` (and `c`) writes
+To rebuild, from this folder: `python3 collage.py --cache <dir> --out .. --variant b` writes `../hero.jpg`
+and `../thumb.jpg`; `python3 collage.py --cache <dir> --out . --variant a --name variant-a` (and `c`) writes
 the alternatives. It needs Pillow and numpy; the sources download once into `<dir>`.
