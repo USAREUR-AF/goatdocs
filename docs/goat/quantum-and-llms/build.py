@@ -1253,7 +1253,7 @@ class Article:
             kind, val = bl[i]
             nxt = bl[i + 1] if i + 1 < len(bl) else ("", "")
             if kind == "quote" and val.startswith('<figure class="pq'):
-                led_in = bool(out) and re.sub(r"(</p>|</div>|<aside.*)+$", "", out[-1][1]).endswith(":")
+                led_in = bool(out) and out[-1][1].split("<aside", 1)[0].removesuffix("</div>").removesuffix("</p>").endswith(":")
                 pos = prev = "side" if prev == "out" and nxt[0] == "p" and not led_in else "out"
                 out.append((kind, val.replace('<figure class="pq', f'<figure class="pq {pos}', 1)))
             elif kind == "p" and nxt[0] == "p" and any(val.startswith(a) and nxt[1].startswith(b) for a, b in PAIRS):
