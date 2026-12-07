@@ -566,11 +566,16 @@ def gap_value_texts(kind, val, room):
     if val == CRACK_S:
         return [f"{CRACK_YR / 1e12:.1f} trillion years: {CRACK_YR / AGE_UNIVERSE_YR:.0f} times the age of the universe",
                 f"{CRACK_YR / 1e12:.1f} trillion years, {CRACK_YR / AGE_UNIVERSE_YR:.0f} × the universe's age",
+                f"{CRACK_YR / 1e12:.1f} trillion years, {CRACK_YR / AGE_UNIVERSE_YR:.0f} × universe age",
                 f"{CRACK_YR / 1e12:.1f} trillion years"]
     if val == MOORE_S:
         return [f"{MOORE_YR:.0f} years, if doubling every 2 years never slowed", f"{MOORE_YR:.0f} years, if it never slowed",
-                f"{MOORE_YR:.0f} years if never slowed"]
-    return ["18 minutes to under a week", "18 min to under a week"]
+                f"{MOORE_YR:.0f} years if never slowed", f"{MOORE_YR:.0f} years"]
+    return ["18 minutes to under a week", "18 min to under a week", "18 min to 7 days"]
+
+
+GAP_SUB = 0.5
+GAP_SCALE = "time (skewed logarithmic)"
 
 
 def gap_wrap(text, width, size=13):
@@ -619,12 +624,12 @@ def gap_icon(s, kind, cx, cy, tone):
         s.path(f"M{f(cx + 9)} {f(cy - 11)}h-18l10 11l-10 11h18", c)
 
 
-def gap_ticks(s, px0, dec, lo, axis_y, W):
+def gap_ticks(s, P, axis_y, W):
     """Tick labels in plain units, each placed in the highest row where it and its leader cross nothing."""
     placed = []   # (row, x0, x1, x)
-    first = ["second", "hour", "day", "year", "century", "recorded history", "millisecond", "minute", "microsecond"]
+    first = ["second", "hour", "day", "year", "century", "recorded history", "microsecond", "minute", "millisecond"]
     for lg, name in sorted(GAP_TICKS, key=lambda t: first.index(t[1]) if t[1] in first else len(first)):
-        x = px0 + (lg - lo) * dec
+        x = P(lg)
         w = text_width(name, 13)
         anc = "start" if x - w / 2 < 2 else "end" if x + w / 2 > W - 2 else "middle"
         x0 = x if anc == "start" else x - w if anc == "end" else x - w / 2
@@ -648,8 +653,11 @@ def fig_gap_one(narrow):
     W = 370 if narrow else 760
     px0, px1 = (12, W - 10) if narrow else (290, W - 10)
     lo, hi = -6, 20.3
-    dec = (px1 - px0) / (hi - lo)
-    X = lambda sec: px0 + (math.log10(sec) - lo) * dec
+    # Logarithmic in seconds from one second up; below one second each tenfold step is drawn GAP_SUB as wide.
+    U = lambda lg: lg if lg >= 0 else GAP_SUB * lg
+    dec = (px1 - px0) / (U(hi) - U(lo))
+    P = lambda lg: px0 + (U(lg) - U(lo)) * dec
+    X = lambda sec: P(math.log10(sec))
     bh = 28
     top = 50
     ys, y = [], top
@@ -674,7 +682,7 @@ def fig_gap_one(narrow):
     u_bot = ys[[r[0] for r in GAP_ROWS].index("wait")] - (40 if narrow else 26)
     s.rect(xu, top - 18, px1 - xu, u_bot - top + 18, "beyond", rx=0)
     for lg, _ in GAP_TICKS[:-1]:
-        s.path(f"M{f(px0 + (lg - lo) * dec)} {top - 18}V{axis_y}", "grid")
+        s.path(f"M{f(P(lg))} {top - 18}V{axis_y}", "grid")
     s.path(f"M{f(xu)} {top - 30}V{u_bot}", "uref")
     s.text(xu + 6, top - 34, "age of the universe" + ("" if narrow else ": 13.8 billion years"), 13, 700, "t", "end")
     def ht(x, y, txt, size, weight, cls, anchor="start"):
@@ -731,8 +739,12 @@ def fig_gap_one(narrow):
             for i, line in enumerate(lines):
                 ht(cx, bt + 20 + 19 * i, line, 13, 400, "tq")
     s.path(f"M{px0} {axis_y}H{px1}", "axis")
-    rows = gap_ticks(s, px0, dec, lo, axis_y, W)
-    s.h = axis_y + 22 + 19 * (rows - 1) + 10
+    xs = P(0)    # the skew changes at one second: a small break on the axis marks it
+    s.path(f"M{f(xs - 5)} {axis_y + 5}L{f(xs - 1)} {axis_y - 5}M{f(xs + 1)} {axis_y + 5}L{f(xs + 5)} {axis_y - 5}", "brk1")
+    rows = gap_ticks(s, P, axis_y, W)
+    scale_y = axis_y + 22 + 19 * rows + 10
+    s.text(px0, scale_y, GAP_SCALE, 13, 400, "t")
+    s.h = scale_y + 10
     return s
 
 

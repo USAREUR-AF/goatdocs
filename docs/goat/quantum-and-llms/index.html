@@ -559,6 +559,7 @@ svg .barh { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.5; stro
   .tlc { margin-right: var(--out); }
 }
 @media (prefers-reduced-motion: reduce) { .tlp-f img { transition: none; } }
+svg .brk1 { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
 
 /* ---- the patterns in the primes: a gallery of computed figures ---------------------------------- */
 .pgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px; }
@@ -615,36 +616,36 @@ td .katex, th .katex { font-size: 1em; }
 <header class="hero"><div class="wrap"><p class="kicker">goat · security explainers</p><h1>Why today’s <span class="nw">public-key</span> math is under threat</h1><p class="lede"><em>Quantum computers, AI models and the fifty-year-old trick behind every secure connection</em></p></div><div class="hero-art"><img src="hero.jpg" width="1600" height="840" alt="Collage of photographs cut out and pasted on dark brown board: Whitfield Diffie and Martin Hellman hold up a photograph of the Earth, ringed by cut-out laptops, phones and servers joined by inked dotted lines with padlocks on them, while an AI data-center rack from the left and a quantum computer from the right, given pencil-drawn arms, legs and scowling eyes, close in on them with hands outstretched."></div></header>
 <section id="story" class="story"><div class="wrap"><div class="noted"><p>Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.<span class="ast" aria-hidden="true">*</span> Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.</p><aside class="ast-note">* For X25519, the key exchange nearly all browser connections use: about <span class="math-nb"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>125.8</mn></msup></mrow><annotation encoding="application/x-tex">2^{125.8}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">125.8</span></span></span></span></span></span></span></span></span></span></span></span></span> operations, some 2.3 trillion years at a billion billion (<span class="math-nb"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>18</mn></msup></mrow><annotation encoding="application/x-tex">10^{18}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span>)</span> operations per second, against the universe’s 13.8 billion years.</aside></div>
 <p>The forward math has a name: Diffie-Hellman key agreement, published in 1976. Each time you connect, your browser and a server that have never met use it to agree on a secret key while anyone can listen. Today it is almost always run on an elliptic curve, in a form called X25519.</p>
-<figure class="wide"><p class="fig-title">Using the key takes microseconds; cracking it takes trillions of years, unless the machine or the math changes</p><div class="sheet"><svg id="fig-gap" class="viz gapw" viewBox="0 0 760 616" role="img" aria-label="One logarithmic time axis from a microsecond to trillions of years, one bar per row. Using the key, one X25519 key agreement on a laptop, takes 44 microseconds, less than a full TLS handshake (0.7 ms), an eye blink or a web page appearing. Cracking it with the best known method on every computer on Earth takes about 2.3 trillion years, 170 times the age of the universe; about 79 years in a thought experiment where computers keep doubling in speed every two years forever; 18 minutes to under a week on a quantum computer that does not exist yet, with no known date; and an unknown time by new mathematics.">
-<rect x="703.46" y="32" width="46.54" height="380" rx="0" class="beyond"/>
+<figure class="wide"><p class="fig-title">Using the key takes microseconds; cracking it takes trillions of years, unless the machine or the math changes</p><div class="sheet"><svg id="fig-gap" class="viz gapw" viewBox="0 0 760 645" role="img" aria-label="One logarithmic time axis from a microsecond to trillions of years, one bar per row. Using the key, one X25519 key agreement on a laptop, takes 44 microseconds, less than a full TLS handshake (0.7 ms), an eye blink or a web page appearing. Cracking it with the best known method on every computer on Earth takes about 2.3 trillion years, 170 times the age of the universe; about 79 years in a thought experiment where computers keep doubling in speed every two years forever; 18 minutes to under a week on a quantum computer that does not exist yet, with no known date; and an unknown time by new mathematics.">
+<rect x="697.46" y="32" width="52.54" height="380" rx="0" class="beyond"/>
 <path d="M290 32V546" class="grid" data-lint="nohead"/>
-<path d="M342.47 32V546" class="grid" data-lint="nohead"/>
-<path d="M394.94 32V546" class="grid" data-lint="nohead"/>
-<path d="M426.04 32V546" class="grid" data-lint="nohead"/>
-<path d="M457.14 32V546" class="grid" data-lint="nohead"/>
-<path d="M481.29 32V546" class="grid" data-lint="nohead"/>
-<path d="M526.11 32V546" class="grid" data-lint="nohead"/>
-<path d="M561.09 32V546" class="grid" data-lint="nohead"/>
-<path d="M590.8 32V546" class="grid" data-lint="nohead"/>
-<path d="M703.46 20V412" class="uref" data-lint="nohead"/>
-<text x="709.46" y="16" text-anchor="end" class="t" font-size="13" font-weight="700">age of the universe: 13.8 billion years</text>
+<path d="M319.61 32V546" class="grid" data-lint="nohead"/>
+<path d="M349.23 32V546" class="grid" data-lint="nohead"/>
+<path d="M384.33 32V546" class="grid" data-lint="nohead"/>
+<path d="M419.44 32V546" class="grid" data-lint="nohead"/>
+<path d="M446.69 32V546" class="grid" data-lint="nohead"/>
+<path d="M497.28 32V546" class="grid" data-lint="nohead"/>
+<path d="M536.76 32V546" class="grid" data-lint="nohead"/>
+<path d="M570.31 32V546" class="grid" data-lint="nohead"/>
+<path d="M697.46 20V412" class="uref" data-lint="nohead"/>
+<text x="703.46" y="16" text-anchor="end" class="t" font-size="13" font-weight="700">age of the universe: 13.8 billion years</text>
 <circle cx="12" cy="70" r="6" class="icoa"/>
 <path d="M18 70h13M27 70v5M31 70v4" class="icoa" data-lint="nohead"/>
 <text x="42" y="68" class="ta halo" font-size="14" font-weight="700" data-lint="halo">Use the key</text>
 <text x="42" y="84" class="tq halo" font-size="13" data-lint="halo">one X25519 key agreement, laptop</text>
-<rect x="290" y="56" width="28.73" height="28" rx="3" class="bara"/>
-<text x="326.73" y="74.5" class="ta halo" font-size="13" font-weight="600" data-lint="halo">44 microseconds, every connection</text>
+<rect x="290" y="56" width="16.21" height="28" rx="3" class="bara"/>
+<text x="314.21" y="74.5" class="ta halo" font-size="13" font-weight="600" data-lint="halo">44 microseconds, every connection</text>
 <path d="M6 116h22m-5 -4l5 4l-5 4M30 125h-22m5 -4l-5 4l5 4" class="icoq" data-lint="nohead"/>
 <text x="42" y="118" class="t halo" font-size="14" font-weight="700" data-lint="halo">A full TLS 1.3 handshake</text>
 <text x="42" y="134" class="tq halo" font-size="13" data-lint="halo">measured on the same laptop</text>
-<rect x="290" y="106" width="50.18" height="28" rx="3" class="barq"/>
-<text x="348.18" y="124.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">0.7 milliseconds</text>
+<rect x="290" y="106" width="28.32" height="28" rx="3" class="barq"/>
+<text x="326.32" y="124.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">0.7 milliseconds</text>
 <path d="M5 170Q18 158 31 170Q18 182 5 170Z" class="icoq" data-lint="nohead"/>
 <circle cx="18" cy="170" r="3.5" class="icfq"/>
 <text x="42" y="175" class="t halo" font-size="14" font-weight="700" data-lint="halo">An eye blink</text>
-<rect x="290" y="156" width="97.98" height="28" rx="3" class="barq soft"/>
-<rect x="290" y="156" width="87.45" height="28" rx="3" class="barq"/>
-<text x="395.98" y="174.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">0.1 to 0.4 seconds</text>
+<rect x="290" y="156" width="55.3" height="28" rx="3" class="barq soft"/>
+<rect x="290" y="156" width="49.36" height="28" rx="3" class="barq"/>
+<text x="353.3" y="174.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">0.1 to 0.4 seconds</text>
 <rect x="5" y="210" width="26" height="20" rx="3" class="icoq"/>
 <path d="M5 216h26" class="icoq" data-lint="nohead"/>
 <circle cx="9" cy="213" r="0.9" class="icfq"/>
@@ -652,33 +653,33 @@ td .katex, th .katex { font-size: 1em; }
 <circle cx="16" cy="213" r="0.9" class="icfq"/>
 <text x="42" y="218" class="t halo" font-size="14" font-weight="700" data-lint="halo">A web page appears</text>
 <text x="42" y="234" class="tq halo" font-size="13" data-lint="halo">median, Chrome users, 2024</text>
-<rect x="290" y="206" width="107.5" height="28" rx="3" class="barq soft"/>
-<rect x="290" y="206" width="105.67" height="28" rx="3" class="barq"/>
-<text x="405.5" y="224.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">1.1 to 1.4 seconds</text>
+<rect x="290" y="206" width="62.11" height="28" rx="3" class="barq soft"/>
+<rect x="290" y="206" width="60.04" height="28" rx="3" class="barq"/>
+<text x="360.11" y="224.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">1.1 to 1.4 seconds</text>
 <path d="M4 254H750" class="rule" data-lint="nohead"/>
 <circle cx="18" cy="288" r="11" class="icob"/>
 <ellipse cx="18" cy="288" rx="5" ry="11" class="icob"/>
 <path d="M7 288h22M8.5 282.5h19M8.5 293.5h19" class="icob" data-lint="nohead"/>
 <text x="42" y="286" class="tb halo" font-size="14" font-weight="700" data-lint="halo">Crack it today</text>
 <text x="42" y="302" class="tq halo" font-size="13" data-lint="halo">every computer on Earth</text>
-<rect x="290" y="274" width="452.47" height="28" rx="3" class="barb"/>
-<text x="693.46" y="292.5" text-anchor="end" class="ton" font-size="13" font-weight="600" data-lint="halo">2.3 trillion years: 170 times the age of the universe</text>
+<rect x="290" y="274" width="451.5" height="28" rx="3" class="barb"/>
+<text x="687.46" y="292.5" text-anchor="end" class="ton" font-size="13" font-weight="600" data-lint="halo">2.3 trillion years: 170 times the age of the universe</text>
 <rect x="6" y="344" width="6" height="4" rx="1" class="icfb"/>
 <rect x="15" y="339" width="6" height="9" rx="1" class="icfb"/>
 <rect x="24" y="330" width="6" height="18" rx="1" class="icfb"/>
 <text x="42" y="336" class="tb halo" font-size="14" font-weight="700" data-lint="halo">If Moore&#x27;s law never slowed</text>
 <text x="42" y="352" class="tq halo" font-size="13" data-lint="halo">a thought experiment, not a forecast</text>
-<rect x="290" y="324" width="269.31" height="28" rx="3" class="barh"/>
-<text x="549.31" y="342.5" text-anchor="end" class="tb" font-size="13" font-weight="600" data-lint="halo">79 years, if it never slowed</text>
+<rect x="290" y="324" width="244.76" height="28" rx="3" class="barh"/>
+<text x="524.76" y="342.5" text-anchor="end" class="tb" font-size="13" font-weight="600" data-lint="halo">79 years, if it never slowed</text>
 <ellipse cx="18" cy="388" rx="13" ry="4.5" transform="rotate(0 18 388)" class="icob"/>
 <ellipse cx="18" cy="388" rx="13" ry="4.5" transform="rotate(60 18 388)" class="icob"/>
 <ellipse cx="18" cy="388" rx="13" ry="4.5" transform="rotate(120 18 388)" class="icob"/>
 <circle cx="18" cy="388" r="2.4" class="icfb"/>
 <text x="42" y="386" class="tb halo" font-size="14" font-weight="700" data-lint="halo">Crack it, quantum computer</text>
 <text x="42" y="402" class="tq halo" font-size="13" data-lint="halo">Shor&#x27;s algorithm, once one exists</text>
-<rect x="290" y="374" width="206.07" height="28" rx="3" class="barb soft"/>
-<rect x="290" y="374" width="158" height="28" rx="3" class="barb"/>
-<text x="504.07" y="392.5" class="tb halo" font-size="13" font-weight="600" data-lint="halo">18 minutes to under a week</text>
+<rect x="290" y="374" width="173.37" height="28" rx="3" class="barb soft"/>
+<rect x="290" y="374" width="119.11" height="28" rx="3" class="barb"/>
+<text x="471.37" y="392.5" class="tb halo" font-size="13" font-weight="600" data-lint="halo">18 minutes to under a week</text>
 <path d="M10 427h16M10 449h16M12 427C12 435 24 441 24 449M24 427C24 435 12 441 12 449" class="icoq" data-lint="nohead"/>
 <text x="42" y="436" class="t halo" font-size="14" font-weight="700" data-lint="halo">Wait for that machine</text>
 <text x="42" y="452" class="tq halo" font-size="13" data-lint="halo">none exists today</text>
@@ -693,82 +694,84 @@ td .katex, th .katex { font-size: 1em; }
 <text x="330" y="490" class="tq halo" font-size="13" data-lint="halo">unknown: on 5 December two labs reported weaknesses in</text>
 <text x="330" y="509" class="tq halo" font-size="13" data-lint="halo">some deployed cryptography without saying which</text>
 <path d="M290 546H750" class="axis" data-lint="nohead"/>
-<path d="M394.94 546V556" class="tickl" data-lint="nohead"/>
-<text x="394.94" y="568" text-anchor="middle" class="tq" font-size="13">second</text>
-<path d="M457.14 546V556" class="tickl" data-lint="nohead"/>
-<text x="457.14" y="568" text-anchor="middle" class="tq" font-size="13">hour</text>
-<path d="M481.29 546V575" class="tickl" data-lint="nohead"/>
-<text x="481.29" y="587" text-anchor="middle" class="tq" font-size="13">day</text>
-<path d="M526.11 546V556" class="tickl" data-lint="nohead"/>
-<text x="526.11" y="568" text-anchor="middle" class="tq" font-size="13">year</text>
-<path d="M561.09 546V575" class="tickl" data-lint="nohead"/>
-<text x="561.09" y="587" text-anchor="middle" class="tq" font-size="13">century</text>
-<path d="M590.8 546V594" class="tickl" data-lint="nohead"/>
-<text x="590.8" y="606" text-anchor="middle" class="tq" font-size="13">recorded history</text>
-<path d="M342.47 546V575" class="tickl" data-lint="nohead"/>
-<text x="342.47" y="587" text-anchor="middle" class="tq" font-size="13">millisecond</text>
-<path d="M426.04 546V575" class="tickl" data-lint="nohead"/>
-<text x="426.04" y="587" text-anchor="middle" class="tq" font-size="13">minute</text>
-<path d="M290 546V556" class="tickl" data-lint="nohead"/>
-<text x="290" y="568" text-anchor="middle" class="tq" font-size="13">microsecond</text>
-</svg><svg id="fig-gap-n" class="viz gapn" viewBox="0 0 370 830" role="img" aria-label="One logarithmic time axis from a microsecond to trillions of years, one bar per row. Using the key, one X25519 key agreement on a laptop, takes 44 microseconds, less than a full TLS handshake (0.7 ms), an eye blink or a web page appearing. Cracking it with the best known method on every computer on Earth takes about 2.3 trillion years, 170 times the age of the universe; about 79 years in a thought experiment where computers keep doubling in speed every two years forever; 18 minutes to under a week on a quantum computer that does not exist yet, with no known date; and an unknown time by new mathematics.">
-<rect x="324.79" y="32" width="35.21" height="528" rx="0" class="beyond"/>
+<path d="M344.23 551L348.23 541M350.23 551L354.23 541" class="brk1" data-lint="nohead"/>
+<path d="M349.23 546V556" class="tickl" data-lint="nohead"/>
+<text x="349.23" y="568" text-anchor="middle" class="tq" font-size="13">second</text>
+<path d="M419.44 546V556" class="tickl" data-lint="nohead"/>
+<text x="419.44" y="568" text-anchor="middle" class="tq" font-size="13">hour</text>
+<path d="M446.69 546V575" class="tickl" data-lint="nohead"/>
+<text x="446.69" y="587" text-anchor="middle" class="tq" font-size="13">day</text>
+<path d="M497.28 546V556" class="tickl" data-lint="nohead"/>
+<text x="497.28" y="568" text-anchor="middle" class="tq" font-size="13">year</text>
+<path d="M536.76 546V575" class="tickl" data-lint="nohead"/>
+<text x="536.76" y="587" text-anchor="middle" class="tq" font-size="13">century</text>
+<path d="M570.31 546V594" class="tickl" data-lint="nohead"/>
+<text x="570.31" y="606" text-anchor="middle" class="tq" font-size="13">recorded history</text>
+<path d="M290 546V575" class="tickl" data-lint="nohead"/>
+<text x="290" y="587" text-anchor="middle" class="tq" font-size="13">microsecond</text>
+<path d="M384.33 546V575" class="tickl" data-lint="nohead"/>
+<text x="384.33" y="587" text-anchor="middle" class="tq" font-size="13">minute</text>
+<path d="M697.46 546V556" class="tickl" data-lint="nohead"/>
+<text x="697.46" y="568" text-anchor="end" class="tq" font-size="13">age of the universe</text>
+<text x="290" y="635" class="t" font-size="13">time (skewed logarithmic)</text>
+</svg><svg id="fig-gap-n" class="viz gapn" viewBox="0 0 370 859" role="img" aria-label="One logarithmic time axis from a microsecond to trillions of years, one bar per row. Using the key, one X25519 key agreement on a laptop, takes 44 microseconds, less than a full TLS handshake (0.7 ms), an eye blink or a web page appearing. Cracking it with the best known method on every computer on Earth takes about 2.3 trillion years, 170 times the age of the universe; about 79 years in a thought experiment where computers keep doubling in speed every two years forever; 18 minutes to under a week on a quantum computer that does not exist yet, with no known date; and an unknown time by new mathematics.">
+<rect x="320.26" y="32" width="39.74" height="528" rx="0" class="beyond"/>
 <path d="M12 32V760" class="grid" data-lint="nohead"/>
-<path d="M51.7 32V760" class="grid" data-lint="nohead"/>
-<path d="M91.39 32V760" class="grid" data-lint="nohead"/>
-<path d="M114.92 32V760" class="grid" data-lint="nohead"/>
-<path d="M138.45 32V760" class="grid" data-lint="nohead"/>
-<path d="M156.71 32V760" class="grid" data-lint="nohead"/>
-<path d="M190.62 32V760" class="grid" data-lint="nohead"/>
-<path d="M217.08 32V760" class="grid" data-lint="nohead"/>
-<path d="M239.56 32V760" class="grid" data-lint="nohead"/>
-<path d="M324.79 20V560" class="uref" data-lint="nohead"/>
-<text x="330.79" y="16" text-anchor="end" class="t" font-size="13" font-weight="700">age of the universe</text>
+<path d="M34.4 32V760" class="grid" data-lint="nohead"/>
+<path d="M56.81 32V760" class="grid" data-lint="nohead"/>
+<path d="M83.36 32V760" class="grid" data-lint="nohead"/>
+<path d="M109.92 32V760" class="grid" data-lint="nohead"/>
+<path d="M130.54 32V760" class="grid" data-lint="nohead"/>
+<path d="M168.81 32V760" class="grid" data-lint="nohead"/>
+<path d="M198.68 32V760" class="grid" data-lint="nohead"/>
+<path d="M224.06 32V760" class="grid" data-lint="nohead"/>
+<path d="M320.26 20V560" class="uref" data-lint="nohead"/>
+<text x="326.26" y="16" text-anchor="end" class="t" font-size="13" font-weight="700">age of the universe</text>
 <circle cx="19" cy="64" r="6" class="icoa"/>
 <path d="M25 64h13M34 64v5M38 64v4" class="icoa" data-lint="nohead"/>
 <text x="46" y="69" class="ta halo" font-size="14" font-weight="700" data-lint="halo">Use the key</text>
-<rect x="12" y="78" width="21.73" height="28" rx="3" class="bara"/>
-<text x="41.73" y="96.5" class="ta halo" font-size="13" font-weight="600" data-lint="halo">44 microseconds, every connection</text>
+<rect x="12" y="78" width="12.27" height="28" rx="3" class="bara"/>
+<text x="32.27" y="96.5" class="ta halo" font-size="13" font-weight="600" data-lint="halo">44 microseconds, every connection</text>
 <path d="M13 130h22m-5 -4l5 4l-5 4M37 139h-22m5 -4l-5 4l5 4" class="icoq" data-lint="nohead"/>
 <text x="46" y="139" class="t halo" font-size="14" font-weight="700" data-lint="halo">A full TLS 1.3 handshake</text>
-<rect x="12" y="148" width="37.97" height="28" rx="3" class="barq"/>
-<text x="57.97" y="166.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">0.7 milliseconds</text>
+<rect x="12" y="148" width="21.43" height="28" rx="3" class="barq"/>
+<text x="41.43" y="166.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">0.7 milliseconds</text>
 <path d="M12 204Q25 192 38 204Q25 216 12 204Z" class="icoq" data-lint="nohead"/>
 <circle cx="25" cy="204" r="3.5" class="icfq"/>
 <text x="46" y="209" class="t halo" font-size="14" font-weight="700" data-lint="halo">An eye blink</text>
-<rect x="12" y="218" width="74.13" height="28" rx="3" class="barq soft"/>
-<rect x="12" y="218" width="66.16" height="28" rx="3" class="barq"/>
-<text x="94.13" y="236.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">0.1 to 0.4 seconds</text>
+<rect x="12" y="218" width="41.84" height="28" rx="3" class="barq soft"/>
+<rect x="12" y="218" width="37.34" height="28" rx="3" class="barq"/>
+<text x="61.84" y="236.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">0.1 to 0.4 seconds</text>
 <rect x="12" y="264" width="26" height="20" rx="3" class="icoq"/>
 <path d="M12 270h26" class="icoq" data-lint="nohead"/>
 <circle cx="16" cy="267" r="0.9" class="icfq"/>
 <circle cx="19.5" cy="267" r="0.9" class="icfq"/>
 <circle cx="23" cy="267" r="0.9" class="icfq"/>
 <text x="46" y="279" class="t halo" font-size="14" font-weight="700" data-lint="halo">A web page appears</text>
-<rect x="12" y="288" width="81.33" height="28" rx="3" class="barq soft"/>
-<rect x="12" y="288" width="79.94" height="28" rx="3" class="barq"/>
-<text x="101.33" y="306.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">1.1 to 1.4 seconds</text>
+<rect x="12" y="288" width="46.99" height="28" rx="3" class="barq soft"/>
+<rect x="12" y="288" width="45.43" height="28" rx="3" class="barq"/>
+<text x="66.99" y="306.5" class="tq halo" font-size="13" font-weight="600" data-lint="halo">1.1 to 1.4 seconds</text>
 <path d="M12 334H360" class="rule" data-lint="nohead"/>
 <circle cx="25" cy="362" r="11" class="icob"/>
 <ellipse cx="25" cy="362" rx="5" ry="11" class="icob"/>
 <path d="M14 362h22M15.5 356.5h19M15.5 367.5h19" class="icob" data-lint="nohead"/>
 <text x="46" y="367" class="tb halo" font-size="14" font-weight="700" data-lint="halo">Crack it today</text>
-<rect x="12" y="376" width="342.3" height="28" rx="3" class="barb"/>
-<text x="314.79" y="394.5" text-anchor="end" class="ton" font-size="13" font-weight="600" data-lint="halo">2.3 trillion years, 170 × the universe&#x27;s age</text>
+<rect x="12" y="376" width="341.57" height="28" rx="3" class="barb"/>
+<text x="310.26" y="394.5" text-anchor="end" class="ton" font-size="13" font-weight="600" data-lint="halo">2.3 trillion years, 170 × universe age</text>
 <rect x="13" y="438" width="6" height="4" rx="1" class="icfb"/>
 <rect x="22" y="433" width="6" height="9" rx="1" class="icfb"/>
 <rect x="31" y="424" width="6" height="18" rx="1" class="icfb"/>
 <text x="46" y="437" class="tb halo" font-size="14" font-weight="700" data-lint="halo">If Moore&#x27;s law never slowed</text>
-<rect x="12" y="446" width="203.74" height="28" rx="3" class="barh"/>
-<text x="205.74" y="464.5" text-anchor="end" class="tb" font-size="13" font-weight="600" data-lint="halo">79 years if never slowed</text>
+<rect x="12" y="446" width="185.16" height="28" rx="3" class="barh"/>
+<text x="187.16" y="464.5" text-anchor="end" class="tb" font-size="13" font-weight="600" data-lint="halo">79 years</text>
 <ellipse cx="25" cy="502" rx="13" ry="4.5" transform="rotate(0 25 502)" class="icob"/>
 <ellipse cx="25" cy="502" rx="13" ry="4.5" transform="rotate(60 25 502)" class="icob"/>
 <ellipse cx="25" cy="502" rx="13" ry="4.5" transform="rotate(120 25 502)" class="icob"/>
 <circle cx="25" cy="502" r="2.4" class="icfb"/>
 <text x="46" y="507" class="tb halo" font-size="14" font-weight="700" data-lint="halo">Crack it, quantum computer</text>
-<rect x="12" y="516" width="155.89" height="28" rx="3" class="barb soft"/>
-<rect x="12" y="516" width="119.53" height="28" rx="3" class="barb"/>
-<text x="175.89" y="534.5" class="tb halo" font-size="13" font-weight="600" data-lint="halo">18 min to under a week</text>
+<rect x="12" y="516" width="131.16" height="28" rx="3" class="barb soft"/>
+<rect x="12" y="516" width="90.11" height="28" rx="3" class="barb"/>
+<text x="151.16" y="534.5" class="tb halo" font-size="13" font-weight="600" data-lint="halo">18 minutes to under a week</text>
 <path d="M17 561h16M17 583h16M19 561C19 569 31 575 31 583M31 561C31 569 19 575 19 583" class="icoq" data-lint="nohead"/>
 <text x="46" y="577" class="t halo" font-size="14" font-weight="700" data-lint="halo">Wait for that machine</text>
 <rect x="12" y="586" width="322" height="28" rx="3" class="unk"/>
@@ -782,22 +785,22 @@ td .katex, th .katex { font-size: 1em; }
 <text x="52" y="703" class="tq halo" font-size="13" data-lint="halo">weaknesses in some deployed cryptography</text>
 <text x="52" y="722" class="tq halo" font-size="13" data-lint="halo">without saying which</text>
 <path d="M12 760H360" class="axis" data-lint="nohead"/>
-<path d="M91.39 760V770" class="tickl" data-lint="nohead"/>
-<text x="91.39" y="782" text-anchor="middle" class="tq" font-size="13">second</text>
-<path d="M138.45 760V770" class="tickl" data-lint="nohead"/>
-<text x="138.45" y="782" text-anchor="middle" class="tq" font-size="13">hour</text>
-<path d="M156.71 760V789" class="tickl" data-lint="nohead"/>
-<text x="156.71" y="801" text-anchor="middle" class="tq" font-size="13">day</text>
-<path d="M190.62 760V770" class="tickl" data-lint="nohead"/>
-<text x="190.62" y="782" text-anchor="middle" class="tq" font-size="13">year</text>
-<path d="M217.08 760V789" class="tickl" data-lint="nohead"/>
-<text x="217.08" y="801" text-anchor="middle" class="tq" font-size="13">century</text>
-<path d="M51.7 760V789" class="tickl" data-lint="nohead"/>
-<text x="51.7" y="801" text-anchor="middle" class="tq" font-size="13">millisecond</text>
-<path d="M12 760V808" class="tickl" data-lint="nohead"/>
-<text x="12" y="820" class="tq" font-size="13">microsecond</text>
-<path d="M324.79 760V808" class="tickl" data-lint="nohead"/>
-<text x="324.79" y="820" text-anchor="end" class="tq" font-size="13">age of the universe</text>
+<path d="M51.81 765L55.81 755M57.81 765L61.81 755" class="brk1" data-lint="nohead"/>
+<path d="M56.81 760V770" class="tickl" data-lint="nohead"/>
+<text x="56.81" y="782" text-anchor="middle" class="tq" font-size="13">second</text>
+<path d="M109.92 760V770" class="tickl" data-lint="nohead"/>
+<text x="109.92" y="782" text-anchor="middle" class="tq" font-size="13">hour</text>
+<path d="M130.54 760V789" class="tickl" data-lint="nohead"/>
+<text x="130.54" y="801" text-anchor="middle" class="tq" font-size="13">day</text>
+<path d="M168.81 760V770" class="tickl" data-lint="nohead"/>
+<text x="168.81" y="782" text-anchor="middle" class="tq" font-size="13">year</text>
+<path d="M198.68 760V789" class="tickl" data-lint="nohead"/>
+<text x="198.68" y="801" text-anchor="middle" class="tq" font-size="13">century</text>
+<path d="M12 760V789" class="tickl" data-lint="nohead"/>
+<text x="12" y="801" class="tq" font-size="13">microsecond</text>
+<path d="M320.26 760V808" class="tickl" data-lint="nohead"/>
+<text x="320.26" y="820" text-anchor="end" class="tq" font-size="13">age of the universe</text>
+<text x="12" y="849" class="t" font-size="13">time (skewed logarithmic)</text>
 </svg></div><p class='fig-note'>Moore’s-law row, a thought experiment: start at <span class="math-nb"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>r</mi><mn>0</mn></msub><mo>=</mo><msup><mn>10</mn><mn>18</mn></msup></mrow><annotation encoding="application/x-tex">r_0 = 10^{18}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">18</span></span></span></span></span></span></span></span></span></span></span></span></span> operations per second, double every <span class="math-nb"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T = 2</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span></span></span></span></span> years, and solve for the time to do <span class="math-nb"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><msup><mn>2</mn><mn>125.8</mn></msup></mrow><annotation encoding="application/x-tex">W = 2^{125.8}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">125.8</span></span></span></span></span></span></span></span></span></span></span></span></span> operations:<span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>t</mi><mo>=</mo><mi>T</mi><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mtext> ⁣</mtext><mrow><mo fence="true">(</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>W</mi><mi>ln</mi><mo>⁡</mo><mn>2</mn></mrow><mrow><msub><mi>r</mi><mn>0</mn></msub><mi>T</mi></mrow></mfrac><mo fence="true">)</mo></mrow><mo>≈</mo><mn>79</mn><mtext> years</mtext></mrow><annotation encoding="application/x-tex">t = T \log_2\!\left(1 + \frac{W \ln 2}{r_0 T}\right) \approx 79 \text{ years}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.0139em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.1389em;">W</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">ln</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">79</span><span class="mord text"><span class="mord"> years</span></span></span></span></span></span>Real chips cannot keep doubling: transistor gates stop shrinking near 12 nm, about 30 silicon atoms across.</p><figcaption>Using a key: 44 µs. Cracking it with every computer on Earth: 2.3 trillion years. With a quantum computer: 18 minutes to a week, once one exists. With new math: unknown.<span class="cap-src">Measured on an Apple M3 with OpenSSL 4.1.0. Sources: <a href="https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706">BioNumbers 100706</a>, <a href="https://www.debugbear.com/blog/page-speed-2024">DebugBear 2024</a>, <a href="https://arxiv.org/abs/2603.28846">Babbush et al. 2026</a>, <a href="https://arxiv.org/abs/2505.15917">Gidney 2025</a>, <a href="https://irds.ieee.org/images/files/pdf/2022/2022IRDS_MM.pdf">IEEE IRDS 2022</a>.</span></figcaption></figure>
 <figure class="pq out dc"><p class="dc-k">From the record</p><blockquote><p>We stand today on the brink of a revolution in cryptography.</p></blockquote><figcaption>Whitfield Diffie and Martin Hellman, the first sentence of <a href="https://ee.stanford.edu/~hellman/publications/24.pdf"><em>New Directions in Cryptography</em></a>, November 1976</figcaption></figure>
 <p class="key"><mark class="hl"><strong>The gap is a belief with a long track record. It was never a theorem.</strong></mark> Two things could close it: a large quantum computer, which would run an algorithm known since 1994, or a new piece of mathematics. This month the second one stopped being hypothetical.</p>
