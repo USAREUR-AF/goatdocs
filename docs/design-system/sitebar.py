@@ -47,6 +47,7 @@ PAGES = {
     "goat/industry/": ("For industry", [("fit", "Fit"), ("nations", "Everywhere"), ("standards", "Standards"), ("license", "License"), ("path", "Path"), ("contact", "Contact")]),
     "hello-galaxy/": ("Hello Galaxy tutorial", [("series", "The series"), ("start", "Start"), ("numbers", "Numbers")]),
     "goat/splash-page/": ("Landing pages", [("gallery", "What it builds"), ("where", "Where it lives"), ("checks", "Checks"), ("start", "Start")]),
+    "goat/cost-calculator/": ("Cost calculator", [("calc", "Calculator"), ("scale", "Cloud at scale"), ("prices", "Prices"), ("assume", "Assumptions")]),
     "goat/pages/": ("All pages", [("plates", "The pages")]),
 }
 
@@ -57,7 +58,7 @@ GROUPS = [
     ("Security", "goat/security/", ["goat/security/", "goat/sec4laymen/", "goat/hybrid-encryption/", "goat/diffie-hellman/",
                                     "goat/elliptic-curves/", "goat/quantum-and-llms/", "goat/security/notes/"]),
     ("Components", "goat/#parts", ["goat/goatbuilder/", "goat/goat-cli/", "goat/panoscope/", "goat/fieldkit-feeds/", "goat/industry/"]),
-    ("Guides", "goat/pages/", ["hello-galaxy/", "goat/splash-page/"]),
+    ("Guides", "goat/pages/", ["hello-galaxy/", "goat/cost-calculator/", "goat/splash-page/"]),
     ("All pages", "goat/pages/"),
 ]
 
