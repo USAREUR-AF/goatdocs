@@ -1477,7 +1477,7 @@ class Article:
         k = 2
         about = ""                                    # [ABOUT]: who publishes the page, under the dek
         if "[ABOUT]" in bl[k][1]:
-            about = '<p class="about">' + re.sub(r"</?p>", "", bl[k][1]).replace("[ABOUT]", "").strip() + "</p>"
+            about = '<p class="about">' + re.sub(r"</?p[^>]*>", "", bl[k][1]).replace("[ABOUT]", "").strip() + "</p>"
             k += 1
         story = []
         while bl[k][0] != "rule":
