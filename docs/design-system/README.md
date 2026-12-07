@@ -46,6 +46,8 @@ specific; the design will be better for matching them.
 | `SKILL.md` | Cross-compatible skill entry point for Agent Skills / Claude Code. |
 | `colors_and_type.css` | All design tokens — primitives + semantic vars + base typography. Import this. |
 | `components.css` | Reusable component classes — buttons, chips, inputs, tables, banners, etc. |
+| `sitenav.css`, `sitenav.js` | Site navigation: the top bar of every hand-built page (see SITE NAVIGATION). |
+| `fonts/geist-latin.woff2` | Geist, Latin subset, variable weight (SIL OFL 1.1, `fonts/LICENSE-OFL-Geist.txt`), loaded by `sitenav.css`. |
 | `assets/goat-logo.svg` | The original goat-head mark from the repo (single-path, `#20964f`). |
 | `assets/goat-mark.svg` | **Working default mark** — geometric horns + wedge, uses `currentColor`. |
 | `assets/goat-mark-curve.svg` | Alternative mark — spiral horns, monoline. |
@@ -258,8 +260,8 @@ tokens do not change.
 
 - **24-column grid at 1280px and above; 12 at 960; 4 at mobile.**
   Gutters at `--s-6` (24px), margins at `--s-7` (32px).
-- **Top nav is fixed**, 56px tall, hairline `--c-line` underline.
-  Background `--bg-surface` with no transparency.
+- **Top nav is sticky**, 56px tall, hairline underline: the site navigation
+  component below.
 - **Sticky section anchors** for long-form docs (the project's
   natural rhythm is the ADR/runbook page).
 - **Footers are minimal:** repo link, license badge, build SHA.
@@ -273,6 +275,50 @@ tokens do not change.
   face.
 - **No stock photography**, ever. If you find yourself wanting a
   photo, you have not done enough with type.
+
+---
+
+## SITE NAVIGATION
+
+`sitenav.css` and `sitenav.js` are the top bar of every hand-built page under
+`docs/goat/` and `docs/hello-galaxy/`. Preview:
+`preview/components-sitenav.html`.
+
+```html
+<!-- in <head>; the paths are relative to the page -->
+<link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../design-system/sitenav.css">
+<script src="../../design-system/sitenav.js" defer></script>
+
+<!-- the first element after the goat-tree strip, a direct child of <body> so it can stick -->
+<header class="sitenav">
+  <div class="sitenav__bar">
+    <a class="sitenav__brand" href="#top"><svg>…</svg><span>goat security</span></a>
+    <div class="sitenav__links">
+      <nav class="sitenav__sections" aria-label="On this page">
+        <a class="sitenav__link" href="#position">The idea</a><a class="sitenav__link" href="#rebuild">Rebuild</a>
+      </nav>
+      <nav class="sitenav__site" aria-label="Other pages">
+        <a class="sitenav__link" href="../hybrid-encryption/">Hybrid encryption</a><a class="sitenav__link" href="../">goat</a>
+      </nav>
+    </div>
+    <a class="sitenav__gh" href="https://github.com/USAREUR-AF/goatcore"><svg>…GitHub mark…</svg><span>GitHub</span></a>
+  </div>
+</header>
+```
+
+| Rule | How |
+|---|---|
+| The face is loaded, never a silent fallback | Geist from `fonts/`, preloaded; same origin, no third-party request. The fallback stack starts at `system-ui`, not Arial |
+| A label is one item | `white-space: nowrap`; items 26 px apart (22 px below 1100 px), about six word-spaces of Geist at 15 px |
+| Two groups | sections of this page first, in ink; then a short hairline; then other pages and GitHub, in the quiet color. GitHub is the mark plus the word |
+| Section in view | `sitenav.js` sets `aria-current="location"` on its link; CSS draws a 2 px accent underline on the bar's lower edge. Without the script the links still work |
+| Height and alignment | 56 px bar (52 px below 1100 px), wordmark centered in it, in the page's monospace. A page whose column is not 1200 px with 24 px padding sets `style="--sitenav-max: …; --sitenav-pad: …"` on the header so the wordmark lines up with the content |
+| Sticky | `position: sticky`, page background at 86% with a 10 px blur behind it; `scroll-padding-top` keeps anchors clear of it |
+| Keyboard | 2 px accent focus ring on every link |
+| Below 1100 px | wordmark and GitHub mark on the first row; every other link on a second row that scrolls sideways (scroll-snap, edges faded), never wrapping. The script scrolls the active section into view. A page with no section links keeps one row |
+| Colors | only the page's roles (`--paper`, `--ink`, `--quiet`, `--rule`, `--accent`), else this system's semantic tokens; no literal in the file. Light and dark follow the page |
+| What goes where | a link to an `#id` on this page is a section; any other page is a site link. At most six sections and four site links; a page with more sections names the major ones |
 
 ---
 
@@ -344,9 +390,9 @@ Other iconography decisions:
   therefore **opinionated reconstructions** of surfaces the project
   *would* have if it had them (operator catalog, brief layout). Treat
   them as proposals, not recoveries.
-- **Fonts are CDN-loaded.** Geist + Geist Mono come from Google Fonts at
-  runtime. No `.ttf` files are checked in. If you need offline rendering,
-  download and self-host.
+- **Fonts.** Geist (Latin, variable) is self-hosted in `fonts/` and loaded by
+  `sitenav.css`. `colors_and_type.css` names Geist first and loads nothing, so
+  surfaces with no route to the internet render platform faces.
 - **Lucide is a substitution.** See ICONOGRAPHY above.
 - **The Zenoh brief uses a paper-warm aesthetic** that is intentionally
   not adopted here. If the operator wants a paper variant for print

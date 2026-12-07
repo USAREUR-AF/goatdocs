@@ -18,6 +18,11 @@ PAGE = HERE / "index.html"
 RUN = HERE.parent / "security" / "run.json"
 
 
+GOAT_TREE = """<style>/* goat-tree: the same strip on every goat landing page, back to the catalogue of them all */
+.goat-tree{font:600 13px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;padding:7px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent)}
+.goat-tree a{color:inherit;text-decoration:none}.goat-tree a:hover,.goat-tree a:focus-visible{text-decoration:underline;text-underline-offset:3px}
+@media print{.goat-tree{display:none}}</style>"""
+
 def load(name):
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     mod = importlib.util.module_from_spec(spec)
@@ -62,9 +67,6 @@ html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.62 var(--sans); }
 a { color: var(--accent); text-underline-offset: 3px; }
-.top { border-bottom: 1px solid var(--rule); font-size: 15px; }
-.top .wrap { display: flex; justify-content: space-between; gap: 16px; padding-top: 12px; padding-bottom: 12px; }
-.top a { text-decoration: none; }
 .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
 .hero { padding: 40px 0 28px; }
 .kicker { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin: 0 0 10px; }
@@ -134,11 +136,24 @@ def render():
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Our security work, in plain words</title>
 <meta name="description" content="What the goat team builds and why it matters: a private network that a group can set up itself, keep hidden, and rebuild from a clean start.">
+{GOAT_TREE}
 <style>{CSS}</style>
+<link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../design-system/sitenav.css">
+<script src="../../design-system/sitenav.js" defer></script>
 </head>
 <body>
 <!-- Written by docs/goat/sec4laymen/build.py from its own text, figures.py and ../security/run.json; edit those, then run the script. -->
-<div class="top"><div class="wrap"><a href="../">&larr; All goat pages</a><a href="../security/">The technical version</a></div></div>
+<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/"><span aria-hidden="true">&larr;</span> All goat pages</a></nav>
+<header class="sitenav" style="--sitenav-max: 720px; --sitenav-pad: 20px">
+  <div class="sitenav__bar">
+    <a class="sitenav__brand" href="../" aria-label="goat"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="square" aria-hidden="true"><path d="M24 22L12 18L6 28L10 40L18 44"/><path d="M40 22L52 18L58 28L54 40L46 44"/><path d="M24 22L26 38L32 48L38 38L40 22"/><path d="M28 30h2M34 30h2"/></svg><span>goat</span></a>
+    <div class="sitenav__links">
+      <nav class="sitenav__site" aria-label="Other pages"><a class="sitenav__link" href="../security/">The technical version</a></nav>
+    </div>
+    <a class="sitenav__gh" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  </div>
+</header>
 <header class="hero">
   <div class="wrap">
     <p class="kicker">Our security work, in plain words</p>
