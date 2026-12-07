@@ -234,7 +234,7 @@ def render():
         P("A <dfn>decoy</dfn> is something that looks real and useful but that nobody has any reason to touch: a name or an address that leads nowhere.",
           "The people and programs that belong on the network never go near a decoy. So when someone does touch one, there is only one explanation. An alarm goes to the person on duty at once.",
           "Ordinary alarms have to notice something unusual among everything normal, so a quiet intruder can go unseen for a long time. An alarm from a decoy is never set off by normal work."),
-        "Anyone who tries a decoy door has told us they do not belong.") .replace('<div class="short">', S("Where this stands: decoy names, addresses and fake sign-in tokens are built, and switched off until a site turns them on. More kinds of decoy are designed, not built yet.") + '\n    <div class="short">', 1))
+        "Anyone who tries a decoy door has told us they do not belong.") .replace('<div class="short">', S("Where this stands: decoy names, addresses and fake access tokens are built, and switched off until a site turns them on. More kinds of decoy are designed, not built yet.") + '\n    <div class="short">', 1))
 
     parts.append(section("rebuild", "Starting again clean", "A whole site can be wiped and set up again with less than an hour of machine work", F.rebuild(),
         "",

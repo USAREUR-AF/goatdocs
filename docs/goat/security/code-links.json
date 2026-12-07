@@ -701,13 +701,13 @@
    "claim": "Administration changes at a site that is cut off, merged when the link returns, tested with the link cut",
    "code": [
     [
-     "the design's state: every class of change passes its gate",
+     "the design's record: each class of change tested at its gate",
      "docs/design/island-mode-multi-writer.md",
      3,
      3
     ],
     [
-     "the gate record: classes 1 to 5 passed",
+     "a gate run in which classes 1 to 5 passed",
      "ops/ansible/files/island-write-class-g3.json",
      1,
      10
