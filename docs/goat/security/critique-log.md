@@ -95,3 +95,20 @@ each one. This page replays stage times only.
 | notes, certificates and FIPS tables | long "issued by" and "validated module" cells | glance tables: a short summary line, the full text and links open beneath |
 | notes, every table | `overflow-wrap: anywhere` broke code names and link text character by character | code and links break only at a `<wbr>` after `_ . / :`, which `build.py` inserts; zebra rows; below 600 px each row is a labeled card |
 | notes, real cases | five columns | three: case and year, the clock, what the source states with its source |
+
+## Position figure, lower panel: "No inside, no outside"
+
+Rendered at 1440 px light and dark and 390 px dark, three rounds.
+
+| Part | Defect seen | Change |
+|---|---|---|
+| lower panel | a public-internet band and a thick unbroken line under it read as a wall | band and line removed; the panel is open space on the page background, and the figure frame has no border |
+| lower panel | hidden from the internet was only a label | three faint dotted scans come in from the top edge and stop in empty space at an empty ring, "no answer"; the build fails if a scan ends near a party or a link |
+| links | three of about thirty carried a key | every link carries a small key at its midpoint; quad diagonals dropped so keys do not crowd |
+| groups | a horizontal chain with large gaps | seven groups spread over the panel, six joined by bridging links, one standing apart behind two links broken with "no rule" |
+| narrow | groups cut off; a scan's ring sat on a bridge; the scan label ran to the edge | a staggered two-column grid, checked in the build to stay inside the margins; the scan moved clear of links; the label flips left when it would not fit |
+| both panels | the divider line between panels was one more line across the page | removed; the gap and the panel titles separate them |
+
+figlint at 1440 and 390, both schemes: no errors in this figure. Accepted warnings: `small-authored` on
+"no answer", "no rule" and "scans from the internet" at the 760 px reference width (14 units; 13.6 px at
+1440); the two captions' `label-words`, unchanged from before.
