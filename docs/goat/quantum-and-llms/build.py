@@ -17,6 +17,8 @@ import json  # noqa: E402
 import kit  # noqa: E402
 kit._METRICS = json.load(open(os.path.join(HERE, "figure-metrics.json")))   # Geist and the kit stack
 from kit import write_or_check, Svg, page, sup, esc, f, text_width  # noqa: E402
+sys.path.insert(0, HERE)
+import primes  # noqa: E402
 
 HYBRID = "https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/"
 DH = "../diffie-hellman/"
@@ -1187,7 +1189,8 @@ class Article:
                 j = i + 1
                 while not lines[j].startswith("```"):
                     j += 1
-                out.append(("fig", self.figure(lines[i + 1:j])))
+                gal = lines[i + 1].strip() == "[GALLERY] primes"
+                out.append(("fig", primes.gallery() if gal else self.figure(lines[i + 1:j])))
                 i = j + 1
             elif l.startswith("    "):
                 j = i
@@ -1341,11 +1344,11 @@ def build():
                       "measurement spikes, Grover, error correction and logical qubits, the week of 30 November to 5 December "
                       "2026 sorted into shown, claimed and guessed, what a hybrid key exchange buys, ML-KEM's lattices, "
                       "falling resource estimates, harvest now decrypt later, and goat's status by layer.")
-    out = out.replace("</head>", f"{FONTS_HEAD}<style>{EDITORIAL_CSS}</style>\n</head>", 1)
+    out = out.replace("</head>", f"{FONTS_HEAD}<style>{EDITORIAL_CSS}{primes.CSS}</style>\n</head>", 1)
     write_or_check(os.path.join(HERE, "index.html"), out)
 
 
 if __name__ == "__main__":
     build()
-    for k, v in FACTS.items():
+    for k, v in {**FACTS, **primes.FACTS}.items():
         print(f"{k}: {v}")
