@@ -7,7 +7,7 @@ under the figure (read 28 Nov 2026). The two values for "here" are the page's ow
 Left out, because no defensible published number was found: the time to lock down data and access after
 an incident."""
 import math
-from _kit import Fig, INK, QUIET, PAPER, PANEL, ACC, SOFT, LINE, RULE, ONACC, mark as _mark, scene
+from _kit import Fig, INK, QUIET, PAPER, PANEL, ACC, SOFT, LINE, RULE, ONACC, mark as _mark, scene, glance
 
 MIN, HOUR, DAY = 60, 3600, 86400
 TICKS = [(MIN, "1 minute", "1 min"), (HOUR, "1 hour", "1 h"), (DAY, "1 day", "1 d"), (7 * DAY, "1 week", "1 wk"),
@@ -206,8 +206,10 @@ def html():
 
 def notes():
     src = "\n".join(f'<li><b>{k}:</b> {v} (<a href="{u}">source</a>).</li>' for k, v, u in SOURCES)
-    cases = "\n".join(f'<tr><td><b>{who}</b><br>{when}</td><td>{clock[0].upper() + clock[1:]}</td><td>{what} <span class="cn">Source: ' + "; ".join(f'<a href="{u}">{n}</a>' for n, u in srcs) + '.</span></td></tr>'
-                      for when, who, what, clock, srcs in CASES)
+    cases = glance(["Case", "When", "The clock"], [
+        (str(i), [f"<b>{who}</b>", when, clock[0].upper() + clock[1:]],
+         [("What the source states", what), ("Source", [f'<a href="{u}">{n}</a>' for n, u in srcs])])
+        for i, (when, who, what, clock, srcs) in enumerate(CASES, 1)], "case")
     return f"""<section id="clocks"><h2>The race of clocks: sources</h2>
 <p>The clocks measured here are this project's own measurements. Every other value is from a published report, with its year. They measure different populations in different ways, so compare their size, not their last digit.</p>
 <p>Why the attacker's clocks moved: systems used to be disconnected, knowledge of a flaw spread slowly, and the tools needed a career expert or a state. Now systems are connected, a flaw is published and automated within days, and capable tools are widely available.</p>
@@ -217,9 +219,6 @@ def notes():
 <p>Not shown: the time to lock down data and access after an incident. No defensible published number was found.</p>
 </section>
 <section id="cases"><h2>The clocks in real cases</h2>
-<p>Each case is stated as its source states it, with the date of the source. The recent ones are days old, and what is known about them will change.</p>
-<table>
-<tr><th>Case</th><th>The clock</th><th>What the source states</th></tr>
+<p>Each case is stated as its source states it, with the date of the source. The recent ones are days old, and what is known about them will change. Oldest first.</p>
 {cases}
-</table>
 </section>"""

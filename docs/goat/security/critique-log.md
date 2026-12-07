@@ -95,6 +95,7 @@ each one. This page replays stage times only.
 | notes, certificates and FIPS tables | long "issued by" and "validated module" cells | glance tables: a short summary line, the full text and links open beneath |
 | notes, every table | `overflow-wrap: anywhere` broke code names and link text character by character | code and links break only at a `<wbr>` after `_ . / :`, which `build.py` inserts; zebra rows; below 600 px each row is a labeled card |
 | notes, real cases | five columns | three: case and year, the clock, what the source states with its source |
+| notes, every remaining table | the table checker (unschmuckify-tables) found cells of 21 to 49 words and rows up to 9 lines in the path, cases, rebuild and code tables | path estimate: route arithmetic moved to a list under the table, units in the headers, numbers right-aligned; real cases and the code table: glance rows that open to the statement, links and test; four checks and the two rebuild tables: term-and-meaning lists; a link to one claim opens its row |
 
 ## Position figure, lower panel: "No inside, no outside"
 
