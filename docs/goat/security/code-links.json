@@ -760,7 +760,7 @@
      254
     ],
     [
-     "the root bundle: goat's own authority, and on a goatlite site SPIRE",
+     "the root bundle: goat's own authority, and on the lite preset (goatlite) SPIRE",
      "ops/scripts/goatlite-render.py",
      1047,
      1058
@@ -814,7 +814,7 @@
    "claim": "A client-certificate check at the front door, off by default",
    "code": [
     [
-     "the card check on the sign-in paths",
+     "the US DoD smart-card (CAC) check on the sign-in paths",
      "ops/ansible/roles/icam-mtls-proxy/templates/nginx.conf.j2",
      21,
      30
@@ -831,7 +831,7 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "A data router on a FIPS 140-3 validated module, on every site built with goatbuilder's standard setup (goatlite)",
+   "claim": "A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects",
    "code": [
     [
      "the FIPS image: AWS-LC FIPS 3.1.0, CMVP 5298 and 5314",
@@ -840,10 +840,22 @@
      9
     ],
     [
-     "goatlite sets the FIPS flag with the fleet pin",
-     "ops/scripts/goatlite-render.py",
-     790,
-     791
+     "the fleet pin of the data router is the FIPS image",
+     "ops/pins/fleet-pins.yaml",
+     109,
+     118
+    ],
+    [
+     "the pin is written into every goatnet in the pin table",
+     "ops/pins/generate-pins.py",
+     4,
+     8
+    ],
+    [
+     "the preflight refuses the FIPS image without its flag, and the flag without the image",
+     "ops/scripts/standup-config-preflight.py",
+     1215,
+     1229
     ],
     [
      "the deploy fails unless the module is active",
@@ -860,7 +872,7 @@
      16
     ]
    ],
-   "note": "The role's own default image is not the FIPS image.",
+   "note": "A site outside the pin table gets the role's own default image, which is not the FIPS image.",
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {

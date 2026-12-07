@@ -45,7 +45,7 @@ STATUS = [
     ("Three layers of encryption, each with its own keys", "in use"),
     ("Machines connect directly; a relay is a fallback", "in use"),
     ("A client certificate required on every link to a data router", "in use"),
-    ("A data router on a FIPS 140-3 validated module, on every site built with goatbuilder's standard setup (goatlite)", "in use"),
+    ("A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects", "in use"),
     ("A deploy refuses what it cannot verify", "in use"),
     ("Post-quantum key exchange preferred on the data fabric", "in use"),
     ("Machines that have joined keep talking with no link to any other site", "in use"),
