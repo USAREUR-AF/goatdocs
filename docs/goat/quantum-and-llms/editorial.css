@@ -361,3 +361,25 @@ svg .icfa { fill: var(--sym); } svg .icfb { fill: var(--asym); } svg .icfq { fil
 svg .barh { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.5; stroke-dasharray: 5 4; }
 @media (min-width: 1200px) { html:not(:has(.sitebar-toc)) { --gut: 180px; } }
 @media (min-width: 1360px) { :root { --gap: 56px; --side: 300px; } }
+/* ---- timeline collages: one cut-paper collage per event (timeline/NN.jpg) ---------------------------------
+   Phones and tablets: each collage sits above its event. From 1024 px the timeline takes the column and the margin
+   together, as the other breakouts do: the events on the left, and on the right a panel that stays in view and
+   crossfades to the collage of the event in the middle of the window. The status tag then sits under each event. */
+.tlv { margin: 0 0 12px; }
+.tlv img, .tlp-f img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; }
+.tlp { display: none; }
+.tlc { margin: -18px 0 28px; color: var(--quiet); }
+@media (min-width: 1024px) {
+  .tlx { clear: both; display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--side) + 140px); column-gap: var(--gap);
+    margin-right: var(--out); }
+  .tlx ol.tl { margin-right: 0; }
+  .tlx ol.tl .e { display: block; }
+  .tlx ol.tl .e > .tg { margin: 6px 0 4px !important; }
+  .tlv { display: none; }
+  .tlp { display: block; padding-top: 30px; }
+  .tlp-f { position: sticky; top: 84px; aspect-ratio: 4 / 3; }
+  .tlp-f img { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease; box-shadow: 0 6px 24px rgba(0, 0, 0, .28); }
+  .tlp-f img.on { opacity: 1; }
+  .tlc { margin-right: var(--out); }
+}
+@media (prefers-reduced-motion: reduce) { .tlp-f img { transition: none; } }

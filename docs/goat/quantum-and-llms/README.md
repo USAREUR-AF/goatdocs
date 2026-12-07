@@ -36,3 +36,6 @@ claim with its source and date.
   link preview named by the page's `og:image` and `twitter:image` tags. `hero/collage.py` cuts both from
   openly licensed photographs listed in `hero/CREDITS.md`; `hero/variant-a.jpg` and `hero/variant-c.jpg`
   are two other arrangements of the same cut-outs.
+- `timeline/01.jpg` to `13.jpg` (600 x 450) are one small collage per event in the AI-models timeline, shown beside
+  the list on wide screens and above each event on phones. `timeline/collage.py` cuts them, with the hero's code, from
+  the openly licensed photographs listed in `timeline/CREDITS.md`; `build.py` holds their alt text in `TIMELINE_ART`.

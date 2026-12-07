@@ -1088,6 +1088,43 @@ FIELDS = ("What is drawn:", "The one finding:", "Labels:", "Caption:", "Note for
           "Do not draw:", "Keep the current", "Title on the figure:", "Footnote for the caption:")
 
 
+# One cut-paper collage per timeline event, in order: the file and what it shows and means for the event.
+TIMELINE_ART = [
+    ("timeline/01.jpg", "Collage: a laptop memory stick with one chip circled in white pencil and a crack drawn through it, "
+                        "stamped PATCHED: a single bug in one program, OpenSSL, now fixed; the mathematics is untouched."),
+    ("timeline/02.jpg", "Collage: a hawk in flight stamped WITHDRAWN beside a brass padlock with a pencilled crack, labelled "
+                        "AES, weakened: the HAWK scheme was withdrawn, and only a weakened AES fell; full AES is unaffected."),
+    ("timeline/03.jpg", "Collage: GPU boards with a kitchen colander pasted over them and a typed strip reading RSA-896 = p x q: "
+                        "a 896-bit RSA number factored by the classical sieve on GPUs; engineering, not new mathematics."),
+    ("timeline/04.jpg", "Collage: a beige late-1990s desktop computer, a seed packet with spilled seeds and a typed slip reading "
+                        "seed <- timestamp, 1997-98: the NIST curves' seeds came from 1990s timestamps; no weakness follows."),
+    ("timeline/05.jpg", "Collage: a deep stack of paper and a stopwatch under the words Exponential Time Hypothesis, refuted? "
+                        "(preprint): a claim to beat brute force, but only on inputs too large to write down."),
+    ("timeline/06.jpg", "Collage: a rusty padlock on a barn door with two spots circled, labelled RSA-1024 (legacy), beside a "
+                        "clean modern padlock labelled RSA-2048: unaffected: two weaknesses, in legacy key sizes only."),
+    ("timeline/07.jpg", "Collage: a Google Sycamore quantum chip, and blue scissors cutting a typed strip reading RSA-2048 "
+                        "circuit: 1,000,000,000 gates: preprints shrink the quantum circuit for RSA-2048, on paper only."),
+    ("timeline/08.jpg", "Collage: a nineteenth-century portrait of Bernhard Riemann beside a laptop whose screen carries a typed "
+                        "slip, zeta(s) = 0 => Re(s) = 1/2, proof checked by machine (announced)."),
+    ("timeline/09.jpg", "Collage: a tall hourglass towering over a small cut-out photograph of a spiral galaxy, labelled cost: "
+                        "above 2^1000 operations and ML-KEM lattices: a proven attack at a cost too vast to matter."),
+    ("timeline/10.jpg", "Collage: the US Capitol above a typed memo reading AI firms disclosed weaknesses in some cryptography "
+                        "in use. No immediate, widespread threat, with the findings and the algorithms blacked out."),
+    ("timeline/11.jpg", "Collage: a university building in Bochum beside a pencilled rho-shaped path, Pollard's rho, with a "
+                        "dotted shortcut across it: faster asymptotically, with no effect at real key sizes."),
+    ("timeline/12.jpg", "Collage: an old engraved certificate stamped NOT TRUSTED AFTER 15 MARCH 2027, labelled P-256 "
+                        "certificate-authority keys: browsers will stop trusting these keys; no attack is described."),
+    ("timeline/13.jpg", "Collage: an old postal envelope stamped WITHHELD, labelled Anthropic and OpenAI and which algorithms?: "
+                        "the labs said models found weaknesses in the math but did not say which algorithms."),
+]
+# On wide screens the panel beside the timeline shows the collage of the event crossing the middle of the window.
+TIMELINE_JS = ("(()=>{const li=[...document.querySelectorAll('ol.tl>li[data-v]')],im=[...document.querySelectorAll('.tlp-f img')];"
+               "if(!li.length||!im.length||!('IntersectionObserver' in window))return;"
+               "const show=i=>im.forEach((m,k)=>m.classList.toggle('on',k===i));"
+               "const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)show(+e.target.dataset.v)}),"
+               "{rootMargin:'-45% 0px -50% 0px'});li.forEach(l=>io.observe(l));})();")
+
+
 class Article:
     def __init__(self, figs):
         self.figs, self.sn, self.pending = figs, 0, []
@@ -1127,18 +1164,32 @@ class Article:
         return f'<div class="tw{cls}"><table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>'
 
     def timeline(self, rows):
-        """The dated record as a timeline: date, one plain headline, a short line, a status tag; the full text folds away."""
+        """The dated record as a timeline: date, one plain headline, a short line, a status tag; the full text folds away.
+        Each event has a small cut-paper collage (timeline/NN.jpg, built by timeline/collage.py): inline above the
+        event on narrow screens, and on wide screens in a panel that stays beside the list and shows the event in view."""
         def tag(status):
             word = status.split(";")[0].split(",")[0].strip()
             kind = ("demo" if word.startswith(("Shown", "Proven")) else "claim" if word.startswith(("Claimed", "Stated"))
                     else "pol" if word.startswith("Policy") else "ctx")
             rest = status[len(word):].lstrip(",; ").strip()
             return f'<span class="tag t-{kind}">{self.inline(word)}</span>' + (f' <span class="st">{self.inline(rest)}</span>' if rest else "")
+        if len(rows) != len(TIMELINE_ART):
+            raise SystemExit(f"timeline has {len(rows)} events but timeline/ has {len(TIMELINE_ART)} collages")
+
+        def img(i, cls=""):
+            src, alt = TIMELINE_ART[i]
+            return (f'<img{cls} src="{src}" width="600" height="450" loading="lazy" decoding="async" alt="{esc(alt)}">')
         items = "".join(
-            f'<li><p class="d">{self.inline(d)}</p><div class="e"><h4>{self.inline(h)}</h4><p>{self.inline(sh)}</p>'
+            f'<li data-v="{i}"><p class="d">{self.inline(d)}</p><div class="e"><figure class="tlv">{img(i)}</figure>'
+            f'<h4>{self.inline(h)}</h4><p>{self.inline(sh)}</p>'
             f'<p class="tg">{tag(st)}</p><details><summary>Full statement</summary><p>{self.inline(full)}</p></details></div></li>'
-            for d, h, sh, full, st in rows)
-        return f'<ol class="tl">{items}</ol>'
+            for i, (d, h, sh, full, st) in enumerate(rows))
+        panel = "".join(img(i, ' class="on"' if i == 0 else "") for i in range(len(rows)))
+        credit = ('<p class="tlc"><small>The collages are cut from openly licensed photographs and shared under CC BY-SA 4.0; '
+                  '<a href="https://github.com/USAREUR-AF/goatdocs/blob/main/docs/goat/quantum-and-llms/timeline/CREDITS.md">'
+                  'image credits</a>.</small></p>')
+        return (f'<div class="tlx"><ol class="tl">{items}</ol><div class="tlp"><div class="tlp-f">{panel}</div></div></div>'
+                f'{credit}<script>{TIMELINE_JS}</script>')
 
     def quote(self, lines):
         text = " ".join(l.lstrip(">").strip() for l in lines)
