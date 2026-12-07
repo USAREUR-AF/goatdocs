@@ -14,6 +14,37 @@
 <meta name="twitter:title" content="Why today&#x27;s public-key math is under threat">
 <meta name="twitter:description" content="Two math problems keep internet traffic private. Quantum computers and frontier AI models are coming at them in different ways: what has happened so far, why goat pairs the old math with ML-KEM, and the detail for experts.">
 <meta name="twitter:image" content="https://usareur-af.github.io/goatdocs/goat/quantum-and-llms/thumb.jpg">
+<style>
+.tlsum { font-weight: 700; font-size: 19px; line-height: 1.45; margin: 0 0 12px; }
+.tlkey { font-size: 15px; color: var(--quiet); line-height: 1.9; margin: 0 0 18px; }
+.tlkey .tag { margin-left: 4px; }
+.tag { display: inline-block; font-size: 12.5px; font-weight: 700; letter-spacing: .02em; line-height: 1.5;
+  padding: 0 9px; border-radius: 999px; border: 1.5px solid var(--line); color: var(--ink); white-space: nowrap; }
+.t-demo { background: var(--sym-soft); border-color: var(--sym); }
+.t-claim { background: var(--asym-soft); border-color: var(--asym); }
+.t-inf { background: transparent; border-style: dashed; }
+.t-pol { background: var(--panel); }
+ol.tl { list-style: none; margin: 0 0 24px; padding: 0; }
+ol.tl > li { display: grid; grid-template-columns: 7.4em 1fr; column-gap: 20px; margin: 0; }
+ol.tl .d { text-align: right; font-size: 15px; font-weight: 700; color: var(--quiet); line-height: 1.3; padding-top: 3px; }
+ol.tl .e { position: relative; border-left: 2px solid var(--rule); padding: 0 0 22px 22px; min-width: 0; }
+ol.tl .e::before { content: ""; position: absolute; left: -8px; top: 7px; width: 10px; height: 10px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--accent); }
+ol.tl h3 { font-size: 18px; line-height: 1.35; margin: 0 0 4px; }
+ol.tl .e > p { font-size: 16px; line-height: 1.5; margin: 0 0 6px; }
+ol.tl .st { font-size: 14px; color: var(--quiet); }
+ol.tl .st .tag { margin-right: 6px; }
+ol.tl details { margin: 0 0 8px; font-size: 15px; }
+ol.tl summary { cursor: pointer; color: var(--accent); font-size: 14px; font-weight: 600; }
+ol.tl details p { margin: 6px 0 0; padding: 10px 14px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; line-height: 1.5; }
+@media (max-width: 640px) {
+  ol.tl > li { grid-template-columns: 1fr; }
+  ol.tl .d { text-align: left; border-left: 2px solid var(--rule); padding: 0 0 4px 22px; position: relative; }
+  ol.tl .d::before { content: ""; position: absolute; left: -8px; top: 4px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--paper); border: 2px solid var(--accent); }
+  ol.tl .e::before { display: none; }
+}
+</style>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Why today&#x27;s public-key math is under threat</title>
 <meta name="description" content="Two math problems keep internet traffic private. Quantum computers and frontier AI models are coming at them in different ways: what has happened so far, why goat pairs the old math with ML-KEM, and the detail for experts.">
@@ -673,19 +704,81 @@ svg .hit { fill: transparent; stroke: none; }
 <text x="452" y="232" text-anchor="middle" class="tq" font-size="13">every correct program falls</text>
 <text x="452" y="256" text-anchor="middle" class="t" font-size="14" font-weight="700">fix: replace the algorithm</text>
 </svg></div><figcaption>A bug breaks one program; a mathematical break breaks every program built on the same problem.</figcaption></figure>
-    <p>Frontier models have been shown doing both kinds of work, on targets that matter less than RSA and elliptic curves. On 5 December 2026 OpenAI and Anthropic said their unreleased models had gone further, on the mathematics of some deployed cryptography, and published no details. The record, by date:</p>
-    <div class="tw"><table><thead><tr><th>Date (2026)</th><th>What</th><th>Status</th></tr></thead><tbody>
-      <tr><td>9 June</td><td>OpenSSL patched CVE-2026-45447, a use-after-free in <code>PKCS7_verify()</code> that a crafted signed message can trigger. Credited to a researcher working with Claude and Anthropic Research. An implementation bug.</td><td>Demonstrated, patched</td></tr>
-      <tr><td>28 July</td><td>Anthropic: Claude Mythos Preview cut the cost of key recovery for HAWK-256, a candidate in NIST's additional post-quantum signature process, from about 2⁶⁴ to about 2³⁸, with attack code released; and found a 200 to 800 times faster attack on AES-128 reduced to 7 of its 10 rounds. Anthropic: "neither of these results has a practical impact on today's computer systems".</td><td>Demonstrated; HAWK is not deployed, full AES unaffected</td></tr>
-      <tr><td>19 September</td><td>RSA-896 factored with the classical number field sieve; Claude ported CADO-NFS to GPUs and ran the computation. The announcement says the sieve's running time was not meaningfully improved.</td><td>Demonstrated; engineering, not new mathematics</td></tr>
-      <tr><td>16 October</td><td>Anthropic: Claude traced the published seeds of the NIST curves P-192 to P-521 to a C library random-number generator seeded with timestamps from 1997 and 1998. Anthropic: "This is not a cryptographic break, new attack, or weakness in the ECDSA curves."</td><td>Demonstrated; no weakness</td></tr>
-      <tr><td>6 to 27 November</td><td>Preprints from Singapore Management University (6 November, revised 27 November) and a Tsinghua University group (23 November) cut the gate count of Shor's circuit for RSA-2048, the Tsinghua one using a "large language model (LLM)-driven search" over circuit compilations: under one billion Toffoli gates at about 2,400 logical qubits, against 6.5 billion at 1,399 logical qubits in Gidney's 2025 estimate.</td><td>Published, not peer reviewed; on paper only</td></tr>
-      <tr><td>30 November</td><td>Anthropic published four lattice papers whose results were "discovered by an internal research Claude model", with machine-checked Lean proofs. The first gives a quantum algorithm for module lattices, the structure under ML-KEM and ML-DSA (NIST's post-quantum key-exchange and signature standards), that is quasi-polynomial in the limit; "the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA". The Cryptography Incident Review Group, a panel of cryptographers, assessed it as not a practical break.</td><td>Proven; impractical at deployed sizes</td></tr>
-      <tr><td>2 December</td><td>The Office of the National Cyber Director (ONCD), the National Security Agency (NSA) and the Cybersecurity and Infrastructure Security Agency (CISA): frontier AI models have "demonstrated the capability to solve some of the most complex and previously unsolved problems in the field of mathematics"; "American SI companies have disclosed discoveries that impact the security of some cryptography currently in use", and these advances "do not present an immediate and widespread threat". SI is the statement's term, superintelligence. The NSA told operators of national security systems to accelerate the move to post-quantum cryptography and to inventory algorithms outside CNSA 1.0 and 2.0 (its approved algorithm suites), naming among its examples, as quoted by Valsorda, elliptic curves other than the larger NIST curves P-384 and P-521, and EdDSA, the signature family that includes Ed25519.</td><td>Stated by the government; findings not public</td></tr>
-      <tr><td>2 December</td><td>Cryptographer Filippo Valsorda read the advisory's list as a sign that 256-bit curves (P-256, X25519, Ed25519) are broken or weaker than thought, most likely by a classical attack.</td><td>Inference from the advisory's wording</td></tr>
-      <tr><td>4 December</td><td>The Chrome Root Program announced it will reject certificate chains with an ECDSA P-256 key in any certificate-authority (CA) certificate from 15 March 2027, citing "the increasing urgency to move to post-quantum cryptography and, in the meantime, stronger classical algorithms". Leaf keys are not affected for now.</td><td>Policy action; gives no attack</td></tr>
-      <tr><td>5 December</td><td>OpenAI and Anthropic, jointly: researchers at both companies, testing unreleased models, "separately found weaknesses in some of the cryptography that protects the internet". The weaknesses "are in the underlying mathematics and have always existed", "do not affect NIST's post-quantum standards", are not an immediate public threat and are unrelated to the lattice papers. Methods, timelines and the algorithms affected are withheld.</td><td>Claimed; reported to the US government; not public</td></tr>
-    </tbody></table></div>
+    <p>Frontier models have been shown doing both kinds of work, on targets that matter less than RSA and elliptic curves. On 5 December 2026 OpenAI and Anthropic said their unreleased models had gone further, on the mathematics of some deployed cryptography, and published no details.</p>
+    <p class="tlsum">In short: in public, AI models have found bugs and weakened lesser targets but broken nothing deployed; two labs and three US agencies say weaknesses in some deployed cryptography exist, and have not shown them.</p>
+    <p class="tlkey">The record, by date (all 2026). Each event is tagged
+      <span class="tag t-demo">Demonstrated</span> shown in public: a patch, code, a paper or a proof others can check;
+      <span class="tag t-claim">Claimed, not shown</span> stated, with no details published;
+      <span class="tag t-inf">Inference</span> a reading of someone else's words;
+      <span class="tag t-pol">Policy action</span> a rule change that names no attack.</p>
+    <ol class="tl">
+      <li><time class="d" datetime="2026-06-09">9 June</time><div class="e">
+        <h3>OpenSSL fixes a memory bug found with Claude</h3>
+        <p>CVE-2026-45447, in <code>PKCS7_verify()</code>. A bug in one program, not in the mathematics.</p>
+        <details><summary>Full statement</summary><p>OpenSSL patched CVE-2026-45447, a use-after-free in <code>PKCS7_verify()</code> that a crafted signed message can trigger. Credited to a researcher working with Claude and Anthropic Research. An implementation bug.</p></details>
+        <p class="st"><span class="tag t-demo">Demonstrated</span> patched · <a href="https://www.securityweek.com/openssl-patches-high-severity-vulnerability-found-with-ai/">SecurityWeek</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-07-28">28 July</time><div class="e">
+        <h3>Claude finds cheaper attacks on HAWK and on weakened AES</h3>
+        <p>HAWK, a candidate post-quantum signature, is not deployed; full AES is unaffected.</p>
+        <details><summary>Full statement</summary><p>Anthropic: Claude Mythos Preview cut the cost of key recovery for HAWK-256, a candidate in NIST's additional post-quantum signature process, from about 2⁶⁴ to about 2³⁸, with attack code released; and found a 200 to 800 times faster attack on AES-128 reduced to 7 of its 10 rounds. Anthropic: "neither of these results has a practical impact on today's computer systems".</p></details>
+        <p class="st"><span class="tag t-demo">Demonstrated</span> attack code released · <a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses">Anthropic</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-09-19">19 September</time><div class="e">
+        <h3>RSA-896 factored with Claude's help, by the classical method</h3>
+        <p>Claude moved the sieve software to GPUs and ran it. The sieve's running time was not meaningfully improved.</p>
+        <details><summary>Full statement</summary><p>RSA-896 factored with the classical number field sieve; Claude ported CADO-NFS to GPUs and ran the computation. The announcement says the sieve's running time was not meaningfully improved.</p></details>
+        <p class="st"><span class="tag t-demo">Demonstrated</span> engineering, not new mathematics · <a href="https://postquantum.com/security-pqc/rsa-896-factored-claude-gpus/">postquantum.com</a>, <a href="https://saweis.net/posts/rsa-896.html">announcement</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-10-16">16 October</time><div class="e">
+        <h3>Claude traces the origin of the NIST curves' seeds</h3>
+        <p>A C library random-number generator, seeded with 1997 and 1998 timestamps. No weakness follows.</p>
+        <details><summary>Full statement</summary><p>Anthropic: Claude traced the published seeds of the NIST curves P-192 to P-521 to a C library random-number generator seeded with timestamps from 1997 and 1998. Anthropic: "This is not a cryptographic break, new attack, or weakness in the ECDSA curves."</p></details>
+        <p class="st"><span class="tag t-demo">Demonstrated</span> no weakness · <a href="https://www.anthropic.com/research/ecdsa-curve-origins">Anthropic</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-11-06">6 to 27 November</time><div class="e">
+        <h3>Preprints shrink the quantum circuit to break RSA-2048</h3>
+        <p>Under one billion gates, against 6.5 billion in Gidney's 2025 estimate. One used an AI model.</p>
+        <details><summary>Full statement</summary><p>Preprints from Singapore Management University (6 November, revised 27 November) and a Tsinghua University group (23 November) cut the gate count of Shor's circuit for RSA-2048, the Tsinghua one using a "large language model (LLM)-driven search" over circuit compilations: under one billion Toffoli gates at about 2,400 logical qubits, against 6.5 billion at 1,399 logical qubits in Gidney's 2025 estimate.</p></details>
+        <p class="st"><span class="tag t-demo">Demonstrated</span> published, not peer reviewed; on paper only · <a href="https://arxiv.org/abs/2611.08907">Sharma, Lau</a>, <a href="https://arxiv.org/abs/2611.31158">Li et al.</a>, <a href="https://postquantum.com/security-pqc/ai-shor-circuits-rsa-secp256k1/">summary</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-11-30">30 November</time><div class="e">
+        <h3>Claude proves new lattice attacks, impractical in use</h3>
+        <p>Lattices underlie NIST's post-quantum standards. A panel of cryptographers: not a practical break.</p>
+        <details><summary>Full statement</summary><p>Anthropic published four lattice papers whose results were "discovered by an internal research Claude model", with machine-checked Lean proofs. The first gives a quantum algorithm for module lattices, the structure under ML-KEM and ML-DSA (NIST's post-quantum key-exchange and signature standards), that is quasi-polynomial in the limit; "the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA". The Cryptography Incident Review Group, a panel of cryptographers, assessed it as not a practical break.</p></details>
+        <p class="st"><span class="tag t-demo">Demonstrated</span> proven; impractical at deployed sizes · <a href="https://github.com/anthropics/formal-math/tree/main/lattices">papers and proofs</a>, <a href="https://aiweekly.co/alerts/anthropic-lattice-finding-not-a-practical-break-cirg-says">review group</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-12-02">2 December</time><div class="e">
+        <h3>US agencies say AI firms disclosed weaknesses in some cryptography in use</h3>
+        <p>The National Cyber Director's office, the National Security Agency (NSA) and the cybersecurity agency CISA: no immediate, widespread threat.</p>
+        <details><summary>Full statement</summary><p>The Office of the National Cyber Director (ONCD), the NSA and the Cybersecurity and Infrastructure Security Agency (CISA): frontier AI models have "demonstrated the capability to solve some of the most complex and previously unsolved problems in the field of mathematics"; "American SI companies have disclosed discoveries that impact the security of some cryptography currently in use", and these advances "do not present an immediate and widespread threat". SI is the statement's term, superintelligence.</p></details>
+        <p class="st"><span class="tag t-claim">Claimed, not shown</span> stated by the government; findings not public · <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">joint statement</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-12-02">2 December</time><div class="e">
+        <h3>NSA tells national security systems to hurry to post-quantum</h3>
+        <p>Inventory algorithms outside its approved suites (CNSA), such as EdDSA and curves other than P-384 and P-521.</p>
+        <details><summary>Full statement</summary><p>The NSA told operators of national security systems to accelerate the move to post-quantum cryptography and to inventory algorithms outside CNSA 1.0 and 2.0 (its approved algorithm suites), naming among its examples, as quoted by Valsorda, elliptic curves other than the larger NIST curves P-384 and P-521, and EdDSA, the signature family that includes Ed25519.</p></details>
+        <p class="st"><span class="tag t-pol">Policy action</span> <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA</a>, <a href="https://therecord.media/cisa-oncd-nsa-cryptography-warnings-quantum-resistance-guidance">The Record</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-12-02">2 December</time><div class="e">
+        <h3>A cryptographer reads the NSA list as aimed at 256-bit curves</h3>
+        <p>Filippo Valsorda: P-256, X25519 and Ed25519 broken or weaker than thought, most likely by a classical attack.</p>
+        <details><summary>Full statement</summary><p>Cryptographer Filippo Valsorda read the advisory's list as a sign that 256-bit curves (P-256, X25519, Ed25519) are broken or weaker than thought, most likely by a classical attack.</p></details>
+        <p class="st"><span class="tag t-inf">Inference</span> from the advisory's wording · <a href="https://words.filippo.io/nsa-advisory/">Valsorda</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-12-04">4 December</time><div class="e">
+        <h3>Chrome will stop trusting P-256 keys in certificate authorities</h3>
+        <p>From 15 March 2027. Website (leaf) keys are not affected for now.</p>
+        <details><summary>Full statement</summary><p>The Chrome Root Program announced it will reject certificate chains with an ECDSA P-256 key in any certificate-authority (CA) certificate from 15 March 2027, citing "the increasing urgency to move to post-quantum cryptography and, in the meantime, stronger classical algorithms". Leaf keys are not affected for now.</p></details>
+        <p class="st"><span class="tag t-pol">Policy action</span> gives no attack · <a href="https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o">CCADB public list</a></p>
+      </div></li>
+      <li><time class="d" datetime="2026-12-05">5 December</time><div class="e">
+        <h3>OpenAI and Anthropic say unreleased models found weaknesses</h3>
+        <p>In the mathematics of some internet cryptography, not NIST's post-quantum standards. Which algorithms: withheld.</p>
+        <details><summary>Full statement</summary><p>OpenAI and Anthropic, jointly: researchers at both companies, testing unreleased models, "separately found weaknesses in some of the cryptography that protects the internet". The weaknesses "are in the underlying mathematics and have always existed", "do not affect NIST's post-quantum standards", are not an immediate public threat and are unrelated to the lattice papers. Methods, timelines and the algorithms affected are withheld.</p></details>
+        <p class="st"><span class="tag t-claim">Claimed, not shown</span> reported to the US government; not public · <a href="https://www.anthropic.com/news/joint-statement-cryptography">joint statement</a>, <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">openai.com</a>, <a href="https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat/">TechCrunch</a></p>
+      </div></li>
+    </ol>
     <p>Taken together, as of 7 December 2026, the record splits three ways. In public, models have found implementation bugs in widely used cryptographic code, new mathematical attacks on a candidate post-quantum signature (HAWK) and on reduced-round AES, and machine-checked theorems about lattice problems that outside cryptographers judged impractical at deployed sizes. They have also helped shrink quantum-attack circuits on paper and run a classical factoring record. None of it breaks RSA, Diffie-Hellman, elliptic curves, full AES, ML-KEM or ML-DSA as deployed.</p>
     <p>Then there is what is claimed but not shown. Two labs say their models found weaknesses in the mathematics of some deployed, non-post-quantum cryptography, and three US agencies say such findings were disclosed to them. No algorithm, method or cost has been published, so nobody outside the labs and the government can yet say how large the weakness is.</p>
     <p>The rest is inference. The NSA's removal list and Chrome's P-256 decision fit the reading that 256-bit elliptic curves are the target; neither says so. Rumours in the weeks before 30 November that RSA-2048 had been broken have no source behind them.</p>
