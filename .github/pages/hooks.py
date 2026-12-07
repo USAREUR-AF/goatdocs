@@ -6,8 +6,9 @@ outside ``docs/``. This hook makes the same files read as a website. It runs at
 build time only and changes no source file.
 
 1. ``docs/INDEX.md`` is the home page.
-2. A directory with no ``README.md`` or ``index.md`` gets a generated page that
-   lists its documents by title (and its HTML pages by file name).
+2. A directory with no ``README.md``, ``index.md`` or hand-built ``index.html``
+   gets a generated page that lists its documents by title (and its HTML pages
+   by file name).
 3. A ``README.md`` beside a hand-written ``index.html`` (the design-system UI
    kits) is served at ``<dir>/readme/``; ``mkdocs.yml`` excludes it so MkDocs
    does not drop it with a warning first.
@@ -101,6 +102,12 @@ def on_files(files: Files, config) -> Files:
         landing = next((n for n in LANDING if n in names), None)
         if landing:
             _landing[directory] = posixpath.join(directory, landing)
+            continue
+
+        # A hand-built index.html with no README.md is its own landing page; a
+        # generated listing would be written over it.
+        if "index.html" in names:
+            _landing[directory] = posixpath.join(directory, "index.html")
             continue
 
         # 2. Generated listing.
