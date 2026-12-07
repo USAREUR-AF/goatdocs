@@ -1473,7 +1473,7 @@ class Article:
     def render(self, md, hero):
         bl = self.wide_layout(self.blocks(md))
         title = bl[0][1]
-        dek = re.sub(r"</?p>", "", bl[1][1])
+        dek = re.sub(r"</?p\b[^>]*>", "", bl[1][1])
         k = 2
         about = ""                                    # [ABOUT]: who publishes the page, under the dek
         if "[ABOUT]" in bl[k][1]:
