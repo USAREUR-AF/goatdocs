@@ -480,34 +480,261 @@ def fig_hndl():
 
 
 
-def fig_gap():
-    """Figure 1: one log time ruler; the forward arrow is short, the backward arrow leaves the page."""
-    s = Svg("fig-gap", 640, 232,
-            "A time ruler on a logarithmic scale from a millionth of a second to beyond the age of the universe. A short "
-            "arrow at the left, under a ten-thousandth of a second, is the forward calculation on a laptop. A long gray "
-            "arrow from the same start runs past the age of the universe and off the edge: undoing it with the best known "
-            "method on every computer on Earth.")
-    x0, dec = 40, 22.4
-    X = lambda log10s: x0 + (log10s + 6) * dec
-    ya = 150
-    s.path(f"M{x0} {ya}H{f(X(19.2))}", "axis")
-    ticks = [(-6, "a millionth of a second", 2, "start"), (0, "a second", 1, "middle"), (math.log10(86400), "a day", 2, "middle"),
-             (math.log10(80 * 3.156e7), "a human life", 1, "middle"), (math.log10(5000 * 3.156e7), "all of recorded history", 2, "middle"),
-             (math.log10(13.8e9 * 3.156e7), "age of the universe", 1, "end")]
-    for lg, label, row, anc in ticks:
-        x = X(lg)
-        yl = ya + 24 + (row - 1) * 22
-        s.path(f"M{f(x)} {ya - 6}V{f(yl - 15) if row > 1 else ya + 6}", "axis")
-        tx = x + 8 if anc == "end" else x
-        s.text(tx, yl, label, 14, 700 if row == 1 and lg > 17 else 400, "tq", anc)
-    s.text(X(math.log10(13.8e9 * 3.156e7)) + 8, ya + 68, "13.8 billion years", 14, 400, "tq", "end")
-    # the two directions
-    s.arrow([(x0, 76), (634, 76)], "lgy", "fl", 11)
-    s.text(x0, 58, "backward: best known method, every computer on Earth", 15, 700, "tq")
-    s.arrow([(x0, 112), (X(-5), 112)], "lsa", "fs", 10)
-    s.text(X(-5) + 12, 117, "forward: your laptop, every connection", 15, 700, "ta")
-    s.path(f"M{x0} 68V{ya}", "rule")
+YEAR = 365.25 * 86400                                    # Julian year, seconds
+AGE_UNIVERSE_YR = 13.8e9                                 # Planck 2018: 13.787 +/- 0.020 billion years
+# Measured on the machine that built this page (Apple M3, OpenSSL 4.1.0, 7 December 2026):
+#   openssl speed -seconds 2 ecdhx25519             -> 22,776.8 X25519 key agreements per second
+#   TCP connect + full TLS 1.3 handshake (X25519, ECDSA P-256 certificate) over loopback, median of 500 -> 0.74 ms
+X25519_PER_S = 22776.8
+TLS13_HS_S = 0.74e-3
+BLINK_S = (0.1, 0.4)                                     # BioNumbers 100706, duration of a single eye blink
+LCP_S = (1.1, 1.4)                                       # DebugBear, CrUX median Largest Contentful Paint, desktop and mobile, 2024
+X25519_S = 1 / X25519_PER_S
+# Pollard's rho on Curve25519's prime-order subgroup: about sqrt(pi * l / 4) group operations
+CURVE_L = 2 ** 252 + 27742317777372353535851937790883648493
+RHO_LOG2 = math.log2(math.sqrt(math.pi * CURVE_L / 4))
+assert round(RHO_LOG2, 1) == 125.8
+RHO_W = 2 ** round(RHO_LOG2, 1)                          # the page's 2^125.8
+EARTH_OPS = 1e18                                         # every computer on Earth, operations per second (order of magnitude)
+CRACK_S = RHO_W / EARTH_OPS
+CRACK_YR = CRACK_S / YEAR
+# The same work if speed doubles every T years and the attacker always runs on the newest machines:
+# work done by time t is r0*T/ln2*(2^(t/T) - 1); set it equal to W and solve for t.
+MOORE_T = 2 * YEAR
+MOORE_S = MOORE_T * math.log2(1 + RHO_W * math.log(2) / (EARTH_OPS * MOORE_T))
+MOORE_YR = MOORE_S / YEAR
+assert abs(EARTH_OPS * MOORE_T / math.log(2) * (2 ** (MOORE_S / MOORE_T) - 1) / RHO_W - 1) < 1e-9
+# Shor run time once a large enough machine exists (sources table): 18 to 23 minutes for a 256-bit curve
+# (Babbush et al., March 2026), under a week for RSA-2048 (Gidney, May 2025)
+SHOR_S = (18 * 60, 7 * 86400)
+assert 40e-6 < X25519_S < 50e-6 and round(CRACK_YR / 1e12, 1) == 2.3 and round(MOORE_YR) == 79
+assert CRACK_YR > 100 * AGE_UNIVERSE_YR
+FACTS.update({"X25519 key agreement, microseconds (measured)": round(X25519_S * 1e6, 1),
+              "log2 Pollard rho on Curve25519": round(RHO_LOG2, 2),
+              "crack at 1e18/s, trillion years": round(CRACK_YR / 1e12, 2),
+              "crack time / age of the universe": round(CRACK_YR / AGE_UNIVERSE_YR),
+              "crack with doubling every 2 years, years": round(MOORE_YR, 1)})
+
+
+class Both:
+    """A figure drawn twice: wide with row labels at the left, narrow with each label above its row."""
+    def __init__(self, wide, narrow):
+        self.wide, self.narrow = wide, narrow
+
+    def render(self):
+        return self.wide.render().replace('class="viz"', 'class="viz gapw"', 1) + \
+            self.narrow.render().replace('class="viz"', 'class="viz gapn"', 1)
+
+
+GAP_TICKS = [(-6, "microsecond"), (-3, "millisecond"), (0, "second"), (math.log10(60), "minute"),
+             (math.log10(3600), "hour"), (math.log10(86400), "day"), (math.log10(YEAR), "year"),
+             (math.log10(100 * YEAR), "century"), (math.log10(5000 * YEAR), "recorded history"),
+             (math.log10(AGE_UNIVERSE_YR * YEAR), "age of the universe")]
+
+
+GAP_ROWS = [  # kind, icon, label, sub-label, value (seconds or a (low, high) range)
+    ("use", "key", "Use the key", "one X25519 key agreement, laptop", X25519_S),
+    ("ref", "shake", "A full TLS 1.3 handshake", "measured on the same laptop", TLS13_HS_S),
+    ("ref", "eye", "An eye blink", "", BLINK_S),
+    ("ref", "page", "A web page appears", "median, Chrome users, 2024", LCP_S),
+    ("gap",),
+    ("crack", "globe", "Crack it today", "every computer on Earth", CRACK_S),
+    ("crack", "steps", "Crack it with Moore's law", "speed doubling every 2 years", MOORE_S),
+    ("crack", "atom", "Crack it, quantum computer", "Shor's algorithm, once one exists", SHOR_S),
+    ("wait", "glass", "Wait for that machine", "none exists today", None),
+    ("math", "sigma", "Crack it with new math", "found by AI or anyone else", None),
+]
+
+
+def gap_value_texts(kind, val, room):
+    """Longest-first value labels; the figure takes the first that fits where it goes."""
+    if kind == "use":
+        return [f"{val * 1e6:.0f} microseconds, every connection", f"{val * 1e6:.0f} microseconds"]
+    if kind == "ref":
+        if isinstance(val, tuple):
+            return [f"{val[0]:g} to {val[1]:g} seconds"]
+        return [f"{val * 1e3:.1f} milliseconds"]
+    if val == CRACK_S:
+        return [f"{CRACK_YR / 1e12:.1f} trillion years: {CRACK_YR / AGE_UNIVERSE_YR:.0f} times the age of the universe",
+                f"{CRACK_YR / 1e12:.1f} trillion years, {CRACK_YR / AGE_UNIVERSE_YR:.0f} × the universe's age",
+                f"{CRACK_YR / 1e12:.1f} trillion years"]
+    if val == MOORE_S:
+        return [f"about {MOORE_YR:.0f} years, a human lifetime", f"about {MOORE_YR:.0f} years"]
+    return ["18 minutes to under a week", "18 min to under a week"]
+
+
+def gap_wrap(text, width, size=13):
+    lines, cur = [], ""
+    for word in text.split(" "):
+        nxt = (cur + " " + word).strip()
+        if text_width(nxt, size) > width and cur:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = nxt
+    return lines + [cur]
+
+
+def gap_icon(s, kind, cx, cy, tone):
+    """A 26-unit line pictogram centred on (cx, cy)."""
+    c = {"use": "icoa", "crack": "icob"}.get(tone, "icoq")
+    if kind == "key":
+        s.circle(cx - 6, cy, 6, c)
+        s.path(f"M{f(cx)} {f(cy)}h13M{f(cx + 9)} {f(cy)}v5M{f(cx + 13)} {f(cy)}v4", c)
+    elif kind == "shake":
+        s.path(f"M{f(cx - 12)} {f(cy - 4)}h22m-5 -4l5 4l-5 4M{f(cx + 12)} {f(cy + 5)}h-22m5 -4l-5 4l5 4", c)
+    elif kind == "eye":
+        s.path(f"M{f(cx - 13)} {f(cy)}Q{f(cx)} {f(cy - 12)} {f(cx + 13)} {f(cy)}Q{f(cx)} {f(cy + 12)} {f(cx - 13)} {f(cy)}Z", c)
+        s.circle(cx, cy, 3.5, c.replace("ico", "icf"))
+    elif kind == "page":
+        s.rect(cx - 13, cy - 10, 26, 20, c, rx=3)
+        s.path(f"M{f(cx - 13)} {f(cy - 4)}h26", c)
+        for dx in (-9, -5.5, -2):
+            s.circle(cx + dx, cy - 7, 0.9, c.replace("ico", "icf"))
+    elif kind == "globe":
+        s.circle(cx, cy, 11, c)
+        s.raw(f'<ellipse cx="{f(cx)}" cy="{f(cy)}" rx="5" ry="11" class="{c}"/>')
+        s.path(f"M{f(cx - 11)} {f(cy)}h22M{f(cx - 9.5)} {f(cy - 5.5)}h19M{f(cx - 9.5)} {f(cy + 5.5)}h19", c)
+    elif kind == "steps":
+        for i, hgt in enumerate((4, 9, 18)):
+            s.rect(cx - 12 + i * 9, cy + 10 - hgt, 6, hgt, c.replace("ico", "icf"), rx=1)
+    elif kind == "atom":
+        for a in (0, 60, 120):
+            s.raw(f'<ellipse cx="{f(cx)}" cy="{f(cy)}" rx="13" ry="4.5" transform="rotate({a} {f(cx)} {f(cy)})" class="{c}"/>')
+        s.circle(cx, cy, 2.4, c.replace("ico", "icf"))
+    elif kind == "glass":
+        s.path(f"M{f(cx - 8)} {f(cy - 11)}h16M{f(cx - 8)} {f(cy + 11)}h16M{f(cx - 6)} {f(cy - 11)}C{f(cx - 6)} {f(cy - 3)} {f(cx + 6)} {f(cy + 3)} "
+               f"{f(cx + 6)} {f(cy + 11)}M{f(cx + 6)} {f(cy - 11)}C{f(cx + 6)} {f(cy - 3)} {f(cx - 6)} {f(cy + 3)} {f(cx - 6)} {f(cy + 11)}", c)
+    elif kind == "sigma":
+        s.path(f"M{f(cx + 9)} {f(cy - 11)}h-18l10 11l-10 11h18", c)
+
+
+def gap_ticks(s, px0, dec, lo, axis_y, W):
+    """Tick labels in plain units, each placed in the highest row where it and its leader cross nothing."""
+    placed = []   # (row, x0, x1, x)
+    first = ["second", "hour", "day", "year", "century", "recorded history", "millisecond", "minute", "microsecond"]
+    for lg, name in sorted(GAP_TICKS, key=lambda t: first.index(t[1]) if t[1] in first else len(first)):
+        x = px0 + (lg - lo) * dec
+        w = text_width(name, 13)
+        anc = "start" if x - w / 2 < 2 else "end" if x + w / 2 > W - 2 else "middle"
+        x0 = x if anc == "start" else x - w if anc == "end" else x - w / 2
+        for row in range(4 if W < 500 else 3):
+            ok = all(not (r == row and x0 < b1 + 6 and a0 < x0 + w + 6) and
+                     not (r < row and a0 - 3 <= x <= b1 + 3) and
+                     not (r > row and x0 - 3 <= xx <= x0 + w + 3)
+                     for r, a0, b1, xx in placed)
+            if ok:
+                break
+        else:
+            continue   # no row has room (narrow only): the grid line stays, the label is left out
+        placed.append((row, x0, x0 + w, x))
+        yl = axis_y + 22 + row * 19
+        s.path(f"M{f(x)} {axis_y}V{f(yl - 12)}", "tickl")
+        s.text(x, yl, name, 13, 400, "tq", anc)
+    return max(r for r, *_ in placed) + 1
+
+
+def fig_gap_one(narrow):
+    W = 370 if narrow else 760
+    px0, px1 = (12, W - 10) if narrow else (290, W - 10)
+    lo, hi = -6, 20.3
+    dec = (px1 - px0) / (hi - lo)
+    X = lambda sec: px0 + (math.log10(sec) - lo) * dec
+    bh = 28
+    top = 50
+    ys, y = [], top
+    for r in GAP_ROWS:
+        if r[0] == "gap":
+            ys.append(y + 4)
+            y += 18
+            continue
+        ys.append(y + (42 if narrow else 20))
+        y += (70 if narrow else 50) + ((56 if narrow else 22) if r[0] == "math" else 0)
+    axis_y = y + 6
+    xu = X(AGE_UNIVERSE_YR * YEAR)
+    alt = (f"One logarithmic time axis from a microsecond to trillions of years, one bar per row. Using the key, one X25519 "
+           f"key agreement on a laptop, takes {X25519_S * 1e6:.0f} microseconds, less than a full TLS handshake "
+           f"({TLS13_HS_S * 1e3:.1f} ms), an eye blink or a web page appearing. Cracking it with the best known method on "
+           f"every computer on Earth takes about {CRACK_YR / 1e12:.1f} trillion years, {CRACK_YR / AGE_UNIVERSE_YR:.0f} times "
+           f"the age of the universe; about {MOORE_YR:.0f} years if computers kept doubling in speed every two years; 18 "
+           f"minutes to under a week on a quantum computer that does not exist yet, with no known date; and an unknown time "
+           f"by new mathematics.")
+    s = Svg("fig-gap-n" if narrow else "fig-gap", W, 1000, alt)
+    # the region longer than the universe has existed, and the reference line
+    u_bot = ys[[r[0] for r in GAP_ROWS].index("wait")] - (40 if narrow else 26)
+    s.rect(xu, top - 18, px1 - xu, u_bot - top + 18, "beyond", rx=0)
+    for lg, _ in GAP_TICKS[:-1]:
+        s.path(f"M{f(px0 + (lg - lo) * dec)} {top - 18}V{axis_y}", "grid")
+    s.path(f"M{f(xu)} {top - 30}V{u_bot}", "uref")
+    s.text(xu + 6, top - 34, "age of the universe" + ("" if narrow else ": 13.8 billion years"), 13, 700, "t", "end")
+    def ht(x, y, txt, size, weight, cls, anchor="start"):
+        """A row text: gridlines pass behind it (haloed on the sheet, or on its own bar)."""
+        return s.text(x, y, txt, size, weight, cls, anchor, halo=cls != "ton", extra=' data-lint="halo"')
+
+    for r, yr in zip(GAP_ROWS, ys):
+        kind = r[0]
+        if kind == "gap":
+            s.path(f"M{px0 if narrow else 4} {yr}H{px1}", "rule")
+            continue
+        _, icon, label, sub, val = r
+        tcls = "ta" if kind == "use" else "tb" if kind == "crack" else "t"
+        if narrow:
+            gap_icon(s, icon, px0 + 13, yr - 28, kind)
+            ht(px0 + 34, yr - 23, label, 14, 700, tcls)
+        else:
+            gap_icon(s, icon, 18, yr, kind)
+            ht(42, yr - (2 if sub else -5), label, 14, 700, tcls)
+            if sub:
+                ht(42, yr + 14, sub, 13, 400, "tq")
+        if kind in ("use", "ref", "crack"):
+            bar = {"use": "bara", "ref": "barq", "crack": "barb"}[kind]
+            lo_s, hi_s = val if isinstance(val, tuple) else (val, val)
+            xa, xb = X(lo_s), X(hi_s)
+            if xb > xa:
+                s.rect(px0, yr - bh / 2, xb - px0, bh, bar + " soft", rx=3)
+            s.rect(px0, yr - bh / 2, xa - px0, bh, bar, rx=3)
+            texts = gap_value_texts(kind, val, None)
+            inside = [t for t in texts if text_width(t, 13, 600) + 20 <= xa - px0]
+            right = [t for t in texts if xb + 8 + text_width(t, 13, 600) <= W - 4]
+            if kind == "crack" and inside:   # inside the bar, and short of the universe line
+                xe = min(xa, xu) - 10
+                fit = [t for t in inside if text_width(t, 13, 600) + 10 <= xe - px0]
+                ht(xe, yr + 4.5, (fit or inside)[0], 13, 600, "ton", "end")
+            elif right:
+                ht(xb + 8, yr + 4.5, right[0], 13, 600, tcls if kind != "ref" else "tq")
+            else:
+                ht(xa - 10, yr + 4.5, inside[0], 13, 600, "ton", "end")
+        elif kind == "wait":
+            s.rect(px0, yr - bh / 2, px1 - px0 - 26, bh, "unk", rx=3)
+            ht(px1 - 10, yr + 7, "?", 20, 700, "tq", "middle")
+            ht(px0 + 10, yr + 4.5, "when will such a machine exist? no one knows", 13, 600, "tq") \
+                if not narrow else ht(px0 + 10, yr + 4.5, "when will it exist? no one knows", 13, 600, "tq")
+        else:  # new mathematics: only a question mark, never a value
+            cx = px0 + 40
+            lines = gap_wrap("unknown: on 5 December two labs reported weaknesses in some deployed cryptography "
+                             "without saying which", px1 - 12 - cx)
+            hh = 19 * len(lines) + 16
+            bt = yr - 6 if narrow else yr - 18
+            s.rect(px0, bt, px1 - px0, hh, "unk", rx=6)
+            ht(px0 + 20, bt + hh / 2 + 11, "?", 32, 700, "tq", "middle")
+            for i, line in enumerate(lines):
+                ht(cx, bt + 20 + 19 * i, line, 13, 400, "tq")
+    s.path(f"M{px0} {axis_y}H{px1}", "axis")
+    rows = gap_ticks(s, px0, dec, lo, axis_y, W)
+    note_y = axis_y + 22 + 19 * rows + 16
+    note = gap_wrap("How the doubling row is worked out: speed r₀ = 10¹⁸ operations a second, doubling every "
+                    "T = 2 years. The work done by time t is then r₀T/ln 2 · (2^(t/T) − 1). Setting that equal to "
+                    f"W = 2¹²⁵·⁸ operations gives t\u00a0=\u00a0T\u00a0·\u00a0log₂(1 + W ln 2 / (r₀T))\u00a0≈\u00a0{MOORE_YR:.0f}\u00a0years.",
+                    px1 - (px0 if narrow else 4))
+    for i, line in enumerate(note):
+        s.text(px0 if narrow else 4, note_y + 18 * i, line, 13, 400, "tq", extra=' data-role="note"')
+    s.h = note_y + 18 * (len(note) - 1) + 10
     return s
+
+
+def fig_gap():
+    """Figure 1: using the key against cracking it, on one logarithmic time axis."""
+    return Both(fig_gap_one(False), fig_gap_one(True))
 
 
 def fig_jobs():
@@ -1077,7 +1304,11 @@ def build():
                  f"{p2(SHOR2048)} at 2048", f"{len(GOOD21)} of the {len(COPRIME21)} usable", f"{NEAR:.0%} of the probability",
                  f"each hold {P0:.3f}", f"= ({', '.join(map(str, LB0))})", f"= ({', '.join(map(str, LB))})",
                  f"dimension {MLKEM_DIM}", f"{GE_Q2048:,} (formula)", f"{GE_T2048 / 1e9:.2f} × 10⁹ (formula",
-                 f"≤ {ROET_Q:,} (formula)", f"{p2(math.log2(GID25_T))} (Shor)", f"{p2(math.log2(BAB26_T))} (Shor)"):
+                 f"≤ {ROET_Q:,} (formula)", f"{p2(math.log2(GID25_T))} (Shor)", f"{p2(math.log2(BAB26_T))} (Shor)",
+                 # figure 1 and the opening's note
+                 f"{X25519_S * 1e6:.0f} microseconds on a laptop", f"about 2¹²⁵·⁸ operations, some {CRACK_YR / 1e12:.1f} trillion years",
+                 f"about {CRACK_YR / 1e12:.1f} trillion years, {CRACK_YR / AGE_UNIVERSE_YR:.0f} times the age of the universe",
+                 f"still about {MOORE_YR:.0f} years", "the universe's 13.8 billion years"):
         assert want in md, f"article.md does not state the computed value: {want!r}"
     body = Article(figs).render(md, hero_img()) + IMAGE_CREDITS
     title = "Why today's public-key math is under threat"

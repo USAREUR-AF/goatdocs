@@ -13,7 +13,7 @@ claim with its source and date.
   `[[sidenotes]]` and fenced `[FIGURE n]` specifications are read by the renderer in `build.py`, which
   replaces each figure specification with the figure it draws.
 - `build.py` writes `index.html`. Every computed number (the period tables, the measurement
-  probabilities, the GNFS and Gidney-Ekerå work estimates, the learning-with-errors miniature) comes from
+  probabilities, the GNFS and Gidney-Ekerå work estimates, the learning-with-errors miniature, the Figure 1 times from the measured X25519 rate) comes from
   the script, which prints them, and the build fails if `article.md` states a different value. Every
   other number is cited on the page with its source and date. Run
   `python3 -I docs/goat/quantum-and-llms/build.py` after any change; the pages workflow runs it with
