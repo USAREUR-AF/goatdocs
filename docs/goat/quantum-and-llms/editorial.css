@@ -383,3 +383,4 @@ svg .barh { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.5; stro
   .tlc { margin-right: var(--out); }
 }
 @media (prefers-reduced-motion: reduce) { .tlp-f img { transition: none; } }
+svg .brk1 { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
