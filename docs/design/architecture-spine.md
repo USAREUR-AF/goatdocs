@@ -8,7 +8,7 @@
 
 ## How to use this doc
 
-CLAUDE.md is the index of *what's loaded into the system today*. The [ADR INDEX](https://github.com/usareur-af/goatcore/blob/main/docs/adr/INDEX.md) is the granular log of *every load-bearing decision*. This document is the layer between — the architectural spine: ~15 decision themes, each pointing at one or two anchor ADRs, the implementation block(s) tracking the work, and the load-bearing code paths.
+The [ADR INDEX](https://github.com/usareur-af/goatcore/blob/main/docs/adr/INDEX.md) is the granular log of *every load-bearing decision*. This document sits above it — the architectural spine: ~15 decision themes, each pointing at one or two anchor ADRs, the implementation block(s) tracking the work, and the load-bearing code paths.
 
 When asking "where does X live?", start here. When the answer doesn't satisfy, follow the ADR or design-doc link. When the answer is "I don't know which area this falls in," skim the **Theme** column.
 
@@ -74,5 +74,4 @@ These are not architectural themes themselves — they constrain how every theme
 - **Not a complete decision list.** Sub-decisions live in their parent ADR.
 - **Not an implementation plan.** Block status lives in `../project/implementation-plan.md`.
 - **Not a runbook index.** Operations procedures live in [`../operations/`](../operations/).
-- **Not a substitute for CLAUDE.md.** CLAUDE.md is the index of "what's loaded today" and stays the primary onboarding pointer.
 - **Not Block 31.** Block 31 is the broader IA reorganization; this doc is the prerequisite spine that reorganization will hang the rest of the docs from.

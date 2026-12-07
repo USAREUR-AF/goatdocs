@@ -33,7 +33,8 @@
      "how": "ls packs/*/pack.def | wc -l"
     }
    ],
-   "measured": 9
+   "measured": 9,
+   "tree": true
   },
   {
    "name": "goat-transformers",
@@ -101,7 +102,8 @@
      "how": "Containerfile* in kids/examples/oetf"
     }
    ],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "first-bite",
@@ -135,7 +137,8 @@
      "how": "mind, needing only glibcmake portable"
     }
    ],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "saltlick",
@@ -169,7 +172,8 @@
      "how": "grep -rh '^func Test' --include=*_test.go . | wc -l"
     }
    ],
-   "measured": 4
+   "measured": 4,
+   "tree": true
   },
   {
    "name": "goat-client",
@@ -203,7 +207,8 @@
      "how": "usage text, cmd/goat-client"
     }
    ],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "goatrodeo",
@@ -237,7 +242,8 @@
      "how": "wc -c airdefenders/index.html"
     }
    ],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "vendor-bridges",
@@ -271,7 +277,8 @@
      "how": "cat requirements/*.txt | grep -ciE 'anduril|picogrid'"
     }
    ],
-   "measured": 4
+   "measured": 4,
+   "tree": true
   },
   {
    "name": "zagros-moon-pod",
@@ -305,7 +312,8 @@
      "how": "docs/partner-contract.md"
     }
    ],
-   "measured": 4
+   "measured": 4,
+   "tree": true
   },
   {
    "name": "goat-cloud",
@@ -339,18 +347,19 @@
      "how": ""
     }
    ],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "goatrope",
    "url": "https://usareur-af.github.io/goatrope/",
-   "shows": "a rope figure drawn by `build.py`, state drawn rather than colored",
+   "shows": "a rope figure, state drawn rather than colored",
    "kind": "site",
    "repo": "https://github.com/USAREUR-AF/goatrope",
    "slug": "goatrope",
    "title": "goatrope",
    "tagline": "Tie distant machines to one link, or tap the link they share.",
-   "lede": "goatrope takes a copy of one network link, from a tap device, a switch mirror port or its own inline tap on a small computer, and records it, sends on what you name, or relays named datagrams. The relay joins distant sites over the mesh they already share, or through a declared boundary point when a site stands outside it; it is work in progress. One file declares what it does. It runs with nothing else of ours installed.",
+   "lede": "goatrope takes a copy of one network link, from a tap device, a switch mirror port or its own inline tap on a small computer, and records it, sends on what you name, or relays named datagrams. The relay joins distant sites over the mesh they already share, or through a declared boundary point when a site stands outside it. One file declares what it does. It runs with nothing else of ours installed.",
    "numbers": [
     {
      "n": "500 of 500",
@@ -373,7 +382,8 @@
      "how": "ci.yml checks every build"
     }
    ],
-   "measured": 4
+   "measured": 5,
+   "tree": true
   },
   {
    "name": "scapegoat",
@@ -386,7 +396,8 @@
    "tagline": "It speaks first, so the sensor starts sending.",
    "lede": "Some sensors send nothing until a C2 system talks to them. scapegoat runs on a small computer on the sensor's network and plays that C2 side: it opens the link, keeps it alive and shows whether the sensor is answering. A protocol is a plugin, and the tracks a plugin reads go out as ASTERIX CAT062, CoT or SAPIENT.",
    "numbers": [],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "goatstuff",
@@ -399,7 +410,8 @@
    "tagline": "Tools that show what a goat data fabric is doing, and demos that teach it.",
    "lede": "The inspection surfaces, demos and example applications that run beside goatcore. They draw the fabric live, find routers that disagree, grade one topic, let a newcomer publish a message and watch it arrive, and stand in for sensors with synthetic publishers. None of them is needed to run a goatnet.",
    "numbers": [],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "goat",
@@ -433,7 +445,8 @@
      "how": ""
     }
    ],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "goatbuilder",
@@ -467,7 +480,8 @@
      "how": ""
     }
    ],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "goat-cli",
@@ -480,7 +494,8 @@
    "tagline": "One command-line tool to operate a goatnet: its health, who is on it, and its data.",
    "lede": "goat answers the questions an operator asks about a running goatnet. Is it healthy? Is data flowing? Who is on it, and what may they do? Why is this connection blocked? It is one file per platform, it runs with your own certificate, and it starts in a sandbox that needs no credentials and no network.",
    "numbers": [],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "panoscope",
@@ -493,7 +508,8 @@
    "tagline": "The whole goatnet at a glance: who publishes, who subscribes, and what is flowing now.",
    "lede": "panoscope draws a goat data fabric as it runs. Every peer is a node, every topic sits between its publishers and its subscribers, and a dot crosses the graph for each sampled message. Select a peer or topic and the side panel streams its messages. panoscope only reads: it subscribes to the fabric and declares no publisher.",
    "numbers": [],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "fieldkit-feeds",
@@ -527,7 +543,127 @@
      "how": ""
     }
    ],
-   "measured": 0
+   "measured": 0,
+   "tree": true
+  },
+  {
+   "name": "security",
+   "url": "https://usareur-af.github.io/goatdocs/goat/security/",
+   "shows": "how goat is secured: hard to get into, easy to rebuild",
+   "kind": "subpage",
+   "repo": "https://github.com/USAREUR-AF/goatdocs",
+   "slug": "security",
+   "title": "goat security: hard to get into, easy to rebuild",
+   "tagline": "Hard to get into. Easy to rebuild.",
+   "lede": "Traffic between machines runs in encrypted, authenticated mesh tunnels, and every connection to the data fabric checks a certificate at both ends. A whole site can be taken down and built again from its declaration in minutes.",
+   "numbers": [
+    {
+     "n": "38 min 12 s",
+     "l": "of machine time to build a whole site",
+     "how": "every stage of the build, measured on real machines"
+    },
+    {
+     "n": "5 min 54 s",
+     "l": "to take a site down",
+     "how": "goatbuilder teardown --services, 57 checks"
+    },
+    {
+     "n": "42",
+     "l": "checks passed on the built site",
+     "how": "the acceptance suite, the last stage of the build"
+    },
+    {
+     "n": "1",
+     "l": "command builds a site, or builds it again",
+     "how": "goatbuilder standup <goatnet> --site <site>"
+    }
+   ],
+   "measured": 5,
+   "tree": true
+  },
+  {
+   "name": "sec4laymen",
+   "url": "https://usareur-af.github.io/goatdocs/goat/sec4laymen/",
+   "shows": "goat's security work in plain words, for readers who are not engineers",
+   "kind": "subpage",
+   "repo": "https://github.com/USAREUR-AF/goatdocs",
+   "slug": "sec4laymen",
+   "title": "Our security work, in plain words",
+   "tagline": "We build a private way for a group's computers to talk to each other.",
+   "lede": "The group can set it up itself, keep it hidden from strangers, and set it up again from a clean start with less than an hour of machine work.",
+   "numbers": [],
+   "measured": 3,
+   "tree": true
+  },
+  {
+   "name": "hybrid-encryption",
+   "url": "https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/",
+   "shows": "hybrid encryption: one message encrypted once, readable by many people",
+   "kind": "subpage",
+   "repo": "https://github.com/USAREUR-AF/goatdocs",
+   "slug": "hybrid-encryption",
+   "title": "Hybrid encryption: one message, encrypted once, for many readers",
+   "tagline": "One message, encrypted once, readable by many people.",
+   "lede": "The message is locked with a fresh random key. That key, a few dozen bytes, is then locked separately for each reader with that reader's public key. Every reader gets the same ciphertext and opens only their own small lock.",
+   "numbers": [],
+   "measured": 0,
+   "tree": true
+  },
+  {
+   "name": "diffie-hellman",
+   "url": "https://usareur-af.github.io/goatdocs/goat/diffie-hellman/",
+   "shows": "Diffie-Hellman: two parties agree on a secret while every message is overheard",
+   "kind": "subpage",
+   "repo": "https://github.com/USAREUR-AF/goatdocs",
+   "slug": "diffie-hellman",
+   "title": "Diffie-Hellman: agreeing on a secret in public",
+   "tagline": "Agreeing on a secret in public",
+   "lede": "Two people who have never met can end up holding the same secret number, even though every message between them is overheard. Each keeps one number private, sends one number openly, and combines what arrives with what was kept.",
+   "numbers": [],
+   "measured": 0,
+   "tree": true
+  },
+  {
+   "name": "elliptic-curves",
+   "url": "https://usareur-af.github.io/goatdocs/goat/elliptic-curves/",
+   "shows": "elliptic-curve cryptography, and why it is called that",
+   "kind": "subpage",
+   "repo": "https://github.com/USAREUR-AF/goatdocs",
+   "slug": "elliptic-curves",
+   "title": "Elliptic-curve cryptography, and why it is called that",
+   "tagline": "Elliptic-curve cryptography, and why it is called that",
+   "lede": "The points on a certain kind of curve can be added together like numbers. Adding a point to itself many times is fast, and working out afterward how many times it was added is, for the curves in use, beyond any computer. That one-way step gives the same protection as RSA, the older public-key system, with keys about a twelfth the size.",
+   "numbers": [],
+   "measured": 0,
+   "tree": true
+  },
+  {
+   "name": "quantum-and-llms",
+   "url": "https://usareur-af.github.io/goatdocs/goat/quantum-and-llms/",
+   "shows": "why today's public-key math is under threat, from quantum computers and from AI",
+   "kind": "subpage",
+   "repo": "https://github.com/USAREUR-AF/goatdocs",
+   "slug": "quantum-and-llms",
+   "title": "Why today's public-key math is under threat",
+   "tagline": "Why today's public-key math is under threat",
+   "lede": "Every time a browser shows a padlock, two computers that have never met agree on a secret while anyone can listen. The trick behind it is fifty years old, and this month it met two new challengers.",
+   "numbers": [],
+   "measured": 0,
+   "tree": true
+  },
+  {
+   "name": "industry",
+   "url": "https://usareur-af.github.io/goatdocs/goat/industry/",
+   "shows": "build on goat: where a company's product fits and how to connect it",
+   "kind": "subpage",
+   "repo": "https://github.com/USAREUR-AF/goatdocs",
+   "slug": "industry",
+   "title": "Build on goat: connect your product to the goat data fabric",
+   "tagline": "Find where your product fits on goat, connect it, and show it working.",
+   "lede": "goat is an open-source data fabric: an encrypted mesh, identity for every person, machine and workload, and publish/subscribe data with no central broker. U.S. and allied forces in Europe run it today. The code, the guides and the worked examples are public, so your engineers can connect a product without asking anyone first.",
+   "numbers": [],
+   "measured": 0,
+   "tree": true
   },
   {
    "name": "hello-galaxy",
@@ -561,7 +697,8 @@
      "how": "when a unit moves to a new parent"
     }
    ],
-   "measured": 0
+   "measured": 0,
+   "tree": true
   }
  ]
 }

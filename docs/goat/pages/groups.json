@@ -1,5 +1,5 @@
 {
- "about": "The order of the catalogue: groups follow a goat deployment from the whole system, to joining it, to bringing data in, working on it and using it, then running and learning it. Every page in catalog.json is in exactly one group. status marks a page whose project is not released yet; its label shows beside the page's name.",
+ "about": "The order of the catalogue: groups follow a goat deployment from the whole system and how it is secured, to joining it, to bringing data in, working on it and using it, then running and learning it. Every page in catalog.json is in exactly one group. status marks a page whose project is not released yet; its label shows beside the page's name.",
  "groups": [
   {
    "id": "system",
@@ -9,6 +9,19 @@
     "goat",
     "goatbuilder",
     "goat-cli"
+   ]
+  },
+  {
+   "id": "secure",
+   "title": "How goat is secured",
+   "says": "What protects a goatnet, for engineers and for everyone else, and the encryption underneath.",
+   "pages": [
+    "security",
+    "sec4laymen",
+    "hybrid-encryption",
+    "diffie-hellman",
+    "elliptic-curves",
+    "quantum-and-llms"
    ]
   },
   {
@@ -30,7 +43,8 @@
     "first-bite",
     "goatrope",
     "scapegoat",
-    "vendor-bridges"
+    "vendor-bridges",
+    "industry"
    ]
   },
   {

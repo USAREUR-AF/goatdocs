@@ -74,6 +74,11 @@ jobs:
       - name: check the hand-built pages are served as themselves
         run: python3 -I .github/pages/check-hand-pages.py site
 
+      # Every hand-built docs/goat/<slug>/index.html has a row in the
+      # splash-page skill's list and an entry in the public catalogue.
+      - name: check every hand-built page is in the list and the catalogue
+        run: python3 -I .github/pages/check-catalogue-lists.py
+
       # The splash-page skill's own page is written by a script from the skill's
       # files: it is current, its numbers match the tree, its pictures exist.
       - name: check the splash-page page against the skill

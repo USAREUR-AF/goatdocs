@@ -115,7 +115,8 @@ def main():
         p.update({
             "slug": slug(p["url"]),
             "title": first(r"<title>(.*?)</title>", page),
-            "tagline": first(r'<p class="(?:tagline|tag)"[^>]*>(.*?)</p>', page),
+            "tagline": first(r'<p class="(?:tagline|tag)"[^>]*>(.*?)</p>', page)
+            or first(r"<h1\b[^>]*>(.*?)</h1>", page),  # a page whose headline is a sentence
             "lede": first(r'<p class="(?:lede|sentence)"[^>]*>(.*?)</p>', page),
             "numbers": numbers(page),
             "measured": len(re.findall(r"data-measure=", page)),
