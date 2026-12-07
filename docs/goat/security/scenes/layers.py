@@ -13,7 +13,7 @@ ALT = ("An onion of three layers around one message. The outer layer is the mesh
        "program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by "
        "identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named "
        "readers, so that routers and the platform hold no key. At the center is the message itself, a small "
-       "readable record. Opening it takes all three keys, and each is held by a different party.")
+       "readable record. With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two.")
 
 LAYERS = [
     ("3", "Mesh tunnel \u00b7 NetBird over WireGuard", "between two machines",
@@ -87,7 +87,7 @@ def figure_wide():
         f.lock(ex, ey)
         y = _block(f, lx, y, layer, 54) + 20
     f.h = round(max(y + 8, cy + R[0] + 56))
-    f.t(24, f.h - 18, "Opening a message takes all three keys, and each is held by a different party.", 16, 400, QUIET)
+    f.t(24, f.h - 18, "With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two.", 16, 400, QUIET)
     return f.svg()
 
 
@@ -100,7 +100,7 @@ def figure_narrow():
     y = 474
     for layer in LAYERS:
         y = _block(f, 30, y, layer, 54) + 14
-    f.lines(14, y + 6, ["Opening a message takes all three keys,", "and each is held by a different party."], 15, fill=QUIET)
+    f.lines(14, y + 6, ["With grant encryption turned on, opening a", "message takes all three keys, each held by a", "different party; without it, two."], 15, fill=QUIET)
     f.h = round(y + 44)
     return f.svg()
 

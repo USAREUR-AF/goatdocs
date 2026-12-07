@@ -53,13 +53,13 @@
    "claim": "Every site runs on hardware its owner holds",
    "code": [
     [
-     "decision record 1192",
+     "decision record 1192: a public name on every relay is the way into a goatnet",
      "docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md",
      30,
      35
     ],
     [
-     "the relay's dispatch of port 443, which holds no key",
+     "the relay's dispatch of TLS connections, which holds no key",
      "ops/ansible/templates/haproxy-ingress.cfg.j2",
      4,
      18
@@ -72,7 +72,7 @@
    "claim": "A cloud holds relays only, and a relay reads nothing",
    "code": [
     [
-     "the relay's dispatch of port 443, which holds no key",
+     "the relay's dispatch of TLS connections, which holds no key",
      "ops/ansible/templates/haproxy-ingress.cfg.j2",
      4,
      18
@@ -137,7 +137,7 @@
    "claim": "No site has a public address",
    "code": [
     [
-     "decision record 1192",
+     "decision record 1192: a public name on every relay is the way into a goatnet",
      "docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md",
      30,
      35
@@ -163,7 +163,7 @@
      16
     ],
     [
-     "decision record 0312",
+     "decision record 0312: public names, and names known on the mesh only",
      "docs/adr/0312-dns-two-tier.md",
      34,
      38
@@ -579,7 +579,7 @@
    "claim": "Post-quantum key exchange between organizations",
    "code": [
     [
-     "decision record 0601",
+     "decision record 0601: a FIPS 140-3 boundary node",
      "docs/adr/0601-fips-pqc-boundary-node.md",
      46,
      49
@@ -618,7 +618,7 @@
    "claim": "Secrets replaced as part of a rebuild",
    "code": [
     [
-     "decision record 1237",
+     "decision record 1237: a site rebuilt from nothing and a checked extract of its identities",
      "docs/adr/1237-a-site-is-rebuilt-from-nothing-and-a-combed-extract-of-its-identities.md",
      74,
      78
@@ -631,7 +631,7 @@
    "claim": "Machines that have joined keep talking with no link to any other site",
    "code": [
     [
-     "decision record 0201",
+     "decision record 0201: joining kept separate from the running mesh",
      "docs/adr/0201-enrollment-vs-mesh-op-separation.md",
      14,
      20
@@ -682,7 +682,7 @@
    "claim": "Administration changes at a site that is cut off, merged when the link returns",
    "code": [
     [
-     "decision record 1165",
+     "decision record 1165: every site writes, including a site that is cut off",
      "docs/adr/1165-island-mode-multi-writer-every-site-admits.md",
      14,
      21
@@ -715,7 +715,7 @@
    "claim": "A severed site rejoins after it is built again and loaded from the hub",
    "code": [
     [
-     "decision record 1205",
+     "decision record 1205: the hub, which can sever a site",
      "docs/adr/1205-the-highest-echelon-site-overrides-and-can-sever-every-other-site.md",
      95,
      105
@@ -728,7 +728,7 @@
    "claim": "A site built again from a checked export",
    "code": [
     [
-     "decision record 1237",
+     "decision record 1237: a site rebuilt from nothing and a checked extract of its identities",
      "docs/adr/1237-a-site-is-rebuilt-from-nothing-and-a-combed-extract-of-its-identities.md",
      91,
      97
@@ -741,7 +741,7 @@
    "claim": "One signed bundle that carries a release to a site that is cut off",
    "code": [
     [
-     "decision record 1277",
+     "decision record 1277: one signed site bundle to stand up, join or rebuild a site",
      "docs/adr/1277-one-signed-site-bundle-is-the-cold-start-artifact.md",
      42,
      56

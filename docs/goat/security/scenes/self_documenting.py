@@ -128,7 +128,7 @@ def html():
         "self-documenting", "Evidence", "The system documents itself",
         "compliance as code, continuous monitoring, audit trail, security information and event management (SIEM)",
         "A system's description is written by hand for an assessment, and it is out of date as soon as the system changes.",
-        "The system is built from a declaration, so the declaration is the description. Its security records are normalized to OCSF, kept in write-once storage, and forwarded to your collector as CEF over syslog by setting one address.",
+        "The system is built from a declaration, so the declaration is the description. Its security records are normalized to OCSF (the Open Cybersecurity Schema Framework), kept in write-once storage, and forwarded to your collector as CEF (Common Event Format) over syslog by setting one address.",
         "Your evidence is current because it is the system.",
         [("built", "the declaration, the generated rules, the records and the audit trail, for assessors working under the Risk Management Framework and for security engineers"),
          ("built", "security records normalized to OCSF and kept in write-once storage; the same stream forwarded to an organization's collector as CEF over syslog by setting one address")],
