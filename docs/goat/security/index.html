@@ -36,15 +36,6 @@ code, pre { font-family: var(--mono); }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 @media (max-width: 600px) { .wrap { padding: 0 16px; } }
 
-/* top bar */
-.top { position: relative; z-index: 2; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 16px var(--mono); }
-.brand img { width: 28px; height: 28px; }
-.top nav { display: flex; gap: 22px; font: 15px var(--mono); }
-.top nav a { color: var(--quiet); text-decoration: none; }
-.top nav a:hover { color: var(--ink); }
-@media (max-width: 720px) { .top nav a:not(.gh) { display: none; } }
-
 /* hero: fills the first screen; the numbers strip sits at its bottom edge */
 .hero { position: relative; overflow: hidden; min-height: calc(100svh - 64px); display: flex; flex-direction: column;
   background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);

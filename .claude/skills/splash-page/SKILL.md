@@ -45,7 +45,15 @@ The first screen is the whole pitch. Above it, on every page, is the goat-tree s
 https://usareur-af.github.io/goatdocs/goat/pages/, the catalogue, so a reader exploring one page
 can reach all of them. It is the body's first element after the skip link, in the template's
 markup and CSS word for word; it takes its colors from the page, so it fits any palette. The
-catalogue itself carries "↑ goat" in its place. Then, top to bottom, left column:
+catalogue itself carries "↑ goat" in its place.
+
+Under it is **the top bar**, the design system's sitenav: `assets/sitenav.css`, `assets/sitenav.js`
+and `assets/fonts/` in the template, a copy of goatdocs `docs/design-system/` (its README,
+SITE NAVIGATION, holds the rules and the markup; never edit the copy). The wordmark, then this
+page's sections (links to an `#id`, at most six, short labels), then other pages if any, then
+GitHub. The section in view is underlined; on a phone the links scroll sideways on a second row. A
+goatdocs sub-page links goatdocs' own copy (`../../design-system/`) and lists goat among its other
+pages; the scaffold writes both. Then, top to bottom, left column:
 
 1. **Prompt line**: `>_ <a command that names what the stage shows>` with a blinking cursor.
 2. **Wordmark**: the repository name in heavy monospace. One word where the name allows.
@@ -95,6 +103,7 @@ domain in the United States. Part of goat." linked to goatcore.
 | Every `<pre>` is `data-box="command"` (shows whole at any width, wraps at spaces, each line a `<span class="ln">`, long tokens in `<span class="w">`) or `data-box="output"` (fits at 1440 px) | `fitcheck.py` |
 | The page never scrolls sideways at 1440 or 390 px | `fitcheck.py` |
 | No placeholder survives | `build.py` |
+| The top bar's `sitenav.css` and `sitenav.js` equal goatdocs `docs/design-system/` | goatdocs `docs/goat/splash-page/build.py --check` |
 | The goat-tree strip is on the page and links to the catalogue | goatdocs `docs/goat/pages/collect.py` records it from each live page; `build.py --check` fails while any page lacks it |
 | Figures and captures are copied from the tree into `assets/from-tree/` (git-ignored), never committed twice | `build.py` `FROM_TREE` |
 | A status tile shows the least-built status (Built, Written, Designed) of what it names, read from the file the README is written from | `build.py` (copy `check_agentic` from goat-processors `site/build.py`) |
@@ -105,7 +114,7 @@ moves a number fails before the merge.
 
 ## 6. Rules no script catches
 
-- **One static page.** No framework, no build step beyond copying, no external request, no web font, no analytics, no tracking.
+- **One static page.** No framework, no build step beyond copying, no external request, no third-party font (the top bar's Geist ships in `assets/fonts/`), no analytics, no tracking.
 - **Its own metaphor.** The first line of `site.css` names it, taken from what the project does (a plotting table, a laid rope, a field map), and the palette and background follow it. Every page keeps the roles in the token block, light and dark through `prefers-color-scheme`, text contrast 4.5:1 and marks 3:1 in both.
 - **Figures** are fixed-layout SVG drawn by code in the tree, light and dark, checked at real size; never Graphviz or auto-layout. Load the `visualization` skill, if the session has it, before drawing one. In a figure of forces, tracks or units, red means hostile: no red, orange, yellow or purple for status; show state by pattern and grey.
 - **Voice**: short declarative sentences, American spelling, no idioms, no exclamation marks, no superlatives ("blazing", "powerful", "seamless"). Name the real thing: path, command, format, version. State what is built as built and what is designed as designed.

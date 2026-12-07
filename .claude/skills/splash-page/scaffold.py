@@ -7,7 +7,8 @@
 site     writes <repo-root>/site/ (index.html, assets/, build.py, fitcheck.py, README.md,
          .gitignore) and <repo-root>/.github/workflows/pages.yml.
 subpage  writes <goatdocs-root>/docs/goat/<slug>/index.html as ONE self-contained file
-         (styles and script inline, icon as a data URL) and a README.md beside it, then
+         (styles and script inline, icon as a data URL; the top bar links
+         goatdocs' design-system sitenav) and a README.md beside it, then
          prints the three wiring edits goatdocs needs.
 
 Any value not given stays a placeholder; site/build.py refuses to pass until every
@@ -80,7 +81,12 @@ def subpage(a):
     page = page.replace('<link rel="stylesheet" href="assets/site.css">', "<style>\n" + css + "</style>")
     page = page.replace('<script src="assets/site.js" defer></script>', "<script>\n" + js + "</script>")
     page = page.replace('href="assets/icon.svg"', f'href="{icon}"').replace('src="assets/icon.svg"', f'src="{icon}"')
-    page = page.replace('<a class="gh" href=', '<a href="../">goat</a>\n      <a class="gh" href=', 1)
+    # the sitenav is goatdocs' own copy, linked, not inlined; a sub-page links back to goat
+    for f in ("sitenav.css", "sitenav.js", "fonts/geist-latin.woff2"):
+        page = page.replace(f'"assets/{f}"', f'"../../design-system/{f}"')
+    page = page.replace('</nav>\n    </div>\n    <a class="sitenav__gh"',
+                        '</nav>\n      <nav class="sitenav__site" aria-label="Other pages"><a class="sitenav__link" href="../">goat</a></nav>'
+                        '\n    </div>\n    <a class="sitenav__gh"', 1)
     d = os.path.join(root, "docs", "goat", a.slug)
     write(os.path.join(d, "index.html"), page)
     write(os.path.join(d, "README.md"),

@@ -114,6 +114,12 @@ def main():
     if not plugin or src.get("source") != "git-subdir" or not os.path.exists(os.path.join(ROOT, src.get("path", "-"), "skills", "splash-page", "SKILL.md")):
         print("docs/claude/marketplace.json: no goat-skills plugin whose git-subdir path holds skills/splash-page/SKILL.md")
         bad += 1
+    # the top bar is one component: the skill's template carries a byte-for-byte copy of the design system's
+    for f in ("sitenav.css", "sitenav.js", os.path.join("fonts", "geist-latin.woff2"), os.path.join("fonts", "LICENSE-OFL-Geist.txt")):
+        with open(os.path.join(ROOT, "docs", "design-system", f), "rb") as a, open(os.path.join(ASSETS, f), "rb") as b:
+            if a.read() != b.read():
+                print(f"{os.path.relpath(os.path.join(ASSETS, f), ROOT)} differs from docs/design-system/{f}: copy the design system's file over it")
+                bad += 1
     if "{{" in page:
         print("docs/goat/splash-page: a {{...}} marker was not filled")
         bad += 1

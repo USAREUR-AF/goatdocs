@@ -1,6 +1,6 @@
 /* REPLACE: one line naming this page's metaphor, taken from what the project does
    (goat-processors: "a plotting table: a squared grid, track ink in blue, the
-   decision in signal orange"; goatrope: a laid rope). System fonts only. */
+   decision in signal orange"; goatrope: a laid rope). System fonts; the top bar (sitenav.css) brings its own Geist. */
 :root {
   /* REPLACE the palette to fit the metaphor. Keep every role; check contrast (4.5:1 text, 3:1 marks) in both schemes. */
   --paper: #f5f3ec; --panel: #fffdf6; --ink: #1b2531; --quiet: #4f5b67; --rule: #d6d1c3; --grid: #e7e2d4;
@@ -26,15 +26,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outlin
 code, pre { font-family: var(--mono); }
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
 @media (max-width: 600px) { .wrap { padding: 0 16px; } }
-
-/* top bar */
-.top { position: relative; z-index: 2; height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 700 16px var(--mono); }
-.brand img { width: 28px; height: 28px; }
-.top nav { display: flex; gap: 22px; font: 15px var(--mono); }
-.top nav a { color: var(--quiet); text-decoration: none; }
-.top nav a:hover { color: var(--ink); }
-@media (max-width: 720px) { .top nav a:not(.gh) { display: none; } }
 
 /* hero: fills the first screen; the numbers strip sits at its bottom edge */
 .hero { position: relative; overflow: hidden; min-height: calc(100svh - 64px); display: flex; flex-direction: column;

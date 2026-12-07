@@ -1,0 +1,109 @@
+/* sitenav: the top navigation of every hand-built goat page. One component, two copies that must stay equal:
+   goatdocs docs/design-system/ (the canonical one: README.md, SITE NAVIGATION, and preview/components-sitenav.html)
+   and the splash-page skill's templates/site/assets/, which every new page copies.
+   Colors come from the page's roles (--paper, --ink, --quiet, --rule, --accent), else from this design system's
+   semantic tokens; there is no color literal in this file. The face is Geist, self-hosted beside this file. */
+
+@font-face {
+  font-family: "Geist";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("fonts/geist-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+.sitenav {
+  --sitenav-bg: var(--paper, var(--bg-page));
+  --sitenav-fg: var(--ink, var(--fg-primary));
+  --sitenav-quiet: var(--quiet, var(--fg-muted));
+  --sitenav-rule: var(--rule, var(--border-color));
+  --sitenav-accent: var(--accent, var(--fg-accent));
+  --sitenav-font: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sitenav-brand-font: var(--mono, var(--font-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace));
+  --sitenav-max: var(--wrap, 1200px);
+  --sitenav-pad: 24px;
+  --sitenav-h: 56px;
+  --sitenav-row: 44px;
+  --sitenav-gap: 26px;
+  position: sticky; top: 0; z-index: 40;
+  background: var(--sitenav-bg);
+  border-bottom: 1px solid var(--sitenav-rule);
+  color: var(--sitenav-fg);
+  font: 500 15px/1 var(--sitenav-font);
+  letter-spacing: -0.005em;
+  -webkit-font-smoothing: antialiased;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sitenav { background: color-mix(in srgb, var(--sitenav-bg) 86%, transparent);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); }
+}
+.sitenav *, .sitenav *::before, .sitenav *::after { box-sizing: border-box; }
+
+.sitenav__bar { display: flex; align-items: stretch; max-width: var(--sitenav-max); min-height: var(--sitenav-h);
+  margin: 0 auto; padding: 0 var(--sitenav-pad); }
+
+/* the wordmark: the page's own mark and name, in the page's monospace */
+.sitenav__brand { display: flex; align-items: center; gap: 10px; flex: 0 1 auto; min-width: 0; height: var(--sitenav-h); margin-right: 32px;
+  color: var(--sitenav-fg); text-decoration: none; font: 700 16px/1 var(--sitenav-brand-font); letter-spacing: -0.01em; white-space: nowrap; }
+.sitenav__brand > span { overflow: hidden; text-overflow: ellipsis; }
+.sitenav__brand img, .sitenav__brand svg { width: 26px; height: 26px; flex: none; }
+.sitenav__brand svg { color: var(--sitenav-accent); }
+
+/* both groups on one line; a label never breaks, and items sit about six word-spaces apart */
+.sitenav__links { display: flex; align-items: stretch; margin-left: auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.sitenav__links::-webkit-scrollbar { display: none; }
+.sitenav__sections, .sitenav__site { display: flex; align-items: stretch; flex: none; gap: var(--sitenav-gap); }
+.sitenav__link, .sitenav__gh { position: relative; display: flex; align-items: center; gap: 7px; white-space: nowrap;
+  text-decoration: none; transition: color 90ms cubic-bezier(.2, 0, .2, 1); }
+
+/* in-page sections: ink; the one in view is underlined in the accent on the bar's lower edge */
+.sitenav__sections .sitenav__link { color: var(--sitenav-fg); }
+.sitenav__sections .sitenav__link:not([aria-current]) { color: color-mix(in srgb, var(--sitenav-fg) 80%, var(--sitenav-bg)); }
+.sitenav__sections .sitenav__link:hover { color: var(--sitenav-fg); }
+.sitenav__sections .sitenav__link[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: 2px; background: var(--sitenav-accent); }
+
+/* site links (other pages, then the repository): quieter, after a short hairline */
+.sitenav__site .sitenav__link, .sitenav__gh { color: var(--sitenav-quiet); }
+.sitenav__site .sitenav__link:hover, .sitenav__gh:hover { color: var(--sitenav-fg); }
+.sitenav__sections + .sitenav__site { margin-left: var(--sitenav-gap); padding-left: var(--sitenav-gap);
+  background: linear-gradient(var(--sitenav-rule), var(--sitenav-rule)) left center / 1px 18px no-repeat; }
+.sitenav__gh { flex: none; margin-left: var(--sitenav-gap); }
+@media (min-width: 1101px) {
+  .sitenav__links:not(:has(.sitenav__site)):has(.sitenav__sections) + .sitenav__gh { padding-left: var(--sitenav-gap);
+    background: linear-gradient(var(--sitenav-rule), var(--sitenav-rule)) left center / 1px 18px no-repeat; }
+}
+.sitenav__gh svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
+
+.sitenav__link:focus-visible, .sitenav__gh:focus-visible, .sitenav__brand:focus-visible {
+  outline: 2px solid var(--sitenav-accent); outline-offset: -2px; border-radius: 2px; }
+
+/* anchors land below the bar */
+html:has(.sitenav) { scroll-padding-top: calc(56px + 12px); }
+
+/* below 1100 px: the wordmark and GitHub on the first row, every other link on a second row that scrolls sideways */
+@media (max-width: 1100px) {
+  .sitenav { --sitenav-h: 52px; --sitenav-gap: 22px; }
+  .sitenav__bar { flex-wrap: wrap; }
+  .sitenav__brand { flex: 1 1 0; margin-right: 12px; }
+  .sitenav__gh { order: 2; margin-left: 0; padding: 0 4px; }
+  .sitenav__gh span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .sitenav__gh svg { width: 20px; height: 20px; }
+  .sitenav__links { order: 3; flex: 1 0 calc(100% + 2 * var(--sitenav-pad)); height: var(--sitenav-row); margin: 0 calc(-1 * var(--sitenav-pad)); padding: 0 var(--sitenav-pad);
+    border-top: 1px solid var(--sitenav-rule); overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scroll-padding: 0 var(--sitenav-pad);
+    -webkit-mask-image: linear-gradient(90deg, transparent, currentColor var(--sitenav-pad), currentColor calc(100% - 32px), transparent);
+    mask-image: linear-gradient(90deg, transparent, currentColor var(--sitenav-pad), currentColor calc(100% - 32px), transparent); }
+  .sitenav__links > :last-child { padding-right: var(--sitenav-pad); }
+  .sitenav__link { scroll-snap-align: start; }
+  html:has(.sitenav__sections) { scroll-padding-top: calc(52px + 44px + 12px); }
+  /* a page with no section links keeps one row: its few site links fit beside the wordmark */
+  .sitenav__bar:not(:has(.sitenav__sections)) .sitenav__links { order: 1; flex: none; height: auto; margin: 0 16px 0 0; padding: 0;
+    border-top: 0; -webkit-mask-image: none; mask-image: none; }
+  .sitenav__bar:not(:has(.sitenav__sections)) .sitenav__links > :last-child { padding-right: 0; }
+}
+@media (max-width: 600px) { .sitenav { --sitenav-pad: 16px; } }
+
+@media (prefers-reduced-motion: reduce) { .sitenav__link, .sitenav__gh { transition: none; } }
+@media print { .sitenav { position: static; } .sitenav__links, .sitenav__gh { display: none; } }
