@@ -2,9 +2,11 @@
 
 *Quantum computers, AI models and the fifty-year-old trick behind every secure connection*
 
+[ABOUT] Published by the goat project. goat is an open-source, self-hosted data fabric: it joins people, machines and services across sites into one network, encrypts every link, and decides access by who they are, not where they sit. [More about goat](../).
+
 Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.[[* For X25519, the key exchange nearly all browser connections use: about $2^{125.8}$ operations, some 2.3 trillion years at a billion billion ($10^{18}$) operations per second, against the universe's 13.8 billion years.]] Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.
 
-The forward math has a name: Diffie-Hellman key agreement, published in 1976. Each time you connect, your browser and a server that have never met use it to agree on a secret key while anyone can listen. Today it is almost always run on an elliptic curve, in a form called X25519.
+That math has a name: Diffie-Hellman key agreement, published in 1976. Each time you connect, your browser and a server that have never met use it to agree on a secret key while anyone can listen. Today it is almost always run on an elliptic curve, in a form called X25519.
 
 [THREAD] Each connection starts here: both sides multiply a public point by a secret number.
 
@@ -33,19 +35,19 @@ Sources for the caption: Measured on an Apple M3 with OpenSSL 4.1.0. Sources: [B
 > [DEEP CUT] "We stand today on the brink of a revolution in cryptography."
 > — Whitfield Diffie and Martin Hellman, the first sentence of *New Directions in Cryptography*, November 1976. https://ee.stanford.edu/~hellman/publications/24.pdf
 
-[HIGHLIGHT] **The gap is a belief with a long track record. It was never a theorem.** Two things could close it: a large quantum computer, which would run an algorithm known since 1994, or a new piece of mathematics. This month the second one stopped being hypothetical. [/HIGHLIGHT]
+[KEY] The gap is a belief with a long track record. It was never a theorem. Two things could close it: a large quantum computer, which would run an algorithm known since 1994, or a new piece of mathematics. This month the second one stopped being hypothetical.
 
 **What happened.** On 2 December three US agencies said AI companies had disclosed discoveries that "impact the security of some cryptography currently in use", and judged them no "immediate and widespread threat". The National Security Agency (NSA) told the operators of the government's most sensitive systems to speed up. On 5 December Anthropic and OpenAI said the discoveries were theirs, made separately while testing unreleased models, and that the weaknesses "are in the underlying mathematics and have always existed". Neither the labs nor the agencies named an algorithm. Within two days of the NSA's notice, Chrome, Mozilla and Microsoft all moved against one widely used elliptic curve, P-256, and nobody official has said why.
 
-[HIGHLIGHT] **Nothing you use was broken in public this month.** No one outside the labs and the government has seen the findings. The quantum computer that could break today's keys does not exist: the largest numbers ever factored by the real quantum algorithm on real hardware are still 15 and 21. [/HIGHLIGHT]
+Nothing you use was broken in public this month. No one outside the labs and the government has seen the findings. The quantum computer that could break today's keys does not exist: the largest numbers ever factored by the real quantum algorithm on real hardware are still 15 and 21.
 
 **Why it still matters today.** Encrypted traffic can be copied now and kept. If the math behind the key exchange gives way in five years, everything recorded in the meantime opens with it. That is called harvest now, decrypt later, and it is why the key exchange has to change before the threat arrives, with no grace period.
 
-[HIGHLIGHT] **The fix is already standardized and already carrying most web browsing: use two locks built on unrelated math, so an attacker has to break both.** The second lock is ML-KEM, a standard from 2024 built on a different kind of problem, and the pairing is written X25519 with ML-KEM. Cloudflare counts 73% of the human traffic it sees as protected this way; Mozilla counts 52% of Firefox connections. [/HIGHLIGHT]
+[KEY] The fix is already standardized and already carrying most web browsing: combine two key exchanges built on unrelated math, so an attacker has to break both. The second is ML-KEM, a standard from 2024 built on a different kind of problem, and the combination is written X25519 with ML-KEM. Cloudflare counts 73% of the human traffic it sees as protected this way; Mozilla counts 52% of Firefox connections.
 
-**Where goat stands.** goat's data fabric already negotiates the two-lock key exchange on its links. The same pairing for goat's encrypted envelopes is built and not yet switched on, and the mesh tunnels are getting theirs through NetBird's ML-KEM exchange. The details are at the end of this page.
+**Where goat stands.** goat's data fabric already uses a hybrid key exchange (a classical and a post-quantum exchange combined, X25519 with ML-KEM) on its links: every link to a fabric router is TLS 1.3, the routers prefer the hybrid, and a client that supports it gets it. The rest is built and being switched on in the next few days: hybrid encryption, X25519 with ML-KEM-768, for the envelopes goat seals stored and shared data in, and a post-quantum key exchange for the mesh tunnels through NetBird's ML-KEM support. [Details at the end of this page](#goat).
 
-[HIGHLIGHT] **What nobody outside can say yet:** which algorithms are weaker, by how much, whether an attack needs a quantum computer, and what it would cost. Every party that has seen the findings gives the same instruction, and it is the one the quantum threat already required. [/HIGHLIGHT]
+**What nobody outside can say yet:** which algorithms are weaker, by how much, whether an attack needs a quantum computer, and what it would cost. Every party that has seen the findings gives the same instruction, and it is the one the quantum threat already required.
 
 Below: the fundamentals most explainers skip, the week's events sorted into shown, claimed and guessed, and the current numbers, each with its source.
 
@@ -63,7 +65,7 @@ The second job is **signatures**: proving the server is who it says it is. The s
 
 Break the key exchange and you can read the conversation, including a copy you made years earlier. Break the signature and you can impersonate the server, but only from the day you can do it. A forged signature cannot reach back and unlock a recording, because the recording never depended on the signature staying secret.
 
-[HIGHLIGHT] **Harvest now, decrypt later is a key-exchange problem.** Signatures only have to hold on the day they are checked. So key exchange has a deadline in the past, and signatures have one in the future. [/HIGHLIGHT]
+Harvest now, decrypt later is a key-exchange problem. Signatures only have to hold on the day they are checked. So key exchange has a deadline in the past, and signatures have one in the future.
 
 That asymmetry explains the week's news better than anything else. Key exchange has largely moved already, inside routine browser updates that nobody announced to their users. Certificates have not moved at all: of the 567 million web certificates issued in November 2026, none carries a post-quantum key (ctlogs.dev). Chrome's 15 March 2027 date is about that second job.
 
@@ -271,7 +273,7 @@ return a = v · u⁻¹ mod n
 # possible (u, v) has v ≡ 6u (mod 22)
 ```
 
-[HIGHLIGHT] **On a quantum computer, elliptic curves fall first.** The short keys that made them the efficient choice against ordinary computers make them the cheap target for Shor. [/HIGHLIGHT]
+On a quantum computer, elliptic curves fall first. The short keys that made them the efficient choice against ordinary computers make them the cheap target for Shor.
 
 ## 4. AES and hashes mostly survive, because they have no rhythm to find
 
@@ -292,17 +294,21 @@ AES-256 keeps $2^{128}$ work against Grover, the margin AES-128 has today agains
 [THREAD] Side by side: Grover halves the bits; Shor removes nearly all of them.
 
 ```
-[KEEP FIGURE 7] Grover halves the bits; Shor removes the problem
-Keep the current page's paired bars, redrawn by hand. Four rows, each with a gray bar
+[KEEP FIGURE 7] Shor breaks today's public keys; the replacements resist it, and two candidates fell to ordinary computers
+Keep the current page's paired bars, redrawn by hand. Five rows, each with a gray bar
   "best classical attack" and an accent bar "with a quantum computer":
   AES-128: 2¹²⁸ → 2⁶⁴ (Grover) · AES-256: 2²⁵⁶ → 2¹²⁸ (Grover) ·
-  RSA-2048: 2¹¹² → 2³³ (Shor) · 256-bit curve: 2¹²⁸ → 2²⁶ (Shor).
+  RSA-2048: 2¹¹² → 2³³ (Shor) · 256-bit curve: 2¹²⁸ → 2²⁶ (Shor) ·
+  ML-KEM-768: 2¹⁸³ → 2¹⁶⁶ (no Shor; the Kyber round-3 specification's core-SVP estimates).
   Axis: "work in bits: each extra bit doubles the effort".
-  Add one margin note beside the Grover rows: "and these steps cannot be shared out:
+  Margin note beside the Grover rows: "and these steps cannot be shared out:
   a million times faster needs a trillion machines".
-The one finding: symmetric keys lose half their bits; public keys lose nearly all.
-Footnote for the caption: the units differ (a Grover step is a full AES evaluation, a
-  Shor count is Toffoli gates), so read the bars for the size of the drop.
+  Below a rule, "post-quantum candidates broken on ordinary computers": SIKE and Rainbow,
+  each a dashed bar "designed to be as hard as AES-128" and a cross: SIKE in about ten
+  minutes on one processor core (Castryck and Decru, 2022); Rainbow in 53 hours on a laptop
+  (Beullens, 2022).
+Caption: "The new algorithms resist Shor, but young algorithms can fall to ordinary computers, which is why connections combine a new exchange with an old one."
+Footnote for the caption: the units differ (a Grover step is a full AES evaluation, a Shor count is Toffoli gates, ML-KEM's is a core-SVP estimate), so read the bars for the size of the drop.
 ```
 
 ## 5. Error correction is the wall between the algorithm and the machine
@@ -324,7 +330,7 @@ Factoring RSA-2048, in Craig Gidney's 2025 estimate, takes 1,399 logical qubits 
 
 The real progress in the last two years is that error correction now demonstrably works. In December 2024 Google's Willow chip showed a logical memory whose error rate fell by a factor of 2.14 each time the code grew a step, down to 0.143% per cycle on a 101-qubit patch. That is one logical qubit, holding still. On 30 July 2026 IBM and the University of Chicago ran a computation on 70 encoded logical qubits with 468 logical T gates, using a scheme that detects errors and discards bad runs. RSA-2048 needs 6.5 billion Toffolis, each worth several T gates, on twenty times as many logical qubits, with errors corrected, not discarded.
 
-[HIGHLIGHT] **Count logical qubits and gates, never the qubit number in a press release.** Today's largest machines have physical qubits in the thousands. The published attacks need error-corrected machines hundreds of times larger, and the gap is closing from both ends. [/HIGHLIGHT]
+Count logical qubits and gates, never the qubit number in a press release. Today's largest machines have physical qubits in the thousands. The published attacks need error-corrected machines hundreds of times larger, and the gap is closing from both ends.
 
 [THREAD] Counted for RSA-2048: 1,399 logical qubits at about 700 physical each.
 
@@ -415,7 +421,7 @@ The 30 November result deserves a careful reading because it touches the replace
 
 [THREAD] The proven quantum attack on ML-KEM's lattices costs far beyond any real computer.
 
-> [PULL QUOTE] "Those earlier attacks are already far beyond practical reach, and the scale of the new attack is galactic."
+> [QUOTE] "Those earlier attacks are already far beyond practical reach, and the scale of the new attack is galactic."
 > — Cryptography Incident Review Group, *Initial Assessment of Anthropic's Findings on Lattice Cryptography*, 30 November 2026. https://cirg.org/statements/1/
 
 The group's footnotes carry the substance. Even $2^{1000}$ quantum operations "would be far below its cost" for the smallest parameter sets, ML-KEM-512 and ML-DSA-44. The speedup applies as $n$ grows, and ML-KEM does not grow that way: it keeps $n = 256$ fixed and reaches higher security by raising the module rank $k$, in which the attack is worse than exponential. The same papers found no improvement in classical attacks, and none against unstructured lattices. The group also wrote that "it is reasonable to expect that the attack will be improved in the near future", recommended the highest parameter set an application can afford, and encouraged "hybrids that combine schemes based on different mathematical foundations".
@@ -429,7 +435,7 @@ Scott Aaronson took the less comfortable lesson from the same facts: he is "deep
 
 One detail from the run-up is worth keeping for its own sake. A cryptocurrency executive posted a hash of the unreleased paper's title, to prove later that he had known it. Someone recovered the title within days by having AI models guess plausible titles until one matched. A hash commitment protects a secret only if the secret is hard to guess.
 
-> [DEEP CUT] "There was even a threat that we could be prosecuted under the International Traffic in Arms Regulations (ITAR), since technical literature on cryptography was considered an implement of war by the ITAR."
+> [QUOTE] "There was even a threat that we could be prosecuted under the International Traffic in Arms Regulations (ITAR), since technical literature on cryptography was considered an implement of war by the ITAR."
 > — Martin Hellman, on publishing in 1976 and 1977, *Work on Cryptography*. https://ee.stanford.edu/~hellman/crypto.html
 
 ### The undisclosed findings: what the documents say
@@ -450,7 +456,7 @@ Mozilla assumes such a system "could now be within reach of well-resourced state
 
 A sober counter-reading comes from people who know the NSA's habits. The agency has excluded P-256 from its own suite since 2015, so much of the list could have been written from old policy (postquantum.com). Blockstream's Jonas Nick called the evidence for a broken 256-bit curve "very thin", since the same advisory recommends a larger curve as the fallback (Gizmodo). And the former NSA cybersecurity director put it this way:
 
-> [PULL QUOTE] "This is a strategic call to arms. It is not a tactical emergency."
+> [QUOTE] "This is a strategic call to arms. It is not a tactical emergency."
 > — Rob Joyce, former NSA director of cybersecurity, on LinkedIn, quoted by Cybersecurity Dive, December 2026. https://www.cybersecuritydive.com/news/ai-encryption-quantum-nsa-cisa-oncd-cryptography-warnings/876273/
 
 Sorted by how much weight each can bear:
@@ -507,22 +513,23 @@ ML-KEM (NIST's FIPS 203, August 2024) rests on a lattice problem with no known r
 [THREAD] The second lock, ML-KEM, hides its secret in a lattice instead.
 
 ```
-[FIGURE 12] The same grid, described two ways: one description finds the hidden point, the other cannot
-What is drawn: two side-by-side panels showing the SAME dot lattice (identical point
-  positions) and the same target: a small cross lying just off one lattice point,
-  labeled "published point = hidden point + small noise".
-  Left panel, "private key: a good basis": two short, nearly perpendicular arrows from
-  the origin. The cell they span (a near-square) is shaded around the target, and the
-  target's nearest lattice point is circled, labeled "round to the corner: correct".
-  Right panel, "public key: a bad basis": two long, nearly parallel arrows that
-  generate the same dots. The cell they span is a long thin sliver; the target sits in
-  it, and the sliver's corners are far away; an arrow from the target to a wrong
-  distant corner, labeled "round to the corner: wrong point".
-  Footer across both: "two dimensions shown; ML-KEM-768 works in 768".
-The one finding: the trapdoor is a good description of a grid whose bad description is
-  public.
-Do not draw: a single lattice with one noisy point and nothing else. That picture makes
-  the problem look easy and hides where the key is.
+[FIGURE 12] The same dots, described two ways: one description finds the hidden point, the other cannot
+What is drawn: two side-by-side panels with the SAME dots in the same places, and in both, in the
+  same place, the hidden point circled and the published point (hidden point plus small noise)
+  marked x right beside it.
+  Left, "the secret key: short, square directions": two short, nearly square directions drawn from a
+  nearby dot; the plane tiled by small square cells; the x sits inside one, and an arrow rounds it
+  to that cell's nearest corner, which is the hidden point (check mark). Under it: "round to the
+  nearest corner: the hidden point".
+  Right, "the public key: long, slanted directions for the same dots": two long, nearly parallel
+  directions; the plane tiled by long thin slanted cells, clipped to the panel; the x sits inside
+  one whose nearest corner is a different dot, and the arrow rounds to it (cross). Under it:
+  "round to the nearest corner: the wrong point".
+The one finding: the trapdoor is a good description of a grid whose bad description is public.
+Rule for the builder: the published point, the hidden point and the dots are identical in both
+  panels; build.py checks that rounding finds the hidden point on the left and a different, farther
+  dot on the right, and that each is the nearest corner of the cell the x sits in.
+Caption: "Finding the nearest dot is easy with short, square directions and hopeless with long, slanted ones; ML-KEM does this in 768 dimensions."
 ```
 
 In the form ML-KEM uses, Module Learning With Errors, the public key is a matrix $A$ and $b = As + e \bmod q$, where $s$ is the secret and $e$ is small noise. Without $e$, school linear algebra recovers $s$. The noise is the whole difficulty. A miniature with $q = 97$:
@@ -596,13 +603,13 @@ The one finding: two unrelated locks turn "the math broke" into "both maths brok
 
 Mesh and VPN products that build on WireGuard inherit its handshake, which rests on Curve25519 alone. On 2 December, the day of the US agencies' statement, WireGuard's maintainer told its users to fill WireGuard's 256-bit preshared-key slot, either with a key shared offline or with the result of a post-quantum exchange run through the tunnel, and said work on a WireGuard v2 protocol had begun.
 
-[HIGHLIGHT] **Tailscale turned on a hybrid key exchange the same day; NetBird put one in a stable release five days later.** Both add ML-KEM beside the classical exchange, so a tunnel key holds while either one holds. Neither started from nothing: Tailscale says it began its transition earlier this year, and NetBird's code was a pull request opened in August. Only Tailscale has made it the default. [/HIGHLIGHT]
+Tailscale turned on a hybrid key exchange the same day; NetBird put one in a stable release five days later. Both add ML-KEM beside the classical exchange, so a tunnel key holds while either one holds. Neither started from nothing: Tailscale says it began its transition earlier this year, and NetBird's code was a pull request opened in August. Only Tailscale has made it the default.
 
 [THREAD] Tailscale and NetBird added the same kind of hybrid to their WireGuard tunnels within days.
 
 | Provider | What changed | Status | Date | Days after 2 December | Source |
 |---|---|---|---|---|---|
-| Tailscale | ML-KEM-768 added to the WireGuard handshake between peers on v1.106 or later; a pair with an older peer uses plain WireGuard | On by default | 2 December 2026 (v1.106.3) | 0 days | [changelog](https://tailscale.com/changelog), [blog](https://tailscale.com/blog/pqc-key-exchange) |
+| Tailscale | ML-KEM-768 added to the WireGuard handshake between v1.106 peers; an older peer gets plain WireGuard | On by default | 2 December 2026 (v1.106.3) | 0 days | [changelog](https://tailscale.com/changelog), [blog](https://tailscale.com/blog/pqc-key-exchange) |
 | NetBird | WireGuard's preshared key derived from X25519 with ML-KEM-1024, rotated at every rekey; replaces Rosenpass | Canary build, then stable v0.85.0: experimental, off by default | 3 and 7 December 2026 | 1 and 5 days | [v0.85.0](https://github.com/netbirdio/netbird/releases/tag/v0.85.0), [pull request 7098](https://github.com/netbirdio/netbird/pull/7098) |
 | Nebula (Slack, Defined Networking) | A hybrid handshake on a new certificate curve, Ed25519 with ML-KEM-768 and ML-DSA-65 | Merged to the main branch; not in a release (latest v1.12.0, 29 October) | 4 December 2026 | 2 days | [pull request 2087](https://github.com/slackhq/nebula/pull/2087), [issue 1446](https://github.com/slackhq/nebula/issues/1446) |
 | Headscale (open-source Tailscale control server) | Sends each peer its own capability version, so Tailscale v1.106 clients choose the hybrid handshake peer by peer | Released, v0.29.8 | 26 November 2026 | before | [release notes](https://github.com/juanfont/headscale/releases/tag/v0.29.8) |
@@ -648,19 +655,18 @@ The newest source of savings is search by AI agents. The bottleneck subroutines 
 ```
 [FIGURE 14] The machine needed to break RSA-2048 shrank a thousandfold while the algorithm stood still
 What is drawn: hand-drawn chart. x axis: year, 2012 to 2026. y axis, logarithmic:
-  "physical qubits needed for RSA-2048", from 1,000 to 1 billion.
-  A descending ink staircase through three solid points: 2012 · 1 billion;
-  2019 · 20 million (Gidney and Ekerå); 2025 · under 1 million (Gidney).
-  Two hollow points in the accent color at 2026, set apart and labeled "designs for
-  hardware not yet built": 22,593 (Alice & Bob, cat qubits) and, with a small
-  "P-256" tag, 26,000 (Cain et al., neutral atoms).
-  A gray band rising slowly from the bottom left, labeled "largest machines built",
-  reaching "about 100 (superconducting, error-corrected patch)" and "6,000+ atoms
-  trapped" at 2026. The band and the staircase do not yet meet; leave the gap visible
-  and unlabeled except for a small "?" where they would cross.
+  "physical qubits needed for RSA-2048", from 10 to 1 billion.
+  A descending ink staircase through three solid points, each labeled beside it: 2012 · about
+  1 billion (Fowler et al.); 2019 · 20 million (Gidney and Ekerå); 2025 · under 1 million (Gidney).
+  At 2026 one hollow point in the accent color, labeled beside it "design, not built: 22,593 cat
+  qubits for RSA-2048 (Alice & Bob, 2026)", and to its left "when a machine this size will exist:
+  unknown".
+  Below it a gray bar at 2026 labeled beside it "largest machines built: about 100 qubits in one
+  error-corrected patch (Google, 2024); 6,100 atoms trapped (Caltech, 2025)".
 The one finding: the target is falling toward the hardware faster than the hardware is
   rising toward the target.
-Rule for the builder: do not extrapolate either line to a crossing date.
+Rule for the builder: do not extrapolate either line to a crossing date. Only RSA-2048 designs go on
+  this chart; the elliptic-curve designs are in the table above.
 ```
 
 ## 11. Why key exchange cannot wait
@@ -683,20 +689,20 @@ $$y + x > z \;\Longrightarrow\; \text{exposed for up to } y + x - z \text{ years
 [THREAD] Drawn: nobody controls $x$ or $z$, so shortening $y$ is the only fix.
 
 ```
-[FIGURE 15] If migrating plus keeping the secret takes longer than the break, the difference is exposed
+[FIGURE 15] Data recorded today can be read if it must stay secret past the day encryption breaks
 What is drawn: a hand-drawn time axis starting at a bold tick "today" on the left.
-  Top row: two bars end to end starting at "today". First bar, gray: "y · time to finish
-  migrating". Second bar, accent color: "x · how long data encrypted at the end must
-  stay secret".
-  Bottom row: one ink bar starting at "today": "z · time until a quantum computer or a
-  new attack breaks today's key exchange". Make z end partway under the x bar.
-  Drop a vertical dashed line from the end of z up through the top row. The part of the
-  top row to the right of that line is hatched and labeled "exposed".
-  Second, smaller state to the right or below, labeled "migrate sooner": the same axis,
-  the same x and z, a much shorter y, so that y + x ends before z. No hatching. Label:
-  "shorter y: nothing exposed".
+  Top state, "Moving too slowly: the secret outlasts the break". Two bars end to end from
+  "today": gray, "y: years to finish moving to post-quantum encryption"; accent, "x: years that
+  data sent until then must stay secret". Below, one ink bar from "today": "z: years until a
+  quantum computer or a new attack can break today's encryption", ending partway under x.
+  A dashed line from the end of z up through the top row; the part of the top row to its right
+  is shaded and labeled "exposed: data recorded before the move finishes can still be read
+  while it matters".
+  Bottom state, "Moving early enough: the secret ends before the break": the same x and z, a
+  much shorter y, so x ends before z. No shading. Label: "secrecy ends before the break:
+  nothing exposed".
+Labels: each label is one sentence in one color; the letter is bold.
 The one finding: you cannot change x or z; the only bar you control is y.
-Title on the figure: "Exposure is the part of y + x that runs past z".
 Caption: "Nobody knows z. Better hardware, cheaper circuits and new mathematics all
   shorten it, and this month added the third."
 ```
@@ -714,13 +720,15 @@ goat was designed on the assumption this page describes: any single hard problem
 
 [THREAD] So migrate key exchange to the hybrid now; goat's layers, one by one.
 
-| Layer | Status |
-|---|---|
-| Data-fabric links | **Built, in use.** TLS 1.3 with a hybrid key exchange, X25519 with ML-KEM. The fabric's routers prefer it; a client that supports it gets it. |
-| Envelope key wrap, suite `v2-x25519-mlkem768` | **Built, not switched on.** Wraps each recipient's key with X25519 and ML-KEM-768 together. It stays off until the exact X-Wing draft revision is pinned and its test vectors pass, and until members hold the keys it needs. The suite in use today wraps with ECDH on P-256 alone. |
-| Mesh tunnels | **Being adopted.** Tunnels are WireGuard, whose key exchange is Curve25519. NetBird's hybrid exchange, X25519 with ML-KEM-1024 feeding WireGuard's preshared key, is the path; upstream it is an open pull request under external audit. |
-| Signatures and certificates | **Designed, not built** as post-quantum. goat's certificate keys are P-256, as most of the web's are. This is the second job from section 1, and it moves after key exchange for the reason given there. |
-| Symmetric encryption | AES-256. Not the weak point (section 4). |
+| Layer | Status | What it is |
+|---|---|---|
+| Data-fabric links | **Built, in use** | TLS 1.3 with X25519 and ML-KEM; the routers prefer it, and a client that supports it gets it |
+| Envelope key wrap, suite `v2-x25519-mlkem768` | **Built, being switched on** | Each recipient's key wrapped with X25519 and ML-KEM-768 together; today's suite uses ECDH on P-256 alone |
+| Mesh tunnels | **Being switched on** | WireGuard, whose exchange is Curve25519, plus NetBird's X25519 with ML-KEM-1024 feeding its preshared key |
+| Signatures and certificates | **Designed, not built** as post-quantum | Certificate keys are P-256, as most of the web's are; they move after key exchange (section 1) |
+| Symmetric encryption | **In use** | AES-256, not the weak point (section 4) |
+
+The envelope suite is switched on readers first, then writers, one environment at a time, so every member can open it before anyone writes it. NetBird's exchange shipped in NetBird 0.85.0 on 7 December 2026, off by default; goat's tunnels move to it next.
 
 The [hybrid-encryption page](../hybrid-encryption/) has the construction and both suites; the [security page](../security/) has the status of every layer.
 
@@ -734,8 +742,8 @@ The [hybrid-encryption page](../hybrid-encryption/) has the construction and bot
 | Does such a computer exist? | No. The largest error-corrected demonstrations are tens of logical qubits and hundreds of gates. |
 | Have AI models broken RSA, Diffie-Hellman or elliptic curves in public? | No. The public results against curves and lattices are theorems with no effect at real sizes. |
 | Have AI labs found weaknesses in the mathematics of deployed cryptography? | They say so (5 December), and US and UK agencies say the findings are real. Nothing has been published. |
-| Which algorithms? | Not disclosed. The NSA's list, three browser makers' actions and Mozilla's statement point at 256-bit elliptic curves and a classical attack. That is inference. |
-| Is RSA affected? | Not named in the NSA's list; press reports say RSA-2048 is not compromised. The NSA accepts 3,072-bit RSA as a stopgap for roots. |
+| Which algorithms? | Not disclosed. The NSA's list and the browser makers' moves point at 256-bit curves and a classical attack, by inference. |
+| Is RSA affected? | Not on the NSA's list; press reports say RSA-2048 holds. The NSA accepts 3,072-bit RSA for roots, for now. |
 | Are NIST's post-quantum standards affected? | The labs say no. The 30 November lattice algorithm costs more than $2^{1000}$ operations at ML-KEM's sizes. |
 | Are AES-256 and SHA-256 affected? | Grover halves their bits; $2^{128}$ remains. |
 | What should change first? | Key exchange, to the X25519 with ML-KEM hybrid, everywhere it is not already on. |
@@ -768,15 +776,20 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2018 | Mosca, [Cybersecurity in an era with quantum computers: will we be ready?](https://doi.org/10.1109/MSP.2018.3761723) |
 | 2019-05-23 | Gidney, Ekerå, [How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits](https://arxiv.org/abs/1905.09749) |
 | 2020-02-28 | Boudot et al., RSA-250 factored with the number field sieve (announcement) |
+| 2021-08-04 | Avanzi et al., [CRYSTALS-Kyber algorithm specifications, round 3](https://pq-crystals.org/kyber/data/kyber-specification-round3-20210804.pdf) (Table 4: core-SVP 183 bits classical, 166 quantum, for Kyber768) |
 | 2022 | IEEE, [International Roadmap for Devices and Systems 2022: More Moore](https://irds.ieee.org/images/files/pdf/2022/2022IRDS_MM.pdf) (gate length to saturate around 12 nm) |
+| 2022-02-25 | Beullens, [Breaking Rainbow Takes a Weekend on a Laptop](https://eprint.iacr.org/2022/214) |
+| 2022-07-30 | Castryck, Decru, [An efficient key recovery attack on SIDH](https://eprint.iacr.org/2022/975) (SIKEp434 in about ten minutes on one core) |
 | 2024-02-13 | Chevignard, Fouque, Schrottenloher, [Reducing the Number of Qubits in Quantum Factoring](https://eprint.iacr.org/2024/222) |
 | 2024-04-04 | Zeunert (DebugBear), [How Fast Do Websites Load In 2024?](https://www.debugbear.com/blog/page-speed-2024) (median Largest Contentful Paint from the Chrome UX Report) |
 | 2024-08-13 | NIST, [FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final) |
 | 2024-12-09 | Google Quantum AI, [Quantum error correction below the surface code threshold](https://www.nature.com/articles/s41586-024-08449-y) (Nature) |
 | 2025-01-09 | Mullvad, [Quantum-resistant tunnels are now the default on desktop](https://mullvad.net/blog/2025/1/9/quantum-resistant-tunnels-are-now-the-default-on-desktop) |
 | 2025-03 | Gutmann, Neuhaus, [Replication of Quantum Factorisation Records with an 8-bit Home Computer, an Abacus, and a Dog](https://eprint.iacr.org/2025/1237) |
-| 2025-05-21 | Gidney, [How to factor 2048 bit RSA integers with less than a million noisy qubits](https://arxiv.org/abs/2505.15917); Google, [Tracking the cost of quantum factoring](https://security.googleblog.com/2025/05/tracking-cost-of-quantum-factori.html) (the 2012 and 2019 figures) |
+| 2025-05-21 | Gidney, [How to factor 2048 bit RSA integers with less than a million noisy qubits](https://arxiv.org/abs/2505.15917) |
+| 2025-05-21 | Google, [Tracking the cost of quantum factoring](https://security.googleblog.com/2025/05/tracking-cost-of-quantum-factori.html) (the 2012 and 2019 figures) |
 | 2025-09-24 | Cloudflare, [post-quantum cryptography in the WARP client](https://blog.cloudflare.com/post-quantum-warp) |
+| 2025-09-24 | Manetsch et al. (Caltech), [A tweezer array with 6,100 highly coherent atomic qubits](https://doi.org/10.1038/s41586-025-09641-4) (Nature) |
 | 2026-02-17 | Chevignard, Fouque, Schrottenloher, [Reducing the Number of Qubits in Quantum Discrete Logarithms on Elliptic Curves](https://eprint.iacr.org/2026/280) |
 | 2026-03-30 | Babbush, Zalcman, Gidney et al., [Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities](https://arxiv.org/abs/2603.28846); open reconstruction: [ePrint 2026/1128](https://eprint.iacr.org/2026/1128) |
 | 2026-03 | Cain et al., [Shor's algorithm is possible with as few as 10,000 reconfigurable atomic qubits](https://arxiv.org/abs/2603.28627) |
@@ -785,7 +798,7 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2026-07-28 | Anthropic, [Discovering cryptographic weaknesses with Claude](https://www.anthropic.com/research/discovering-cryptographic-weaknesses) |
 | 2026-07-30 | IBM, [IBM and the University of Chicago demonstrate quantum advantage](https://newsroom.ibm.com/2026-07-30-ibm-and-the-university-of-chicago-demonstrate-quantum-advantage,-establishing-trusted-quantum-computation-on-logical-circuits) |
 | 2026-08 | IETF, [RFC 10024, Post-Quantum Traditional Hybrid Key Agreement Mechanisms for TLS 1.3](https://www.rfc-editor.org/info/rfc10024) |
-| 2026-09 | Häner et al. (IonQ), [Computing 256-bit elliptic curve discrete logarithms in 26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits](https://eprint.iacr.org/2026/1916) |
+| 2026-09 | IonQ, [Computing 256-bit elliptic curve discrete logarithms in 26 days on a fault-tolerant trapped-ion quantum computer with 20,000 qubits](https://eprint.iacr.org/2026/1916) |
 | 2026-09-19 | Weis, [RSA-896](https://saweis.net/posts/rsa-896.html) |
 | 2026-10-16 | Anthropic, [Claude reveals ECDSA curve origins](https://www.anthropic.com/research/ecdsa-curve-origins) |
 | 2026-10-16 | Khattar, Rubin, Gidney, Broughton, Low, Babbush, [Leveraging verifiable structure in quantum circuits to find more efficient compilations with agentic AI](https://arxiv.org/abs/2610.23832) |
@@ -793,14 +806,16 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2026-10-29 | Alice & Bob cat-qubit estimate, reported by [postquantum.com](https://postquantum.com/security-pqc/alice-bob-rsa-2048-cat-qubits/) |
 | 2026-11 | Dias, Lima, [Limits and Constants of OpenAI's Claimed ETH Refutation](https://arxiv.org/abs/2611.00517) |
 | 2026-11-06, rev. 11-27 | Sharma, Lau, [Shared Lookups and Lazy Residues: Fewer Toffoli Gates for Factoring RSA-2048](https://arxiv.org/abs/2611.08907) |
-| 2026-11-23 | Li, Wang, Chen, Tang, Chen, Zhang, [Reducing RSA-2048 Factoring Resources Below One Billion Toffolis via LLM-Driven Verifiable Quantum Compilation](https://arxiv.org/abs/2611.31158); both preprints summarized by [postquantum.com](https://postquantum.com/security-pqc/ai-shor-circuits-rsa-secp256k1/) |
+| 2026-11-23 | Li et al., [Reducing RSA-2048 Factoring Resources Below One Billion Toffolis via LLM-Driven Verifiable Quantum Compilation](https://arxiv.org/abs/2611.31158) |
+| 2026-11-23 | [postquantum.com](https://postquantum.com/security-pqc/ai-shor-circuits-rsa-secp256k1/), summary of the Sharma and Lau and the Li et al. preprints |
 | 2026-11-26 | Headscale, [v0.29.8 release notes](https://github.com/juanfont/headscale/releases/tag/v0.29.8) |
-| 2026-11-30 | MIT Technology Review, [Here's what you need to know about AI's potential threat to encryption](https://www.technologyreview.com/2026/11/30/1150115/explain-ai-potential-threat-encryption/) (Riemann hypothesis, DeepMind RSA-1024, the rumors) |
+| 2026-11-30 | MIT Technology Review, [Here's what you need to know about AI's potential threat to encryption](https://www.technologyreview.com/2026/11/30/1150115/explain-ai-potential-threat-encryption/) |
 | 2026-11-30 | Anthropic, [lattice papers and Lean formalization](https://github.com/anthropics/formal-math/tree/main/lattices); Cryptography Incident Review Group, [Initial Assessment](https://cirg.org/statements/1/); Aaronson, [Now It Can Be Told](https://scottaaronson.blog/?p=10405) |
 | 2026-12-01 | Cloudflare, [Post-quantum cryptography is still safe](https://blog.cloudflare.com/pq-is-still-safe/) (updated 3 December); The Register, [After feverish speculation…](https://www.theregister.com/security/2026/12/01/phew-ai-hasnt-broken-encryption-and-thrown-the-world-into-chaos/5313561) |
 | 2026-12 | Nature, [Anthropic releases quantum code-breaking algorithm — but the Internet is safe for now](https://www.nature.com/articles/d41586-026-03913-3) |
 | 2026-12-02 | ONCD, NSA, CISA, [Joint statement on recent advances in cryptographic and cybersecurity capabilities](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) |
-| 2026-12-02 | NSA, [NSA advises immediate transition to post-quantum cryptography](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/) and advisory PP-26-4956; wording as quoted by Valsorda and by [postquantum.com](https://postquantum.com/security-pqc/nsa-post-quantum-advisory/); [The Record](https://therecord.media/cisa-oncd-nsa-cryptography-warnings-quantum-resistance-guidance) |
+| 2026-12-02 | NSA, [NSA advises immediate transition to post-quantum cryptography](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/), and advisory PP-26-4956 |
+| 2026-12-02 | The advisory's wording as quoted by Valsorda and by [postquantum.com](https://postquantum.com/security-pqc/nsa-post-quantum-advisory/); [The Record](https://therecord.media/cisa-oncd-nsa-cryptography-warnings-quantum-resistance-guidance) |
 | 2026-12-02 | Valsorda, [What to Make of the NSA Advisory](https://words.filippo.io/nsa-advisory/) |
 | 2026-12-02 | Akshima, Bacho, Huang, Kiltz, Nishaburi, Nooripoor, Tittelbach, Wiedijk, [A Subexponential Time Algorithm for Elliptic Curve Discrete Logarithm](https://raw.githubusercontent.com/bochum-crypto/subexponential-ecdl/refs/heads/main/subexponential-ecdl.pdf) (version 1.0) |
 | 2026-12-02 | Cybersecurity Dive, [Cybersecurity experts urge calm as government encryption warnings spark confusion](https://www.cybersecuritydive.com/news/ai-encryption-quantum-nsa-cisa-oncd-cryptography-warnings/876273/) |
@@ -809,9 +824,11 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2026-12-03 | Mozilla, [Accelerating Mozilla's post-quantum cryptography transition](https://blog.mozilla.org/en/mozilla/post-quantum-transition/) |
 | 2026-12-03 | Tailscale, [post-quantum key exchange in v1.106](https://tailscale.com/blog/pqc-key-exchange); NetBird, [Post-quantum key exchange with ML-KEM](https://netbird.io/knowledge-hub/post-quantum-key-exchange-ml-kem) and [pull request 7098](https://github.com/netbirdio/netbird/pull/7098); NetBird, [canary build v0.85.0-canary.pr-7098.1](https://github.com/netbirdio/netbird/releases/tag/v0.85.0-canary.pr-7098.1) |
 | 2026-12-04 | Goldwasser, [In the age of AI and quantum computing, we need more cryptography, not less](https://fortune.com/2026/12/04/ai-quantum-computing-cryptography-goldwasser-anthropic-lattice/) (Fortune) |
-| 2026-12-04 | [ePrint 2026/3020](https://eprint.iacr.org/2026/3020) (Liu, Zhang, Ren) and [ePrint 2026/3145](https://eprint.iacr.org/2026/3145), the analysis showing it slower than exhaustive search below $2^{2^{2^{524279}}}$ |
+| 2026-12-04 | Liu, Zhang, Ren, [ePrint 2026/3020](https://eprint.iacr.org/2026/3020) |
+| 2026-12-04 | [ePrint 2026/3145](https://eprint.iacr.org/2026/3145): slower than exhaustive search below $2^{2^{2^{524279}}}$ |
 | 2026-12-04 | Nebula, [pull request 2087, post-quantum handshakes](https://github.com/slackhq/nebula/pull/2087) and the maintainers' note on [issue 1446](https://github.com/slackhq/nebula/issues/1446) |
-| 2026-12-05 | Anthropic and OpenAI, [Joint statement on recent advances in cryptography](https://www.anthropic.com/news/joint-statement-cryptography) (also on [openai.com](https://openai.com/index/joint-statement-recent-advances-cryptography/)); [CyberScoop](https://cyberscoop.com/anthropic-openai-cryptography-weaknesses-post-quantum-migration/); [postquantum.com](https://postquantum.com/security-pqc/anthropic-openai-cryptography-weaknesses/) (reports the Financial Times, New York Times and NCSC statements) |
+| 2026-12-05 | Anthropic and OpenAI, [Joint statement on recent advances in cryptography](https://www.anthropic.com/news/joint-statement-cryptography) (also on [openai.com](https://openai.com/index/joint-statement-recent-advances-cryptography/)) |
+| 2026-12-05 | [CyberScoop](https://cyberscoop.com/anthropic-openai-cryptography-weaknesses-post-quantum-migration/); [postquantum.com](https://postquantum.com/security-pqc/anthropic-openai-cryptography-weaknesses/) (reports the Financial Times, New York Times and NCSC statements) |
 | 2026-12-05 | ctlogs.dev, [Chrome will stop trusting P-256 CAs](https://ctlogs.dev/blog/post-quantum-tls-certificates) (certificate counts; Microsoft's and Let's Encrypt's announcements) |
 | 2026-12-06 | Gizmodo, [Here are the best guesses about the undisclosed encryption flaws](https://gizmodo.com/here-are-the-best-guesses-about-the-undisclosed-encryption-flaws-found-by-anthropic-and-openai-2000849470) (Nick, Guillemet, Kobeissi, Huang) |
 | 2026-12-07 | Help Net Security, [AI models found flaws in internet cryptography, OpenAI and Anthropic confirmed](https://www.helpnetsecurity.com/2026/12/07/openai-anthropic-ai-models-cryptography-flaws/) |

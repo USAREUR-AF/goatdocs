@@ -9,7 +9,7 @@ sorted into shown, claimed and guessed, what a hybrid key exchange buys, publish
 harvest now and decrypt later, goat's status by layer, and a table of what is known and not known, each
 claim with its source and date.
 
-- `article.md` is the page's text. Its `[HIGHLIGHT]` passages, `[PULL QUOTE]` and `[QUOTE]` blocks,
+- `article.md` is the page's text. Its `[KEY]` passages (at most two), `[PULL QUOTE]` and `[QUOTE]` blocks,
   `[[sidenotes]]` and fenced `[FIGURE n]` specifications are read by the renderer in `build.py`, which
   replaces each figure specification with the figure it draws. An indented line that is `$$...$$` is a
   display equation. A fenced block that opens with `[EQUATION] caption` holds `$$...$$` lines set as one
