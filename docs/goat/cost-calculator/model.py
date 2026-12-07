@@ -3,13 +3,19 @@
 build.py (the calculator) and projections/build.py (the charts) both compute from here, so the two
 pages cannot disagree. calc.js carries the same formulas for the page's live inputs.
 Standard library only.
+
+The defaults file is defaults.json beside this file; `--defaults <path>` on the command line of either build script
+reads another file of the same shape instead.
 """
 import json
 import math
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-J = json.load(open(os.path.join(HERE, "defaults.json"), encoding="utf-8"))
+DEFAULTS = (os.path.abspath(sys.argv[sys.argv.index("--defaults") + 1]) if "--defaults" in sys.argv
+            else os.path.join(HERE, "defaults.json"))
+J = json.load(open(DEFAULTS, encoding="utf-8"))
 D = J["checked"]
 HORIZON = J["horizon_months"]
 ITEMS = J["items"]
@@ -27,6 +33,9 @@ PRESETS = J["presets"]
 SCALE_DEF = J["scale_defaults"]
 SPARES = J["spares_percent"]
 DEFAULT_SEL = {s["k"]: s["choices"][0] for s in SLOTS}
+TEXT = J["text"]
+CAP_PROD = next(k for k, v in CAP.items() if v["tier"] == "prod")
+CAP_DEV = next(k for k, v in CAP.items() if v["tier"] == "dev")
 
 
 def dto_cost(gb):

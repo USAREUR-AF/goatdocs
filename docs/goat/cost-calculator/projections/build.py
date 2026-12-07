@@ -19,12 +19,12 @@ CALC = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(CALC, "..", "..", "design-system"))
 sys.path.insert(0, CALC)
 import sitebar  # noqa: E402
-from model import (CAP, D, DEFAULT_SEL, DTO_TIERS, GB_PER_MBPS_MONTH, HORIZON, ITEM, PRESETS, SCALE_DEF, SPARES,  # noqa: E402
+from model import (CAP, TEXT, D, DEFAULT_SEL, DTO_TIERS, GB_PER_MBPS_MONTH, HORIZON, ITEM, PRESETS, SCALE_DEF, SLOTS, SPARES,  # noqa: E402
                    SUPPORT, TIER, dto_cost, env_parts, net_mo, scale, totals)
 
 OUT = os.path.join(HERE, "index.html")
-AWS = "AWS Price List API, on-demand in eu-central-1, effective 1 December 2026; data out list effective 1 November 2026"
-HW = "OnLogic, Palo Alto reseller and network gear list prices in defaults.json"
+AWS = f"AWS Price List API, on-demand in {TEXT['region']}, effective 1 December 2026; data out list effective 1 November 2026"
+HW = TEXT["hw_source"]
 
 
 # ---------------------------------------------------------------- formatting
@@ -344,7 +344,7 @@ mo_layers = [("Links", "s3", [PART["links_mo"] * n for n in NS]),
              ("Cloud relays", "s1", [NET_SITE for n in NS])]
 mo50 = ENV_MO * 50 + NET_SITE
 cloud_share_1, cloud_share_50 = NET_SITE / (ENV_MO + NET_SITE), NET_SITE / mo50
-t1 = (f"Hardware grows in step with sites, {usd(ENV_ONE)} each; the cloud line stays {usd(NET_SITE)} a month "
+title1 = (f"Hardware grows in step with sites, {usd(ENV_ONE)} each; the cloud line stays {usd(NET_SITE)} a month "
       f"for one goatnet however many sites it has")
 
 
@@ -378,7 +378,7 @@ def c1b(sz):
 
 rows1 = [[n, usd(ENV_ONE * n), usd(ENV_MO * n), usd(NET_SITE), usd(ENV_MO * n + NET_SITE), usd(ENV_ONE * n + HORIZON * (ENV_MO * n + NET_SITE))]
          for n in (1, 2, 5, 10, 20, 30, 40, 50)]
-TITLES.append(section("sites", t1,
+TITLES.append(section("sites", title1,
     f"Each site brings its own four computers, firewall, switch and links, so one-time and link costs scale with sites; "
     f"the cloud relays serve the goatnet, so their share of the monthly bill falls from {cloud_share_1:.0%} at one site to {cloud_share_50:.0%} at 50.",
     figure('<div class="pair">'
@@ -405,7 +405,7 @@ cross = {}
 for f in FS:
     cross[f] = next((n for n in NU if users(n, f)[2]["dto"] > users(n, f)[2]["comp"]), None)
 step = {f: next((n for n in NU if users(n, f)[2]["relays"] > SCALE_DEF["R"] * SCALE_DEF["m"]), None) for f in FS}
-t2 = (f"Data out grows with producers times consumers and passes the relay hosts at about {cross[100]:,} users; "
+title2 = (f"Data out grows with producers times consumers and passes the relay hosts at about {cross[100]:,} users; "
       f"relays only step up past {step[100]:,}")
 
 
@@ -444,7 +444,7 @@ def body2(f):
                                              rows, f"Table: cloud cost by users, each consumer receiving {f}% of producers")
 
 
-TITLES.append(section("users", t2,
+TITLES.append(section("users", title2,
     f"Every consumer gets its own copy of every stream it receives, so data out grows with the square of users. "
     f"Receiving 10% of producers instead of all of them moves the crossover from about {cross[100]:,} users to about {cross[10]:,}.",
     figure(legend([("Data out", "s1", False), ("Relay hosts", "s2", False)])
@@ -461,7 +461,7 @@ TBS = list(range(0, MAXTB + 1, 2))  # every tier edge (10, 50, 150 TB) is a samp
 flat = DTO_TIERS[0][1]
 cost300 = dto_cost(MAXTB * 1024)
 saved = 1 - cost300 / (MAXTB * 1024 * flat)
-t3 = (f"Data out gets cheaper per GB past 10, 50 and 150 TB a month: 300 TB costs {usd(cost300)}, "
+title3 = (f"Data out gets cheaper per GB past 10, 50 and 150 TB a month: 300 TB costs {usd(cost300)}, "
       f"{saved:.0%} less than at the first-tier price")
 
 
@@ -519,13 +519,13 @@ def body3(s):
 
 
 SIZES_B = [100, 1000, 10000]
-TITLES.append(section("data", t3,
+TITLES.append(section("data", title3,
     "Message rate and size matter only as their product: the dots mark the same volumes at 100 bytes and 10 times the rate, or "
     "10,000 bytes and a tenth of it. Below 10 TB a month every GB costs $0.09.",
     figure(legend([("AWS tiers", "s1", False), ("At $0.09 flat, for comparison", "s3", True)])
            + switch("d", "Message size", [f"{s:,} bytes" for s in SIZES_B], [body3(s) for s in SIZES_B])
            + f'<h3>Average price per GB, 1 GB to 500 TB a month</h3>{both(c3b)}',
-           f"AWS data transfer price list, data out to the internet from eu-central-1 and us-east-1, effective 1 November 2026: "
+           f"AWS data transfer price list, data out to the internet from {TEXT['dto_regions']}, effective 1 November 2026: "
            f"$0.09 per GB to 10 TB, $0.085 to 50 TB, $0.07 to 150 TB, $0.05 beyond; checked {D}.",
            f"the dots use the worked example: {SCALE_DEF['P']} producers, {SCALE_DEF['C']} consumers each receiving every producer, "
            f"{SCALE_DEF['h']}% relayed; one Mbps for a 730-hour month is {GB_PER_MBPS_MONTH} GB; data entering AWS is free.")))
@@ -535,7 +535,7 @@ RS = list(range(1, 9))
 PRODS = [200, 1000, 2000]
 reg = {p: [scale(dict(SCALE_DEF, P=p, R=r)) for r in RS] for p in PRODS}
 reg_max = max(x["comp"] for p in PRODS for x in reg[p])
-t4 = (f"Each region adds at least one relay, {usd(RELAY_EACH)} a month; data out stays the same, "
+title4 = (f"Each region adds at least one relay, {usd(RELAY_EACH)} a month; data out stays the same, "
       f"so regions buy shorter paths, not capacity")
 FIBER_KM_S = 200000
 
@@ -582,7 +582,7 @@ def c4b(sz):
     return c.svg()
 
 
-TITLES.append(section("regions", t4,
+TITLES.append(section("regions", title4,
     f"With the worked example's traffic one relay carries the peak, so relay count equals region count. With more traffic the count steps: "
     f"at 1,000 producers 5 relays carry the peak, and 2, 3 or 4 regions round that up to 6, 6 and 8.",
     figure(switch("r", "Producers, with 50 consumers", [f"{p:,}" for p in PRODS], [body4(p) for p in PRODS])
@@ -603,7 +603,7 @@ S_HOSTS = NET_SITE - S_DTO
 BND = SUPPORT["boundary"]
 fed_each = ENV_MO + P_NET
 fed_max = ENV_MO + NET_SITE + 6 * fed_each
-t5 = (f"Each federated goatnet with its own site adds {usd(fed_each)} a month and {usd(ENV_ONE)} up front; "
+title5 = (f"Each federated goatnet with its own site adds {usd(fed_each)} a month and {usd(ENV_ONE)} up front; "
       f"a boundary link to a partner's goatnet adds {usd(BND)}")
 
 
@@ -643,7 +643,7 @@ def body5(kind):
                                                  rows, "Table: cost by number of integrations")
 
 
-TITLES.append(section("integrations", t5,
+TITLES.append(section("integrations", title5,
     f"A federated goatnet runs its own site and its own relays, so it costs what a single site costs. A boundary link where the partner "
     f"runs its own goatnet adds one boundary host on your side, {usd(BND)} a month: six of them are {usd(6 * BND)}.",
     figure(legend([("Data out", "s1", False), ("Relay and boundary hosts", "s2", False), ("Links and firewall subscriptions", "s3", False)])
@@ -652,7 +652,7 @@ TITLES.append(section("integrations", t5,
            f"{HW}; {AWS}; checked {D}.",
            f"0 integrations is the calculator's single site. A federated goatnet is priced as the second goatnet of the calculator's federated pair: "
            f"one more standard site and a cloud line of {partner['relays']} production relays, {partner['bn']} boundary host and "
-           f"{num(partner['tb'])} TB of data out a month. A boundary link is one t3.small boundary host at {usd(BND)} a month; "
+           f"{num(partner['tb'])} TB of data out a month. A boundary link is one {TEXT['support_host']} boundary host at {usd(BND)} a month; "
            f"the partner's own costs are theirs. Both views share one scale.")))
 
 # 6. Three-year total ---------------------------------------------------------------
@@ -660,6 +660,16 @@ MS = list(range(0, HORIZON + 1))
 SHAPES = [("lab", "Three-environment lab", "s2"), ("pair", "Federated pair", "s1"), ("site", "Single site", "s3")]
 TT = {k: totals(PRESETS[k]) for k, _, _ in SHAPES}
 site_hw_share = TT["site"]["one"] / TT["site"]["tco"]
+
+
+def CHOICE(k, n):
+    """The n-th item a calculator dropdown offers (0 is its default)."""
+    return next(s for s in SLOTS if s["k"] == k)["choices"][n]
+
+
+def SENS_LABEL(k, n):
+    it = ITEM[CHOICE(k, n)]
+    return it.get("sens", it["short"])
 
 
 def swap(k, choice):
@@ -676,22 +686,22 @@ base = TT["site"]["tco"]
 SENS = [
     (f"Relays: 6 instead of {SITE_NET['relays']}", nets(relays=6)),
     (f"Data out: 10 TB a month instead of {num(SITE_NET['tb'])}", nets(tb=10)),
-    ("Relay class: standard c7i.xlarge", nets(tier="std")),
-    ("Obs machines: Karbon 802 core config", swap("obs", "k802core")),
-    ("Core machines: Karbon 802 lean config", swap("core", "k802lean")),
+    (f"Relay class: standard ({TIER['std']['spec']})", nets(tier="std")),
+    (f"Obs machines: {SENS_LABEL('obs', 1)}", swap("obs", CHOICE("obs", 1))),
+    (f"Core machines: {SENS_LABEL('core', 1)}", swap("core", CHOICE("core", 1))),
     ("Spares: 25% instead of 10%", totals(PRESETS["site"], spares=25)["tco"]),
     ("Spares: none", totals(PRESETS["site"], spares=0)["tco"]),
-    ("Switch: UniFi Pro Max 16", swap("sw", "swunifi")),
-    ("Break-glass node: CL260", swap("bg", "bgcl260")),
-    ("Jump box: Helix 330", swap("jump", "jumphx")),
-    ("ISP: Comcast Business", swap("isp", "ispcom")),
+    (f"Switch: {SENS_LABEL('sw', 2)}", swap("sw", CHOICE("sw", 2))),
+    (f"Break-glass node: {SENS_LABEL('bg', 1)}", swap("bg", CHOICE("bg", 1))),
+    (f"Jump box: {SENS_LABEL('jump', 1)}", swap("jump", CHOICE("jump", 1))),
+    (f"ISP: {SENS_LABEL('isp', 1)}", swap("isp", CHOICE("isp", 1))),
 ]
 SENS = sorted([(t, v - base) for t, v in SENS], key=lambda a: -abs(a[1]))
 top_s = SENS[0]
 HW_SWAPS = ("Obs", "Core", "Switch", "Break", "Jump")
 assert not SENS[0][0].startswith(HW_SWAPS) and not SENS[1][0].startswith(HW_SWAPS), "the tco title says cloud inputs lead; they no longer do"
 hw_max = max((s for s in SENS if s[0].startswith(HW_SWAPS)), key=lambda a: abs(a[1]))
-t6 = (f"Over 3 years a single site costs {usd(base)}, {site_hw_share:.0%} of it hardware; "
+title6 = (f"Over 3 years a single site costs {usd(base)}, {site_hw_share:.0%} of it hardware; "
       f"relay count and data out move that total more than any hardware choice")
 
 
@@ -753,7 +763,7 @@ def c6b(sz):
 
 rows6 = [[n, usd(TT[k]["one"]), usd(TT[k]["mo"]), usd(TT[k]["tco"]), f"{TT[k]['one'] / TT[k]['tco']:.0%}"] for k, n, _ in SHAPES]
 rows6b = [[t, ("+" if v > 0 else "") + usd(v), usd(base + v)] for t, v in SENS]
-TITLES.append(section("tco", t6,
+TITLES.append(section("tco", title6,
     f"Lines start at each shape's hardware and climb by its monthly cost. In the bars, the largest change to the single site's 3-year total "
     f"is \u201c{top_s[0]}\u201d at {signed(top_s[1])}; the largest hardware change, \u201c{hw_max[0]}\u201d, is {signed(hw_max[1])}.",
     figure(legend([(n, c, False) for _, n, c in SHAPES]) + both(c6a)
@@ -820,6 +830,9 @@ figcaption { font-size:14px; color:var(--quiet); margin-top:10px; line-height:1.
 @media print { .ctl, .tv summary { display:none; } .vars > .v { display:block !important; } .w { display:block !important; } .n { display:none !important; } }
 """
 
+LEDE = (f"Every chart is computed from the calculator's prices and formulas: a site is {usd(ENV_ONE)} of hardware and {usd(ENV_MO)} a month in links\n"
+        f"  and firewall subscriptions, and one goatnet's cloud line is {usd(NET_SITE)} a month at the defaults. Hover a chart for its values, or open its table.\n"
+        f"  Prices checked {D}.")
 calc_url = "../"
 page = f"""<!DOCTYPE html>
 <html lang="en">
@@ -841,9 +854,7 @@ page = f"""<!DOCTYPE html>
   <p class="back"><a href="{calc_url}">Back to the cost calculator</a></p>
   <h1>Hardware cost grows with sites; cloud cost grows with users times data</h1>
   <p class="tagline">How a goatnet's cost scales with sites, users, data, regions and integrations.</p>
-  <p class="lede">Every chart is computed from the calculator's prices and formulas: a site is {usd(ENV_ONE)} of hardware and {usd(ENV_MO)} a month in links
-  and firewall subscriptions, and one goatnet's cloud line is {usd(NET_SITE)} a month at the defaults. Hover a chart for its values, or open its table.
-  Prices checked {D}.</p>
+  <p class="lede">{LEDE}</p>
 </header>
 {''.join(SECTIONS)}
 <section class="band alt" id="method">
@@ -857,10 +868,11 @@ page = f"""<!DOCTYPE html>
 </body>
 </html>
 """
-out = sitebar.apply(page, sitebar.page_of(OUT))
-if "--check" in sys.argv:
-    if not os.path.exists(OUT) or open(OUT, encoding="utf-8").read() != out:
-        raise SystemExit("docs/goat/cost-calculator/projections/index.html is not current: run its build.py and commit the result")
-    print("cost-calculator/projections/index.html is current")
-else:
-    open(OUT, "w", encoding="utf-8").write(out)
+if __name__ == "__main__":  # build.py --out imports this file for its sections and writes nothing here
+    out = sitebar.apply(page, sitebar.page_of(OUT))
+    if "--check" in sys.argv:
+        if not os.path.exists(OUT) or open(OUT, encoding="utf-8").read() != out:
+            raise SystemExit("docs/goat/cost-calculator/projections/index.html is not current: run its build.py and commit the result")
+        print("cost-calculator/projections/index.html is current")
+    else:
+        open(OUT, "w", encoding="utf-8").write(out)

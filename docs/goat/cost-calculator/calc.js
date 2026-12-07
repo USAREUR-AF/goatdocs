@@ -1,5 +1,5 @@
 {
-const D = JSON.parse(document.getElementById('data').textContent);
+const D = JSON.parse(document.getElementById('calc-data').textContent);
 const KEY = 'goatCostCalcPublic1';
 const SKEY = 'goatCostCalcPublicScale1';
 const $ = id => document.getElementById(id);
