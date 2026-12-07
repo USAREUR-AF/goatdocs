@@ -292,3 +292,4 @@ svg .icfa { fill: var(--sym); } svg .icfb { fill: var(--asym); } svg .icfq { fil
   svg.gapw { display: none; }
   figure .sheet svg.viz.gapn { display: block; min-width: 0; width: 100%; max-width: 480px; height: auto; }
 }
+svg .barh { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.5; stroke-dasharray: 5 4; }

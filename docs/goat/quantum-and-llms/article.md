@@ -17,7 +17,7 @@ What is drawn: one horizontal logarithmic time axis from a microsecond to trilli
   mathematics (a question mark, never a value). Every value is computed or cited in build.py.
 The one finding: using the key costs less than anything else a connection does; only a new machine or new
   mathematics brings cracking it into human time.
-Caption: "Every connection your browser makes uses a key like this: 44 microseconds on a laptop, less than the handshake around it, a blink or a page load. Cracking it means recovering the secret key from what was sent in the open: about 2.3 trillion years, 170 times the age of the universe, with the best known method on every computer on Earth (10¹⁸ operations a second), and still about 79 years if their speed doubled every two years forever. A quantum computer running Shor's algorithm would take 18 minutes to under a week (Babbush et al. 2026 for a 256-bit curve, Gidney 2025 for RSA-2048), once one exists; nobody knows when. New mathematics has no number at all. Measured on an Apple M3 with OpenSSL 4.1.0; blink: [BioNumbers 100706](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706); page load: median for Chrome users, [DebugBear 2024](https://www.debugbear.com/blog/page-speed-2024)."
+Caption: "Every connection your browser makes uses a key like this: 44 microseconds on a laptop, less than the handshake around it, a blink or a page load. Cracking it means recovering the secret key from what was sent in the open: about 2.3 trillion years, 170 times the age of the universe, with the best known method on every computer on Earth (10¹⁸ operations a second), and still about 79 years in a thought experiment where their speed doubles every two years forever. Real chips cannot keep that pace, as the note under the chart explains, so cracking it that way would take longer than 79 years. A quantum computer running Shor's algorithm would take 18 minutes to under a week (Babbush et al. 2026 for a 256-bit curve, Gidney 2025 for RSA-2048), once one exists; nobody knows when. New mathematics has no number at all. Measured on an Apple M3 with OpenSSL 4.1.0; blink: [BioNumbers 100706](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706); page load: median for Chrome users, [DebugBear 2024](https://www.debugbear.com/blog/page-speed-2024)."
 ```
 
 > [DEEP CUT] "We stand today on the brink of a revolution in cryptography."
@@ -550,10 +550,12 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2012-06 | Bernstein, Lange, [Non-uniform cracks in the concrete: the power of free precomputation](https://eprint.iacr.org/2012/318) |
 | 2012-10 | Martín-López et al., [Experimental realization of Shor's quantum factoring algorithm using qubit recycling](https://doi.org/10.1038/nphoton.2012.259) (21 factored) |
 | 2013-01 | Smolin, Smith, Vargo, [Pretending to factor large numbers on a quantum computer](https://arxiv.org/abs/1301.7007) (Nature 499, 163) |
+| 2013-10-28 | Courtland, [The Status of Moore's Law: It's Complicated](https://spectrum.ieee.org/the-status-of-moores-law-its-complicated) (IEEE Spectrum) |
 | 2017-06-21 | Roetteler, Naehrig, Svore, Lauter, [Quantum resource estimates for computing elliptic curve discrete logarithms](https://arxiv.org/abs/1706.06752) |
 | 2018 | Mosca, [Cybersecurity in an era with quantum computers: will we be ready?](https://doi.org/10.1109/MSP.2018.3761723) |
 | 2019-05-23 | Gidney, Ekerå, [How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits](https://arxiv.org/abs/1905.09749) |
 | 2020-02-28 | Boudot et al., RSA-250 factored with the number field sieve (announcement) |
+| 2022 | IEEE, [International Roadmap for Devices and Systems 2022: More Moore](https://irds.ieee.org/images/files/pdf/2022/2022IRDS_MM.pdf) (gate length to saturate around 12 nm) |
 | 2024-02-13 | Chevignard, Fouque, Schrottenloher, [Reducing the Number of Qubits in Quantum Factoring](https://eprint.iacr.org/2024/222) |
 | 2024-04-04 | Zeunert (DebugBear), [How Fast Do Websites Load In 2024?](https://www.debugbear.com/blog/page-speed-2024) (median Largest Contentful Paint from the Chrome UX Report) |
 | 2024-08-13 | NIST, [FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final) |
