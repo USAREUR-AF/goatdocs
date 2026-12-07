@@ -9,6 +9,7 @@ Everything else is ink and grey. A failed check is drawn as a stop bar, never in
 color.
 
     idea_svg()       one message encrypted once, one small locked key per reader
+    agree_svg()      key agreement: the same secret on both sides, only public values sent
     tools_svg()      what each tool does well and badly, and what the hybrid keeps
     scale_svg()      bytes sent for a 1 MiB message as readers are added (computed)
     wraps_svg()      bytes each recipient adds to the header, by algorithm (computed)
@@ -23,9 +24,21 @@ color.
     members_svg()    adding and removing a recipient across key generations
 """
 import html
+import re
 
 W = 480
 MIN_TEXT = 14
+
+# Terms of art the page's glossary defines. build.py fills these before any figure is drawn:
+# TERM_RX matches any alias, TERM_KEY maps an alias to its glossary term, TERM_TIP gives the
+# one-line native tooltip. The first use of a term in each figure becomes a term element.
+TERM_RX = None
+TERM_KEY = {}
+TERM_TIP = {}
+
+
+def term_key(match):
+    return TERM_KEY.get(match) or TERM_KEY.get(match[:1].lower() + match[1:])
 
 # ---- sizes used by the figures and the page, all from the specifications ------------------
 MIB = 1024 * 1024
@@ -80,6 +93,24 @@ class Fig:
     def __init__(self, id_):
         self.id = id_
         self.out = []
+        self.seen = set()
+
+    def mark(self, s):
+        """Escape s and wrap the first use of each glossary term in this figure in a term element."""
+        if TERM_RX is None:
+            return esc(s)
+        out, pos = [], 0
+        for m in TERM_RX.finditer(s):
+            key = term_key(m.group(0))
+            if key is None or key in self.seen:
+                continue
+            self.seen.add(key)
+            out.append(esc(s[pos:m.start()]))
+            out.append(f'<tspan class="term" data-term="{esc(key)}"><title>{esc(TERM_TIP[key])}</title>'
+                       f'{esc(m.group(0))}</tspan>')
+            pos = m.end()
+        out.append(esc(s[pos:]))
+        return "".join(out)
 
     def raw(self, s):
         self.out.append(s)
@@ -96,7 +127,7 @@ class Fig:
         b = ' font-weight="700"' if bold else ""
         c = cls + (" mono" if mono else "") + (" halo" if halo else "")
         d = ' data-lint="halo"' if halo else ""
-        self.out.append(f'<text x="{x}" y="{y}"{a} class="{c}" font-size="{size}"{b}{d}>{esc(s)}</text>')
+        self.out.append(f'<text x="{x}" y="{y}"{a} class="{c}" font-size="{size}"{b}{d}>{self.mark(s)}</text>')
 
     def lines(self, x, y, rows, cls="tq", size=14, gap=18, anchor=None, mono=False, fit=None):
         for i, s in enumerate(rows):
@@ -206,6 +237,59 @@ def idea_svg():
     return f.svg(262, "One message is encrypted once with a random content key. The content key is copied three times, "
                       "and each copy is locked for one reader with that reader's public key. The three small locked keys "
                       "and the one ciphertext travel together as the envelope.")
+
+
+# ---- 1b. key agreement -----------------------------------------------------------------------
+def agree_svg():
+    f = Fig("fig-agree")
+    L, R, BW = 12, 328, 140
+    f.text(L, 22, "sender", "t", 15, True)
+    f.text(L + BW + 316, 22, "reader B", "t", 15, True, "end")
+    # each side's private key, and the public key made from it
+    f.box(L, 36, BW, 50, "private key e", "used once", "ba", 14)
+    f.box(R, 36, BW, 50, "private key r", "never leaves B", "ba", 14)
+    f.arrow([(L + 90, 86), (L + 90, 104)], "la", "fa")
+    f.arrow([(R + 50, 86), (R + 50, 104)], "la", "fa")
+    f.rect(L + 40, 104, 100, 34, "chipa", 6)
+    f.text(L + 90, 126, "public key E", "t", 14, False, "middle", fit=94)
+    f.rect(R, 104, 100, 34, "chipa", 6)
+    f.text(R + 50, 126, "public key R", "t", 14, False, "middle", fit=94)
+    f.lines(240, 50, ["public from private:", "quick to compute"], "tq", 14, 18, "middle", fit=172)
+    f.lines(240, 94, ["private from public:", "out of reach"], "tq", 14, 18, "middle", fit=172)
+    # the private keys stay home; the public keys cross
+    f.line([(L + 20, 86), (L + 20, 232)], "ln")
+    f.line([(R + BW - 20, 86), (R + BW - 20, 232)], "ln")
+    f.arrow([(L + BW, 121), (R, 258)], "la", "fa")
+    f.arrow([(R, 121), (L + BW, 258)], "la", "fa")
+    f.text(240, 172, "only E and R", "t", 14, True, "middle", halo=True)
+    f.text(240, 214, "cross the wire", "t", 14, True, "middle", halo=True)
+    f.box(L, 232, BW, 52, "e with R", "gives secret S", "bx", 14)
+    f.box(R, 232, BW, 52, "r with E", "gives the same S", "bx", 14)
+    # someone who saw everything public
+    f.line([(240, 222), (240, 294)], "lnd")
+    f.stop(240, 296, 10)
+    f.box(152, 302, 176, 76, "an observer", ("sees E and R, but has", "neither e nor r: no S"), "bxd", 14)
+    # S is used for one thing: the key that locks the content key
+    f.arrow([(L + 70, 284), (L + 70, 398)], "ln", "fl")
+    f.arrow([(R + 70, 284), (R + 70, 398)], "ln", "fl")
+    f.box(L, 400, BW, 52, "HKDF", "S to KEK", "bx", 14)
+    f.box(R, 400, BW, 52, "HKDF", "the same KEK", "bx", 14)
+    f.arrow([(L + 70, 452), (L + 70, 470)], "ln", "fl")
+    f.arrow([(R + 70, 452), (R + 70, 470)], "ln", "fl")
+    f.box(L, 472, BW + 30, 56, "AEAD(KEK, K)", "locks the content key", "bs", 14)
+    f.box(R, 472, BW, 56, "open with KEK", "gives K", "bs", 14)
+    f.arrow([(L + BW + 30, 500), (R, 500)], "la", "fa")
+    f.text(249, 492, "locked K, 48 B", "t", 14, False, "middle", fit=140, halo=True)
+    f.line([(12, 548), (468, 548)], "rule")
+    f.lines(12, 572, ["Only E and the locked K travel with the message.",
+                      "S and the KEK are computed on each side and never sent."], "tq", 14, 18, fit=460)
+    return f.svg(600, "Key agreement between a sender and reader B. The sender makes a private key e for this one wrap and "
+                      "the public key E from it; B holds a private key r and the public key R. Making a public key from a "
+                      "private key is quick; going back is out of reach. Only E and R cross the wire. The sender combines "
+                      "e with R, and B combines r with E, and both get the same secret S. An observer who sees E and R but "
+                      "has neither private key cannot compute S. Each side turns S into the same key-encryption key with "
+                      "HKDF. The sender locks the content key K with an AEAD under that key and sends the 48-byte locked K "
+                      "with E; B opens it with the same key. S and the key-encryption key are never sent.")
 
 
 # ---- 2. two tools --------------------------------------------------------------------------
@@ -677,5 +761,5 @@ def members_svg():
                           "generation is the only way to shut a removed reader out of new data.")
 
 
-ALL = [idea_svg, tools_svg, scale_svg, wraps_svg, encrypt_svg, decrypt_svg, kem_svg, hpke_svg, hybrid_svg,
+ALL = [idea_svg, agree_svg, tools_svg, scale_svg, wraps_svg, encrypt_svg, decrypt_svg, kem_svg, hpke_svg, hybrid_svg,
        age_svg, goat_svg, bind_svg, members_svg]

@@ -10,6 +10,12 @@ layouts and failure modes, with goat's grant-keyed encryption as the running exa
 - `figures.py` draws every figure as fixed-layout SVG, 480 units wide, no text under 14 units.
   It refuses a label its estimate says will not fit its box. Green is the symmetric tool, blue the
   public-key tool; no other hue carries meaning.
+- `GLOSSARY` in `build.py` is the page's one list of terms: it writes the "Words used here" list, the
+  JSON data block the term cards read, and the term marks. The first use of each term in the text and in
+  each figure becomes a term: hover, focus or tap opens a card with what it stands for, its meaning and,
+  when an entry names a section or table row, "Go to section", which pushes a history entry and shows a
+  "Back to where you were" button. One inline script, no library; without script each term keeps a native
+  tooltip. A new term goes in `GLOSSARY`, never in the markup.
 - Every age size on the page is computed by `figures.py` from the format (`age_size`); the sample
   header in `build.py` is real age output, and `build.py` fails if its byte count stops matching
   the computed one.
