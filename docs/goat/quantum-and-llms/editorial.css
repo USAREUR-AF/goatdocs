@@ -269,3 +269,27 @@ ol.tl details p { font: 400 15px/1.55 var(--sans); margin: 8px 0 0; padding: 12p
 @media (min-width: 1240px) {
   .ast-note { position: absolute; top: 4px; right: -270px; width: 220px; margin: 0; padding-left: 12px; border-left: 1px solid var(--rule); }
 }
+
+/* ---- figure 1: one log time axis, drawn wide (labels left) and narrow (labels above each row) ------ */
+svg .uref { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+svg .ptq { fill: var(--line); stroke: var(--panel); stroke-width: 2; }
+svg .rgq { fill: var(--line); } svg .rgb { fill: var(--asym); }
+svg .wait { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 1 6; stroke-linecap: round; }
+svg .unk { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg.gapn { display: none; }
+@media (max-width: 560px) {
+  svg.gapw { display: none; }
+  figure .sheet svg.viz.gapn { display: block; min-width: 0; width: 100%; height: auto; }
+}
+svg .bara { fill: var(--sym); } svg .barb { fill: var(--asym); } svg .barq { fill: var(--line); }
+svg .soft { opacity: .45; }
+svg .beyond { fill: var(--asym-soft); opacity: .55; }
+svg .tickl { fill: none; stroke: var(--line); stroke-width: 1; }
+svg .icoa, svg .icob, svg .icoq { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+svg .icoa { stroke: var(--sym); } svg .icob { stroke: var(--asym); } svg .icoq { stroke: var(--quiet); }
+svg .icfa { fill: var(--sym); } svg .icfb { fill: var(--asym); } svg .icfq { fill: var(--quiet); }
+@media print {
+  svg.gapw { display: none; }
+  figure .sheet svg.viz.gapn { display: block; min-width: 0; width: 100%; max-width: 480px; height: auto; }
+}
+svg .barh { fill: var(--asym-soft); stroke: var(--asym); stroke-width: 1.5; stroke-dasharray: 5 4; }

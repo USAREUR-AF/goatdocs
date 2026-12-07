@@ -2,24 +2,22 @@
 
 *Quantum computers, AI models and the fifty-year-old trick behind every secure connection*
 
-Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.[[* For X25519, the key exchange nearly all browser connections use: about 2¹²⁵·⁸ operations, some 2.4 trillion years at a billion billion (10¹⁸) operations per second, against the universe's 13.8 billion years.]] Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.
+Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.[[* For X25519, the key exchange nearly all browser connections use: about 2¹²⁵·⁸ operations, some 2.3 trillion years at a billion billion (10¹⁸) operations per second, against the universe's 13.8 billion years.]] Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.
 
 The forward math has a name: Diffie-Hellman key agreement, published in 1976. Each time you connect, your browser and a server that have never met use it to agree on a secret key while anyone can listen. Today it is almost always run on an elliptic curve, in a form called X25519.
 
 ```
-[FIGURE 1] The gap: forward in microseconds, backward in more than the age of the universe
-What is drawn: one horizontal time ruler on a logarithmic scale, hand-ruled, running from
-  "a millionth of a second" at the left to far past "age of the universe" at the right.
-  Tick labels in words, not exponents: a millionth of a second · a second · a day ·
-  a human life · all of recorded history · age of the universe (13.8 billion years).
-  A short accent-colored arrow near the left end, pointing right, labeled
-  "forward: your laptop, every connection". A very long gray arrow starting at the same
-  place and running off the right edge of the page, past "age of the universe", labeled
-  "backward: best known method, every computer on Earth".
-The one finding: the two directions of the same arithmetic differ by more than the
-  whole ruler.
-Caption: "The same sum, done forward and undone. The security of a connection is the length
-  of the gray arrow, and nobody has proved it has to be that long."
+[FIGURE 1] Using the key takes microseconds; cracking it takes trillions of years, unless the machine or the math changes
+What is drawn: one horizontal logarithmic time axis from a microsecond to trillions of years, ticks in plain
+  units (microsecond, millisecond, second, minute, hour, day, year, century, recorded history, age of the
+  universe), the age of the universe as a reference line, and one row per item: using the key (one X25519 key
+  agreement on a laptop, measured), three everyday times for scale (a full TLS 1.3 handshake, an eye blink, a
+  web page appearing), cracking it today, cracking it if computers kept doubling in speed every two years,
+  cracking it on a quantum computer, waiting for that quantum computer (a question mark, no date), and new
+  mathematics (a question mark, never a value). Every value is computed or cited in build.py.
+The one finding: using the key costs less than anything else a connection does; only a new machine or new
+  mathematics brings cracking it into human time.
+Caption: "Every connection your browser makes uses a key like this: 44 microseconds on a laptop, less than the handshake around it, a blink or a page load. Cracking it means recovering the secret key from what was sent in the open: about 2.3 trillion years, 170 times the age of the universe, with the best known method on every computer on Earth (10¹⁸ operations a second), and still about 79 years in a thought experiment where their speed doubles every two years forever. Real chips cannot keep that pace, as the note under the chart explains, so cracking it that way would take longer than 79 years. A quantum computer running Shor's algorithm would take 18 minutes to under a week (Babbush et al. 2026 for a 256-bit curve, Gidney 2025 for RSA-2048), once one exists; nobody knows when. New mathematics has no number at all. Measured on an Apple M3 with OpenSSL 4.1.0; blink: [BioNumbers 100706](https://bionumbers.hms.harvard.edu/bionumber.aspx?id=100706); page load: median for Chrome users, [DebugBear 2024](https://www.debugbear.com/blog/page-speed-2024)."
 ```
 
 > [DEEP CUT] "We stand today on the brink of a revolution in cryptography."
@@ -98,7 +96,7 @@ For elliptic curves the textbook line, until this month, was that no sieve exist
 > [DEEP CUT] "At the same time, theoretical developments in information theory and computer science show promise of providing provably secure cryptosystems, changing this ancient art into a science."
 > — Diffie and Hellman, *New Directions in Cryptography*, 1976. https://ee.stanford.edu/~hellman/publications/24.pdf
 
-Neither problem has ever been proved hard. A proof would require showing that P ≠ NP and more besides. The evidence is that clever people tried for decades and failed. This is why "a machine that is good at mathematics" is a different kind of threat from "a faster computer": more speed attacks the length of the arrow in Figure 1, while new mathematics attacks the reason the arrow is long.
+Neither problem has ever been proved hard. A proof would require showing that P ≠ NP and more besides. The evidence is that clever people tried for decades and failed. This is why "a machine that is good at mathematics" is a different kind of threat from "a faster computer": more speed shortens the cracking times in Figure 1, while new mathematics attacks the reason they are long.
 
 ```
 [KEEP FIGURE 3] Work against key length: trial division, the number field sieve, Shor
@@ -552,11 +550,14 @@ Primary sources were read in full on 7 December 2026 unless marked "reported by"
 | 2012-06 | Bernstein, Lange, [Non-uniform cracks in the concrete: the power of free precomputation](https://eprint.iacr.org/2012/318) |
 | 2012-10 | Martín-López et al., [Experimental realization of Shor's quantum factoring algorithm using qubit recycling](https://doi.org/10.1038/nphoton.2012.259) (21 factored) |
 | 2013-01 | Smolin, Smith, Vargo, [Pretending to factor large numbers on a quantum computer](https://arxiv.org/abs/1301.7007) (Nature 499, 163) |
+| 2013-10-28 | Courtland, [The Status of Moore's Law: It's Complicated](https://spectrum.ieee.org/the-status-of-moores-law-its-complicated) (IEEE Spectrum) |
 | 2017-06-21 | Roetteler, Naehrig, Svore, Lauter, [Quantum resource estimates for computing elliptic curve discrete logarithms](https://arxiv.org/abs/1706.06752) |
 | 2018 | Mosca, [Cybersecurity in an era with quantum computers: will we be ready?](https://doi.org/10.1109/MSP.2018.3761723) |
 | 2019-05-23 | Gidney, Ekerå, [How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits](https://arxiv.org/abs/1905.09749) |
 | 2020-02-28 | Boudot et al., RSA-250 factored with the number field sieve (announcement) |
+| 2022 | IEEE, [International Roadmap for Devices and Systems 2022: More Moore](https://irds.ieee.org/images/files/pdf/2022/2022IRDS_MM.pdf) (gate length to saturate around 12 nm) |
 | 2024-02-13 | Chevignard, Fouque, Schrottenloher, [Reducing the Number of Qubits in Quantum Factoring](https://eprint.iacr.org/2024/222) |
+| 2024-04-04 | Zeunert (DebugBear), [How Fast Do Websites Load In 2024?](https://www.debugbear.com/blog/page-speed-2024) (median Largest Contentful Paint from the Chrome UX Report) |
 | 2024-08-13 | NIST, [FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final) |
 | 2024-12-09 | Google Quantum AI, [Quantum error correction below the surface code threshold](https://www.nature.com/articles/s41586-024-08449-y) (Nature) |
 | 2025-03 | Gutmann, Neuhaus, [Replication of Quantum Factorisation Records with an 8-bit Home Computer, an Abacus, and a Dog](https://eprint.iacr.org/2025/1237) |
