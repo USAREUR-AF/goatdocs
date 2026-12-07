@@ -569,17 +569,31 @@
    "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
-   "claim": "Post-quantum key exchange between organizations",
+   "claim": "Post-quantum key exchange on a partner's data-fabric link, at its edge router",
    "code": [
     [
-     "decision record 0601: a FIPS 140-3 boundary node",
-     "docs/adr/0601-fips-pqc-boundary-node.md",
-     46,
-     49
+     "goatbuilder federate: the edge router runs the fabric image the core runs, unless the site names its own",
+     "crates/goatbuilder/src/federate/site_values.rs",
+     473,
+     486
+    ],
+    [
+     "the fabric image offers the hybrid post-quantum exchange",
+     "ops/ansible/roles/goat-zenoh/defaults/main.yml",
+     38,
+     48
     ]
    ],
-   "test": [],
-   "note": "Decision record."
+   "test": [
+    [
+     "the edge image is derived from the fabric image the core runs",
+     "crates/goatbuilder/src/federate/peering_files.rs",
+     2833,
+     2836
+    ]
+   ],
+   "note": "",
+   "commit": "c264907a097a1e777c92d238b96ae71625395307"
   },
   {
    "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off, after a NetBird upgrade and a 50-peer load test",
@@ -887,7 +901,7 @@
    "claim": "A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects",
    "code": [
     [
-     "the FIPS image: AWS-LC FIPS 3.1.0, CMVP 5298 and 5314",
+     "the FIPS image: AWS-LC 3 Cryptographic Module, CMVP 5298 and 5314",
      "ops/zenoh/pqc-image/Dockerfile.fips",
      1,
      9
