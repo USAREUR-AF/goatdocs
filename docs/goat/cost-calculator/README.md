@@ -55,4 +55,10 @@ satellite internet (LEO) terminal and service, a blade chassis, and a rugged sho
    headline numbers. The pages workflow runs it with `--check`.
 3. Shared look and behaviour are in `calc.css` and `calc.js`.
 
+The formulas live in `model.py`, which both `build.py` and `projections/build.py` import. `projections/` is the page
+"How cost scales" (<https://usareur-af.github.io/goatdocs/goat/cost-calculator/projections/>): six charts of cost
+against sites, users, data volume, relay regions and integrations, and the 3-year total, written by
+`python3 -I docs/goat/cost-calculator/projections/build.py` from the same defaults. Change a price and run both
+scripts; the pages workflow checks both with `--check`.
+
 A reader's own changes on the page (choices, prices entered, goatnets added) stay in their browser only.

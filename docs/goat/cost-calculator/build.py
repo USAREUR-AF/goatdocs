@@ -4,85 +4,29 @@
   python3 -I docs/goat/cost-calculator/build.py           write index.html and print the headline numbers
   python3 -I docs/goat/cost-calculator/build.py --check   fail when index.html is not what this writes
 
-Every price, source and date is in defaults.json; change a price there and run this script.
+Every price, source and date is in defaults.json; change a price there and run this script. The formulas are in
+model.py, which projections/build.py shares.
 The site bar, "On this page" row and pager come from the design system's sitebar.py.
 Standard library only.
 """
 import html
 import json
-import math
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "design-system"))
+sys.path.insert(0, HERE)
 import sitebar  # noqa: E402
+from model import (CAP, D, DEFAULT_SEL, DTO_TIERS, FIXED, GB_PER_MBPS_MONTH, HORIZON, ITEM, ITEMS, J, PRESETS,  # noqa: E402
+                   QUOTES, SCALE_DEF, SLOTS, SUPPORT, TIERS, TOGGLES, env_lines, scale, totals)
 
 OUT = os.path.join(HERE, "index.html")
-J = json.load(open(os.path.join(HERE, "defaults.json"), encoding="utf-8"))
-D = J["checked"]
-HORIZON = J["horizon_months"]
-ITEMS = J["items"]
-for i in ITEMS:
-    i["approx"] = False
-ITEM = {i["id"]: i for i in ITEMS}
-SLOTS, FIXED, TOGGLES, QUOTES = J["slots"], [tuple(f) for f in J["fixed"]], J["toggles"], J["your_prices"]
-PUB_TIERS = [{k: t[k] for k in ("id", "short", "name", "type", "per", "regions")} for t in J["relay_classes"]]
-TIERS = J["relay_classes"]
-TIER = {t["id"]: t for t in TIERS}
+PUB_TIERS = [{k: t[k] for k in ("id", "short", "name", "type", "per", "regions")} for t in TIERS]
 SPEC = {t["id"]: t["spec"] for t in TIERS}
-CAP = J["relay_capacity_mbps"]
-SUPPORT = J["support_per_month"]
-DTO_TIERS = [tuple(t) for t in J["data_out_tiers"]]
 DTO = DTO_TIERS[0][1]
-GB_PER_MBPS_MONTH = J["gb_per_mbps_month"]
 GP3 = J["aws_list_prices"]["gp3_usd_per_gb_month"]
 IPV4 = J["aws_list_prices"]["public_ipv4_usd_per_hour"]
-PRESETS = J["presets"]
-SCALE_DEF = J["scale_defaults"]
-SPARES = J["spares_percent"]
-DEFAULT_SEL = {s["k"]: s["choices"][0] for s in SLOTS}
-
-
-def dto_cost(gb):
-    c, left = 0.0, gb
-    for size, rate in DTO_TIERS:
-        take = left if size is None else min(left, size)
-        c += take * rate
-        left -= take
-        if left <= 0:
-            break
-    return c
-
-
-def env_lines():
-    return [(DEFAULT_SEL[s["k"]], s["qty"]) for s in SLOTS] + FIXED
-
-
-def net_mo(n):
-    return n["relays"] * (TIER[n["tier"]]["per"] + SUPPORT["relay_extra"]) + SUPPORT["health"] + n["bn"] * SUPPORT["boundary"] + dto_cost(n["tb"] * 1024)
-
-
-def totals(p, spares=SPARES):
-    L = env_lines()
-    one = sum(ITEM[i]["one"] * q for i, q in L) * p["envs"] * (1 + spares / 100)
-    mo = sum(ITEM[i]["mo"] * q for i, q in L) * p["envs"] + sum(net_mo(n) for n in p["nets"])
-    return dict(one=one, mo=mo, tco=one + HORIZON * mo)
-
-
-def scale(i):
-    ing = i["P"] * i["r"] * i["s"] * 8 / 1e6
-    dlv = ing * i["C"] * i["f"] / 100
-    rel = dlv * i["h"] / 100
-    gb = rel * GB_PER_MBPS_MONTH
-    dto = dto_cost(gb)
-    peak = rel * i["k"]
-    cap = CAP[i["cls"]]["mbps"] * i["u"] / 100
-    need = math.ceil(peak / cap) if peak else 0
-    per = max(i["m"], math.ceil(need / i["R"]) if need else 0)
-    relays = per * i["R"]
-    comp = relays * (TIER[CAP[i["cls"]]["tier"]]["per"] + SUPPORT["relay_extra"]) + SUPPORT["health"]
-    return dict(ing=ing, dlv=dlv, rel=rel, gb=gb, dto=dto, peak=peak, cap=cap, need=need, relays=relays, comp=comp, total=dto + comp)
 
 
 T = {k: totals(p) for k, p in PRESETS.items()}
@@ -143,6 +87,7 @@ textarea {{ width:100%; min-height:220px; font:14px/1.45 var(--mono); padding:10
   <h1>A goat site costs {usd(s['one'])} up front and {usd(s['mo'])} a month before satellite service; a three-environment lab costs {usd(l['one'])} and {usd(l['mo'])}</h1>
   <p class="tagline">Hardware, links, firewall subscriptions and cloud relays for a goatnet, priced from public list prices.</p>
   <p class="lede">Choose a shape, change any part, and read one-time, monthly and 3-year cost. Four OnLogic Karbon 802 machines are {SHARE:.0%} of a site's hardware. Satellite internet and a few other items have no public price: enter yours. Prices checked {D}.</p>
+  <p class="lede"><a href="projections/">See how the cost scales</a>: charts of cost against sites, users, data, regions and integrations, computed from these prices.</p>
   <div class="kpis">
     <div class="kpi"><span>Single site</span><b>{usd(s['one'])}</b><i>+ {usd(s['mo'])}/mo · 3 years {usd(s['tco'])}</i></div>
     <div class="kpi"><span>Three-environment lab</span><b>{usd(l['one'])}</b><i>+ {usd(l['mo'])}/mo · 3 years {usd(l['tco'])}</i></div>

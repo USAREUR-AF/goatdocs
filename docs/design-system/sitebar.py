@@ -48,6 +48,7 @@ PAGES = {
     "hello-galaxy/": ("Hello Galaxy tutorial", [("series", "The series"), ("start", "Start"), ("numbers", "Numbers")]),
     "goat/splash-page/": ("Landing pages", [("gallery", "What it builds"), ("where", "Where it lives"), ("checks", "Checks"), ("start", "Start")]),
     "goat/cost-calculator/": ("Cost calculator", [("calc", "Calculator"), ("scale", "Cloud at scale"), ("prices", "Prices"), ("assume", "Assumptions")]),
+    "goat/cost-calculator/projections/": ("How cost scales", [("sites", "Sites"), ("users", "Users"), ("data", "Data"), ("regions", "Regions"), ("integrations", "Integrations"), ("tco", "3 years")]),
     "goat/pages/": ("All pages", [("plates", "The pages")]),
 }
 
