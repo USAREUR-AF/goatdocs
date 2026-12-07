@@ -3,6 +3,9 @@
 
   python3 -I docs/goat/cost-calculator/build.py           write index.html and print the headline numbers
   python3 -I docs/goat/cost-calculator/build.py --check   fail when index.html is not what this writes
+  python3 -I docs/goat/cost-calculator/build.py --defaults <file> --out <page.html>
+      write one self-contained page (calculator and projections charts, no site bar, no external files) from another
+      defaults file of the same shape
 
 Every price, source and date is in defaults.json; change a price there and run this script. The formulas are in
 model.py, which projections/build.py shares.
@@ -18,10 +21,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "..", "design-system"))
 sys.path.insert(0, HERE)
 import sitebar  # noqa: E402
-from model import (CAP, D, DEFAULT_SEL, DTO_TIERS, FIXED, GB_PER_MBPS_MONTH, HORIZON, ITEM, ITEMS, J, PRESETS,  # noqa: E402
+from model import (CAP, CAP_DEV, CAP_PROD, D, DEFAULT_SEL, TEXT, DTO_TIERS, FIXED, GB_PER_MBPS_MONTH, HORIZON, ITEM, ITEMS, J, PRESETS,  # noqa: E402
                    QUOTES, SCALE_DEF, SLOTS, SUPPORT, TIERS, TOGGLES, env_lines, scale, totals)
 
-OUT = os.path.join(HERE, "index.html")
+ALONE = "--out" in sys.argv
+OUT = os.path.abspath(sys.argv[sys.argv.index("--out") + 1]) if ALONE else os.path.join(HERE, "index.html")
 PUB_TIERS = [{k: t[k] for k in ("id", "short", "name", "type", "per", "regions")} for t in TIERS]
 SPEC = {t["id"]: t["spec"] for t in TIERS}
 DTO = DTO_TIERS[0][1]
@@ -49,11 +53,11 @@ for g in ["Computers", "Network gear", "Links", "Optional, later"]:
         note = esc(i["spec"]) + (f'<br>{esc(i["how"])}' if i["how"] else "")
         src = f'<a href="{esc(i["url"])}">{esc(i["src"])}</a>' if i["url"] else esc(i["src"])
         rows.append(f'<tr><td>{esc(i["name"])}<br><span class="how">{note}</span></td><td class="num">{price}</td><td class="num">{mo}</td><td>{src}</td><td class="nw">{"" if i["quote"] else D}</td></tr>')
-cloud_rows = "".join(f'<tr><td>{esc(t["name"])}<br><span class="how">{SPEC[t["id"]]}; eu-central-1 on-demand</span></td><td class="num">{usd(t["per"])}/mo per relay</td></tr>' for t in TIERS)
+cloud_rows = "".join(f'<tr><td>{esc(t["name"])}<br><span class="how">{SPEC[t["id"]]}; {TEXT["region"]} on-demand</span></td><td class="num">{usd(t["per"])}/mo per relay</td></tr>' for t in TIERS)
 cloud_rows += (f'<tr><td>Relay disk and public address<br><span class="how">20 GB gp3 at ${GP3}/GB-month, one IPv4 address at ${IPV4}/hour</span></td><td class="num">{usd(SUPPORT["relay_extra"])}/mo per relay</td></tr>'
-               f'<tr><td>Relay health host<br><span class="how">t3.small, 20 GB, one address</span></td><td class="num">{usd(SUPPORT["health"])}/mo per goatnet</td></tr>'
-               f'<tr><td>Boundary host<br><span class="how">t3.small, 16 GB, one address</span></td><td class="num">{usd(SUPPORT["boundary"])}/mo each</td></tr>'
-               f'<tr><td>Data out to the internet, first 10 TB a month<br><span class="how">eu-central-1 and us-east-1; then $0.085 to 50 TB, $0.07 to 150 TB, $0.05 beyond</span></td><td class="num">${DTO}/GB</td></tr>')
+               f'<tr><td>Relay health host<br><span class="how">{TEXT["support_host"]}, 20 GB, one address</span></td><td class="num">{usd(SUPPORT["health"])}/mo per goatnet</td></tr>'
+               f'<tr><td>Boundary host<br><span class="how">{TEXT["support_host"]}, 16 GB, one address</span></td><td class="num">{usd(SUPPORT["boundary"])}/mo each</td></tr>'
+               f'<tr><td>Data out to the internet, first 10 TB a month<br><span class="how">{TEXT["dto_regions"]}; then $0.085 to 50 TB, $0.07 to 150 TB, $0.05 beyond</span></td><td class="num">${DTO}/GB</td></tr>')
 quotes = [i["name"] for i in ITEMS if i["quote"]]
 DATA = dict(items={i["id"]: {k: i[k] for k in ("name", "short", "one", "mo", "quote", "approx", "g")} for i in ITEMS}, slots=SLOTS, fixed=FIXED,
             toggles=TOGGLES, quotes=QUOTES, tiers=PUB_TIERS, support=SUPPORT, dto=DTO, presets=PRESETS, horizon=HORIZON, dev=0,
@@ -86,8 +90,8 @@ textarea {{ width:100%; min-height:220px; font:14px/1.45 var(--mono); padding:10
 <header class="band top">
   <h1>A goat site costs {usd(s['one'])} up front and {usd(s['mo'])} a month before satellite service; a three-environment lab costs {usd(l['one'])} and {usd(l['mo'])}</h1>
   <p class="tagline">Hardware, links, firewall subscriptions and cloud relays for a goatnet, priced from public list prices.</p>
-  <p class="lede">Choose a shape, change any part, and read one-time, monthly and 3-year cost. Four OnLogic Karbon 802 machines are {SHARE:.0%} of a site's hardware. Satellite internet and a few other items have no public price: enter yours. Prices checked {D}.</p>
-  <p class="lede"><a href="projections/">See how the cost scales</a>: charts of cost against sites, users, data, regions and integrations, computed from these prices.</p>
+  <p class="lede">Choose a shape, change any part, and read one-time, monthly and 3-year cost. {TEXT["machines_lede"].format(share=f"{SHARE:.0%}")} Satellite internet and a few other items have no public price: enter yours. Prices checked {D}.</p>
+  <p class="lede"><a href="{"#sites" if ALONE else "projections/"}">See how the cost scales</a>: charts of cost against sites, users, data, regions and integrations, computed from these prices.</p>
   <div class="kpis">
     <div class="kpi"><span>Single site</span><b>{usd(s['one'])}</b><i>+ {usd(s['mo'])}/mo · 3 years {usd(s['tco'])}</i></div>
     <div class="kpi"><span>Three-environment lab</span><b>{usd(l['one'])}</b><i>+ {usd(l['mo'])}/mo · 3 years {usd(l['tco'])}</i></div>
@@ -135,7 +139,7 @@ textarea {{ width:100%; min-height:220px; font:14px/1.45 var(--mono); padding:10
 
 <section class="band alt" id="scale">
   <h2>Cloud relays at scale: data out grows with producers times consumers, relay count with the peak</h2>
-  <p>Relays carry the traffic between peers that cannot reach each other directly. What a goatnet pays for them is mostly data out to the internet, which grows with every producer's stream multiplied by every consumer that receives it; relay hosts are a smaller, step-wise cost set by the peak. The defaults are planning values to replace with your own: a message of about 1,000 bytes, one quarter of traffic relayed, and a peak of twice the average. One Mbps for a 730-hour month is 328.5 GB. Relay capacity is measured: goat-relay carried 871 Mbps on a c7i.2xlarge and about 190 Mbps on a t3.micro in short runs.</p>
+  <p>Relays carry the traffic between peers that cannot reach each other directly. What a goatnet pays for them is mostly data out to the internet, which grows with every producer's stream multiplied by every consumer that receives it; relay hosts are a smaller, step-wise cost set by the peak. The defaults are planning values to replace with your own: a message of about 1,000 bytes, one quarter of traffic relayed, and a peak of twice the average. One Mbps for a 730-hour month is 328.5 GB. Relay capacity is measured: goat-relay carried {CAP[CAP_PROD]["mbps"]} Mbps on a {CAP_PROD} instance and about {CAP[CAP_DEV]["mbps"]} Mbps on a {CAP_DEV} instance in short runs.</p>
   <div class="calc">
     <div class="inputs"><fieldset><legend>Traffic</legend><div class="sgrid" id="sin"></div></fieldset></div>
     <aside class="result" aria-live="polite">
@@ -149,27 +153,27 @@ textarea {{ width:100%; min-height:220px; font:14px/1.45 var(--mono); padding:10
   <h3>The arithmetic, with your numbers</h3>
   <div class="scroll"><table class="steps"><thead><tr><th>Step</th><th>Formula</th><th class="num">Result</th></tr></thead><tbody id="ssteps"></tbody></table></div>
   <h3>Worked example: 200 producers, 50 consumers</h3>
-  <p>Each producer sends 10 messages a second of 1,000 bytes, and every consumer receives every producer. Ingress is 200 × 10 × 1,000 bytes × 8 = {EX['ing']:,.0f} Mbps. Each consumer gets its own copy, so 50 consumers receive {EX['dlv']:,.0f} Mbps. One quarter is relayed: {EX['rel']:,.0f} Mbps through the relays on average, {EX['gb']:,.0f} GB a month, which costs {usd(EX['dto'])} in data out at AWS's tiers. At twice the average for the peak, the relays must carry {EX['peak']:,.0f} Mbps; planned at half of the measured 871 Mbps, a c7i.2xlarge takes {EX['cap']:,.0f} Mbps, so {EX['need']} relay covers the load and the one-per-region minimum across 3 regions sets {EX['relays']} relays at {usd(EX['comp'])} a month with the relay health host. Total: about {usd(EX['total'])} a month, {EX['dto']/EX['total']:.0%} of it data out. Halving the share of producers each consumer receives roughly halves the data out (to {usd(EX50['dto'])} here); it is the lever that matters most.</p>
+  <p>Each producer sends 10 messages a second of 1,000 bytes, and every consumer receives every producer. Ingress is 200 × 10 × 1,000 bytes × 8 = {EX['ing']:,.0f} Mbps. Each consumer gets its own copy, so 50 consumers receive {EX['dlv']:,.0f} Mbps. One quarter is relayed: {EX['rel']:,.0f} Mbps through the relays on average, {EX['gb']:,.0f} GB a month, which costs {usd(EX['dto'])} in data out at AWS's tiers. At twice the average for the peak, the relays must carry {EX['peak']:,.0f} Mbps; planned at half of the measured {CAP[CAP_PROD]["mbps"]} Mbps, a {CAP_PROD} instance takes {EX['cap']:,.0f} Mbps, so {EX['need']} relay covers the load and the one-per-region minimum across 3 regions sets {EX['relays']} relays at {usd(EX['comp'])} a month with the relay health host. Total: about {usd(EX['total'])} a month, {EX['dto']/EX['total']:.0%} of it data out. Halving the share of producers each consumer receives roughly halves the data out (to {usd(EX50['dto'])} here); it is the lever that matters most.</p>
   <h3>When to add relays in more regions</h3>
   <p>Add regions for distance, add relays for capacity. A relayed packet travels peer → relay → peer, so a relay far from both ends adds its distance twice; place relays in the regions where producers and consumers sit, so the relay hop stays inside the delay the data can bear (an object moving at 50 m/s moves 5 m in 100 ms). Within a region, add relays when the peak exceeds the planned load per relay; the calculator spreads relays evenly over regions and keeps the minimum per region for redundancy.</p>
-  <p class="small">The model assumes each consumer receives its own copy of each stream it subscribes to, data entering AWS is free, and only relayed traffic leaves AWS; direct peer-to-peer traffic costs nothing in the cloud. The t3.micro figure comes from 30-second runs; t3 instances are burstable and slow to a lower baseline under sustained load, so use the c7i.2xlarge for sustained traffic.</p>
+  <p class="small">The model assumes each consumer receives its own copy of each stream it subscribes to, data entering AWS is free, and only relayed traffic leaves AWS; direct peer-to-peer traffic costs nothing in the cloud. The {CAP_DEV} figure comes from 30-second runs; burstable instances slow to a lower baseline under sustained load, so use the {CAP_PROD} class for sustained traffic.</p>
   <h3>Relay and cloud prices</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th class="num">Price</th></tr></thead><tbody>{cloud_rows}</tbody></table></div>
-  <p class="small">AWS Price List API, on-demand Linux in eu-central-1, effective 1 December 2026; data out from the AWS data transfer price list, effective 1 November 2026.</p>
+  <p class="small">AWS Price List API, on-demand Linux in {TEXT["region"]}, effective 1 December 2026; data out from the AWS data transfer price list, effective 1 November 2026.</p>
 </section>
 
 <section class="band" id="prices">
   <h2>Prices and sources</h2>
-  <p>Every price was read on the linked page on {D}; reseller and secondary sources are named as such. {len(quotes)} items have no public price and take your price.</p>
+  <p>{TEXT["prices_intro"].format(checked=D)} {len(quotes)} items have no public price and take your price.</p>
   <div class="scroll"><table class="stack prices"><thead><tr><th>Item</th><th class="num">One-time</th><th class="num">Monthly</th><th>Source</th><th>Checked</th></tr></thead><tbody>{''.join(rows)}</tbody></table></div>
 </section>
 
 <section class="band alt" id="assume">
   <h2>Assumptions</h2>
   <ul>
-    <li>An environment is goat's standard site formation: three internet links (a commercial ISP circuit, satellite internet and an LTE backup) on its own Palo Alto PA-440 firewall, a managed switch, four OnLogic machines (core A, core B, obs A, obs B), a network-gear jump box, a break-glass node with its own LTE line and power, a rack and a UPS. Every environment is identical, so the calculator prices one set and multiplies.</li>
-    <li>Computers: goat's host-class machines are the OnLogic Karbon 802 (preferred) and Karbon 801; both configurations take 2 TB. The jump box is an OnLogic CL260 with two network ports; the break-glass node is a ZimaBoard 2 or a CL260.</li>
-    <li>The PA-440 subscription bundle is its 3-year price spread over 36 months.</li>
+    <li>An environment is goat's standard site formation: three internet links (a commercial ISP circuit, satellite internet and an LTE backup) on its own {TEXT["firewall"]}, a managed switch, {TEXT["machines"]} (core A, core B, obs A, obs B), a network-gear jump box, a break-glass node with its own LTE line and power, a rack and a UPS. Every environment is identical, so the calculator prices one set and multiplies.</li>
+    <li>{TEXT["computers"]}</li>
+    <li>{TEXT["subs"]}</li>
     <li>Cloud: relays and their support hosts run on-demand in AWS. Savings plans or reserved instances lower this.</li>
     <li>3-year total = one-time hardware with spares + 36 months of recurring cost. Prices exclude tax, shipping, installation labor and power.</li>
   </ul>
@@ -177,14 +181,26 @@ textarea {{ width:100%; min-height:220px; font:14px/1.45 var(--mono); padding:10
 </section>
 </main>
 <!-- sitebar:pager --><!-- /sitebar:pager -->
-<script id="data" type="application/json">{json.dumps(DATA)}</script>
+<script id="calc-data" type="application/json">{json.dumps(DATA)}</script>
 <script>
 {js}
 </script>
 </body>
 </html>
 """
-out = sitebar.apply(page, sitebar.page_of(OUT))
+if ALONE:
+    # One file for reading offline: the projections page's charts go in after the calculator, and the site bar
+    # (which loads the site's own stylesheet, script and font) is left out.
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("projections_build", os.path.join(HERE, "projections", "build.py"))
+    proj = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(proj)
+    page = page.replace("</style>", proj.CHART_CSS + "</style>", 1)
+    page = page.replace("</main>", '<section class="band" id="how-cost-scales"><h2>How cost scales</h2>'
+                        f'<p class="lede">{proj.LEDE}</p></section>' + "".join(proj.SECTIONS) + "</main>", 1)
+    out = page
+else:
+    out = sitebar.apply(page, sitebar.page_of(OUT))
 if "--check" in sys.argv:
     if open(OUT, encoding="utf-8").read() != out:
         raise SystemExit("docs/goat/cost-calculator/index.html is not current: run its build.py and commit the result")
