@@ -75,12 +75,13 @@ CHEVRON = '<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><pa
 
 # without the script, menus open on hover and keyboard focus, and on a phone the groups form one scrolling row
 NOSCRIPT = (".sitebar__group:hover>.sitebar__menu,.sitebar__group:focus-within>.sitebar__menu{display:block}"
-            ".sitebar__page .sitebar__pagebtn{display:none!important}.sitebar__page>div>.sitebar__pagelabel{display:none}"
-            ".sitebar__page .sitebar__pagelinks{display:flex!important;position:static!important;flex-direction:row!important;overflow-x:auto;"
-            "box-shadow:none!important;border:0!important;background:none!important;padding:0!important}"
-            "@media (max-width:899px){.sitebar__toggle{display:none!important}.sitebar__nav{display:block;position:static;overflow-x:auto;"
+            ".sitebar-toc:target{display:block}"
+            "@media (max-width:999px){.sitebar__toggle{display:none!important}.sitebar__nav{display:block;position:static;overflow-x:auto;"
             "box-shadow:none;border:0}.sitebar__list{flex-direction:row;padding:0}.sitebar__item{border:0}"
             ".sitebar__group>.sitebar__menu{display:none!important}}")
+
+# Page contents: on wide windows (1200 px and up) a vertical list overlaid on the left, in its own lane; the page
+# moves right by the lane's width so the list never covers it. Narrower, the list is a menu opened by Contents.
 
 
 def esc(s):
@@ -133,17 +134,17 @@ def top(page):
            f'    <button class="sitebar__toggle" type="button" aria-expanded="false" aria-controls="sitebar-nav">'
            f'<span class="sitebar__burger" aria-hidden="true"></span>Menu</button>\n'
            f'    <nav class="sitebar__nav" id="sitebar-nav" aria-label="goat pages"><ul class="sitebar__list">{"".join(items)}</ul></nav>\n'
+           f'    <a class="sitebar__contents" href="#sitebar-contents" role="button" aria-expanded="false" aria-controls="sitebar-contents">'
+           f'Contents{CHEVRON}</a>\n'
            f'    <a class="sitebar__gh" href="{REPO}">{GH}<span>GitHub</span></a>\n'
            f'  </div>\n')
     sections = PAGES[page][1]
-    if sections:
-        links = "".join(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t in sections)
-        bar += (f'  <nav class="sitebar__page" aria-label="On this page"><div class="sitebar__pagein">'
-                f'<span class="sitebar__pagelabel">On this page</span>'
-                f'<button class="sitebar__pagebtn" type="button" aria-expanded="false" aria-controls="sitebar-onpage">'
-                f'<span class="sitebar__pagelabel">On this page</span><span class="sitebar__pagecur"></span>{CHEVRON}</button>'
-                f'<ul class="sitebar__pagelinks" id="sitebar-onpage">{links}</ul></div></nav>\n')
-    return bar + '</header>'
+    if not sections:
+        raise SystemExit(f"sitebar.py: {page} has no sections; every page lists its contents")
+    links = "".join(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t in sections)
+    toc = (f'<nav class="sitebar-toc" id="sitebar-contents" aria-label="Contents" data-nosnippet>'
+           f'<p class="sitebar-toc__title">Contents</p><ul>{links}</ul></nav>')
+    return bar + '</header>\n' + toc
 
 
 def pager(page):

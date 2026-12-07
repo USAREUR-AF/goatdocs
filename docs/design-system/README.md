@@ -281,7 +281,10 @@ tokens do not change.
 
 ## SITE BAR
 
-**The rule: the site bar never changes between pages.** Every goat page goatdocs
+**The rules: never more than one horizontal bar; page contents live in the
+left-hand list or the Contents menu; the site bar never changes between pages.**
+No strip above the site bar, no row of section links under it, no page-local bar,
+and on an MkDocs page its theme header is its one bar. Every goat page goatdocs
 serves (`docs/goat/**` and `docs/hello-galaxy/`) carries the same bar, with the
 same items in the same order, at the same width, in the same colors. Only the
 mark of the current page and its group differs.
@@ -290,10 +293,11 @@ mark of the current page and its group differs.
 |---|---|
 | `sitebar.py` | The structure (`GROUPS`, `PAGES`) and the generator. The only place the navigation is written down |
 | `sitebar.css` | The look: its own palette, light and dark, Geist from `fonts/` |
-| `sitebar.js` | Menus (click, Enter/Space, arrow keys, Home/End, Escape, a click outside), the phone menu, and "On this page" scroll-spy |
+| `sitebar.js` | Menus (click, Enter/Space, arrow keys, Home/End, Escape, a click outside), the phone menu, the Contents menu, and the contents' scroll-spy |
 
 The bar, left to right: the goat wordmark (to `goat/`), **Overview**,
 **Security** (menu), **Components** (menu), **Guides** (menu), **All pages**,
+**Contents** (the page's sections; below 1200 px, where the left-hand list is hidden),
 and GitHub at the far right.
 
 | Group | Pages, in previous/next order | Back to |
@@ -306,7 +310,7 @@ A page never writes this markup. It holds marker pairs, and `sitebar.py` fills t
 
 ```html
 <head> … <!-- sitebar:head --><!-- /sitebar:head --></head>          face, sitebar.css, sitebar.js
-<body><!-- sitebar:top --><!-- /sitebar:top -->                      the bar and the "On this page" row
+<body><!-- sitebar:top --><!-- /sitebar:top -->                      the bar and the page's contents list
   … <!-- sitebar:related --><!-- /sitebar:related -->                 optional: "Related explainers" (RELATED)
   <!-- sitebar:pager --><!-- /sitebar:pager --><footer> …            previous / next within the group
 ```
@@ -316,17 +320,21 @@ writes (the crypto explainers through `crypto-kit/kit.py`'s `write_or_check`). A
 hand-written page is filled by `python3 -I docs/design-system/sitebar.py --write`.
 CI runs `sitebar.py --check`: it fails when any page's markers differ from what
 the generator writes, when a page's site bar differs from the canonical one once
-the current marks are removed and links resolved, when an "On this page" link
+the current marks are removed and links resolved, when a contents link
 names an id the page lacks, and when a page still carries the old `sitenav` bar
 or the goat-tree strip.
 
 CI also runs `.github/pages/navcheck.py site`, which renders every page in Chrome
-(Playwright) at 360, 390, 768, 1024, 1440 and 1920 px, with the menus closed and
+(Playwright) at 360, 390, 768, 1024, 1280, 1440 and 1920 px, with the menus closed and
 then each menu open, and fails on any of these:
 
 | Never | What the check measures |
 |---|---|
-| More than one top bar | a strip above the site bar, a second bar stuck to the top, or the old `sitenav` beside it |
+| More than one horizontal bar | a strip above the site bar, a second bar stuck to the top, the old `sitenav` beside it, the old "On this page" row, or any row of three or more links side by side across the top of the page |
+| Contents over the page | the left-hand contents list intersecting any text, figure, image, table or link of the page, at the top, a third, two thirds and the end of the page |
+| A restyled bar | any bar item whose type, weight, color, height or width differs from the same item on goat/ at the same width |
+| Navigation past the edge | any part of the bar, the contents list or the previous/next row running past the window's right edge |
+| A second bar on an MkDocs page | the home page and two documentation pages: their theme header is the one bar; the site bar or any other bar beside it fails |
 | A cut label | a label's `scrollWidth` above its `clientWidth`; a label outside the window or outside a box that clips it; a row of links that overflows and hides some |
 | A wrapped label | any label laid out on two lines |
 | Overlap | two items of the bar, or of one open menu, intersecting |
@@ -334,11 +342,29 @@ then each menu open, and fails on any of these:
 | A bare mark | the wordmark not being the goat mark plus the word goat |
 | Changed markup | the bar's markup differing from the one `sitebar.py` writes |
 
-What keeps a label whole: the bar's items are a fixed set that fits at 900 px and
-up; below 900 px the groups move into the Menu panel. The "On this page" row
-never scrolls and never fades: when its sections do not all fit on one line,
-`sitebar.js` turns it into one button that opens them as a menu (on phones it is
-always the button). Sections never go in the site bar.
+What keeps a label whole: the bar's items are a fixed set that fits at 1000 px and
+up; below 1000 px the groups move into the Menu panel. Sections never go in the
+site bar as links.
+
+Where the contents go: one list, `nav.sitebar-toc`, written once per page.
+
+| Window | Contents |
+|---|---|
+| 1200 px and up | a vertical list overlaid on the left, in its own 232 px lane, starting 96 px below the bar so it does not read as part of it. Set in a serif in small capitals, 15 px, generously spaced; the section in view gets an accent tick. The page, hero included, moves right by the lane's width, so the list never covers it |
+| Below 1200 px | hidden; the **Contents** button in the bar, right side before GitHub, opens the same list as a menu under the bar |
+
+The list is a `nav` with `aria-label="Contents"` and `data-nosnippet`. Print
+leaves it out and puts the page back at the left edge. A capture for a preview
+(the catalogue's screenshots, taken by `docs/goat/pages/collect.py`) loads the
+page with `?preview`, which hides the list and its lane. A page's `og:image` is
+its own picture, never a capture with the list in it.
+
+What stays the page's own: its hero, its typography, its colors, its figures.
+The design system fixes only what a reader moves between pages with: the one
+bar, the one contents pattern, the previous/next row and the shared tokens they
+use. A page's own `a`, `button` and `nav` rules never reach the bar: every bar
+item takes its type from the bar, and the guard compares each item's type,
+weight, color and size across pages.
 
 To add a page: a row in `PAGES` (path, label, sections), its path in one group of
 `GROUPS`, the three marker pairs in the page, then `--write` or its `build.py`.
@@ -348,8 +374,8 @@ To add a page: a row in `PAGES` (path, label, sections), its path in one group o
 | Same everywhere | items, order, width (1200 px, 24 px padding), height (56 px) and palette are fixed in `sitebar.css` and `sitebar.py`, never taken from the page |
 | Current page and group | the page's own link gets `aria-current="page"` (accent bar and accent text in its menu); its group's button gets `data-current` (2 px accent underline on the bar's lower edge) |
 | Menus | a button with `aria-expanded` and `aria-controls`; one open at a time; Escape returns focus to the button. Without the script a `<noscript>` rule opens them on hover and keyboard focus |
-| Phones (below 900 px) | the wordmark, one Menu button and the GitHub mark. Menu opens the same groups as one panel, every group expanded |
-| On this page | a slim 40 px row under the bar, the same on every long page: the label "On this page", then up to seven sections on one line. When they do not fit (and always on a phone) the row is one button, "On this page" plus the section in view, that opens them as a menu. The section in view gets `aria-current="location"`, drawn as the accent underline |
+| Phones and narrow windows (below 1000 px) | the wordmark, Contents, the Menu button (an icon below 600 px) and the GitHub mark. Menu opens the same groups as one panel, every group expanded |
+| Contents | one list per page: on the left from 1200 px, else a menu from the Contents button. The section in view gets `aria-current="location"`. Without the script the button is a link that opens the list (`:target`) |
 | Previous / next | at the end of every page in a group: previous, "Group n of m" back to the group, next. The empty end keeps its space, so the row never shifts |
 | Type | Geist, self-hosted and preloaded; the wordmark in the system monospace. No label wraps |
 | Light and dark | `prefers-color-scheme`, overridden by a page's `data-theme="light"` or `"dark"` on `<html>` |

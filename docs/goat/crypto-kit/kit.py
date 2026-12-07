@@ -78,7 +78,7 @@ svg .hit { fill: transparent; stroke: none; }
 
 def write_or_check(path, out):
     """Write the page, or with --check fail when the committed page differs from what this script writes.
-    The site bar, "On this page" row and pager come from the design system's sitebar.py."""
+    The site bar, contents list and pager come from the design system's sitebar.py."""
     out = sitebar.apply(out, sitebar.page_of(path))
     if "--check" in sys.argv:
         with open(path, encoding="utf-8") as fh:

@@ -6,7 +6,7 @@
 
 Every price, source and date is in defaults.json; change a price there and run this script. The formulas are in
 model.py, which projections/build.py shares.
-The site bar, "On this page" row and pager come from the design system's sitebar.py.
+The site bar, contents list and pager come from the design system's sitebar.py.
 Standard library only.
 """
 import html
