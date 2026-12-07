@@ -73,6 +73,9 @@ CHEVRON = '<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><pa
 
 # without the script, menus open on hover and keyboard focus, and on a phone the groups form one scrolling row
 NOSCRIPT = (".sitebar__group:hover>.sitebar__menu,.sitebar__group:focus-within>.sitebar__menu{display:block}"
+            ".sitebar__page .sitebar__pagebtn{display:none!important}.sitebar__page>div>.sitebar__pagelabel{display:none}"
+            ".sitebar__page .sitebar__pagelinks{display:flex!important;position:static!important;flex-direction:row!important;overflow-x:auto;"
+            "box-shadow:none!important;border:0!important;background:none!important;padding:0!important}"
             "@media (max-width:899px){.sitebar__toggle{display:none!important}.sitebar__nav{display:block;position:static;overflow-x:auto;"
             "box-shadow:none;border:0}.sitebar__list{flex-direction:row;padding:0}.sitebar__item{border:0}"
             ".sitebar__group>.sitebar__menu{display:none!important}}")
@@ -132,9 +135,12 @@ def top(page):
            f'  </div>\n')
     sections = PAGES[page][1]
     if sections:
-        links = "".join(f'<a href="#{i}">{esc(t)}</a>' for i, t in sections)
+        links = "".join(f'<li><a href="#{i}">{esc(t)}</a></li>' for i, t in sections)
         bar += (f'  <nav class="sitebar__page" aria-label="On this page"><div class="sitebar__pagein">'
-                f'<span class="sitebar__pagelabel">On this page</span><div class="sitebar__pagelinks">{links}</div></div></nav>\n')
+                f'<span class="sitebar__pagelabel">On this page</span>'
+                f'<button class="sitebar__pagebtn" type="button" aria-expanded="false" aria-controls="sitebar-onpage">'
+                f'<span class="sitebar__pagelabel">On this page</span><span class="sitebar__pagecur"></span>{CHEVRON}</button>'
+                f'<ul class="sitebar__pagelinks" id="sitebar-onpage">{links}</ul></div></nav>\n')
     return bar + '</header>'
 
 

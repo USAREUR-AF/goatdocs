@@ -59,8 +59,10 @@
 .sitebar__top[aria-current="page"]::after, .sitebar__group[data-current] > .sitebar__top::after {
   content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px; background: var(--sb-accent); border-radius: 2px 2px 0 0; }
 .sitebar__chev { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
-  transition: transform 120ms ease; opacity: .8; }
-.sitebar__top[aria-expanded="true"] .sitebar__chev { transform: rotate(180deg); }
+  opacity: .8; }
+/* the chevron turns inside its own box, so an open menu never changes a label's width */
+.sitebar__chev path { transform-origin: 6px 6px; transition: transform 120ms ease; }
+.sitebar__top[aria-expanded="true"] .sitebar__chev path, .sitebar__pagebtn[aria-expanded="true"] .sitebar__chev path { transform: rotate(180deg); }
 
 /* a group's menu */
 .sitebar__menu { position: absolute; top: calc(100% - 4px); left: 0; min-width: 248px; padding: 6px;
@@ -92,18 +94,40 @@
 
 /* ---- "On this page": the same slim row under the bar on every long page ---- */
 .sitebar__page { position: relative; z-index: 1; border-top: 1px solid var(--sb-rule); }
-.sitebar__pagein { display: flex; align-items: center; gap: 20px; max-width: var(--sb-max); height: var(--sb-row); margin: 0 auto; padding: 0 var(--sb-pad); }
+.sitebar__pagein { position: relative; display: flex; align-items: center; gap: 20px; max-width: var(--sb-max); height: var(--sb-row); margin: 0 auto; padding: 0 var(--sb-pad); }
 .sitebar__pagelabel { flex: none; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--sb-quiet); white-space: nowrap; }
-.sitebar__pagelinks { display: flex; align-items: stretch; gap: 22px; height: 100%; min-width: 0; overflow-x: auto; scrollbar-width: none;
-  overscroll-behavior-x: contain; scroll-snap-type: x proximity;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); padding-right: 28px; }
-.sitebar__pagelinks::-webkit-scrollbar { display: none; }
-.sitebar__pagelinks a { position: relative; display: flex; align-items: center; flex: none; font-size: 14px; white-space: nowrap; scroll-snap-align: start;
-  color: var(--sb-quiet); }
-.sitebar__pagelinks a:hover { color: var(--sb-ink); }
-.sitebar__pagelinks a[aria-current] { color: var(--sb-ink); }
+/* wide: every section on one line. It never scrolls and never cuts a label: when the links do not all fit,
+   sitebar.js sets data-compact and the row becomes one button that opens them as a menu */
+.sitebar__pagelinks { display: flex; align-items: stretch; gap: 22px; height: 100%; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.sitebar__pagelinks li { display: flex; flex: none; }
+.sitebar__pagelinks a { position: relative; display: flex; align-items: center; font-size: 14px; white-space: nowrap; color: var(--sb-quiet); }
+.sitebar__pagelinks a:hover, .sitebar__pagelinks a[aria-current] { color: var(--sb-ink); }
 .sitebar__pagelinks a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--sb-accent); border-radius: 2px 2px 0 0; }
 .sitebar__pagelinks a:focus-visible { outline-offset: -2px; }
+.sitebar .sitebar__pagebtn { display: none; align-items: center; gap: 10px; height: 100%; padding: 0; font-size: 14px; font-weight: 500; white-space: nowrap; color: var(--sb-ink); }
+.sitebar__pagecur:empty { display: none; }
+
+/* compact: phones always, wider windows when the links do not fit (the same rules twice, no layout shift) */
+@media (max-width: 899px) {
+  .sitebar .sitebar__pagebtn { display: flex; }
+  .sitebar__pagein > .sitebar__pagelabel { display: none; }
+  .sitebar__pagelinks { display: none; position: absolute; top: calc(100% - 2px); left: var(--sb-pad); flex-direction: column; gap: 0; height: auto;
+    min-width: 240px; max-width: calc(100% - 2 * var(--sb-pad)); max-height: 70vh; overflow-y: auto; padding: 6px;
+    background: var(--sb-panel); border: 1px solid var(--sb-rule); border-radius: 10px; box-shadow: var(--sb-shadow); }
+  .sitebar__pagebtn[aria-expanded="true"] + .sitebar__pagelinks { display: flex; }
+  .sitebar__pagelinks a { padding: 10px 12px; border-radius: 6px; font-size: 15px; color: var(--sb-ink); }
+  .sitebar__pagelinks a:hover { background: var(--sb-hover); }
+  .sitebar__pagelinks a[aria-current]::after { left: 4px; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto; }
+}
+.sitebar__page[data-compact] .sitebar__pagebtn { display: flex; }
+.sitebar__page[data-compact] .sitebar__pagein > .sitebar__pagelabel { display: none; }
+.sitebar__page[data-compact] .sitebar__pagelinks { display: none; position: absolute; top: calc(100% - 2px); left: var(--sb-pad); flex-direction: column; gap: 0; height: auto;
+  min-width: 240px; max-width: calc(100% - 2 * var(--sb-pad)); max-height: 70vh; overflow-y: auto; padding: 6px;
+  background: var(--sb-panel); border: 1px solid var(--sb-rule); border-radius: 10px; box-shadow: var(--sb-shadow); }
+.sitebar__page[data-compact] .sitebar__pagebtn[aria-expanded="true"] + .sitebar__pagelinks { display: flex; }
+.sitebar__page[data-compact] .sitebar__pagelinks a { padding: 10px 12px; border-radius: 6px; font-size: 15px; color: var(--sb-ink); }
+.sitebar__page[data-compact] .sitebar__pagelinks a:hover { background: var(--sb-hover); }
+.sitebar__page[data-compact] .sitebar__pagelinks a[aria-current]::after { left: 4px; right: auto; top: 10px; bottom: 10px; width: 3px; height: auto; }
 
 html:has(.sitebar) { scroll-padding-top: calc(56px + 16px); }
 html:has(.sitebar__page) { scroll-padding-top: calc(56px + 40px + 16px); }
@@ -125,9 +149,6 @@ html:has(.sitebar__page) { scroll-padding-top: calc(56px + 40px + 16px); }
   .sitebar__top[aria-current="page"]::after, .sitebar__group[data-current] > .sitebar__top::after { left: 4px; right: auto; width: 24px; bottom: 6px; }
   .sitebar__menu { position: static; min-width: 0; padding: 0 0 10px; border: 0; box-shadow: none; background: none; }
   .sitebar__menu a { padding: 12px 12px 12px 18px; font-size: 16px; }
-}
-@media (max-width: 599px) {
-  .sitebar__pagelabel { display: none; }
 }
 
 /* ---- previous / next within a group, at the end of every page in one ---- */

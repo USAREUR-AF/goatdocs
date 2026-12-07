@@ -320,6 +320,26 @@ the current marks are removed and links resolved, when an "On this page" link
 names an id the page lacks, and when a page still carries the old `sitenav` bar
 or the goat-tree strip.
 
+CI also runs `.github/pages/navcheck.py site`, which renders every page in Chrome
+(Playwright) at 360, 390, 768, 1024, 1440 and 1920 px, with the menus closed and
+then each menu open, and fails on any of these:
+
+| Never | What the check measures |
+|---|---|
+| More than one top bar | a strip above the site bar, a second bar stuck to the top, or the old `sitenav` beside it |
+| A cut label | a label's `scrollWidth` above its `clientWidth`; a label outside the window or outside a box that clips it; a row of links that overflows and hides some |
+| A wrapped label | any label laid out on two lines |
+| Overlap | two items of the bar, or of one open menu, intersecting |
+| An orphan separator | a separator without an item on both sides, or a stray character (a dot, a bar) in the bar outside any item |
+| A bare mark | the wordmark not being the goat mark plus the word goat |
+| Changed markup | the bar's markup differing from the one `sitebar.py` writes |
+
+What keeps a label whole: the bar's items are a fixed set that fits at 900 px and
+up; below 900 px the groups move into the Menu panel. The "On this page" row
+never scrolls and never fades: when its sections do not all fit on one line,
+`sitebar.js` turns it into one button that opens them as a menu (on phones it is
+always the button). Sections never go in the site bar.
+
 To add a page: a row in `PAGES` (path, label, sections), its path in one group of
 `GROUPS`, the three marker pairs in the page, then `--write` or its `build.py`.
 
@@ -329,7 +349,7 @@ To add a page: a row in `PAGES` (path, label, sections), its path in one group o
 | Current page and group | the page's own link gets `aria-current="page"` (accent bar and accent text in its menu); its group's button gets `data-current` (2 px accent underline on the bar's lower edge) |
 | Menus | a button with `aria-expanded` and `aria-controls`; one open at a time; Escape returns focus to the button. Without the script a `<noscript>` rule opens them on hover and keyboard focus |
 | Phones (below 900 px) | the wordmark, one Menu button and the GitHub mark. Menu opens the same groups as one panel, every group expanded |
-| On this page | a slim 40 px row under the bar, the same on every long page: the label "On this page", then up to seven sections. The section in view gets `aria-current="location"`, drawn as the accent underline; on a phone the row scrolls sideways and keeps the current link in sight |
+| On this page | a slim 40 px row under the bar, the same on every long page: the label "On this page", then up to seven sections on one line. When they do not fit (and always on a phone) the row is one button, "On this page" plus the section in view, that opens them as a menu. The section in view gets `aria-current="location"`, drawn as the accent underline |
 | Previous / next | at the end of every page in a group: previous, "Group n of m" back to the group, next. The empty end keeps its space, so the row never shifts |
 | Type | Geist, self-hosted and preloaded; the wordmark in the system monospace. No label wraps |
 | Light and dark | `prefers-color-scheme`, overridden by a page's `data-theme="light"` or `"dark"` on `<html>` |
