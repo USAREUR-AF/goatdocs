@@ -53,7 +53,7 @@ HOPS = [
     ("1", "Browser to front door",
      "TLS is opened at the front door, Traefik. No client certificate is asked for; a person signs in once the connection is made. "
      "On a site reached from the internet, a cloud relay passes the connection through and holds no key.",
-     "server", [("in use", ""), ("built", "a card check and a client-certificate gate, both off by default")]),
+     "server", [("in use", ""), ("built", "smart-card sign-in and a client-certificate gate, both off by default")]),
     ("2", "Front door to web services",
      "Plain HTTP on the machine's own container network. No certificate on this hop.",
      "plain", [("in use", "")]),
@@ -61,7 +61,7 @@ HOPS = [
      "No TLS: the connection string sets sslmode=disable, and the database checks a password. Between two machines the mesh tunnel carries it.",
      "plain", [("in use", "")]),
     ("4", "Program to data router",
-     "Mutual TLS, required. The router accepts only a certificate that chains to goat's own authority, and on a site goatlite renders also "
+     "Mutual TLS, required. The router accepts only a certificate that chains to goat's own authority, and on a site built with goatlite, goatbuilder's standard setup also "
      "to SPIRE. Its access rules then read the certificate's name. On a goatlite site a name reads and writes only what it is granted, and a "
      "valid certificate with no grant gets nothing; under the role's default model any valid certificate may read.",
      "mutual", [("in use", "")]),
@@ -70,7 +70,7 @@ HOPS = [
      "presents its certificate, named goat-zenoh-router, and the other checks it. The link runs inside the mesh tunnel. A single site has no such link.",
      "mutual", [("in use", "where a goatnet has two or more sites")]),
     ("6", "Partner to edge router",
-     "Mutual TLS at an edge router, one for each partner. It trusts that partner's authority alone and accepts one exact certificate name; "
+     "Mutual TLS at an edge router, one for each partner. It trusts only that partner's certificate authority and accepts one exact certificate name; "
      "an expired certificate closes the session. Inward, it presents our own certificate.",
      "mutual", [("built", "set up for each partner by goatbuilder federate")]),
     ("7", "Machine to machine: the mesh",
@@ -522,7 +522,7 @@ def chain_narrow():
 FIPS = [
     ("In a validated module", [
         ("Data router, FIPS image", ["AWS-LC FIPS 3.1.0,", "CMVP certificates 5298, 5314", "X25519MLKEM768 inside the boundary",
-                                     "on every site goatlite renders;", "the deploy fails outside FIPS mode"], "in use"),
+                                     "on every site built with goatlite,", "goatbuilder's standard setup;", "the deploy fails outside FIPS mode"], "in use"),
     ]),
     ("Module present, no claim made", [
         ("Partner IPsec edge", ["strongSwan on Ubuntu Pro", "fips-updates; a claim only once", "an operator records a certificate"], "built"),
@@ -534,19 +534,19 @@ FIPS = [
         ("Programs, tools and the relay", ["aws-lc-rs without FIPS, or ring;", "a session's validated end", "is the router's end only"], "in use"),
     ]),
 ]
-FIPS_DESIGNED = ["Ory on a validated Go module (decision record 0411)",
-                 "grant encryption on aws-lc-fips (its fips feature)",
-                 "a validated module on the boundary host (decision record 1263)"]
+FIPS_DESIGNED = ["the sign-in service, Ory, built with a validated Go toolchain (decision record 0411)",
+                 "encryption of granted data streams (grant-crypto) on the validated AWS-LC module, through its fips feature",
+                 "validated OpenSSL (Ubuntu Pro FIPS) on the simple boundary node's host (decision record 1263)"]
 
 FIPS_ALT = ("Which of goat's cryptography runs in a FIPS 140-3 validated module. In a validated module: the data router's FIPS "
             "image, built on AWS-LC FIPS 3.1.0 (CMVP certificates 5298 and 5314), with the X25519MLKEM768 key exchange inside "
-            "the boundary; in use on every site goatlite renders, and the deploy fails if the module did not start in FIPS "
+            "the boundary; in use on every site built with goatlite, goatbuilder's standard setup, and the deploy fails if the module did not start in FIPS "
             "mode; the role's own default image is not the FIPS image. Module present, no claim made: the partner IPsec edge, strongSwan on Ubuntu Pro fips-updates; and the "
             "small-computer image, whose OpenSSL 3.5.9 FIPS provider is loaded but not enforced. Not a validated module: the "
             "WireGuard mesh tunnels, whose algorithms are not FIPS-approved and are covered by a written waiver; Traefik, "
             "oauth2-proxy, Ory, NetBird and SPIRE, stock Go builds; and the programs, tools and relay, on aws-lc-rs without FIPS "
-            "or ring. Designed: Ory on a validated Go module, grant encryption on aws-lc-fips, and a validated module on the "
-            "boundary host.")
+            "or ring. Designed: the sign-in service (Ory) built with a validated Go toolchain, grant-crypto's encryption on the "
+            "validated AWS-LC module, and validated OpenSSL on the simple boundary node's host.")
 
 
 def _fips_item(f, x, y, w, comp, size=14.5, chars=None):
@@ -653,11 +653,11 @@ def html():
         "require it. The web front door does not; the mesh tunnel under every link proves both machines' keys.",
         "You can see where each connection is opened, and which ones prove who is on the other end.",
         [("in use", "Data router: a client certificate on every link, access by the certificate's name"),
-         ("in use", "Front door: TLS opened at Traefik, no client certificate; sign-in after"),
-         ("built", "Partner links: mutual TLS at an edge router that trusts that partner's authority alone"),
-         ("built", "A card check and a client-certificate gate at the front door, off by default"),
-         ("in use", "A data router on a FIPS 140-3 validated module, on every site goatlite renders"),
-         ("designed", "Validated modules for sign-in, grant encryption and the boundary host")],
+         ("in use", "Front door: the web proxy (Traefik) opens TLS and asks for no client certificate; the person signs in after"),
+         ("built", "Partner links: mutual TLS at an edge router that trusts only that partner's certificate authority"),
+         ("built", "Sign-in with a national ID or military smart card, and a client-certificate gate at the front door, both off by default"),
+         ("in use", "A data router on a FIPS 140-3 validated module, on every site built with goatbuilder's standard setup (goatlite)"),
+         ("designed", "FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto), and for the simple boundary node's host. Today only the data router uses a validated module")],
         "{F1}", mark())
     w, n = figure_wide(), figure_narrow()
     more = ('    <figure class="full"><div class="frame">' + w[1] + "\n" + n[1] + '</div></figure>\n'
@@ -683,7 +683,7 @@ def notes():
 <div class="tw"><table>
 <tr><th>Hop</th><th>TLS opened by</th><th>Client certificate</th><th>Issuer</th><th>Crypto</th><th>Configuration</th></tr>
 <tr><td>1 Browser to front door</td><td>Traefik on the management host; on a site reached from the internet a cloud relay forwards TCP to it and holds no key</td><td>none by default; the person signs in through oauth2-proxy and Ory</td><td>Let's Encrypt, DNS-01, on internet sites; goat's own authority on LAN sites</td><td>Go <code>crypto/tls</code>, upstream Traefik v3.7.16; minimum TLS 1.2 on internet sites</td><td>{L("tls.options.default", acme, 133, 139)}<br>{L("dnschallenge=true", "ops/ansible/templates/traefik-acme/docker-compose.acme.yml.j2", 86)}<br>{L("relay: TLS passthrough", "ops/ansible/templates/haproxy-ingress.cfg.j2", 1, 7)}</td></tr>
-<tr><td>1a Card check (off by default)</td><td>nginx</td><td>required on the sign-in paths; 403 unless verified against an enabled PKI profile</td><td>the PKIs listed in <code>ops/identity/sovereign-pkis.yaml</code></td><td>OpenSSL in the nginx image</td><td>{L("ssl_verify_client", "ops/ansible/roles/icam-mtls-proxy/templates/nginx.conf.j2", 21, 30)}<br>{L("icam_mtls_proxy_enabled: false", "ops/ansible/roles/icam-mtls-proxy/defaults/main.yml", 10)}</td></tr>
+<tr><td>1a Smart-card sign-in (off by default)</td><td>nginx</td><td>required on the sign-in paths; 403 unless verified against an enabled PKI profile</td><td>the PKIs listed in <code>ops/identity/sovereign-pkis.yaml</code></td><td>OpenSSL in the nginx image</td><td>{L("ssl_verify_client", "ops/ansible/roles/icam-mtls-proxy/templates/nginx.conf.j2", 21, 30)}<br>{L("icam_mtls_proxy_enabled: false", "ops/ansible/roles/icam-mtls-proxy/defaults/main.yml", 10)}</td></tr>
 <tr><td>1b Public client-certificate gate (off by default)</td><td>Traefik on its own machines</td><td><code>RequireAndVerifyClientCert</code>; TLS 1.3</td><td>goat's own authority</td><td>Go <code>crypto/tls</code></td><td>{L("clientAuthType", "ops/ansible/roles/goat-public-mtls-crutch/templates/traefik-dynamic.yml.j2", 14, 22)}<br>{L("crutch_tier_enabled: false", "ops/ansible/roles/goat-public-mtls-crutch/defaults/main.yml", 13)}</td></tr>
 <tr><td>2 Front door to web services</td><td>none: plain HTTP or h2c on the container network</td><td>none</td><td>none</td><td>none</td><td>{L('url: "http://kratos:4433"', acme, 1112, 1153)}</td></tr>
 <tr><td>3 Web services to database</td><td>none</td><td>none; a password (scram-sha-256)</td><td>none</td><td>none; between machines, the WireGuard tunnel</td><td>{L("sslmode=disable", "ops/ansible/roles/ory/templates/ory/hydra.yaml.j2", 31)}</td></tr>
@@ -713,14 +713,14 @@ def notes():
 <p>The rules cannot see who issued a certificate, so any root in a router's bundle can issue any name the rules allow ({L("F-424", "ops/ci/check-per-partner-trust-isolation.sh", 4, 8)}). A partner's root is therefore kept off the core routers and goes on the edge router for that partner, and a check in CI fails when an edge trust file holds more than one partner's authority ({L("check-per-partner-trust-isolation.sh", "ops/ci/check-per-partner-trust-isolation.sh", 1, 14)}).</p>
 <h3>Where no client certificate is checked</h3>
 <ul>
-<li>The front door, Traefik, by default. The card check and the public client-certificate gate are built and off by default.</li>
+<li>The front door, Traefik, by default. Smart-card sign-in (national ID and military cards) and the public client-certificate gate are built and off by default.</li>
 <li>The front door to the web services, and the web services to PostgreSQL: no TLS at all on these hops.</li>
 <li>The mesh relay: TLS without client authentication; admission by token.</li>
 <li>SSH: public keys.</li>
 </ul>
 </section>
 <section id="fips"><h2>FIPS 140-3</h2>
-<p>One transport runs in a validated module: the data router on the FIPS image, which every site goatlite renders runs. Every other hop uses a library that is not a validated module, or algorithms that are not FIPS-approved.</p>
+<p>One transport runs in a validated module: the data router on the FIPS image, which every site built with goatlite, goatbuilder's standard setup runs. Every other hop uses a library that is not a validated module, or algorithms that are not FIPS-approved.</p>
 <div class="tw"><table>
 <tr><th>Component</th><th>Crypto</th><th>Validated module</th><th>Where</th></tr>
 <tr><td>Data router, FIPS image <code>zenoh-pqc-fips</code></td><td>rustls <code>fips</code> → aws-lc-rs <code>fips</code> → aws-lc-fips-sys 0.13.11, which is AWS-LC FIPS 3.1.0</td><td>yes: CMVP 5298 (dynamic), 5314 (static), with ML-KEM in the boundary. It is the fleet pin, and goatlite sets <code>goat_zenoh_fips_variant: true</code> for every site it renders; the role's own default image is the non-FIPS <code>zenoh-pqc</code>. The deploy fails unless the router logs that the module is active. X25519MLKEM768 is offered first under SP 800-56C rev2; a classical client falls back to P-256</td><td>{L("Dockerfile.fips", "ops/zenoh/pqc-image/Dockerfile.fips", 1, 9)}<br>{L("fleet pin", "ops/pins/fleet-pins.yaml", 109, 118)}<br>{L("goatlite: goat_zenoh_fips_variant", "ops/scripts/goatlite-render.py", 790, 791)}<br>{L("FIPS boot marker", "ops/ansible/roles/goat-zenoh/tasks/main.yml", 1150, 1160)}<br>{L("negotiation", "docs/design/zenoh-pqc-tls.md", 207, 214)}</td></tr>

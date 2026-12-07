@@ -1809,15 +1809,15 @@ environments:
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>Data router: a client certificate on every link, access by the certificate's name</span></li>
-        <li><span class="status s-inuse">in use</span><span>Front door: TLS opened at Traefik, no client certificate; sign-in after</span></li>
-        <li><span class="status s-built">built</span><span>Partner links: mutual TLS at an edge router that trusts that partner's authority alone</span></li>
-        <li><span class="status s-built">built</span><span>A card check and a client-certificate gate at the front door, off by default</span></li>
-        <li><span class="status s-inuse">in use</span><span>A data router on a FIPS 140-3 validated module, on every site goatlite renders</span></li>
-        <li><span class="status s-designed">designed</span><span>Validated modules for sign-in, grant encryption and the boundary host</span></li>
+        <li><span class="status s-inuse">in use</span><span>Front door: the web proxy (Traefik) opens TLS and asks for no client certificate; the person signs in after</span></li>
+        <li><span class="status s-built">built</span><span>Partner links: mutual TLS at an edge router that trusts only that partner's certificate authority</span></li>
+        <li><span class="status s-built">built</span><span>Sign-in with a national ID or military smart card, and a client-certificate gate at the front door, both off by default</span></li>
+        <li><span class="status s-inuse">in use</span><span>A data router on a FIPS 140-3 validated module, on every site built with goatbuilder's standard setup (goatlite)</span></li>
+        <li><span class="status s-designed">designed</span><span>FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto), and for the simple boundary node's host. Today only the data router uses a validated module</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-a-client-certificate-required-on-every-link-to-a">in the code</a></p>
     </div>
-    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 1458" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key." font-family="var(--sans)">
+    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 1479" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key." font-family="var(--sans)">
 <defs><marker id="mtm-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="24.0" y="34.0" font-size="20" font-weight="700" fill="var(--ink)">Where each connection&#x27;s encryption is opened, and where a certificate is checked</text>
 <rect x="230.0" y="62.0" width="620.0" height="428.0" rx="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
@@ -1921,8 +1921,8 @@ environments:
 <text x="92.8" y="765.8" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
 <rect x="62.0" y="777.8" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
 <text x="89.0" y="791.8" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="126.0" y="792.3" font-size="13.5" fill="var(--quiet)">a card check and a client-certificate gate,</text>
-<text x="126.0" y="810.9" font-size="13.5" fill="var(--quiet)">both off by default</text>
+<text x="126.0" y="792.3" font-size="13.5" fill="var(--quiet)">smart-card sign-in and a client-certificate</text>
+<text x="126.0" y="810.9" font-size="13.5" fill="var(--quiet)">gate, both off by default</text>
 <circle cx="594.0" cy="644.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
 <text x="594.0" y="649.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
 <text x="618.0" y="650.0" font-size="17" font-weight="700" fill="var(--ink)">Front door to web services</text>
@@ -1942,54 +1942,55 @@ environments:
 <text x="594.0" y="866.0" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
 <text x="618.0" y="866.8" font-size="17" font-weight="700" fill="var(--ink)">Program to data router</text>
 <text x="618.0" y="892.8" font-size="15" fill="var(--ink)">Mutual TLS, required. The router accepts only a certificate</text>
-<text x="618.0" y="913.5" font-size="15" fill="var(--ink)">that chains to goat&#x27;s own authority, and on a site goatlite</text>
-<text x="618.0" y="934.2" font-size="15" fill="var(--ink)">renders also to SPIRE. Its access rules then read the</text>
-<text x="618.0" y="954.9" font-size="15" fill="var(--ink)">certificate&#x27;s name. On a goatlite site a name reads and</text>
-<text x="618.0" y="975.6" font-size="15" fill="var(--ink)">writes only what it is granted, and a valid certificate with</text>
-<text x="618.0" y="996.3" font-size="15" fill="var(--ink)">no grant gets nothing; under the role&#x27;s default model any</text>
-<text x="618.0" y="1017.0" font-size="15" fill="var(--ink)">valid certificate may read.</text>
-<rect x="618.0" y="1030.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="648.8" y="1044.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="38.0" cy="1095.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="38.0" y="1100.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
-<text x="62.0" y="1101.7" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
-<text x="62.0" y="1127.7" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites: join-node</text>
-<text x="62.0" y="1148.4" font-size="15" fill="var(--ink)">refuses a joining site whose router dials no other router.</text>
-<text x="62.0" y="1169.1" font-size="15" fill="var(--ink)">Each router presents its certificate, named goat-zenoh-</text>
-<text x="62.0" y="1189.8" font-size="15" fill="var(--ink)">router, and the other checks it. The link runs inside the</text>
-<text x="62.0" y="1210.5" font-size="15" fill="var(--ink)">mesh tunnel. A single site has no such link.</text>
-<rect x="62.0" y="1224.2" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="92.8" y="1238.2" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="133.6" y="1238.7" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more sites</text>
-<circle cx="594.0" cy="1095.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="594.0" y="1100.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
-<text x="618.0" y="1101.7" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
-<text x="618.0" y="1127.7" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each partner. It</text>
-<text x="618.0" y="1148.4" font-size="15" fill="var(--ink)">trusts that partner&#x27;s authority alone and accepts one exact</text>
-<text x="618.0" y="1169.1" font-size="15" fill="var(--ink)">certificate name; an expired certificate closes the session.</text>
-<text x="618.0" y="1189.8" font-size="15" fill="var(--ink)">Inward, it presents our own certificate.</text>
-<rect x="618.0" y="1203.5" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="645.0" y="1217.5" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="682.0" y="1218.0" font-size="13.5" fill="var(--quiet)">set up for each partner by goatbuilder</text>
-<text x="682.0" y="1236.6" font-size="13.5" fill="var(--quiet)">federate</text>
-<circle cx="38.0" cy="1289.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="38.0" y="1294.4" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
-<text x="62.0" y="1295.2" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
-<text x="62.0" y="1321.2" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine holds its own key pair, and</text>
-<text x="62.0" y="1341.9" font-size="15" fill="var(--ink)">both ends prove their keys on every tunnel. A relay, used</text>
-<text x="62.0" y="1362.6" font-size="15" fill="var(--ink)">when two machines cannot reach each other, wraps the packets</text>
-<text x="62.0" y="1383.3" font-size="15" fill="var(--ink)">in its own TLS, admits by token, and cannot read them.</text>
-<rect x="62.0" y="1397.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="92.8" y="1411.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="594.0" cy="1289.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="594.0" y="1294.4" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
-<text x="618.0" y="1295.2" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
-<text x="618.0" y="1321.2" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys listed for</text>
-<text x="618.0" y="1341.9" font-size="15" fill="var(--ink)">it. No certificate is involved.</text>
-<rect x="618.0" y="1355.6" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="648.8" y="1369.6" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="618.0" y="913.5" font-size="15" fill="var(--ink)">that chains to goat&#x27;s own authority, and on a site built</text>
+<text x="618.0" y="934.2" font-size="15" fill="var(--ink)">with goatlite, goatbuilder&#x27;s standard setup also to SPIRE.</text>
+<text x="618.0" y="954.9" font-size="15" fill="var(--ink)">Its access rules then read the certificate&#x27;s name. On a</text>
+<text x="618.0" y="975.6" font-size="15" fill="var(--ink)">goatlite site a name reads and writes only what it is</text>
+<text x="618.0" y="996.3" font-size="15" fill="var(--ink)">granted, and a valid certificate with no grant gets nothing;</text>
+<text x="618.0" y="1017.0" font-size="15" fill="var(--ink)">under the role&#x27;s default model any valid certificate may</text>
+<text x="618.0" y="1037.7" font-size="15" fill="var(--ink)">read.</text>
+<rect x="618.0" y="1051.4" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="648.8" y="1065.4" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<circle cx="38.0" cy="1116.4" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="38.0" y="1121.6" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
+<text x="62.0" y="1122.4" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
+<text x="62.0" y="1148.4" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites: join-node</text>
+<text x="62.0" y="1169.1" font-size="15" fill="var(--ink)">refuses a joining site whose router dials no other router.</text>
+<text x="62.0" y="1189.8" font-size="15" fill="var(--ink)">Each router presents its certificate, named goat-zenoh-</text>
+<text x="62.0" y="1210.5" font-size="15" fill="var(--ink)">router, and the other checks it. The link runs inside the</text>
+<text x="62.0" y="1231.2" font-size="15" fill="var(--ink)">mesh tunnel. A single site has no such link.</text>
+<rect x="62.0" y="1244.9" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="92.8" y="1258.9" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="133.6" y="1259.4" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more sites</text>
+<circle cx="594.0" cy="1116.4" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="594.0" y="1121.6" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
+<text x="618.0" y="1122.4" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
+<text x="618.0" y="1148.4" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each partner. It</text>
+<text x="618.0" y="1169.1" font-size="15" fill="var(--ink)">trusts only that partner&#x27;s certificate authority and accepts</text>
+<text x="618.0" y="1189.8" font-size="15" fill="var(--ink)">one exact certificate name; an expired certificate closes</text>
+<text x="618.0" y="1210.5" font-size="15" fill="var(--ink)">the session. Inward, it presents our own certificate.</text>
+<rect x="618.0" y="1224.2" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="645.0" y="1238.2" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="682.0" y="1238.7" font-size="13.5" fill="var(--quiet)">set up for each partner by goatbuilder</text>
+<text x="682.0" y="1257.3" font-size="13.5" fill="var(--quiet)">federate</text>
+<circle cx="38.0" cy="1309.9" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="38.0" y="1315.1" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
+<text x="62.0" y="1315.9" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
+<text x="62.0" y="1341.9" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine holds its own key pair, and</text>
+<text x="62.0" y="1362.6" font-size="15" fill="var(--ink)">both ends prove their keys on every tunnel. A relay, used</text>
+<text x="62.0" y="1383.3" font-size="15" fill="var(--ink)">when two machines cannot reach each other, wraps the packets</text>
+<text x="62.0" y="1404.0" font-size="15" fill="var(--ink)">in its own TLS, admits by token, and cannot read them.</text>
+<rect x="62.0" y="1417.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="92.8" y="1431.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<circle cx="594.0" cy="1309.9" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="594.0" y="1315.1" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
+<text x="618.0" y="1315.9" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
+<text x="618.0" y="1341.9" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys listed for</text>
+<text x="618.0" y="1362.6" font-size="15" fill="var(--ink)">it. No certificate is involved.</text>
+<rect x="618.0" y="1376.3" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="648.8" y="1390.3" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
 </svg>
-<svg class="viz narrow" viewBox="0 0 464 2826" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key." font-family="var(--sans)">
+<svg class="viz narrow" viewBox="0 0 464 2847" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key." font-family="var(--sans)">
 <defs><marker id="mtmn-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="14.0" y="30.0" font-size="19" font-weight="700" fill="var(--ink)">Where each connection&#x27;s encryption</text>
 <text x="14.0" y="54.7" font-size="19" font-weight="700" fill="var(--ink)">is opened, and where a certificate</text>
@@ -2094,7 +2095,7 @@ environments:
 <text x="76.8" y="1198.5" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
 <rect x="46.0" y="1210.5" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
 <text x="73.0" y="1224.5" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="110.0" y="1225.0" font-size="13.5" fill="var(--quiet)">a card check and a client-</text>
+<text x="110.0" y="1225.0" font-size="13.5" fill="var(--quiet)">smart-card sign-in and a client-</text>
 <text x="110.0" y="1243.6" font-size="13.5" fill="var(--quiet)">certificate gate, both off by</text>
 <text x="110.0" y="1262.3" font-size="13.5" fill="var(--quiet)">default</text>
 <circle cx="22.0" cy="1309.5" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
@@ -2123,65 +2124,66 @@ environments:
 <g transform="translate(150.0 1697.7) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
 <text x="46.0" y="1731.7" font-size="15" fill="var(--ink)">Mutual TLS, required. The router accepts only a</text>
 <text x="46.0" y="1752.4" font-size="15" fill="var(--ink)">certificate that chains to goat&#x27;s own authority,</text>
-<text x="46.0" y="1773.1" font-size="15" fill="var(--ink)">and on a site goatlite renders also to SPIRE. Its</text>
-<text x="46.0" y="1793.8" font-size="15" fill="var(--ink)">access rules then read the certificate&#x27;s name. On</text>
-<text x="46.0" y="1814.5" font-size="15" fill="var(--ink)">a goatlite site a name reads and writes only what</text>
-<text x="46.0" y="1835.2" font-size="15" fill="var(--ink)">it is granted, and a valid certificate with no</text>
-<text x="46.0" y="1855.9" font-size="15" fill="var(--ink)">grant gets nothing; under the role&#x27;s default model</text>
-<text x="46.0" y="1876.6" font-size="15" fill="var(--ink)">any valid certificate may read.</text>
-<rect x="46.0" y="1890.3" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="1904.3" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="22.0" cy="1953.3" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="1958.5" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
-<text x="46.0" y="1959.3" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
-<path d="M46 1981.3 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(120.0 1981.3) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(150.0 1981.3) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="46.0" y="2015.3" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites:</text>
-<text x="46.0" y="2036.0" font-size="15" fill="var(--ink)">join-node refuses a joining site whose router</text>
-<text x="46.0" y="2056.7" font-size="15" fill="var(--ink)">dials no other router. Each router presents its</text>
-<text x="46.0" y="2077.4" font-size="15" fill="var(--ink)">certificate, named goat-zenoh-router, and the</text>
-<text x="46.0" y="2098.1" font-size="15" fill="var(--ink)">other checks it. The link runs inside the mesh</text>
-<text x="46.0" y="2118.8" font-size="15" fill="var(--ink)">tunnel. A single site has no such link.</text>
-<rect x="46.0" y="2132.5" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="2146.5" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="117.6" y="2147.0" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more</text>
-<text x="117.6" y="2165.6" font-size="13.5" fill="var(--quiet)">sites</text>
-<circle cx="22.0" cy="2213.5" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="2218.7" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
-<text x="46.0" y="2219.5" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
-<path d="M46 2241.5 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(120.0 2241.5) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(150.0 2241.5) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="46.0" y="2275.5" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each</text>
-<text x="46.0" y="2296.2" font-size="15" fill="var(--ink)">partner. It trusts that partner&#x27;s authority alone</text>
-<text x="46.0" y="2316.9" font-size="15" fill="var(--ink)">and accepts one exact certificate name; an expired</text>
-<text x="46.0" y="2337.6" font-size="15" fill="var(--ink)">certificate closes the session. Inward, it</text>
-<text x="46.0" y="2358.3" font-size="15" fill="var(--ink)">presents our own certificate.</text>
-<rect x="46.0" y="2372.0" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="73.0" y="2386.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="110.0" y="2386.5" font-size="13.5" fill="var(--quiet)">set up for each partner by</text>
-<text x="110.0" y="2405.1" font-size="13.5" fill="var(--quiet)">goatbuilder federate</text>
-<circle cx="22.0" cy="2453.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="2458.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
-<text x="46.0" y="2459.0" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
-<path d="M46 2481.0 H106" fill="none" stroke="var(--accent-soft)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/>
-<path d="M46 2481.0 H106" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 4"/>
-<text x="46.0" y="2515.0" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine holds its own key</text>
-<text x="46.0" y="2535.7" font-size="15" fill="var(--ink)">pair, and both ends prove their keys on every</text>
-<text x="46.0" y="2556.4" font-size="15" fill="var(--ink)">tunnel. A relay, used when two machines cannot</text>
-<text x="46.0" y="2577.1" font-size="15" fill="var(--ink)">reach each other, wraps the packets in its own</text>
-<text x="46.0" y="2597.8" font-size="15" fill="var(--ink)">TLS, admits by token, and cannot read them.</text>
-<rect x="46.0" y="2611.5" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="2625.5" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="22.0" cy="2674.5" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="2679.7" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
-<text x="46.0" y="2680.5" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
-<path d="M46 2702.5 H106" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
-<text x="46.0" y="2736.5" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys</text>
-<text x="46.0" y="2757.2" font-size="15" fill="var(--ink)">listed for it. No certificate is involved.</text>
-<rect x="46.0" y="2770.9" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="2784.9" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="46.0" y="1773.1" font-size="15" fill="var(--ink)">and on a site built with goatlite, goatbuilder&#x27;s</text>
+<text x="46.0" y="1793.8" font-size="15" fill="var(--ink)">standard setup also to SPIRE. Its access rules</text>
+<text x="46.0" y="1814.5" font-size="15" fill="var(--ink)">then read the certificate&#x27;s name. On a goatlite</text>
+<text x="46.0" y="1835.2" font-size="15" fill="var(--ink)">site a name reads and writes only what it is</text>
+<text x="46.0" y="1855.9" font-size="15" fill="var(--ink)">granted, and a valid certificate with no grant</text>
+<text x="46.0" y="1876.6" font-size="15" fill="var(--ink)">gets nothing; under the role&#x27;s default model any</text>
+<text x="46.0" y="1897.3" font-size="15" fill="var(--ink)">valid certificate may read.</text>
+<rect x="46.0" y="1911.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="76.8" y="1925.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<circle cx="22.0" cy="1974.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="1979.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
+<text x="46.0" y="1980.0" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
+<path d="M46 2002.0 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(120.0 2002.0) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
+<g transform="translate(150.0 2002.0) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="46.0" y="2036.0" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites:</text>
+<text x="46.0" y="2056.7" font-size="15" fill="var(--ink)">join-node refuses a joining site whose router</text>
+<text x="46.0" y="2077.4" font-size="15" fill="var(--ink)">dials no other router. Each router presents its</text>
+<text x="46.0" y="2098.1" font-size="15" fill="var(--ink)">certificate, named goat-zenoh-router, and the</text>
+<text x="46.0" y="2118.8" font-size="15" fill="var(--ink)">other checks it. The link runs inside the mesh</text>
+<text x="46.0" y="2139.5" font-size="15" fill="var(--ink)">tunnel. A single site has no such link.</text>
+<rect x="46.0" y="2153.2" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="76.8" y="2167.2" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="117.6" y="2167.7" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more</text>
+<text x="117.6" y="2186.3" font-size="13.5" fill="var(--quiet)">sites</text>
+<circle cx="22.0" cy="2234.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="2239.4" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
+<text x="46.0" y="2240.2" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
+<path d="M46 2262.2 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(120.0 2262.2) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
+<g transform="translate(150.0 2262.2) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="46.0" y="2296.2" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each</text>
+<text x="46.0" y="2316.9" font-size="15" fill="var(--ink)">partner. It trusts only that partner&#x27;s certificate</text>
+<text x="46.0" y="2337.6" font-size="15" fill="var(--ink)">authority and accepts one exact certificate name;</text>
+<text x="46.0" y="2358.3" font-size="15" fill="var(--ink)">an expired certificate closes the session. Inward,</text>
+<text x="46.0" y="2379.0" font-size="15" fill="var(--ink)">it presents our own certificate.</text>
+<rect x="46.0" y="2392.7" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="73.0" y="2406.7" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="110.0" y="2407.2" font-size="13.5" fill="var(--quiet)">set up for each partner by</text>
+<text x="110.0" y="2425.8" font-size="13.5" fill="var(--quiet)">goatbuilder federate</text>
+<circle cx="22.0" cy="2473.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="2478.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
+<text x="46.0" y="2479.7" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
+<path d="M46 2501.7 H106" fill="none" stroke="var(--accent-soft)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M46 2501.7 H106" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 4"/>
+<text x="46.0" y="2535.7" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine holds its own key</text>
+<text x="46.0" y="2556.4" font-size="15" fill="var(--ink)">pair, and both ends prove their keys on every</text>
+<text x="46.0" y="2577.1" font-size="15" fill="var(--ink)">tunnel. A relay, used when two machines cannot</text>
+<text x="46.0" y="2597.8" font-size="15" fill="var(--ink)">reach each other, wraps the packets in its own</text>
+<text x="46.0" y="2618.5" font-size="15" fill="var(--ink)">TLS, admits by token, and cannot read them.</text>
+<rect x="46.0" y="2632.2" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="76.8" y="2646.2" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<circle cx="22.0" cy="2695.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="2700.4" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
+<text x="46.0" y="2701.2" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
+<path d="M46 2723.2 H106" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
+<text x="46.0" y="2757.2" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys</text>
+<text x="46.0" y="2777.9" font-size="15" fill="var(--ink)">listed for it. No certificate is involved.</text>
+<rect x="46.0" y="2791.6" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="76.8" y="2805.6" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
 </svg></div></figure>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 921" role="img" aria-label="A handshake between a program and a data router, in seven steps from top to bottom. The program says hello with its half of a new key; the router answers with its half, and everything after that is encrypted. The router then asks for the program&#x27;s certificate, which is the step that makes the connection mutual, and sends its own certificate with a signature made with its private key. The program sends its certificate and signature. Then each side checks the other: the program checks that the router&#x27;s certificate chains to goat&#x27;s own authority; the router checks that the program&#x27;s certificate chains to a root in its bundle, goat&#x27;s own authority and on a goatlite site also SPIRE, and its access rules read the certificate&#x27;s name." font-family="var(--sans)">
 <defs><marker id="mth-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
@@ -2456,28 +2458,29 @@ environments:
 <text x="14.0" y="1748.1" font-size="15" fill="var(--quiet)">root is kept off it: added there, that root could</text>
 <text x="14.0" y="1768.8" font-size="15" fill="var(--quiet)">issue any name the rules allow.</text>
 </svg></div></figure>
-    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 649" role="img" aria-label="Which of goat&#x27;s cryptography runs in a FIPS 140-3 validated module. In a validated module: the data router&#x27;s FIPS image, built on AWS-LC FIPS 3.1.0 (CMVP certificates 5298 and 5314), with the X25519MLKEM768 key exchange inside the boundary; in use on every site goatlite renders, and the deploy fails if the module did not start in FIPS mode; the role&#x27;s own default image is not the FIPS image. Module present, no claim made: the partner IPsec edge, strongSwan on Ubuntu Pro fips-updates; and the small-computer image, whose OpenSSL 3.5.9 FIPS provider is loaded but not enforced. Not a validated module: the WireGuard mesh tunnels, whose algorithms are not FIPS-approved and are covered by a written waiver; Traefik, oauth2-proxy, Ory, NetBird and SPIRE, stock Go builds; and the programs, tools and relay, on aws-lc-rs without FIPS or ring. Designed: Ory on a validated Go module, grant encryption on aws-lc-fips, and a validated module on the boundary host." font-family="var(--sans)">
+    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 649" role="img" aria-label="Which of goat&#x27;s cryptography runs in a FIPS 140-3 validated module. In a validated module: the data router&#x27;s FIPS image, built on AWS-LC FIPS 3.1.0 (CMVP certificates 5298 and 5314), with the X25519MLKEM768 key exchange inside the boundary; in use on every site built with goatlite, goatbuilder&#x27;s standard setup, and the deploy fails if the module did not start in FIPS mode; the role&#x27;s own default image is not the FIPS image. Module present, no claim made: the partner IPsec edge, strongSwan on Ubuntu Pro fips-updates; and the small-computer image, whose OpenSSL 3.5.9 FIPS provider is loaded but not enforced. Not a validated module: the WireGuard mesh tunnels, whose algorithms are not FIPS-approved and are covered by a written waiver; Traefik, oauth2-proxy, Ory, NetBird and SPIRE, stock Go builds; and the programs, tools and relay, on aws-lc-rs without FIPS or ring. Designed: the sign-in service (Ory) built with a validated Go toolchain, grant-crypto&#x27;s encryption on the validated AWS-LC module, and validated OpenSSL on the simple boundary node&#x27;s host." font-family="var(--sans)">
 <defs><marker id="mtf-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="24.0" y="34.0" font-size="20" font-weight="700" fill="var(--ink)">Which crypto runs in a FIPS 140-3 validated module</text>
 <rect x="16.0" y="58.0" width="364.0" height="10.0" rx="3" fill="var(--accent)" stroke="none" stroke-width="0"/>
 <text x="24.0" y="98.0" font-size="18" font-weight="700" fill="var(--ink)">In a validated module</text>
-<rect x="24.0" y="116.0" width="348.0" height="165.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="24.0" y="116.0" width="348.0" height="184.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
 <text x="38.0" y="142.0" font-size="15.5" font-weight="700" fill="var(--ink)">Data router, FIPS image</text>
 <text x="38.0" y="164.0" font-size="14.5" fill="var(--quiet)">AWS-LC FIPS 3.1.0,</text>
 <text x="38.0" y="183.0" font-size="14.5" fill="var(--quiet)">CMVP certificates 5298, 5314</text>
 <text x="38.0" y="202.0" font-size="14.5" fill="var(--quiet)">X25519MLKEM768 inside the boundary</text>
-<text x="38.0" y="221.0" font-size="14.5" fill="var(--quiet)">on every site goatlite renders;</text>
-<text x="38.0" y="240.0" font-size="14.5" fill="var(--quiet)">the deploy fails outside FIPS mode</text>
-<rect x="38.0" y="254.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="68.8" y="268.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="24.0" y="309.0" font-size="15" font-weight="700" fill="var(--ink)">One session, two ends:</text>
-<circle cx="76.0" cy="355.0" r="15" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
-<circle cx="320.0" cy="355.0" r="15" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.4"/>
-<path d="M92 355 H304" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="76.0" y="393.0" font-size="14.5" fill="var(--quiet)" text-anchor="middle">program</text>
-<text x="76.0" y="411.0" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">not validated</text>
-<text x="320.0" y="393.0" font-size="14.5" fill="var(--quiet)" text-anchor="middle">router</text>
-<text x="320.0" y="411.0" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">validated</text>
+<text x="38.0" y="221.0" font-size="14.5" fill="var(--quiet)">on every site built with goatlite,</text>
+<text x="38.0" y="240.0" font-size="14.5" fill="var(--quiet)">goatbuilder&#x27;s standard setup;</text>
+<text x="38.0" y="259.0" font-size="14.5" fill="var(--quiet)">the deploy fails outside FIPS mode</text>
+<rect x="38.0" y="273.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="68.8" y="287.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="24.0" y="328.0" font-size="15" font-weight="700" fill="var(--ink)">One session, two ends:</text>
+<circle cx="76.0" cy="374.0" r="15" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
+<circle cx="320.0" cy="374.0" r="15" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.4"/>
+<path d="M92 374 H304" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76.0" y="412.0" font-size="14.5" fill="var(--quiet)" text-anchor="middle">program</text>
+<text x="76.0" y="430.0" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">not validated</text>
+<text x="320.0" y="412.0" font-size="14.5" fill="var(--quiet)" text-anchor="middle">router</text>
+<text x="320.0" y="430.0" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">validated</text>
 <rect x="378.0" y="58.0" width="364.0" height="10.0" rx="3" fill="var(--accent-soft)" stroke="none" stroke-width="0"/>
 <text x="386.0" y="98.0" font-size="18" font-weight="700" fill="var(--ink)">Module present, no claim made</text>
 <rect x="386.0" y="116.0" width="348.0" height="127.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
@@ -2520,84 +2523,90 @@ environments:
 <text x="792.8" y="516.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
 <text x="24.0" y="563.0" font-size="16" font-weight="700" fill="var(--ink)">Designed, not built</text>
 <rect x="24.0" y="577.0" width="348.0" height="56.0" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="38.0" y="600.0" font-size="14.5" fill="var(--ink)">Ory on a validated Go module (decision</text>
-<text x="38.0" y="619.0" font-size="14.5" fill="var(--ink)">record 0411)</text>
+<text x="38.0" y="600.0" font-size="14.5" fill="var(--ink)">the sign-in service, Ory, built with a</text>
+<text x="38.0" y="619.0" font-size="14.5" fill="var(--ink)">validated Go toolchain (decision</text>
+<text x="38.0" y="638.0" font-size="14.5" fill="var(--ink)">record 0411)</text>
 <rect x="386.0" y="577.0" width="348.0" height="56.0" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="400.0" y="600.0" font-size="14.5" fill="var(--ink)">grant encryption on aws-lc-fips (its</text>
-<text x="400.0" y="619.0" font-size="14.5" fill="var(--ink)">fips feature)</text>
+<text x="400.0" y="600.0" font-size="14.5" fill="var(--ink)">encryption of granted data streams</text>
+<text x="400.0" y="619.0" font-size="14.5" fill="var(--ink)">(grant-crypto) on the validated AWS-LC</text>
+<text x="400.0" y="638.0" font-size="14.5" fill="var(--ink)">module, through its fips feature</text>
 <rect x="748.0" y="577.0" width="348.0" height="56.0" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="762.0" y="600.0" font-size="14.5" fill="var(--ink)">a validated module on the boundary</text>
-<text x="762.0" y="619.0" font-size="14.5" fill="var(--ink)">host (decision record 1263)</text>
+<text x="762.0" y="600.0" font-size="14.5" fill="var(--ink)">validated OpenSSL (Ubuntu Pro FIPS) on</text>
+<text x="762.0" y="619.0" font-size="14.5" fill="var(--ink)">the simple boundary node&#x27;s host</text>
+<text x="762.0" y="638.0" font-size="14.5" fill="var(--ink)">(decision record 1263)</text>
 </svg>
-<svg class="viz narrow" viewBox="0 0 464 1454" role="img" aria-label="Which of goat&#x27;s cryptography runs in a FIPS 140-3 validated module. In a validated module: the data router&#x27;s FIPS image, built on AWS-LC FIPS 3.1.0 (CMVP certificates 5298 and 5314), with the X25519MLKEM768 key exchange inside the boundary; in use on every site goatlite renders, and the deploy fails if the module did not start in FIPS mode; the role&#x27;s own default image is not the FIPS image. Module present, no claim made: the partner IPsec edge, strongSwan on Ubuntu Pro fips-updates; and the small-computer image, whose OpenSSL 3.5.9 FIPS provider is loaded but not enforced. Not a validated module: the WireGuard mesh tunnels, whose algorithms are not FIPS-approved and are covered by a written waiver; Traefik, oauth2-proxy, Ory, NetBird and SPIRE, stock Go builds; and the programs, tools and relay, on aws-lc-rs without FIPS or ring. Designed: Ory on a validated Go module, grant encryption on aws-lc-fips, and a validated module on the boundary host." font-family="var(--sans)">
+<svg class="viz narrow" viewBox="0 0 464 1511" role="img" aria-label="Which of goat&#x27;s cryptography runs in a FIPS 140-3 validated module. In a validated module: the data router&#x27;s FIPS image, built on AWS-LC FIPS 3.1.0 (CMVP certificates 5298 and 5314), with the X25519MLKEM768 key exchange inside the boundary; in use on every site built with goatlite, goatbuilder&#x27;s standard setup, and the deploy fails if the module did not start in FIPS mode; the role&#x27;s own default image is not the FIPS image. Module present, no claim made: the partner IPsec edge, strongSwan on Ubuntu Pro fips-updates; and the small-computer image, whose OpenSSL 3.5.9 FIPS provider is loaded but not enforced. Not a validated module: the WireGuard mesh tunnels, whose algorithms are not FIPS-approved and are covered by a written waiver; Traefik, oauth2-proxy, Ory, NetBird and SPIRE, stock Go builds; and the programs, tools and relay, on aws-lc-rs without FIPS or ring. Designed: the sign-in service (Ory) built with a validated Go toolchain, grant-crypto&#x27;s encryption on the validated AWS-LC module, and validated OpenSSL on the simple boundary node&#x27;s host." font-family="var(--sans)">
 <defs><marker id="mtfn-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="14.0" y="30.0" font-size="19" font-weight="700" fill="var(--ink)">Which crypto runs in a FIPS 140-3</text>
 <text x="14.0" y="54.7" font-size="19" font-weight="700" fill="var(--ink)">validated module</text>
 <rect x="8.0" y="70.0" width="448.0" height="8.0" rx="3" fill="var(--accent)" stroke="none" stroke-width="0"/>
 <text x="14.0" y="98.0" font-size="17" font-weight="700" fill="var(--ink)">In a validated module</text>
-<rect x="8.0" y="114.0" width="448.0" height="165.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<rect x="8.0" y="114.0" width="448.0" height="184.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
 <text x="22.0" y="140.0" font-size="15.5" font-weight="700" fill="var(--ink)">Data router, FIPS image</text>
 <text x="22.0" y="162.0" font-size="14.5" fill="var(--quiet)">AWS-LC FIPS 3.1.0,</text>
 <text x="22.0" y="181.0" font-size="14.5" fill="var(--quiet)">CMVP certificates 5298, 5314</text>
 <text x="22.0" y="200.0" font-size="14.5" fill="var(--quiet)">X25519MLKEM768 inside the boundary</text>
-<text x="22.0" y="219.0" font-size="14.5" fill="var(--quiet)">on every site goatlite renders;</text>
-<text x="22.0" y="238.0" font-size="14.5" fill="var(--quiet)">the deploy fails outside FIPS mode</text>
-<rect x="22.0" y="252.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="52.8" y="266.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="44.0" cy="319.0" r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
-<circle cx="420.0" cy="319.0" r="14" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.4"/>
-<path d="M60 319 H404" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="44.0" y="355.0" font-size="14.5" fill="var(--ink)">program: not validated</text>
-<text x="420.0" y="355.0" font-size="14.5" fill="var(--ink)" text-anchor="end">router: validated</text>
-<rect x="8.0" y="385.0" width="448.0" height="8.0" rx="3" fill="var(--accent-soft)" stroke="none" stroke-width="0"/>
-<text x="14.0" y="413.0" font-size="17" font-weight="700" fill="var(--ink)">Module present, no claim made</text>
-<rect x="8.0" y="429.0" width="448.0" height="127.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="22.0" y="455.0" font-size="15.5" font-weight="700" fill="var(--ink)">Partner IPsec edge</text>
-<text x="22.0" y="477.0" font-size="14.5" fill="var(--quiet)">strongSwan on Ubuntu Pro</text>
-<text x="22.0" y="496.0" font-size="14.5" fill="var(--quiet)">fips-updates; a claim only once</text>
-<text x="22.0" y="515.0" font-size="14.5" fill="var(--quiet)">an operator records a certificate</text>
-<rect x="22.0" y="529.0" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="49.0" y="543.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<rect x="8.0" y="570.0" width="448.0" height="146.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="22.0" y="596.0" font-size="15.5" font-weight="700" fill="var(--ink)">Small-computer image</text>
-<text x="22.0" y="618.0" font-size="14.5" fill="var(--quiet)">OpenSSL 3.5.9 FIPS provider,</text>
-<text x="22.0" y="637.0" font-size="14.5" fill="var(--quiet)">loaded beside the default,</text>
-<text x="22.0" y="656.0" font-size="14.5" fill="var(--quiet)">not enforced; no certificate</text>
-<text x="22.0" y="675.0" font-size="14.5" fill="var(--quiet)">number recorded</text>
-<rect x="22.0" y="689.0" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="49.0" y="703.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<rect x="8.0" y="742.0" width="448.0" height="8.0" rx="3" fill="var(--rule)" stroke="none" stroke-width="0"/>
-<text x="14.0" y="770.0" font-size="17" font-weight="700" fill="var(--ink)">Not a validated module</text>
-<rect x="8.0" y="786.0" width="448.0" height="127.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="22.0" y="812.0" font-size="15.5" font-weight="700" fill="var(--ink)">Mesh tunnels: WireGuard</text>
-<text x="22.0" y="834.0" font-size="14.5" fill="var(--quiet)">ChaCha20-Poly1305 and Curve25519</text>
-<text x="22.0" y="853.0" font-size="14.5" fill="var(--quiet)">are not FIPS-approved; a written</text>
-<text x="22.0" y="872.0" font-size="14.5" fill="var(--quiet)">waiver, decision record 0607</text>
-<rect x="22.0" y="886.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="52.8" y="900.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="8.0" y="927.0" width="448.0" height="127.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="22.0" y="953.0" font-size="15.5" font-weight="700" fill="var(--ink)">Front door, sign-in, mesh control</text>
-<text x="22.0" y="975.0" font-size="14.5" fill="var(--quiet)">Traefik, oauth2-proxy, Ory, NetBird,</text>
-<text x="22.0" y="994.0" font-size="14.5" fill="var(--quiet)">SPIRE: stock Go builds, FIPS</text>
-<text x="22.0" y="1013.0" font-size="14.5" fill="var(--quiet)">mode not turned on</text>
-<rect x="22.0" y="1027.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="52.8" y="1041.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="8.0" y="1068.0" width="448.0" height="127.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="22.0" y="1094.0" font-size="15.5" font-weight="700" fill="var(--ink)">Programs, tools and the relay</text>
-<text x="22.0" y="1116.0" font-size="14.5" fill="var(--quiet)">aws-lc-rs without FIPS, or ring;</text>
-<text x="22.0" y="1135.0" font-size="14.5" fill="var(--quiet)">a session&#x27;s validated end</text>
-<text x="22.0" y="1154.0" font-size="14.5" fill="var(--quiet)">is the router&#x27;s end only</text>
-<rect x="22.0" y="1168.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="52.8" y="1182.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="14.0" y="1243.0" font-size="16" font-weight="700" fill="var(--ink)">Designed, not built</text>
-<rect x="8.0" y="1257.0" width="448.0" height="60.0" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="22.0" y="1281.0" font-size="14.5" fill="var(--ink)">Ory on a validated Go module (decision record</text>
-<text x="22.0" y="1301.0" font-size="14.5" fill="var(--ink)">0411)</text>
-<rect x="8.0" y="1327.0" width="448.0" height="41.0" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="22.0" y="1351.0" font-size="14.5" fill="var(--ink)">grant encryption on aws-lc-fips (its fips feature)</text>
-<rect x="8.0" y="1378.0" width="448.0" height="60.0" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="22.0" y="1402.0" font-size="14.5" fill="var(--ink)">a validated module on the boundary host (decision</text>
-<text x="22.0" y="1422.0" font-size="14.5" fill="var(--ink)">record 1263)</text>
+<text x="22.0" y="219.0" font-size="14.5" fill="var(--quiet)">on every site built with goatlite,</text>
+<text x="22.0" y="238.0" font-size="14.5" fill="var(--quiet)">goatbuilder&#x27;s standard setup;</text>
+<text x="22.0" y="257.0" font-size="14.5" fill="var(--quiet)">the deploy fails outside FIPS mode</text>
+<rect x="22.0" y="271.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="52.8" y="285.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<circle cx="44.0" cy="338.0" r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
+<circle cx="420.0" cy="338.0" r="14" fill="var(--accent)" stroke="var(--ink)" stroke-width="2.4"/>
+<path d="M60 338 H404" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="44.0" y="374.0" font-size="14.5" fill="var(--ink)">program: not validated</text>
+<text x="420.0" y="374.0" font-size="14.5" fill="var(--ink)" text-anchor="end">router: validated</text>
+<rect x="8.0" y="404.0" width="448.0" height="8.0" rx="3" fill="var(--accent-soft)" stroke="none" stroke-width="0"/>
+<text x="14.0" y="432.0" font-size="17" font-weight="700" fill="var(--ink)">Module present, no claim made</text>
+<rect x="8.0" y="448.0" width="448.0" height="127.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="22.0" y="474.0" font-size="15.5" font-weight="700" fill="var(--ink)">Partner IPsec edge</text>
+<text x="22.0" y="496.0" font-size="14.5" fill="var(--quiet)">strongSwan on Ubuntu Pro</text>
+<text x="22.0" y="515.0" font-size="14.5" fill="var(--quiet)">fips-updates; a claim only once</text>
+<text x="22.0" y="534.0" font-size="14.5" fill="var(--quiet)">an operator records a certificate</text>
+<rect x="22.0" y="548.0" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="49.0" y="562.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<rect x="8.0" y="589.0" width="448.0" height="146.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="22.0" y="615.0" font-size="15.5" font-weight="700" fill="var(--ink)">Small-computer image</text>
+<text x="22.0" y="637.0" font-size="14.5" fill="var(--quiet)">OpenSSL 3.5.9 FIPS provider,</text>
+<text x="22.0" y="656.0" font-size="14.5" fill="var(--quiet)">loaded beside the default,</text>
+<text x="22.0" y="675.0" font-size="14.5" fill="var(--quiet)">not enforced; no certificate</text>
+<text x="22.0" y="694.0" font-size="14.5" fill="var(--quiet)">number recorded</text>
+<rect x="22.0" y="708.0" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="49.0" y="722.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<rect x="8.0" y="761.0" width="448.0" height="8.0" rx="3" fill="var(--rule)" stroke="none" stroke-width="0"/>
+<text x="14.0" y="789.0" font-size="17" font-weight="700" fill="var(--ink)">Not a validated module</text>
+<rect x="8.0" y="805.0" width="448.0" height="127.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="22.0" y="831.0" font-size="15.5" font-weight="700" fill="var(--ink)">Mesh tunnels: WireGuard</text>
+<text x="22.0" y="853.0" font-size="14.5" fill="var(--quiet)">ChaCha20-Poly1305 and Curve25519</text>
+<text x="22.0" y="872.0" font-size="14.5" fill="var(--quiet)">are not FIPS-approved; a written</text>
+<text x="22.0" y="891.0" font-size="14.5" fill="var(--quiet)">waiver, decision record 0607</text>
+<rect x="22.0" y="905.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="52.8" y="919.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<rect x="8.0" y="946.0" width="448.0" height="127.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="22.0" y="972.0" font-size="15.5" font-weight="700" fill="var(--ink)">Front door, sign-in, mesh control</text>
+<text x="22.0" y="994.0" font-size="14.5" fill="var(--quiet)">Traefik, oauth2-proxy, Ory, NetBird,</text>
+<text x="22.0" y="1013.0" font-size="14.5" fill="var(--quiet)">SPIRE: stock Go builds, FIPS</text>
+<text x="22.0" y="1032.0" font-size="14.5" fill="var(--quiet)">mode not turned on</text>
+<rect x="22.0" y="1046.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="52.8" y="1060.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<rect x="8.0" y="1087.0" width="448.0" height="127.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="22.0" y="1113.0" font-size="15.5" font-weight="700" fill="var(--ink)">Programs, tools and the relay</text>
+<text x="22.0" y="1135.0" font-size="14.5" fill="var(--quiet)">aws-lc-rs without FIPS, or ring;</text>
+<text x="22.0" y="1154.0" font-size="14.5" fill="var(--quiet)">a session&#x27;s validated end</text>
+<text x="22.0" y="1173.0" font-size="14.5" fill="var(--quiet)">is the router&#x27;s end only</text>
+<rect x="22.0" y="1187.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="52.8" y="1201.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="14.0" y="1262.0" font-size="16" font-weight="700" fill="var(--ink)">Designed, not built</text>
+<rect x="8.0" y="1276.0" width="448.0" height="60.0" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="22.0" y="1300.0" font-size="14.5" fill="var(--ink)">the sign-in service, Ory, built with a validated</text>
+<text x="22.0" y="1320.0" font-size="14.5" fill="var(--ink)">Go toolchain (decision record 0411)</text>
+<rect x="8.0" y="1346.0" width="448.0" height="79.0" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="22.0" y="1370.0" font-size="14.5" fill="var(--ink)">encryption of granted data streams (grant-crypto)</text>
+<text x="22.0" y="1390.0" font-size="14.5" fill="var(--ink)">on the validated AWS-LC module, through its fips</text>
+<text x="22.0" y="1410.0" font-size="14.5" fill="var(--ink)">feature</text>
+<rect x="8.0" y="1435.0" width="448.0" height="60.0" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="22.0" y="1459.0" font-size="14.5" fill="var(--ink)">validated OpenSSL (Ubuntu Pro FIPS) on the simple</text>
+<text x="22.0" y="1479.0" font-size="14.5" fill="var(--ink)">boundary node&#x27;s host (decision record 1263)</text>
 </svg></div></figure>
     <p class="more"><a href="notes/#mtls">Every hop with its configuration file, every certificate with its lifetime, and the FIPS detail.</a></p>
   </div>
@@ -3485,7 +3494,7 @@ environments:
       <div class="sr" role="listitem"><span class="sw">Three layers of encryption, each with its own keys</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Machines connect directly; a relay is a fallback</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">A client certificate required on every link to a data router</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A data router on a FIPS 140-3 validated module, on every site goatlite renders</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A data router on a FIPS 140-3 validated module, on every site built with goatbuilder&#x27;s standard setup (goatlite)</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">A deploy refuses what it cannot verify</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Post-quantum key exchange preferred on the data fabric</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Machines that have joined keep talking with no link to any other site</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
@@ -3497,14 +3506,14 @@ environments:
       <div class="sr" role="listitem"><span class="sw">Security records normalized to OCSF, and forwarded to your collector as CEF over syslog</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">A partner is verified without being granted anything</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">An identity can be revoked, a machine held for review</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Partner links checked against that partner&#x27;s authority alone</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Partner links checked against that partner&#x27;s certificate authority alone</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">A client-certificate check at the front door, off by default</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">A post-quantum key exchange for mesh tunnels, not enabled</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Decoy names and web paths</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Post-quantum key exchange between organizations</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Decoys on the data fabric, decoy credentials</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Secrets replaced as part of a rebuild</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Validated crypto modules for sign-in, grant encryption and the boundary host</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto), and for the simple boundary node&#x27;s host. Today only the data router uses a validated module</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Administration changes at a site that is cut off, merged when the link returns</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">A severed site rejoins after it is built again and loaded from the hub</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">A site built again from a checked export</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>

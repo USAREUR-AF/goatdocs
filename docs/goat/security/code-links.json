@@ -784,7 +784,7 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "Partner links checked against that partner's authority alone",
+   "claim": "Partner links checked against that partner's certificate authority alone",
    "code": [
     [
      "the edge router: the partner's root alone, mutual TLS, session closed on expiry",
@@ -831,7 +831,7 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "A data router on a FIPS 140-3 validated module, on every site goatlite renders",
+   "claim": "A data router on a FIPS 140-3 validated module, on every site built with goatbuilder's standard setup (goatlite)",
    "code": [
     [
      "the FIPS image: AWS-LC FIPS 3.1.0, CMVP 5298 and 5314",
@@ -864,7 +864,7 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "Validated crypto modules for sign-in, grant encryption and the boundary host",
+   "claim": "FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto), and for the simple boundary node's host. Today only the data router uses a validated module",
    "code": [
     [
      "decision record 0411: Ory on a validated Go toolchain",
