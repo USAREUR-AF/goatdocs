@@ -41,7 +41,7 @@ All read on 7 December 2026. `defaults.json` holds each item's price, source nam
 | LTE data plan | $30 a month | phonearena.com (secondary, 2024) |
 | APC SMT1500RM2UC UPS; StarTech RK12WALLO rack; APC BE600M1 | $1,100, $128.95, $83.99 | markertek.com, staples.com (resellers) |
 | Commercial ISP, AT&T Business Fiber 1 GIG; Comcast Business 1.25 Gbps | $160, $150 a month | business.att.com, business.comcast.com |
-| AWS relay instances, disks, addresses, data out | per `aws_list_prices` in `defaults.json` | AWS Price List API, on-demand, effective 1 December 2026; data transfer list effective 1 November 2026 |
+| AWS relay instances, disks, addresses, data out | per `aws_list_prices` in `defaults.json` | AWS Price List API, on-demand in eu-central-1, effective 1 December 2026; data transfer list effective 1 November 2026 |
 
 Items with no public price take your price on the page and count as $0 until you enter one: PA-440 Premium support,
 satellite internet (LEO) terminal and service, a blade chassis, and a rugged short-depth server.

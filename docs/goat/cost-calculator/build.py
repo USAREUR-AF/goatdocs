@@ -105,11 +105,11 @@ for g in ["Computers", "Network gear", "Links", "Optional, later"]:
         note = esc(i["spec"]) + (f'<br>{esc(i["how"])}' if i["how"] else "")
         src = f'<a href="{esc(i["url"])}">{esc(i["src"])}</a>' if i["url"] else esc(i["src"])
         rows.append(f'<tr><td>{esc(i["name"])}<br><span class="how">{note}</span></td><td class="num">{price}</td><td class="num">{mo}</td><td>{src}</td><td class="nw">{"" if i["quote"] else D}</td></tr>')
-cloud_rows = "".join(f'<tr><td>{esc(t["name"])}<br><span class="how">{SPEC[t["id"]]}; Frankfurt on-demand</span></td><td class="num">{usd(t["per"])}/mo per relay</td></tr>' for t in TIERS)
+cloud_rows = "".join(f'<tr><td>{esc(t["name"])}<br><span class="how">{SPEC[t["id"]]}; eu-central-1 on-demand</span></td><td class="num">{usd(t["per"])}/mo per relay</td></tr>' for t in TIERS)
 cloud_rows += (f'<tr><td>Relay disk and public address<br><span class="how">20 GB gp3 at ${GP3}/GB-month, one IPv4 address at ${IPV4}/hour</span></td><td class="num">{usd(SUPPORT["relay_extra"])}/mo per relay</td></tr>'
                f'<tr><td>Relay health host<br><span class="how">t3.small, 20 GB, one address</span></td><td class="num">{usd(SUPPORT["health"])}/mo per goatnet</td></tr>'
                f'<tr><td>Boundary host<br><span class="how">t3.small, 16 GB, one address</span></td><td class="num">{usd(SUPPORT["boundary"])}/mo each</td></tr>'
-               f'<tr><td>Data out to the internet, first 10 TB a month<br><span class="how">Frankfurt and N. Virginia; then $0.085 to 50 TB, $0.07 to 150 TB, $0.05 beyond</span></td><td class="num">${DTO}/GB</td></tr>')
+               f'<tr><td>Data out to the internet, first 10 TB a month<br><span class="how">eu-central-1 and us-east-1; then $0.085 to 50 TB, $0.07 to 150 TB, $0.05 beyond</span></td><td class="num">${DTO}/GB</td></tr>')
 quotes = [i["name"] for i in ITEMS if i["quote"]]
 DATA = dict(items={i["id"]: {k: i[k] for k in ("name", "short", "one", "mo", "quote", "approx", "g")} for i in ITEMS}, slots=SLOTS, fixed=FIXED,
             toggles=TOGGLES, quotes=QUOTES, tiers=PUB_TIERS, support=SUPPORT, dto=DTO, presets=PRESETS, horizon=HORIZON, dev=0,
@@ -210,7 +210,7 @@ textarea {{ width:100%; min-height:220px; font:14px/1.45 var(--mono); padding:10
   <p class="small">The model assumes each consumer receives its own copy of each stream it subscribes to, data entering AWS is free, and only relayed traffic leaves AWS; direct peer-to-peer traffic costs nothing in the cloud. The t3.micro figure comes from 30-second runs; t3 instances are burstable and slow to a lower baseline under sustained load, so use the c7i.2xlarge for sustained traffic.</p>
   <h3>Relay and cloud prices</h3>
   <div class="scroll"><table class="stack"><thead><tr><th>Item</th><th class="num">Price</th></tr></thead><tbody>{cloud_rows}</tbody></table></div>
-  <p class="small">AWS Price List API, on-demand Linux, effective 1 December 2026; data out from the AWS data transfer price list, effective 1 November 2026.</p>
+  <p class="small">AWS Price List API, on-demand Linux in eu-central-1, effective 1 December 2026; data out from the AWS data transfer price list, effective 1 November 2026.</p>
 </section>
 
 <section class="band" id="prices">

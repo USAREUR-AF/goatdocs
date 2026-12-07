@@ -511,7 +511,7 @@
    "short": "Production, c7i.2xlarge",
    "name": "Production class: c7i.2xlarge relays",
    "type": "c7i.2xlarge",
-   "per": 285.34,
+   "per": 297.4,
    "regions": 3,
    "spec": "8 vCPU, 16 GiB"
   },
@@ -520,7 +520,7 @@
    "short": "Standard, c7i.xlarge",
    "name": "Standard class: c7i.xlarge relays",
    "type": "c7i.xlarge",
-   "per": 139.58,
+   "per": 148.7,
    "regions": 3,
    "spec": "4 vCPU, 8 GiB"
   },
@@ -650,16 +650,12 @@
   "u": 50
  },
  "aws_list_prices": {
-  "source": "AWS Price List API, on-demand Linux, effective 1 December 2026; data transfer price list effective 1 November 2026",
+  "source": "AWS Price List API, on-demand Linux in eu-central-1, effective 1 December 2026; data transfer price list (eu-central-1 and us-east-1 are the same) effective 1 November 2026",
   "hours_per_month": 730,
   "ec2_usd_per_hour": {
    "eu-central-1 c7i.large": 0.10185,
    "eu-central-1 c7i.xlarge": 0.2037,
    "eu-central-1 c7i.2xlarge": 0.4074,
-   "eu-west-1 c7i.xlarge": 0.19152,
-   "eu-west-1 c7i.2xlarge": 0.38304,
-   "eu-north-1 c7i.xlarge": 0.1911,
-   "eu-north-1 c7i.2xlarge": 0.3822,
    "us-east-1 c7i.xlarge": 0.1785,
    "us-east-1 c7i.2xlarge": 0.357,
    "eu-central-1 t3.micro": 0.012,
