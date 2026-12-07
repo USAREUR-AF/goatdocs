@@ -217,7 +217,7 @@ def render():
 </head>
 <body>
 <!-- Written by docs/goat/hybrid-encryption/build.py from its own text and figures.py; edit those, then run the script. -->
-<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/"><span aria-hidden="true">&larr;</span> All goat pages</a></nav>
+<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/"><span aria-hidden="true">&larr;</span> All goat pages</a> <span aria-hidden="true">&middot;</span> <a href="../security/">goat security</a></nav>
 <header class="hero">
   <div class="wrap">
     <p class="kicker">Hybrid encryption</p>
@@ -341,7 +341,7 @@ def render():
           "The last header line, <code>---</code> and a MAC, is HMAC-SHA-256 over the header up to and including <code>---</code>, keyed with <code>HKDF-SHA-256(file key, salt empty, \"header\")</code>. The payload then starts with a 16-byte random nonce and is cut into 64 KiB chunks (STREAM), each encrypted with ChaCha20-Poly1305 under the payload key; each chunk's nonce is an 11-byte counter and a final byte that is 1 only on the last chunk, so truncating the file or reordering chunks fails a tag.")))
 
     parts.append(section("goat", "10 · goat's envelope", "goat seals data to a list of machines the data's owner names",
-        P(f"In goat, a data owner names who may read a stream of data, a <dfn>release set</dfn>, and the machines on the mesh carry the data without being able to read it. This is <dfn>grant-keyed encryption</dfn>, specified in <a href=\"{GC}ops/grant-crypto/WIRE-FORMAT.md\"><code>ops/grant-crypto/WIRE-FORMAT.md</code></a> and decided in <a href=\"{GC}docs/adr/1094-grant-keyed-payload-encryption.md\">ADR 1094</a>. It is envelope encryption with one difference from age: the header and the payload are sent separately.",
+        P(f"In goat, a data owner names who may read a stream of data, a <dfn>release set</dfn>, and the machines on the mesh carry the data without being able to read it. This is <dfn>grant-keyed encryption</dfn>, specified in <a href=\"{GC}ops/grant-crypto/WIRE-FORMAT.md\"><code>ops/grant-crypto/WIRE-FORMAT.md</code></a> and decided in <a href=\"{GC}docs/adr/1094-grant-keyed-payload-encryption.md\">ADR 1094</a>. It is envelope encryption with one difference from age: the header and the payload are sent separately. Where it sits among goat's other protections is on the <a href=\"../security/#readers\">security page</a>.",
           "A per-site key service, <code>grant-keyd</code>, watches the grant rows, makes a 32-byte data key (DEK) for each release set and <dfn>generation</dfn>, wraps it to each member's certificate key, publishes the wrapped list as a signed <dfn>key bundle</dfn> on the topic <code>keys/&lt;release-set&gt;/&lt;generation&gt;</code>, and then drops the DEK. It keeps only its signing key and a generation counter, so it cannot decrypt anything itself. The publisher seals every message on the data topic with the DEK; each message names its release set and generation, and a member uses the matching key from its bundle."),
         fig(F.goat_svg(), "The two structures of suite v1-ecdh-p256. The bundle travels once per generation; the envelope, once per message."),
         table(["Part", "v1-ecdh-p256, in use"],

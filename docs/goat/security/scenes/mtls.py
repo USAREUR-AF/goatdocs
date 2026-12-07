@@ -48,38 +48,61 @@ def node(f, x, y, w, h, title, sub=(), size=16, dash=None, fill=PANEL, sw=2, sub
         f.t(x + w / 2, ty + 19 + k * 17, s, subsize, 400, QUIET, "middle")
 
 
-# ---- the hops: (number, title, body, kind, statuses) ---------------------------------------------
+# ---- the hops: (number, title, body, kind, statuses, principle) ----------------------------------
+# body: what the hop is and what protects it; principle: the one rule a reader can carry away.
 HOPS = [
     ("1", "Browser to front door",
-     "TLS is opened at the front door, Traefik. No client certificate is asked for; a person signs in once the connection is made. "
-     "On a site reached from the internet, a cloud relay passes the connection through and holds no key.",
-     "server", [("in use", ""), ("built", "a card check and a client-certificate gate, both off by default")]),
+     "TLS is opened at the front door, Traefik. No client certificate is asked for; the person signs in with a password and, once "
+     "enrolled, a second factor. The web pages answer only machines on the mesh, and on a site enrolled over its own network also "
+     "that network. From the internet, through a cloud relay that holds no key, only the mesh's enrollment service is reached.",
+     "server", [("in use", ""), ("built", "sign-in with a US DoD smart card (CAC), and a client-certificate gate, both off by default"),
+                ("designed", "smart cards of other national and alliance PKIs")],
+     "Encrypted up to the front door, which answers only machines on the mesh; behind it, nothing opens until the person signs in."),
     ("2", "Front door to web services",
-     "Plain HTTP on the machine's own container network. No certificate on this hop.",
-     "plain", [("in use", "")]),
+     "No encryption on this hop. Traefik ends TLS and hands each request to a service as plain HTTP over the machine's own container "
+     "network, where the sign-in services and consoles publish their ports to the machine itself only; each service checks the person's "
+     "sign-in. What limits exposure today: the traffic stays on one machine, so to read or change it an attacker must already control "
+     "that machine or run code in a container on that network. That limits who can reach the traffic; it is not encryption of the hop.",
+     "plain", [("in use", "plain HTTP, no encryption on this hop"),
+               ("designed", "TLS from Traefik to each service, which presents a certificate Traefik verifies; mutual where the service acts on identity")],
+     "Every hop should be encrypted and authenticated; this one is not yet, and relies only on staying inside one machine."),
     ("3", "Web services to database",
-     "No TLS: the connection string sets sslmode=disable, and the database checks a password. Between two machines the mesh tunnel carries it.",
-     "plain", [("in use", "")]),
+     "No encryption on this hop (sslmode=disable). The services reach the database on the same machine's container network and log in "
+     "with a password, the only check on this hop; peer sites also copy the database between machines. What limits exposure today: on one "
+     "machine, the traffic stays on that machine; between machines, the WireGuard tunnel encrypts it when it is sent to a mesh address. "
+     "Neither is encryption of the database connection itself.",
+     "plain", [("in use", "no TLS to the database; a password is the only check"),
+               ("built", "a standby copy over the site's own network, unencrypted, where a site pairs two management machines"),
+               ("designed", "TLS on every database connection, same machine or not: sslmode=verify-full and a client certificate")],
+     "Every database connection should be encrypted and the server verified; today none is, and a password is the only check."),
     ("4", "Program to data router",
-     "Mutual TLS, required. The router accepts only a certificate that chains to goat's own authority, and on a site goatlite renders also "
-     "to SPIRE. Its access rules then read the certificate's name. On a goatlite site a name reads and writes only what it is granted, and a "
+     "Mutual TLS, required. The router accepts only a certificate that chains to goat's own authority, and on the one-box lite preset (goatlite) "
+     "also to SPIRE. Its access rules then read the certificate's name. On the lite preset a name reads and writes only what it is granted, and a "
      "valid certificate with no grant gets nothing; under the role's default model any valid certificate may read.",
-     "mutual", [("in use", "")]),
+     "mutual", [("in use", "")],
+     "No certificate from goat's authority, no connection; the certificate's name decides what may be read or written."),
     ("5", "Router to router, between sites",
      "Mutual TLS, in a goatnet of two or more sites: join-node refuses a joining site whose router dials no other router. Each router "
      "presents its certificate, named goat-zenoh-router, and the other checks it. The link runs inside the mesh tunnel. A single site has no such link.",
-     "mutual", [("in use", "where a goatnet has two or more sites")]),
+     "mutual", [("in use", "where a goatnet has two or more sites")],
+     "Two locks: the mesh tunnel between the machines, and inside it each router proves its certificate."),
     ("6", "Partner to edge router",
-     "Mutual TLS at an edge router, one for each partner. It trusts that partner's authority alone and accepts one exact certificate name; "
+     "Mutual TLS at an edge router, one for each partner. It trusts only that partner's certificate authority and accepts one exact certificate name; "
      "an expired certificate closes the session. Inward, it presents our own certificate.",
-     "mutual", [("built", "set up for each partner by goatbuilder federate")]),
+     "mutual", [("built", "set up for each partner by goatbuilder federate")],
+     "A partner is trusted only at its own door: one edge router, that partner's authority alone, one exact name."),
     ("7", "Machine to machine: the mesh",
-     "Not TLS. WireGuard: each machine holds its own key pair, and both ends prove their keys on every tunnel. A relay, used when two machines "
-     "cannot reach each other, wraps the packets in its own TLS, admits by token, and cannot read them.",
-     "wg", [("in use", "")]),
+     "Not TLS. WireGuard: each machine makes its own key pair, both ends prove their keys on every tunnel, and every packet is "
+     "encrypted and authenticated. A machine joins with a one-use key that lasts an hour, and access rules decide which ports one "
+     "machine may reach on another; there is no allow-all rule. A relay, used when two machines cannot reach each other, wraps the "
+     "packets in its own TLS, admits by token, and cannot read them.",
+     "wg", [("in use", ""), ("built", "a post-quantum key exchange for the tunnels, switched off fleet-wide")],
+     "Between machines, every packet is sealed with keys only the two machines hold, whatever network carries it."),
     ("8", "Administrator to machine",
-     "SSH, not TLS. A machine accepts the public keys listed for it. No certificate is involved.",
-     "ssh", [("in use", "")]),
+     "SSH, not TLS. A machine accepts the public keys on the administrators' list, from the site's network or the mesh. "
+     "No certificate is involved.",
+     "ssh", [("in use", "")],
+     "Only someone holding a private key on the administrators' list can log in, whichever network the connection comes over."),
 ]
 
 MAP_ALT = ("A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens "
@@ -132,7 +155,7 @@ def _status_line(f, x, y, stat, chars):
 
 
 def _hop_item(f, x, y, h, chars, glyph=False):
-    num, title, body, kind, stat = h
+    num, title, body, kind, stat, rule = h
     f.num(x + 14, y + 8, num, 14)
     tx = x + 38
     f.t(tx, y + 14, title, 17, 700)
@@ -150,7 +173,15 @@ def _hop_item(f, x, y, h, chars, glyph=False):
             card(f, gx + 104, yy + 14, s=0.8)
         yy += 30
     yy = f.lines(tx, yy + 18, textwrap.wrap(body, chars), 15)
+    yy = _principle(f, tx, yy + 4, rule, chars)
     return _status_line(f, tx, yy + 6, stat, chars - 14)
+
+
+def _principle(f, x, y, rule, chars):
+    """The hop's principle: one sentence in bold, behind an accent rule, so it reads apart from the facts above it."""
+    rows = textwrap.wrap(rule, chars - 2)
+    f.path(f"M{x + 1} {y} V{y + 17 + (len(rows) - 1) * 15 * 1.38:.1f}", stroke=ACC, sw=3, cap="butt")
+    return f.lines(x + 12, y + 12, rows, 15, weight=700)
 
 
 def map_wide():
@@ -311,7 +342,7 @@ HS_ALT = ("A handshake between a program and a data router, in seven steps from 
           "for the program's certificate, which is the step that makes the connection mutual, and sends its own certificate "
           "with a signature made with its private key. The program sends its certificate and signature. Then each side checks "
           "the other: the program checks that the router's certificate chains to goat's own authority; the router checks that "
-          "the program's certificate chains to a root in its bundle, goat's own authority and on a goatlite site also SPIRE, and its access rules read "
+          "the program's certificate chains to a root in its bundle, goat's own authority and on the lite preset (goatlite) also SPIRE, and its access rules read "
           "the certificate's name.")
 
 
@@ -368,7 +399,7 @@ def handshake_wide():
         "The router's certificate chains to goat's own authority.",
         "The router signed the handshake with the private key of that certificate."], chars=56)
     b2 = _check(f, 576, y, 520, "The router checks the program", [
-        "The program's certificate chains to a root in the router's bundle: goat's own authority, and on a goatlite site also SPIRE.",
+        "The program's certificate chains to a root in the router's bundle: goat's own authority, and on the lite preset (goatlite) also SPIRE.",
         "The program signed with the private key of that certificate.",
         "The access rules read the certificate's name (CN) and allow or refuse each topic."], chars=56)
     y = max(b1, b2) + 30
@@ -392,7 +423,7 @@ def handshake_narrow():
         "The router's certificate chains to goat's own authority.",
         "The router signed with the private key of that certificate."], chars=46) + 16
     y = _check(f, 8, y, 448, "The router checks the program", [
-        "The program's certificate chains to a root in the router's bundle: goat's own authority, and on a goatlite site also SPIRE.",
+        "The program's certificate chains to a root in the router's bundle: goat's own authority, and on the lite preset (goatlite) also SPIRE.",
         "The program signed with the private key of that certificate.",
         "The access rules read the certificate's name (CN) and allow or refuse each topic."], chars=46) + 28
     y = f.lines(14, y, textwrap.wrap("Key exchange: X25519MLKEM768 is preferred, a classical exchange combined with one built to resist a "
@@ -412,7 +443,7 @@ CHAIN = [
     ("SPIRE",
      ["the site's SPIRE server", "its own authority,", "rotated within 90 days"],
      [("spiffe://<site>.<zone>/…", ["a workload's identity", "1 hour, renewed by", "the SPIRE agent"])],
-     "data routers of goatlite sites, refreshed every 15 minutes"),
+     "data routers of the lite preset (goatlite), refreshed every 15 minutes"),
     ("A partner's authority",
      ["the partner's own CA", "on our edge router only,", "never on a core router"],
      [("<agreed name>", ["server and client · 90 days", "goatbuilder federate rotate"])],
@@ -428,7 +459,7 @@ CHAIN_ALT = ("Four authorities issue goat's certificates. goat's own authority, 
              "router's certificate, named goat-zenoh-router, for server and client use, one year; and each program's client "
              "certificate, one year. Every data router trusts it. SPIRE, the site's workload identity service, has its own "
              "authority rotated within 90 days and issues one-hour identities named spiffe://<site>.<zone>/...; its authority "
-             "is added to the bundle of a goatlite site's data router every 15 minutes. A partner's own authority signs its 90-day peering "
+             "is added to the data router's bundle on the lite preset (goatlite) every 15 minutes; the role's default adds none. A partner's own authority signs its 90-day peering "
              "certificate and is trusted by that partner's edge router alone, never by a core router. A public authority, "
              "Let's Encrypt, issues the front door's server certificate on sites reached from the internet, and is trusted "
              "by browsers; it never grants access.")
@@ -496,7 +527,7 @@ def chain_wide():
         f.path(f"M{x + w / 2} {bottoms[k] + 4} V{yb + 6}", stroke=LINE, sw=1.6, dash="2 5")
         ends.append(_trusted(f, x, yb + 8, w, a[3], 30))
     y = max(ends) + 40
-    f.lines(24, y, ["A data router trusts goat's own authority; on a goatlite site, SPIRE as well. Its access rules match the certificate's name,",
+    f.lines(24, y, ["A data router trusts goat's own authority; on the lite preset (goatlite), SPIRE as well. Its access rules match the certificate's name,",
                     "not its issuer, so a partner's root is kept off it: added there, that root could issue any name the rules allow."], 15, fill=QUIET)
     f.h = round(y + 40)
     return f.svg()
@@ -510,7 +541,7 @@ def chain_narrow():
         b = _authority(f, 52, y, 360, a, size=14.5)
         f.path(f"M232 {b + 4} V{b + 22}", stroke=LINE, sw=1.6, dash="2 5")
         y = _trusted(f, 52, b + 24, 360, a[3], 40) + 70
-    y = f.lines(14, y - 20, textwrap.wrap("A data router trusts goat's own authority; on a goatlite site, SPIRE as well. Its access rules match the "
+    y = f.lines(14, y - 20, textwrap.wrap("A data router trusts goat's own authority; on the lite preset (goatlite), SPIRE as well. Its access rules match the "
                                           "certificate's name, not its issuer, so a partner's root is kept off it: added there, that "
                                           "root could issue any name the rules allow.", 54), 15, fill=QUIET)
     f.h = round(y + 10)
@@ -518,111 +549,233 @@ def chain_narrow():
 
 
 # ---- the FIPS boundary ----------------------------------------------------------------------------
-# (zone title, [(component, lines, status word or None)])
-FIPS = [
-    ("In a validated module", [
-        ("Data router, FIPS image", ["AWS-LC FIPS 3.1.0,", "CMVP certificates 5298, 5314", "X25519MLKEM768 inside the boundary",
-                                     "on every site goatlite renders;", "the deploy fails outside FIPS mode"], "in use"),
-    ]),
-    ("Module present, no claim made", [
-        ("Partner IPsec edge", ["strongSwan on Ubuntu Pro", "fips-updates; a claim only once", "an operator records a certificate"], "built"),
-        ("Small-computer image", ["OpenSSL 3.5.9 FIPS provider,", "loaded beside the default,", "not enforced; no certificate", "number recorded"], "built"),
-    ]),
-    ("Not a validated module", [
-        ("Mesh tunnels: WireGuard", ["ChaCha20-Poly1305 and Curve25519", "are not FIPS-approved; a written", "waiver, decision record 0607"], "in use"),
-        ("Front door, sign-in, mesh control", ["Traefik, oauth2-proxy, Ory, NetBird,", "SPIRE: stock Go builds, FIPS", "mode not turned on"], "in use"),
-        ("Programs, tools and the relay", ["aws-lc-rs without FIPS, or ring;", "a session's validated end", "is the router's end only"], "in use"),
-    ]),
+# Three columns, one per state. The legend's sentences are the maintainers' definitions, kept word for word.
+FIPS_LEGEND = [
+    ("Validated", "the encryption runs inside a module NIST has tested and certified, and the software cannot fall back to "
+                  "anything else."),
+    ("Installed, not yet claimed", "a certified module is on the machine, but nothing forces its use or no certificate "
+                                   "is recorded, so we do not count it."),
+    ("Not validated", "ordinary encryption libraries, or methods the standard does not approve."),
 ]
-FIPS_DESIGNED = ["Ory on a validated Go module (decision record 0411)",
-                 "grant encryption on aws-lc-fips (its fips feature)",
-                 "a validated module on the boundary host (decision record 1263)"]
+FIPS_TONE = [ACC, SOFT, RULE]
 
-FIPS_ALT = ("Which of goat's cryptography runs in a FIPS 140-3 validated module. In a validated module: the data router's FIPS "
-            "image, built on AWS-LC FIPS 3.1.0 (CMVP certificates 5298 and 5314), with the X25519MLKEM768 key exchange inside "
-            "the boundary; in use on every site goatlite renders, and the deploy fails if the module did not start in FIPS "
-            "mode; the role's own default image is not the FIPS image. Module present, no claim made: the partner IPsec edge, strongSwan on Ubuntu Pro fips-updates; and the "
-            "small-computer image, whose OpenSSL 3.5.9 FIPS provider is loaded but not enforced. Not a validated module: the "
-            "WireGuard mesh tunnels, whose algorithms are not FIPS-approved and are covered by a written waiver; Traefik, "
-            "oauth2-proxy, Ory, NetBird and SPIRE, stock Go builds; and the programs, tools and relay, on aws-lc-rs without FIPS "
-            "or ring. Designed: Ory on a validated Go module, grant encryption on aws-lc-fips, and a validated module on the "
-            "boundary host.")
+# A block: (what it is, what it protects or carries, its state, what closes the gap, status word or None,
+#           words after the status word, details: certificate numbers, methods and libraries).
+FIPS = [
+    [("Data router (Zenoh, FIPS image)",
+      "Protects every program's link into the data fabric, and the links between sites.",
+      "Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the "
+      "default image, which is not validated.",
+      "Closes the gap: nothing to close here; the deploy fails unless the router reports the module active.",
+      "in use", "",
+      "AWS-LC FIPS 3.1.0, CMVP certificates 5298 and 5314; the X25519MLKEM768 key exchange runs inside the module")],
+    [("Partner network link (strongSwan IPsec)",
+      "Protects data sent into a partner's network through the partner's own encrypted tunnel.",
+      "A certified module is on the machine, but no certificate number is recorded, so we make no claim.",
+      "Closes the gap: an operator records the module's certificate number.",
+      "built", "the setting is in place",
+      "Ubuntu Pro fips-updates; the setting is peering_edge_cmvp_certificate"),
+     ("Small computers (Raspberry Pi base image)",
+      "Protects the small computer's own connections: SSH, and programs that use the system library.",
+      "A certified module is loaded beside the ordinary one and nothing forces its use; no certificate number is recorded.",
+      "Closes the gap: make the certified module the only one programs can use, and record its number.",
+      None, "no change designed yet",
+      "OpenSSL 3.5.9 FIPS provider beside the default provider, no default_properties; SSH limited to approved methods")],
+    [("Mesh tunnels between machines (WireGuard)",
+      "Protects every link between two machines; all other traffic rides inside it.",
+      "Its encryption methods are not on the approved list, so no change of library can validate it.",
+      "Closes the gap: no library can. A written waiver accepts it inside the mesh, provided data for another "
+      "organization crosses a validated module at the boundary.",
+      None, "",
+      "ChaCha20-Poly1305, Curve25519, BLAKE2s"),
+     ("Front door, sign-in and mesh control (Traefik, oauth2-proxy, Ory, NetBird, SPIRE)",
+      "Protects browser sessions, sign-in, and the mesh's setup and machine identities.",
+      "Standard builds whose encryption library is not switched to its validated mode.",
+      "Closes the gap: sign-in (Ory) built with Go's validated module; nothing yet for the others.",
+      "designed", "",
+      "Go crypto/tls in the upstream images; Go's FIPS mode is not set"),
+     ("Programs, tools and the mesh relay (goat's own software)",
+      "Protects each program's end of its link to the data router, and relayed mesh traffic.",
+      "They use ordinary encryption libraries, so their end of each session is not validated.",
+      "Closes the gap: none planned; by decision, the validated end of a session stays at the router.",
+      None, "",
+      "aws-lc-rs without its FIPS feature, or ring"),
+     ("Front door to web services (Traefik to each service)",
+      "Carries every request the front door passes on, sign-in included.",
+      "Plain HTTP on one machine's container network: no encryption on this hop.",
+      "Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service "
+      "acts on identity.",
+      "designed", "decided, not built",
+      "plain HTTP or h2c today"),
+     ("Web services to database (PostgreSQL)",
+      "Carries what the web services store and read, sign-in records included.",
+      "No encryption on this hop; the database checks a password only.",
+      "Closes the gap: TLS on every database connection, checking the server's name, with a client certificate.",
+      "designed", "decided, not built",
+      "today sslmode=disable and a scram-sha-256 password; designed: sslmode=verify-full. Between two machines the "
+      "connection rides the mesh tunnel")],
+]
+FIPS_SESSION = ("One session, two ends: a connection is only as validated as its weaker end; today a program talking to "
+                "the data router is validated only at the router end.")
+FIPS_DESIGNED = ["Sign-in (Ory) built with Go's validated encryption module.",
+                 "Encryption of data streams for the machines granted them (grant-crypto), on a validated module.",
+                 "The simple boundary node's host on validated OpenSSL (Ubuntu Pro FIPS): real data may cross to "
+                 "another organization only over IPsec on a validated module."]
 
 
-def _fips_item(f, x, y, w, comp, size=14.5, chars=None):
-    name, lines, word = comp
-    h = 40 + len(lines) * 19 + 30
+def _fips_alt():
+    parts = ["Which of goat's encryption runs in a FIPS 140-3 validated module, in three columns."]
+    for (term, sense), blocks in zip(FIPS_LEGEND, FIPS):
+        parts.append(f"{term}: {sense}")
+        for name, prot, state, closes, word, after, _det in blocks:
+            status = ", ".join(s for s in ((word or ""), after) if s)
+            parts.append(f"{name}. {prot} {state} {closes}" + (f" Status: {status}." if status else ""))
+    parts.append(FIPS_SESSION)
+    parts.append("Designed, not built: " + " ".join(FIPS_DESIGNED))
+    return " ".join(parts)
+
+
+FIPS_ALT = _fips_alt()
+
+
+def _wrap(text, chars):
+    return textwrap.wrap(text, chars, break_on_hyphens=False)
+
+
+def _term_lines(f, x, y, term, sense, chars, size, lead=1.36):
+    """A legend sentence, wrapped, its leading term in bold. Returns the y below it."""
+    rows = _wrap(f"{term}: {sense}", chars)
+    head = term + ":"
+    for k, row in enumerate(rows):
+        yy = y + k * size * lead
+        if k == 0:
+            f.raw(f'<text x="{x:.1f}" y="{yy:.1f}" font-size="{size}" fill="{QUIET}"><tspan font-weight="700" fill="{INK}">'
+                  f'{esc(head)}</tspan>{esc(row[len(head):])}</text>')
+        else:
+            f.t(x, yy, row, size, 400, QUIET)
+    return y + len(rows) * size * lead
+
+
+def _fips_legend(f, x, y, cols, w, chars, size, narrow=False):
+    """The three terms. Wide: one entry above each column; narrow: stacked."""
+    bottom = y
+    for k, (term, sense) in enumerate(FIPS_LEGEND):
+        lx, ly = (x, bottom) if narrow else (cols[k], y)
+        f.rect(lx, ly - 13, 14, 14, 3, FIPS_TONE[k], INK, 1.2)
+        end = _term_lines(f, lx + 24, ly, term, sense, chars, size)
+        bottom = max(bottom, end + (10 if narrow else 0))
+    return bottom
+
+
+def _fips_block(f, x, y, w, b, chars, size, dsize, dchars):
+    """One block: what it is, what it protects, its state, what closes the gap and its status, then the details."""
+    name, prot, state, closes, word, after, det = b
+    rows = _wrap(name, chars - 5)
+    lead = size * 1.33
+    yy = y + 26
+    body = []                                   # (y, text, size, weight, fill)
+    for r in rows:
+        body.append((yy, r, size + 1, 700, INK))
+        yy += lead + 1
+    yy += 4
+    for part in (prot, state, closes):
+        for r in _wrap(part, chars):
+            body.append((yy, r, size, 400, INK))
+            yy += lead
+        yy += 5
+    badge_y = None
+    if word or after:
+        badge_y = yy + 4
+        yy += 26
+    drows = _wrap(det, dchars)
+    yy += 4
+    for r in drows:
+        body.append((yy, r, dsize, 400, QUIET))
+        yy += dsize * 1.32
+    h = yy - y + 4
     f.rect(x, y, w, h, 8, PANEL, INK, 2)
-    f.t(x + 14, y + 26, name, 15.5, 700)
-    f.lines(x + 14, y + 48, lines, size, 1.31, fill=QUIET)
-    f.badge(x + 14, y + h - 14, word)
+    if drows:
+        dy = y + h - len(drows) * dsize * 1.32 - 4 - dsize - 2
+        f.path(f"M{x + 14} {dy:.1f} H{x + w - 14}", stroke=RULE, sw=1)
+    for ty, r, s, wt, fill in body:
+        f.t(x + 14, ty, r, s, wt, fill)
+    if badge_y is not None:
+        bx = x + 14
+        if word:
+            bx += f.badge(bx, badge_y, word) + 10
+        if after:
+            f.t(bx, badge_y + 1.5, after, size - 1, 400, QUIET, italic=not word)
     return y + h
 
 
-def fips_wide():
-    f = Fig(1120, 900, FIPS_ALT, uid="mtf")
-    f.t(24, 34, "Which crypto runs in a FIPS 140-3 validated module", 20, 700)
-    xs, w = [24, 386, 748], 348
-    bottoms = []
-    for k, (zone, items) in enumerate(FIPS):
-        x = xs[k]
-        f.rect(x - 8, 58, w + 16, 10, 3, ACC if k == 0 else (SOFT if k == 1 else RULE), "none", 0)
-        f.t(x, 98, zone, 18, 700)
-        y = 116
-        if k == 0:     # one session, drawn: only the router's end is in the module
-            for it in items:
-                y = _fips_item(f, x, y, w, it) + 22
-            f.t(x, y + 6, "One session, two ends:", 15, 700)
-            f.circle(x + 52, y + 52, 15, PAPER, INK, 2.4)
-            f.circle(x + w - 52, y + 52, 15, ACC, INK, 2.4)
-            f.path(f"M{x + 68} {y + 52} H{x + w - 68}", stroke=ACC, sw=4.2)
-            f.t(x + 52, y + 90, "program", 14.5, 400, QUIET, "middle")
-            f.t(x + 52, y + 108, "not validated", 14.5, 700, INK, "middle")
-            f.t(x + w - 52, y + 90, "router", 14.5, 400, QUIET, "middle")
-            f.t(x + w - 52, y + 108, "validated", 14.5, 700, INK, "middle")
-            y += 118
-        else:
-            for it in items:
-                y = _fips_item(f, x, y, w, it) + 16
-        bottoms.append(y)
-    y = max(bottoms) + 18
-    f.t(24, y, "Designed, not built", 16, 700)
+def _fips_session(f, x, y, w, chars, size):
+    """One session, drawn: only the router's end is in the module."""
+    head, rest = FIPS_SESSION.split(": ", 1)
+    f.t(x, y + 6, head + ":", size + 0.5, 700)
+    y = f.lines(x, y + 30, _wrap(rest[0].upper() + rest[1:], chars), size, 1.33, fill=INK)
+    cy = y + 22
+    f.circle(x + 44, cy, 15, PAPER, INK, 2.4)
+    f.circle(x + w - 44, cy, 15, ACC, INK, 2.4)
+    f.path(f"M{x + 60} {cy} H{x + w - 60}", stroke=ACC, sw=4.2)
+    f.t(x + 44, cy + 38, "program", size, 400, QUIET, "middle")
+    f.t(x + 44, cy + 56, "not validated", size, 700, INK, "middle")
+    f.t(x + w - 44, cy + 38, "router", size, 400, QUIET, "middle")
+    f.t(x + w - 44, cy + 56, "validated", size, 700, INK, "middle")
+    return cy + 66
+
+
+def _fips_designed(f, x, y, w, chars, size):
+    f.t(x, y, "Designed, not built", size + 1.5, 700)
     y += 14
-    for k, s in enumerate(FIPS_DESIGNED):
+    for s in FIPS_DESIGNED:
+        ls = _wrap(s, chars)
+        h = 20 + len(ls) * size * 1.33
+        f.rect(x, y, w, h, 8, "none", INK, 1.6, dash="6 5")
+        f.lines(x + 14, y + 24, ls, size, 1.33)
+        y += h + 10
+    return y
+
+
+def fips_wide():
+    f = Fig(1120, 2000, FIPS_ALT, uid="mtf")
+    f.t(24, 34, "Which encryption runs in a FIPS 140-3 validated module", 20, 700)
+    xs, w = [24, 386, 748], 348
+    y = _fips_legend(f, 0, 76, xs, w, 45, 14.5) + 14
+    f.path(f"M24 {y:.1f} H1096", stroke=RULE, sw=1.2)
+    top = y + 22
+    bottoms = []
+    for k, ((term, _), blocks) in enumerate(zip(FIPS_LEGEND, FIPS)):
         x = xs[k]
-        f.rect(x, y, w, 56, 8, "none", INK, 1.6, dash="6 5")
-        for j, ln in enumerate(textwrap.wrap(s, 38)):
-            f.t(x + 14, y + 23 + j * 19, ln, 14.5, 400, INK)
-    f.h = round(y + 72)
+        f.rect(x - 8, top, w + 16, 10, 3, FIPS_TONE[k], "none", 0)
+        f.t(x, top + 40, term, 18, 700)
+        y = top + 58
+        for b in blocks:
+            y = _fips_block(f, x, y, w, b, 45, 14.5, 13.5, 47) + 14
+        if k == 0:
+            y = _fips_session(f, x, y + 8, w, 46, 14.5) + 10
+        bottoms.append(y)
+    # the designed changes sit under the two shorter columns
+    y = _fips_designed(f, 24, max(bottoms[0], bottoms[1]) + 18, 710, 88, 14.5)
+    f.h = round(max(y, bottoms[2]) + 8)
     return f.svg()
 
 
 def fips_narrow():
-    f = Fig(464, 2200, FIPS_ALT, narrow=True, uid="mtfn")
-    f.lines(14, 30, ["Which crypto runs in a FIPS 140-3", "validated module"], 19, 1.3, weight=700)
-    y = 92
-    for k, (zone, items) in enumerate(FIPS):
-        f.rect(8, y - 22, 448, 8, 3, ACC if k == 0 else (SOFT if k == 1 else RULE), "none", 0)
-        f.t(14, y + 6, zone, 17, 700)
+    f = Fig(464, 4000, FIPS_ALT, narrow=True, uid="mtfn")
+    f.lines(14, 30, ["Which encryption runs in a FIPS 140-3", "validated module"], 19, 1.3, weight=700)
+    y = _fips_legend(f, 14, 96, None, 436, 50, 15, narrow=True) + 4
+    f.path(f"M8 {y:.1f} H456", stroke=RULE, sw=1.2)
+    y += 34
+    for k, ((term, _), blocks) in enumerate(zip(FIPS_LEGEND, FIPS)):
+        f.rect(8, y - 22, 448, 8, 3, FIPS_TONE[k], "none", 0)
+        f.t(14, y + 6, term, 17, 700)
         y += 22
-        for it in items:
-            y = _fips_item(f, 8, y, 448, it) + 14
+        for b in blocks:
+            y = _fips_block(f, 8, y, 448, b, 51, 15, 14, 55) + 14
         if k == 0:
-            f.circle(44, y + 26, 14, PAPER, INK, 2.4)
-            f.circle(420, y + 26, 14, ACC, INK, 2.4)
-            f.path(f"M60 {y + 26} H404", stroke=ACC, sw=4.2)
-            f.t(44, y + 62, "program: not validated", 14.5, 400, INK)
-            f.t(420, y + 62, "router: validated", 14.5, 400, INK, "end")
-            y += 80
+            y = _fips_session(f, 14, y + 6, 436, 52, 15) + 6
         y += 34
-    f.t(14, y, "Designed, not built", 16, 700)
-    y += 14
-    for s in FIPS_DESIGNED:
-        ls = textwrap.wrap(s, 50)
-        h = 22 + len(ls) * 19
-        f.rect(8, y, 448, h, 8, "none", INK, 1.6, dash="6 5")
-        f.lines(22, y + 24, ls, 14.5)
-        y += h + 10
+    y = _fips_designed(f, 8, y, 448, 52, 15)
     f.h = round(y + 6)
     return f.svg()
 
@@ -653,11 +806,12 @@ def html():
         "require it. The web front door does not; the mesh tunnel under every link proves both machines' keys.",
         "You can see where each connection is opened, and which ones prove who is on the other end.",
         [("in use", "Data router: a client certificate on every link, access by the certificate's name"),
-         ("in use", "Front door: TLS opened at Traefik, no client certificate; sign-in after"),
-         ("built", "Partner links: mutual TLS at an edge router that trusts that partner's authority alone"),
-         ("built", "A card check and a client-certificate gate at the front door, off by default"),
-         ("in use", "A data router on a FIPS 140-3 validated module, on every site goatlite renders"),
-         ("designed", "Validated modules for sign-in, grant encryption and the boundary host")],
+         ("in use", "Front door: the web proxy (Traefik) opens TLS and asks for no client certificate; the person signs in after"),
+         ("built", "Partner links: mutual TLS at an edge router that trusts only that partner's certificate authority"),
+         ("built", "Sign-in with a US DoD smart card (CAC), and a client-certificate gate at the front door, both off by default"),
+         ("designed", "Sign-in with the smart cards of other national and alliance PKIs"),
+         ("in use", "A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects"),
+         ("designed", "FIPS 140-3 validated cryptography for the sign-in service (Ory), for encrypting a data stream so only the machines granted it can read it (grant-crypto, <a href=\"../hybrid-encryption/#goat\">how that sealing works</a>), and for the simple boundary node's host. Today only the data router uses a validated module")],
         "{F1}", mark())
     w, n = figure_wide(), figure_narrow()
     more = ('    <figure class="full"><div class="frame">' + w[1] + "\n" + n[1] + '</div></figure>\n'
@@ -674,24 +828,143 @@ def L(label, path, a, b=None):
     return f'<a href="{REPO}/blob/{COMMIT}/{path}#L{a}' + (f"-L{b}" if b != a else "") + f'"><code>{esc(label)}</code></a>'
 
 
+def _protects():
+    """The expert table for the maintainer's question on every hop: where the traffic is confined, what an attacker
+    would already need, which identity check applies, and why the hop is built this way. Read at COMMIT."""
+    acme = "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2"
+    lan = "ops/ansible/templates/lan-traefik/lan-mgmt-dynamic.yml.j2"
+    mc = "ops/compose/mgmt-host/docker-compose.yml"
+    ory = "ops/compose/mgmt-host/docker-compose.ory.yml"
+    kr = "ops/ansible/roles/ory/templates/ory/kratos.yaml.j2"
+    a0103 = "docs/adr/0103-crypto-boundary-discipline.md"
+    a0607 = "docs/adr/0607-wireguard-fips-waiver.md"
+    mj = "ops/ansible/templates/management.json.j2"
+    zd = "ops/ansible/roles/goat-zenoh/defaults/main.yml"
+    rows = [
+        ("1 Browser to front door",
+         f"Traefik on the management machine ({L('ports', mc, 529)}). Its web routers answer only "
+         f"mesh addresses and the machine's own container network ({L('mesh-source-allowlist', acme, 393, 423)}); "
+         f"a site enrolled over its LAN adds that LAN's range ({L('lan-mesh-allowlist', lan, 58, 67)}). From the internet the relay reaches "
+         f"only the mesh's enrollment entry point, which serves the mesh management and signal names alone ({L('mgmt-public', acme, 732, 747)})",
+         "to reach a page: a machine enrolled in the mesh, or on a LAN site a place on that LAN; then a person's password and second factor, or a "
+         "valid session cookie. To read the traffic: the session keys of the TLS connection",
+         f"the sign-in service, Ory Kratos: a password of 12 characters or more ({L('min_password_length', kr, 164, 170)}); a second factor, TOTP "
+         f"or a security key ({L('webauthn, totp', kr, 194, 206)}), demanded at sign-in from every identity that has enrolled one "
+         f"({L('required_aal', kr, 295)}); a 24-hour session cookie for the sign-in name ({L('session', kr, 250, 257)}). The consoles sit behind "
+         f"oauth2-proxy, whose cookie is Secure, HttpOnly and SameSite=Lax ({L('COOKIE_SECURE', 'ops/ansible/roles/oauth2-proxy-surface/templates/oauth2-proxy-surface.env.j2', 42, 45)}). "
+         "No client certificate by default (rows 1a and 1b)",
+         f"the code states the rule for the mesh gate: the web pages are mesh-only, and \"a container running on the mgmt host IS the mgmt host\" "
+         f"({L('trust shape', acme, 327, 337)}). A public certificate never grants access (decision record 1140)"),
+        ("1a Smart-card sign-in",
+         "nginx in front of the sign-in paths",
+         "a card whose certificate verifies against an enabled PKI profile",
+         "the card's certificate: US DoD (CAC/PIV) is the one profile with <code>status: live</code>",
+         "built, off by default; other national and alliance PKIs are designed"),
+        ("1b Public client-certificate gate",
+         "Traefik on machines of its own",
+         "a certificate from goat's own authority",
+         "<code>RequireAndVerifyClientCert</code>",
+         "built, off by default"),
+        ("2 Front door to web services",
+         f"the machine's container network <code>mgmt</code>, a bridge on one machine ({L('networks: mgmt', mc, 617, 624)}); Traefik reaches each "
+         f"service by name on it ({L('services', acme, 1105, 1140)}). The containers on "
+         f"<code>mgmt</code> include the database, NetBird, Traefik, Ory, the consoles and their oauth2-proxies, SPIRE and monitoring",
+         "root on the management machine, or code running in a container attached to <code>mgmt</code>. The containers on <code>mgmt</code> drop "
+         f"<code>NET_RAW</code>, so one cannot forge a neighbour's address on the bridge ({L('GHSA-6x9h', mc, 48, 52)})",
+         "none on the hop; each service checks the person's session, carried in the request",
+         f"decision record 0103: \"Cryptography is concentrated at named, narrow boundaries\", and application components \"do not implement "
+         f"crypto themselves\" ({L('0103', a0103, 54, 72)}). Here the boundary is the front door, where TLS ends. Staying on one machine limits "
+         f"who can reach this traffic; it is not encryption of the hop. Designed: TLS from Traefik to each service, with a certificate the "
+         f"service presents (from the site's authority or a SPIRE workload certificate) and Traefik verifies, mutual where the service acts "
+         f"on identity, each pair of services on a network of its own, all on the validated module"),
+        ("3 Web services to database",
+         f"on one machine, the <code>mgmt</code> network: every service reaches the database by name ({L('hydra DSN', ory, 177)}). "
+         f"Peer sites also replicate the database between machines",
+         "on one machine: as for hop 2. Elsewhere: a database password and a network path to the database",
+         "a password per connection, SCRAM-SHA-256",
+         f"no decision record gives a reason for plain PostgreSQL. "
+         f"The single machine and the mesh tunnel limit who can reach this traffic; neither encrypts the database connection. Designed: TLS on "
+         f"every database connection, same machine or not, with <code>sslmode=verify-full</code> and a client certificate, on the validated "
+         f"module. Built, off by default: a site that pairs two management machines streams a standby copy over "
+         f"its LAN with <code>sslmode=prefer</code>, and the server offers no TLS, so the copy is unencrypted "
+         f"({L('primary_conninfo', 'ops/ansible/roles/postgres-streaming-replication/tasks/main.yml', 371)})"),
+        ("4 Program to data router",
+         f"the router's TLS port, open beyond the mesh by design ({L('goat_zenoh_listen_host', zd, 180, 186)}); no network limit is relied on",
+         "a private key whose certificate chains to the router's bundle, and a rule granting that certificate's name",
+         "mutual TLS; the access rules read the certificate's name",
+         f"the code states it: programs may connect \"direct-on-LAN\", outside the mesh, \"using the per-vendor cert as the only credential\" "
+         f"({L('listen host', zd, 180, 186)}), and the router is to \"refuse handshakes that don't present a chain-verifiable client cert\" "
+         f"({L('enable_mtls', 'ops/ansible/roles/goat-zenoh/templates/config.json5.j2', 248, 253)})"),
+        ("5 Router to router",
+         "between sites, inside the mesh tunnel",
+         "a mesh peer allowed to reach the router, and a certificate named <code>goat-zenoh-router</code> from goat's own authority",
+         "mutual TLS, both ways",
+         "as hop 4; the mesh tunnel lies underneath"),
+        ("6 Partner to edge router",
+         f"one edge router per partner ({L('goat_zenoh_edge_bind_address', 'ops/ansible/roles/goat-zenoh-edge/defaults/main.yml', 113)})",
+         "that partner's certificate authority's key, or the private key of the one agreed name",
+         "mutual TLS, that partner's root alone, exact name",
+         "a partner's root on a core router could issue any name the rules allow (F-424), so it is kept on the partner's own edge"),
+        ("7 Machine to machine",
+         "any network: the internet, a LAN, a cloud. The tunnel is the protection",
+         f"the private key of an enrolled machine, which WireGuard makes on the machine and which does not leave it ({L('keypair on-device', 'docs/adr/0303-wireguard-data-plane.md', 47, 54)}), "
+         f"and an access rule that lets that machine reach the port. Or a setup key to enroll a new machine: one use, one hour, minted on the "
+         f"site's first host ({L('create-setup-key', 'ops/ansible/mesh-enroll-host.yml', 16, 20)}). Or control of the NetBird management service or its database",
+         f"WireGuard: both ends prove their static Curve25519 keys in every handshake; every packet is encrypted and authenticated with "
+         f"ChaCha20-Poly1305, and a packet is accepted only from the key that owns its mesh address; keys are renewed every 2 minutes. "
+         f"Access rules by NetBird group; NetBird's default allow-all rule is switched off on every goatnet ({L('DisableDefaultPolicy', mj, 44, 49)}), "
+         f"and the rules in force are generated from the deployment's own declaration ({L('warrant', 'ops/warrant/generate.py', 2, 6)})",
+         f"decision record 0607: WireGuard \"is the right intra-mesh primitive on performance and simplicity grounds\"; it is not a validated "
+         f"module, and the waiver lists Rosenpass as a compensating control ({L('0607', a0607, 36, 52)}). Rosenpass, the post-quantum key exchange, "
+         f"is built and switched off fleet-wide ({L('0602', 'docs/adr/0602-rosenpass-hybrid-rekey.md', 3, 6)}, {L('rosenpass_enabled', 'ops/ansible/group_vars/all.yml', 39)}). "
+         f"The outer control-plane tunnel, wg-cp0, is paused; no goatnet runs it ({L('1192', 'docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md', 22, 26)})"),
+        ("7a Mesh relay",
+         "a relay on a cloud machine; it forwards WireGuard packets it cannot open",
+         f"to use the relay: a token signed with the relay's secret, issued by the management service, valid 24 hours ({L('CredentialsTTL', mj, 86, 91)}). "
+         f"To read what it carries: the two machines' WireGuard keys, as hop 7",
+         f"TLS 1.3, no client certificate; an HMAC-SHA256 token with an expiry ({L('auth.rs', 'goat-relay/src/auth.rs', 15, 26)}). Tokens bound to "
+         f"one peer are built and not required: the relay accepts both ({L('goat_relay_require_peer_bound', 'ops/ansible/roles/goat-relay/defaults/main.yml', 101, 106)})",
+         f"\"relayed payloads ... stay end-to-end WireGuard-encrypted regardless\" ({L('security scope', 'goat-relay/src/auth.rs', 40, 47)})"),
+        ("8 Administrator to machine",
+         f"sshd, reached over the site LAN and over the mesh ({L('LAN-SSH', mc, 516, 517)})",
+         "the private key of one of the administrators' public keys",
+         f"public keys from one roster, <code>PLATFORM_ADMIN_SSH_PUBKEYS</code> ({L('admin_authorized_keys', 'ops/ansible/group_vars/all.yml', 397, 408)}), "
+         f"added to the login account at build ({L('authorized_key', 'ops/ansible/mgmt-host-baseline.yml', 185, 200)}); the disk-unlock door "
+         f"takes the same roster. No SSH certificate authority. The small-computer image "
+         f"limits sshd to FIPS-approved algorithms ({L('10-fips.conf', 'ops/rpi-base-image/05-enable-fips.sh', 223, 232)})",
+         "one roster, so a machine built by the standard path can never lock out the administrator who built it (the access invariant in "
+         f"{L('all.yml', 'ops/ansible/group_vars/all.yml', 397, 405)})"),
+    ]
+    head = ("<h3>What limits exposure on each hop, and why it is built this way</h3>\n"
+            "<p>For each hop: the network its traffic is confined to, what an attacker would already need to see or change it, the check "
+            "that identifies the other end, and the reason on record. The principle the security page gives each hop rests on this table.</p>\n"
+            "<div class=\"tw\"><table>\n<tr><th>Hop</th><th>Confined to</th><th>An attacker would need</th><th>Identity check</th><th>Why it is built this way</th></tr>\n")
+    return head + "\n".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td><td>{d}</td><td>{e}</td></tr>" for a, b, c, d, e in rows) + "\n</table></div>\n"
+
+
 def notes():
     z = "ops/ansible/roles/goat-zenoh/templates/config.json5.j2"
     edge = "ops/ansible/roles/goat-zenoh-edge/templates/config.json5.j2"
     acme = "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2"
+    mc = "ops/compose/mgmt-host/docker-compose.yml"
+    ory = "ops/compose/mgmt-host/docker-compose.ory.yml"
+    kr = "ops/ansible/roles/ory/templates/ory/kratos.yaml.j2"
+    pki = "ops/identity/sovereign-pkis.yaml"
+    a0103 = "docs/adr/0103-crypto-boundary-discipline.md"
     return f"""<section id="mtls"><h2>Mutual TLS, hop by hop</h2>
-<p>Read from goatcore at commit <a href="{REPO}/commit/{COMMIT}"><code>{COMMIT[:8]}</code></a> of 7 December 2026. A client certificate is required on every link to the data router (zenohd), and on the router-to-router link where a goatnet has two or more sites. A partner link requires one at its edge router. No other hop checks a client certificate by default. Where the role's default and what goatlite renders for a site differ, both are given.</p>
+<p>Read from goatcore at commit <a href="{REPO}/commit/{COMMIT}"><code>{COMMIT[:8]}</code></a> of 7 December 2026. A client certificate is required on every link to the data router (zenohd), and on the router-to-router link where a goatnet has two or more sites. A partner link requires one at its edge router. No other hop checks a client certificate by default. Where the role's default and what the one-box lite preset (goatlite) renders differ, both are given; goatlite is a first goatnet on one box, never a production one ({L('decision record 1213', 'docs/adr/1213-goatlite-preset-one-box-one-file.md', 5)}).</p>
 <div class="tw"><table>
 <tr><th>Hop</th><th>TLS opened by</th><th>Client certificate</th><th>Issuer</th><th>Crypto</th><th>Configuration</th></tr>
-<tr><td>1 Browser to front door</td><td>Traefik on the management host; on a site reached from the internet a cloud relay forwards TCP to it and holds no key</td><td>none by default; the person signs in through oauth2-proxy and Ory</td><td>Let's Encrypt, DNS-01, on internet sites; goat's own authority on LAN sites</td><td>Go <code>crypto/tls</code>, upstream Traefik v3.7.16; minimum TLS 1.2 on internet sites</td><td>{L("tls.options.default", acme, 133, 139)}<br>{L("dnschallenge=true", "ops/ansible/templates/traefik-acme/docker-compose.acme.yml.j2", 86)}<br>{L("relay: TLS passthrough", "ops/ansible/templates/haproxy-ingress.cfg.j2", 1, 7)}</td></tr>
-<tr><td>1a Card check (off by default)</td><td>nginx</td><td>required on the sign-in paths; 403 unless verified against an enabled PKI profile</td><td>the PKIs listed in <code>ops/identity/sovereign-pkis.yaml</code></td><td>OpenSSL in the nginx image</td><td>{L("ssl_verify_client", "ops/ansible/roles/icam-mtls-proxy/templates/nginx.conf.j2", 21, 30)}<br>{L("icam_mtls_proxy_enabled: false", "ops/ansible/roles/icam-mtls-proxy/defaults/main.yml", 10)}</td></tr>
+<tr><td>1 Browser to front door</td><td>Traefik on the management host; on a site reached from the internet a cloud relay forwards TCP to it and holds no key; what arrives that way reaches only the mesh enrollment names</td><td>none by default; the person signs in through oauth2-proxy and Ory</td><td>Let's Encrypt, DNS-01, on internet sites; goat's own authority on LAN sites</td><td>Go <code>crypto/tls</code>, upstream Traefik v3.7.16; minimum TLS 1.2 on internet sites</td><td>{L("tls.options.default", acme, 133, 139)}<br>{L("dnschallenge=true", "ops/ansible/templates/traefik-acme/docker-compose.acme.yml.j2", 86)}<br>{L("relay: TLS passthrough", "ops/ansible/templates/haproxy-ingress.cfg.j2", 1, 7)}</td></tr>
+<tr><td>1a Smart-card sign-in (off by default)</td><td>nginx</td><td>required on the sign-in paths; 403 unless verified against an enabled PKI profile</td><td>US DoD (CAC/PIV), <code>status: live</code> ({L('us-dod', pki, 56, 59)}); <code>est-id</code> and <code>nato-npki</code> are <code>status: sketch</code>, designed ({L('est-id', pki, 112, 115)}, {L('nato-npki', pki, 170, 173)})</td><td>OpenSSL in the nginx image</td><td>{L("ssl_verify_client", "ops/ansible/roles/icam-mtls-proxy/templates/nginx.conf.j2", 21, 30)}<br>{L("icam_mtls_proxy_enabled: false", "ops/ansible/roles/icam-mtls-proxy/defaults/main.yml", 10)}</td></tr>
 <tr><td>1b Public client-certificate gate (off by default)</td><td>Traefik on its own machines</td><td><code>RequireAndVerifyClientCert</code>; TLS 1.3</td><td>goat's own authority</td><td>Go <code>crypto/tls</code></td><td>{L("clientAuthType", "ops/ansible/roles/goat-public-mtls-crutch/templates/traefik-dynamic.yml.j2", 14, 22)}<br>{L("crutch_tier_enabled: false", "ops/ansible/roles/goat-public-mtls-crutch/defaults/main.yml", 13)}</td></tr>
-<tr><td>2 Front door to web services</td><td>none: plain HTTP or h2c on the container network</td><td>none</td><td>none</td><td>none</td><td>{L('url: "http://kratos:4433"', acme, 1112, 1153)}</td></tr>
+<tr><td>2 Front door to web services</td><td>none: plain HTTP or h2c on the container network</td><td>none</td><td>none</td><td>none</td><td>{L('service URLs', acme, 1112, 1153)}</td></tr>
 <tr><td>3 Web services to database</td><td>none</td><td>none; a password (scram-sha-256)</td><td>none</td><td>none; between machines, the WireGuard tunnel</td><td>{L("sslmode=disable", "ops/ansible/roles/ory/templates/ory/hydra.yaml.j2", 31)}</td></tr>
-<tr><td>4 Program to data router</td><td>zenohd, TLS on port 7447; QUIC off</td><td>required: <code>enable_mtls: true</code>, chain to <code>ca-root-cert.pem</code></td><td>goat's own authority; on a goatlite site SPIRE as well, appended to the same bundle. The role's default bundle holds goat's own authority alone</td><td>rustls on aws-lc-rs; on the FIPS image, aws-lc-fips-sys (AWS-LC FIPS 3.1.0)</td><td>{L("listen_certificate … enable_mtls", z, 223, 254)}<br>{L("goat_zenoh_extra_ca_paths: []", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 11, 15)}<br>{L("goatlite: the SPIRE root", "ops/scripts/goatlite-render.py", 1047, 1058)}<br>{L("goat_zenoh_quic_enabled: false", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 209)}</td></tr>
+<tr><td>4 Program to data router</td><td>zenohd, TLS; QUIC off</td><td>required: <code>enable_mtls: true</code>, chain to <code>ca-root-cert.pem</code></td><td>goat's own authority; on the lite preset (goatlite) SPIRE as well, appended to the same bundle. The role's default bundle, which every other site gets unless its own settings add SPIRE, holds goat's own authority alone</td><td>rustls on aws-lc-rs; on the FIPS image, aws-lc-fips-sys (AWS-LC FIPS 3.1.0)</td><td>{L("listen_certificate … enable_mtls", z, 223, 254)}<br>{L("goat_zenoh_extra_ca_paths: []", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 11, 15)}<br>{L("goatlite: the SPIRE root", "ops/scripts/goatlite-render.py", 1047, 1058)}<br>{L("goat_zenoh_quic_enabled: false", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 209)}</td></tr>
 <tr><td>5 Router to router, between sites</td><td>the listening router; the dialing router presents <code>connect_certificate</code></td><td>required where a goatnet has two or more sites: rendered only when <code>goat_zenoh_connect_endpoints</code> is set (empty by default), and join-node refuses a joining site that sets none (GB-602) or a dialed site that sets none (GB-508); subject <code>router-peer</code> matches CN <code>goat-zenoh-router</code></td><td>goat's own authority</td><td>as hop 4</td><td>{L("connect_certificate", z, 231, 240)}<br>{L("router-peer", z, 1715, 1718)}<br>{L("goat_zenoh_connect_endpoints: []", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 190, 196)}<br>{L("GB-602", "ops/scripts/join-readiness.py", 278)}</td></tr>
 <tr><td>6 Partner to edge router</td><td>a zenohd edge router, one per partner, deployed by <code>goatbuilder federate</code></td><td>required; the partner's authority is the only root on the listener; exact CN; <code>close_link_on_expiration: true</code></td><td>each side's own authority; 90-day leaves, <code>serverAuth,clientAuth</code></td><td>as hop 4</td><td>{L("root_ca_certificate … close_link_on_expiration", edge, 81, 96)}<br>{L("partner-peer", edge, 340, 342)}<br>{L("DAYS=90", "ops/federation/standup/mint-peering-leaves.sh", 113)}</td></tr>
 <tr><td>7 Machine to machine</td><td>not TLS: WireGuard, set up by NetBird</td><td>none; both ends prove their WireGuard keys</td><td>each machine makes its own key pair</td><td>ChaCha20-Poly1305, Curve25519, BLAKE2s</td><td>{L("intra-mesh data plane: intentional non-FIPS", "docs/adr/0103-crypto-boundary-discipline.md", 62)}</td></tr>
-<tr><td>7a Mesh relay</td><td>goat-relay, its own TLS</td><td>none: <code>with_no_client_auth()</code>; admission by HMAC token</td><td>self-signed by default; Let's Encrypt when set</td><td>rustls on ring</td><td>{L("with_no_client_auth", "goat-relay/src/listener/quic.rs", 763)}<br>{L("rustls, ring", "goat-relay/Cargo.toml", 22, 23)}</td></tr>
+<tr><td>7a Mesh relay</td><td>goat-relay, its own TLS</td><td>none: <code>with_no_client_auth()</code>; admission by HMAC token</td><td>self-signed by default; Let's Encrypt when set</td><td>rustls on ring</td><td>{L("with_no_client_auth", "goat-relay/src/main.rs", 756, 759)}<br>{L("rustls, ring", "goat-relay/Cargo.toml", 22, 23)}</td></tr>
 <tr><td>8 Administrator to machine</td><td>not TLS: sshd</td><td>none; listed public keys, no SSH certificate authority</td><td>none</td><td>OpenSSH</td><td>{L("admin_authorized_keys", "ops/ansible/group_vars/all.yml", 406)}</td></tr>
 </table></div>
 <h3>The certificates</h3>
@@ -700,39 +973,42 @@ def notes():
 <tr><td>goat's own authority</td><td>ECDSA P-256, 10 years, path length 0: it signs leaves directly</td><td><code>&lt;site&gt; goatlite CA</code></td><td><code>ca-init</code>; the key is an age-encrypted file, or on a YubiKey PIV slot ({L("ca-init", "ops/scripts/mint-site-certs.sh", 231, 234)}, {L("MaxPathLen: 0", "ops/enrollment/x509ca/root.go", 84, 90)}). Where the portal mints vendor certificates, the encrypted key and its age identity are on the portal host ({L("portal_ca_key_src", "ops/ansible/roles/goat-zenoh-portal/defaults/main.yml", 241, 245)}). A joining site's machines are given the founder site's root ({L("join_founder_site", "crates/goatbuilder/src/joinnode.rs", 3315)})</td></tr>
 <tr><td>Data router</td><td>ECDSA P-256, 1 year; <code>serverAuth,clientAuth</code></td><td>CN <code>goat-zenoh-router</code>; DNS names, the mesh address, 127.0.0.1</td><td><code>cert-sign</code> from the manifest ({L("--validity 1 year", "ops/enrollment/cmd/cert-sign/main.go", 68)}, {L("router leaf", "ops/enrollment/manifests/TEMPLATE-certs.yaml", 61, 68)})</td></tr>
 <tr><td>A program</td><td>Ed25519, 1 year; <code>clientAuth</code> ({L("--key-type auto", "ops/enrollment/cmd/cert-sign/main.go", 73)})</td><td>CN such as <code>fabric-health-trial-peer</code> ({L("fabric-health", "ops/enrollment/manifests/TEMPLATE-certs.yaml", 87, 90)}); a URI SAN <code>urn:goat:&lt;site&gt;:infra:…</code> is minted and not read by the rules</td><td><code>cert-sign</code>; a vendor's leaf is minted by the portal</td></tr>
-<tr><td>SPIRE authority and identities</td><td>authority rotated within 90 days; identities 1 hour; agents 15 days</td><td><code>spiffe://&lt;site&gt;.&lt;zone&gt;/…</code></td><td>the site's SPIRE server, join-token attestation ({L("spire_default_svid_ttl", "ops/ansible/roles/spire/defaults/main.yml", 39, 42)}, {L('NodeAttestor "join_token"', "ops/ansible/roles/spire/templates/server.conf.j2", 59)}); on a goatlite site its authority is appended to the router's bundle and refreshed every 15 minutes ({L("goatlite: spire.yml", "ops/scripts/goatlite-render.py", 1047, 1058)}, {L("extra trust roots", "ops/ansible/roles/goat-zenoh/tasks/main.yml", 495, 514)}, {L("spire_trust_sync_interval", "ops/ansible/roles/spire/defaults/main.yml", 52)}); join-node refuses a joining site that leaves this out (GB-465, {L("site_spire_undeclared", "crates/goatbuilder/src/joinnode.rs", 940, 944)})</td></tr>
+<tr><td>SPIRE authority and identities</td><td>authority rotated within 90 days; identities 1 hour; agents 15 days</td><td><code>spiffe://&lt;site&gt;.&lt;zone&gt;/…</code></td><td>the site's SPIRE server, join-token attestation ({L("spire_default_svid_ttl", "ops/ansible/roles/spire/defaults/main.yml", 39, 42)}, {L('NodeAttestor "join_token"', "ops/ansible/roles/spire/templates/server.conf.j2", 59)}); on the lite preset (goatlite) its authority is appended to the router's bundle and refreshed every 15 minutes ({L("goatlite: spire.yml", "ops/scripts/goatlite-render.py", 1047, 1058)}, {L("extra trust roots", "ops/ansible/roles/goat-zenoh/tasks/main.yml", 495, 514)}, {L("spire_trust_sync_interval", "ops/ansible/roles/spire/defaults/main.yml", 52)}); join-node refuses a joining site that leaves this out (GB-465, {L("site_spire_undeclared", "crates/goatbuilder/src/joinnode.rs", 940, 944)})</td></tr>
 <tr><td>Peering leaf</td><td>90 days; <code>serverAuth,clientAuth</code></td><td>the CN agreed with the partner</td><td>each side's own authority; replaced by <code>goatbuilder federate rotate … leaves</code></td></tr>
 <tr><td>Front door, internet sites</td><td>Let's Encrypt lifetime</td><td>the site's public name</td><td>Let's Encrypt, DNS-01; never used to grant access (decision record 1140)</td></tr>
 </table></div>
 <h3>What the data router's rules read</h3>
 <p>zenohd 1.9.0 matches a subject by <code>cert_common_names</code>, <code>link_protocols</code>, <code>interfaces</code>, <code>usernames</code> or <code>zids</code>; it has no matcher for a URI SAN ({L("MATCHER-SYNTAX", z, 614, 623)}). The default permission is deny. Who may read depends on the identity model:</p>
 <ul>
-<li><b>On a goatlite site</b> (<code>zenoh_identity_model: per-uuid-slot-pool</code>, {L("goatlite-render.py", "ops/scripts/goatlite-render.py", 778, 787)}): read and write go to named certificates only. Each slot's subject names its current certificate, and the fabric-wide readers are listed by name in <code>zenoh_universal_read_cns</code>. A certificate that chains to the bundle and has no grant of its own reads nothing, and an earlier certificate of a reassigned slot is refused ({L("trial-peer-read, slot pool", z, 1606, 1634)}; test {L("rr3p-check.py", "ops/ansible/roles/goat-zenoh/tests/rr3p-check.py", 1, 15)}).</li>
-<li><b>The role's default</b> (<code>zenoh_identity_model: "per-vendor"</code>, {L("defaults", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 331)}): the subject <code>trial-peer-read</code> is any peer on a TLS link, so every certificate that chains to the bundle may read the whole fabric ({L("trial-peer-read, per-vendor", z, 1653, 1657)}); writes are granted to one CN at a time.</li>
+<li><b>On the lite preset (goatlite)</b> (<code>zenoh_identity_model: per-uuid-slot-pool</code>, {L("goatlite-render.py", "ops/scripts/goatlite-render.py", 778, 787)}): read and write go to named certificates only. Each slot's subject names its current certificate, and the fabric-wide readers are listed by name in <code>zenoh_universal_read_cns</code>. A certificate that chains to the bundle and has no grant of its own reads nothing, and an earlier certificate of a reassigned slot is refused ({L("trial-peer-read, slot pool", z, 1606, 1634)}; test {L("rr3p-check.py", "ops/ansible/roles/goat-zenoh/tests/rr3p-check.py", 1, 15)}).</li>
+<li><b>The role's default, for every other site</b> (<code>zenoh_identity_model: "per-vendor"</code>, {L("defaults", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 331)}): the subject <code>trial-peer-read</code> is any peer on a TLS link, so every certificate that chains to the bundle may read the whole fabric ({L("trial-peer-read, per-vendor", z, 1653, 1657)}); writes are granted to one CN at a time.</li>
 </ul>
 <p>The rules cannot see who issued a certificate, so any root in a router's bundle can issue any name the rules allow ({L("F-424", "ops/ci/check-per-partner-trust-isolation.sh", 4, 8)}). A partner's root is therefore kept off the core routers and goes on the edge router for that partner, and a check in CI fails when an edge trust file holds more than one partner's authority ({L("check-per-partner-trust-isolation.sh", "ops/ci/check-per-partner-trust-isolation.sh", 1, 14)}).</p>
 <h3>Where no client certificate is checked</h3>
 <ul>
-<li>The front door, Traefik, by default. The card check and the public client-certificate gate are built and off by default.</li>
-<li>The front door to the web services, and the web services to PostgreSQL: no TLS at all on these hops.</li>
+<li>The front door, Traefik, by default. Sign-in with a US DoD smart card (CAC) and the public client-certificate gate are built and off by default; other national and alliance PKIs are designed.</li>
+<li>The front door to the web services, and the web services to PostgreSQL: in use, no TLS at all on these hops. Designed: TLS on both, with the server's certificate verified (for the database, <code>sslmode=verify-full</code> and a client certificate).</li>
 <li>The mesh relay: TLS without client authentication; admission by token.</li>
 <li>SSH: public keys.</li>
 </ul>
-</section>
+<p>What limits exposure on each of these hops today, and the designed fix where there is one, is in the next table. A limit on who can reach a hop is not encryption of it.</p>
+""" + _protects() + """</section>
 <section id="fips"><h2>FIPS 140-3</h2>
-<p>One transport runs in a validated module: the data router on the FIPS image, which every site goatlite renders runs. Every other hop uses a library that is not a validated module, or algorithms that are not FIPS-approved.</p>
+<p>One transport runs in a validated module: the data router on the FIPS image. That image is the fleet pin, and <code>generate-pins.py</code> writes it into every goatnet in the pin table that declares no deviation; a site outside the pin table gets the role's default image, which is not the FIPS image. Every other hop uses a library that is not a validated module, uses algorithms that are not FIPS-approved, or has no encryption at all.</p>
 <div class="tw"><table>
 <tr><th>Component</th><th>Crypto</th><th>Validated module</th><th>Where</th></tr>
-<tr><td>Data router, FIPS image <code>zenoh-pqc-fips</code></td><td>rustls <code>fips</code> → aws-lc-rs <code>fips</code> → aws-lc-fips-sys 0.13.11, which is AWS-LC FIPS 3.1.0</td><td>yes: CMVP 5298 (dynamic), 5314 (static), with ML-KEM in the boundary. It is the fleet pin, and goatlite sets <code>goat_zenoh_fips_variant: true</code> for every site it renders; the role's own default image is the non-FIPS <code>zenoh-pqc</code>. The deploy fails unless the router logs that the module is active. X25519MLKEM768 is offered first under SP 800-56C rev2; a classical client falls back to P-256</td><td>{L("Dockerfile.fips", "ops/zenoh/pqc-image/Dockerfile.fips", 1, 9)}<br>{L("fleet pin", "ops/pins/fleet-pins.yaml", 109, 118)}<br>{L("goatlite: goat_zenoh_fips_variant", "ops/scripts/goatlite-render.py", 790, 791)}<br>{L("FIPS boot marker", "ops/ansible/roles/goat-zenoh/tasks/main.yml", 1150, 1160)}<br>{L("negotiation", "docs/design/zenoh-pqc-tls.md", 207, 214)}</td></tr>
+<tr><td>Data router, FIPS image <code>zenoh-pqc-fips</code></td><td>rustls <code>fips</code> → aws-lc-rs <code>fips</code> → aws-lc-fips-sys 0.13.11, which is AWS-LC FIPS 3.1.0</td><td>yes: CMVP 5298 (dynamic), 5314 (static), with ML-KEM in the boundary. It is the fleet pin, written into every goatnet in the pin table that declares no deviation (fleet table and goatlite sidecar); the standup preflight refuses that image without <code>goat_zenoh_fips_variant: true</code>. A site outside the pin table gets the role's own default image, the non-FIPS <code>zenoh-pqc</code>. The deploy fails unless the router logs that the module is active. X25519MLKEM768 is offered first under SP 800-56C rev2; a classical client falls back to P-256</td><td>{L("Dockerfile.fips", "ops/zenoh/pqc-image/Dockerfile.fips", 1, 9)}<br>{L("fleet pin", "ops/pins/fleet-pins.yaml", 109, 118)}<br>{L("generate-pins.py: every goatnet in the table", "ops/pins/generate-pins.py", 4, 9)}<br>{L("zenoh_router_image: zenoh-pqc", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 48)}<br>{L("preflight: image and flag together", "ops/scripts/standup-config-preflight.py", 1215, 1229)}<br>{L("FIPS boot marker", "ops/ansible/roles/goat-zenoh/tasks/main.yml", 1150, 1160)}<br>{L("negotiation", "docs/design/zenoh-pqc-tls.md", 207, 214)}</td></tr>
 <tr><td>Programs and tools on the data fabric</td><td>aws-lc-rs without FIPS, or ring</td><td>no: the validated end of a session is the router's end only</td><td>{L("decision record 1086", "docs/adr/1086-pqc-adoption-pattern.md", 40, 42)}</td></tr>
 <tr><td>Front door, Traefik</td><td>Go <code>crypto/tls</code>, upstream image</td><td>no; no Go FIPS mode set. The role's TLS 1.3 list names ChaCha20-Poly1305, which is not FIPS-approved, and Go does not apply a TLS 1.3 suite list</td><td>{L("cipherSuites", "ops/ansible/roles/traefik/templates/dynamic.yml.j2", 14, 23)}</td></tr>
-<tr><td>oauth2-proxy, Ory, NetBird, SPIRE</td><td>Go, upstream images</td><td>no. Ory on a validated Go module is designed</td><td>{L("decision record 0411", "docs/adr/0411-ory-idp-mvp.md", 135, 137)}</td></tr>
-<tr><td>Mesh tunnels</td><td>WireGuard: ChaCha20-Poly1305, Curve25519, BLAKE2s</td><td>no: the algorithms are not FIPS-approved; a written waiver</td><td>{L("decision record 0607", "docs/adr/0607-wireguard-fips-waiver.md", 30, 50)}</td></tr>
+<tr><td>oauth2-proxy, Ory, NetBird, SPIRE</td><td>Go, upstream images (<code>oryd/kratos</code>, <code>oryd/hydra</code>)</td><td>no. Designed: Ory's binaries built with a FIPS-validated Go toolchain, as decided in decision record 0411; not built</td><td>{L("decision record 0411", "docs/adr/0411-ory-idp-mvp.md", 135, 137)}</td></tr>
+<tr><td>Mesh tunnels</td><td>WireGuard: ChaCha20-Poly1305, Curve25519, BLAKE2s</td><td>no: the algorithms are not FIPS-approved, so no library change validates it. A written waiver accepts non-validated encryption inside the mesh, resting on these conditions: data crossing to another organization passes validated cryptography at the boundary node, each pair of machines has its own keys, and a hybrid post-quantum rekey is named as protection inside the mesh. The waiver is re-affirmed periodically and ends when WireGuard's algorithms are validated</td><td>{L("decision record 0607", "docs/adr/0607-wireguard-fips-waiver.md", 30, 50)}</td></tr>
 <tr><td>Mesh relay</td><td>rustls on ring</td><td>no</td><td>{L("Cargo.toml", "goat-relay/Cargo.toml", 22, 23)}</td></tr>
 <tr><td>Small-computer image</td><td>OpenSSL 3.5.9 FIPS provider, built from the release (commit <code>b2f18a5c2</code>, #2543)</td><td>loaded and activated beside the default provider, with no <code>default_properties</code>, so a program that asks for no provider can still use a non-approved algorithm; no certificate number is recorded. sshd is limited to approved algorithms</td><td>{L("OSSL_FIPS_VERSION", "ops/rpi-base-image/05-enable-fips.sh", 114, 117)}<br>{L("activate = 1", "ops/rpi-base-image/05-enable-fips.sh", 194, 200)}</td></tr>
 <tr><td>Partner IPsec edge</td><td>strongSwan <code>openssl</code> plugin on Ubuntu Pro <code>fips-updates</code></td><td>no claim until an operator records a CMVP certificate</td><td>{L("peering_edge_cmvp_certificate", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 246, 254)}<br>{L("aesni, aes disabled", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 236, 240)}</td></tr>
-<tr><td>Grant encryption</td><td>RustCrypto</td><td>no; a <code>fips</code> feature on aws-lc-fips is designed</td><td>{L("grant-crypto-sdk.md", "docs/design/grant-crypto-sdk.md", 67)}</td></tr>
-<tr><td>Simple boundary node</td><td>strongSwan on stock Ubuntu 24.04</td><td>no; a validated OpenSSL on the boundary host is designed</td><td>{L("decision record 1263", "docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md", 156, 157)}</td></tr>
+<tr><td>Grant encryption, encrypting data streams for the machines granted them (<a href="../../hybrid-encryption/#goat">how it works</a>)</td><td>RustCrypto</td><td>no. Designed, not built: a <code>fips</code> feature that moves it onto <code>aws-lc-rs</code> / <code>aws-lc-fips-sys</code></td><td>{L("grant-crypto-sdk.md", "docs/design/grant-crypto-sdk.md", 67)}</td></tr>
+<tr><td>Simple boundary node</td><td>strongSwan on stock Ubuntu 24.04</td><td>no. Decision record 1263: real data across an organizational boundary needs IPsec on a validated module. Designed, not built: FIPS-validated OpenSSL (Ubuntu Pro FIPS) on the boundary host</td><td>{L("decision record 1263", "docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md", 156, 157)}</td></tr>
+<tr><td>Front door to web services</td><td>none: plain HTTP or h2c on one machine's container network</td><td>no encryption on this hop. Designed (decided, not built): TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity</td><td>{L('service URLs', "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2", 1112, 1153)}</td></tr>
+<tr><td>Web services to database (PostgreSQL)</td><td>none: <code>sslmode=disable</code>, a scram-sha-256 password; between machines, the WireGuard tunnel</td><td>no encryption on this hop. Designed (decided, not built): TLS on every database connection with <code>sslmode=verify-full</code> and a client certificate</td><td>{L("sslmode=disable", "ops/ansible/roles/ory/templates/ory/hydra.yaml.j2", 31)}</td></tr>
 </table></div>
-<p>What stands between goat and a validated module on every hop: the WireGuard mesh, whose algorithms are not on the approved list, so no change of library fixes it; the stock Go builds; the clients and the relay on ring or non-FIPS aws-lc-rs; plain HTTP and plain PostgreSQL inside a site, which have no TLS to validate.</p>
+<p>What stands between goat and a validated module on every hop: the WireGuard mesh, whose algorithms are not on the approved list, so no change of library fixes it; the stock Go builds; the clients and the relay on ring or non-FIPS aws-lc-rs; plain HTTP from the front door to the web services and plain PostgreSQL inside a site, which have no encryption to validate until their TLS is built.</p>
 </section>"""

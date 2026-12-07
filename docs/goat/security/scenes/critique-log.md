@@ -67,3 +67,11 @@ Rendered with `preview.py mtls` at 1120 and 464 wide, light and dark, and the se
 | chain | Last text lines touched their box edges | More bottom padding |
 | FIPS | "not validated" touched the left edge | Session drawing moved inward |
 
+## Round 7: what protects each hop
+Each hop of the map now carries a principle in bold behind an accent rule, and the notes a table of what confines each
+hop, what an attacker would need, the identity check and the reason on record. Rendered with `preview.py mtls` at 1120 and
+464 wide, light and dark.
+
+| Figure | Defect | Fix |
+|---|---|---|
+| FIPS, wide | The third line of each "Designed, not built" box ran over its dashed edge | One box height for the row, from its longest text |
