@@ -1019,7 +1019,7 @@ class Article:
                 deep.append("\n".join(sec) + "</div></section>")
         for kind, val in bl[k:]:
             if kind == "h1":
-                deep.append(f'<section id="long" class="deep-open"><div class="wrap"><p class="layer">For the enthusiast and the deep diver</p>'
+                deep.append(f'<section id="long" class="deep-open"><div class="wrap"><p class="layer">In detail</p>'
                             f'<h2>{self.inline(val)}</h2></div></section>')
                 continue
             if kind == "h2":
@@ -1093,7 +1093,7 @@ def build():
     out = page(title, desc, body, head=head,
                search="A two-part explainer of why the mathematics under RSA, Diffie-Hellman and elliptic curves is under threat. "
                       "A short plain-language story for anyone, under a photo collage of Diffie and Hellman holding up the world, "
-                      "then the long version: key exchange against signatures, factoring 21 and 15 by period finding, the quantum "
+                      "then the detail: key exchange against signatures, factoring 21 and 15 by period finding, the quantum "
                       "measurement spikes, Grover, error correction and logical qubits, the week of 30 November to 5 December "
                       "2026 sorted into shown, claimed and guessed, what a hybrid key exchange buys, ML-KEM's lattices, "
                       "falling resource estimates, harvest now decrypt later, and goat's status by layer.")
