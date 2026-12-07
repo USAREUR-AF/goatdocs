@@ -21,12 +21,12 @@ EC = "../elliptic-curves/"
 SITE = "https://usareur-af.github.io/goatdocs/goat/"
 PAGE_URL = SITE + "quantum-and-llms/"
 SECURITY = SITE + "security/"
-# The hero is a raster comic in a superhero-comic style, shipped beside index.html:
-# hero.jpg (1600x840) on the page, thumb.jpg (1200x630) as the link preview. The two JPEGs are the source.
+# The hero is a photo collage cut from openly licensed photographs by hero/collage.py (sources and licences in
+# hero/CREDITS.md): hero.jpg (1600x840) on the page, thumb.jpg (1200x630) as the link preview.
 HERO_IMG, HERO_W, HERO_H, THUMB = "hero.jpg", 1600, 840, "thumb.jpg"
-HERO_ALT = ("Cartoon in a superhero-comic style: two brawny old men in hero suits, labelled Diffie and Hellman, hold up a "
-            "crackling globe of padlocks and internet traffic while a smug golden quantum computer in sunglasses and a "
-            "grinning server-rack robot tie their bootlaces together.")
+HERO_ALT = ("Collage of photographs cut out and pasted on brown paper: Whitfield Diffie and Martin Hellman hold up a "
+            "photograph of the Earth on their heads, while a quantum computer and a server rack stand by their shoes, "
+            "which a yellow shoelace ties together.")
 
 
 def hero_img():
@@ -510,7 +510,8 @@ def build():
     <div class="hero-art">{hero_img()}</div>
     <p class="kicker">Quantum computers, AI models and public-key cryptography</p>
     <h1>Why today's public-key math is under threat</h1>
-    <p class="lede">Every time a browser shows a padlock, two computers that have never met agree on a secret while anyone can listen. The trick behind it is fifty years old, and this month it met two new challengers.</p>
+    <p class="lede">Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.<sup><a href="#lede-note">*</a></sup> Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.</p>
+    <p id="lede-note"><small>* For X25519, the key exchange nearly all browser connections use: about 2<sup>125.8</sup> operations, some 2.4 trillion years at a billion billion (10<sup>18</sup>) operations per second, against the universe's 13.8 billion years.</small></p>
   </div>
 </header>
 
@@ -734,10 +735,27 @@ def build():
     <p><a href="{SECURITY}#quantum">goat security: hard to get into, easy to rebuild</a>: what goat does about the quantum threat today, with the status of each part.</p>
   </div>
 </section>
+
+<section id="image-credits">
+  <div class="wrap">
+    <p><small><b>Image credits.</b> The collage at the top is cut from these photographs, all on Wikimedia Commons:
+    <a href="https://commons.wikimedia.org/wiki/File:Whitfield_Diffie_Royal_Society.jpg">Whitfield Diffie</a> by Duncan.Hull (CC BY-SA 4.0);
+    <a href="https://commons.wikimedia.org/wiki/File:Martin-Hellman.jpg">Martin Hellman</a> by .:Ajvol:. (CC BY-SA 3.0);
+    <a href="https://commons.wikimedia.org/wiki/File:The_Earth_seen_from_Apollo_17.jpg">The Blue Marble</a> by NASA, Apollo 17 crew (public domain);
+    <a href="https://commons.wikimedia.org/wiki/File:IBM_Quantum_System_One.jpg">IBM Quantum System One</a> by OJB Quantum (CC BY 4.0);
+    <a href="https://commons.wikimedia.org/wiki/File:Server_Rack_(54126210834).jpg">Server Rack</a> by Tony Webster (CC BY 2.0);
+    <a href="https://commons.wikimedia.org/wiki/File:Dark_brown_Loake_Aldwych_oxfords.jpg">Loake Aldwych oxfords</a> by Nick-D (CC BY-SA 4.0);
+    <a href="https://commons.wikimedia.org/wiki/File:Acorn_captoes_side.JPG">Acorn captoes</a> by ASuitableWardrobe (CC BY 3.0);
+    <a href="https://commons.wikimedia.org/wiki/File:Knoten_001_2024_02_20.jpg">shoelace knot</a> by Friedrich Haag (CC BY-SA 4.0);
+    <a href="https://commons.wikimedia.org/wiki/File:Three_padlocks.jpg">Three padlocks</a> by Mx. Granger (CC0);
+    <a href="https://commons.wikimedia.org/wiki/File:Underwood_Standard_Typewriter_No._5_(colored).jpg">Underwood No. 5 advertisement</a>, author unknown (public domain).
+    The collage is shared under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; the list with titles and the script that cuts it are in <a href="https://github.com/USAREUR-AF/goatdocs/tree/main/docs/goat/quantum-and-llms/hero">hero/</a>.</small></p>
+  </div>
+</section>
 """
     title = "Why today's public-key math is under threat"
-    desc = ("Two math problems keep internet traffic private. Quantum computers and frontier AI models are coming at them "
-            "in different ways: what has happened so far, why goat pairs the old math with ML-KEM, and the detail for experts.")
+    desc = ("Banks, email and every website rest on one-way math that has held for fifty years without proof; "
+            "what AI labs and quantum computing have shown against it, what is not known, and why goat pairs it with ML-KEM.")
     thumb = PAGE_URL + THUMB
     head = (f'<meta property="og:type" content="article">\n<meta property="og:title" content="{esc(title)}">\n'
             f'<meta property="og:description" content="{esc(desc)}">\n<meta property="og:url" content="{PAGE_URL}">\n'
@@ -747,7 +765,7 @@ def build():
             f'<meta name="twitter:description" content="{esc(desc)}">\n<meta name="twitter:image" content="{thumb}">\n')
     out = page(title, desc, body, head=head,
                search="A two-part explainer of why the mathematics under RSA, Diffie-Hellman and elliptic curves is under threat. "
-                      "A short plain-language story for anyone, under a comic of Diffie and Hellman holding up the internet, "
+                      "A short plain-language story for anyone, under a photo collage of Diffie and Hellman holding up the world, "
                       "then the detailed version: factoring 21 and 15 by period finding, the quantum measurement spikes, "
                       "classical against quantum cost, a dated record of what AI models have shown in cryptography up to "
                       "7 December 2026, harvest now decrypt later, ML-KEM's lattices, and sourced resource estimates.")
