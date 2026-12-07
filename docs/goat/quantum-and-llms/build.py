@@ -9,6 +9,7 @@ import cmath
 import math
 import os
 import sys
+from datetime import date
 from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1309,6 +1310,21 @@ IMAGE_CREDITS = """\
 """
 
 
+# section 9, "How fast the mesh networks moved": days from the US agencies' statement of 2 December 2026 to each
+# provider's change (sources table: Tailscale changelog, NetBird releases, Nebula pull request 2087, WireGuard list)
+PQ_EVENT = date(2026, 12, 2)
+PQ_MOVES = {"Tailscale v1.106.3, on by default": date(2026, 12, 2), "NetBird canary build": date(2026, 12, 3),
+            "NetBird v0.85.0, opt-in": date(2026, 12, 7), "Nebula hybrid handshake merged": date(2026, 12, 4),
+            "WireGuard maintainer's post": date(2026, 12, 2)}
+PQ_DAYS = {k: (v - PQ_EVENT).days for k, v in PQ_MOVES.items()}
+assert PQ_DAYS["NetBird v0.85.0, opt-in"] == 5 and PQ_DAYS["Tailscale v1.106.3, on by default"] == 0
+FACTS.update({f"days after 2 December to {k}": v for k, v in PQ_DAYS.items()})
+PQ_WANT = (f"| {PQ_DAYS['Tailscale v1.106.3, on by default']} days |",
+           f"| {PQ_DAYS['NetBird canary build']} and {PQ_DAYS['NetBird v0.85.0, opt-in']} days |",
+           f"| {PQ_DAYS['Nebula hybrid handshake merged']} days |",
+           "put one in a stable release five days later")
+
+
 def build():
     figs = {1: fig_gap(), 2: fig_jobs(), 3: fig_scale(), 4: fig_period(), 5: fig_qft(), 6: fig_dlog(), 7: fig_margin(),
             8: fig_qec(), 9: fig_gates(), 10: fig_bugmath(), 11: fig_bits(), 12: fig_basis(), 13: fig_hybrid(),
@@ -1324,7 +1340,7 @@ def build():
                  f"{X25519_S * 1e6:.0f} microseconds on a laptop", f"about 2¹²⁵·⁸ operations, some {CRACK_YR / 1e12:.1f} trillion years",
                  f"about {CRACK_YR / 1e12:.1f} trillion years, {CRACK_YR / AGE_UNIVERSE_YR:.0f} times the age of the universe",
                  f"still about {MOORE_YR:.0f} years", "the universe's 13.8 billion years",
-                 f"longer than {MOORE_YR:.0f} years"):
+                 f"longer than {MOORE_YR:.0f} years") + PQ_WANT:
         assert want in md, f"article.md does not state the computed value: {want!r}"
     body = Article(figs).render(md, hero_img()) + IMAGE_CREDITS
     title = "Why today's public-key math is under threat"
