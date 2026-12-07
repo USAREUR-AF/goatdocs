@@ -1,6 +1,6 @@
 # Why today's public-key math is under threat
 
-*Quantum computers, AI models and the fifty-year-old trick behind every padlock*
+*Quantum computers, AI models and the fifty-year-old trick behind every secure connection*
 
 Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.[[* For X25519, the key exchange nearly all browser connections use: about 2¹²⁵·⁸ operations, some 2.4 trillion years at a billion billion (10¹⁸) operations per second, against the universe's 13.8 billion years.]] Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.
 
@@ -18,7 +18,7 @@ What is drawn: one horizontal time ruler on a logarithmic scale, hand-ruled, run
   "backward: best known method, every computer on Earth".
 The one finding: the two directions of the same arithmetic differ by more than the
   whole ruler.
-Caption: "The same sum, done forward and undone. The security of a padlock is the length
+Caption: "The same sum, done forward and undone. The security of a connection is the length
   of the gray arrow, and nobody has proved it has to be that long."
 ```
 
@@ -39,17 +39,17 @@ Caption: "The same sum, done forward and undone. The security of a padlock is th
 
 [HIGHLIGHT] **What nobody outside can say yet:** which algorithms are weaker, by how much, whether an attack needs a quantum computer, and what it would cost. Every party that has seen the findings gives the same instruction, and it is the one the quantum threat already required. [/HIGHLIGHT]
 
-The rest of this page is the long version: the fundamentals that most explainers skip, the week's events sorted into shown, claimed and guessed, and the current numbers, each with its source.
+Below: the fundamentals most explainers skip, the week's events sorted into shown, claimed and guessed, and the current numbers, each with its source.
 
 ---
 
-# The long version
+# How it works, and what changed this month
 
-## 1. A padlock does two jobs, and they fail in different ways
+## 1. A secure connection does two jobs, and they fail in different ways
 
 Explainers tend to say "encryption" and "RSA" and leave it there. A secure connection uses public-key math twice, for two unrelated purposes, and the difference decides what is urgent.
 
-The first job is **key exchange**: two machines agree on a secret key while anyone can listen. Almost every connection does this with Diffie-Hellman, and today that nearly always means X25519, which is Diffie-Hellman on an elliptic curve called Curve25519. (RSA can do this job too, and once did. Modern TLS, the protocol behind the padlock, dropped that option in version 1.3.) The agreed key then drives an ordinary symmetric cipher such as AES for the rest of the conversation.
+The first job is **key exchange**: two machines agree on a secret key while anyone can listen. Almost every connection does this with Diffie-Hellman, and today that nearly always means X25519, which is Diffie-Hellman on an elliptic curve called Curve25519. (RSA can do this job too, and once did. Modern TLS, the protocol behind every secure web connection, dropped that option in version 1.3.) The agreed key then drives an ordinary symmetric cipher such as AES for the rest of the conversation.
 
 The second job is **signatures**: proving the server is who it says it is. The server presents a certificate, which is a signed statement from a certificate authority, and signs part of the handshake itself. Those signatures use RSA or an elliptic-curve scheme called ECDSA, most often on a curve called P-256.
 
