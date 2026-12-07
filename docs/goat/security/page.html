@@ -255,8 +255,7 @@ environments:
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>the data fabric</span></li>
-        <li><span class="status s-built">built</span><span>a post-quantum key exchange for mesh tunnels, not enabled</span></li>
-        <li><span class="status s-planned">planned</span><span>a standardized post-quantum key exchange for mesh tunnels; options are being evaluated</span></li>
+        <li><span class="status s-designed">designed</span><span>a post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off, after a NetBird upgrade and a 50-peer load test</span></li>
         <li><span class="status s-designed">designed</span><span>links between organizations</span></li>
       </ul>
       <p class="more"><a href="../quantum-and-llms/">Why quantum computers and AI models put today's public-key math under threat.</a></p>
@@ -274,11 +273,11 @@ environments:
       <p class="known"><i>Known as: deception technology, honeytokens, canaries</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">Detection must pick unusual behavior out of normal use, so quiet exploration can go unseen for a long time.</dd>
-        <dt>Here</dt><dd class="here">A site carries decoys: names and web paths that no person or program has a reason to use. Any use of one is hostile, and the first use alerts the operator on call.</dd>
+        <dt>Here</dt><dd class="here">A site carries decoys: names, web paths and credentials that no person or program has a reason to use. Any use of one is hostile, and the first use alerts the operator on call.</dd>
       </dl>
       <ul class="ev">
-        <li><span class="status s-built">built</span><span>decoy names and web paths</span></li>
-        <li><span class="status s-designed">designed</span><span>decoys on the data fabric, decoy credentials</span></li>
+        <li><span class="status s-built">built</span><span>decoy names, web paths and credentials</span></li>
+        <li><span class="status s-designed">designed</span><span>decoys on the data fabric, and decoy credentials that a provider issues</span></li>
       </ul>
     </div>
     <figure><div class="frame">{{FIG_DECOY}}</div></figure>
@@ -328,7 +327,7 @@ environments:
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>machines that have joined keep talking to each other with no link to any other site</span></li>
         <li><span class="status s-built">built</span><span>each site runs its own sign-in and mesh control, both tested with the link cut</span></li>
-        <li><span class="status s-designed">designed</span><span>changes made in the portal and the administration console at a site that is cut off, merged when the link returns</span></li>
+        <li><span class="status s-built">built</span><span>changes made in the portal and the administration console at a site that is cut off, merged when the link returns, tested with the link cut</span></li>
       </ul>
     </div>
     <figure><div class="frame">{{FIG_ISLAND}}</div></figure>
@@ -360,7 +359,7 @@ environments:
 <section class="band" id="status">
   <div class="wrap">
     <h2>Where each part stands</h2>
-    <p class="sub">Measured: a named run on real machines. In use: built and running by default. Built: in the tree, and not switched on by default. Designed: decided, and not built. Planned: intended, with options being evaluated.</p>
+    <p class="sub">Measured: a named run on real machines. In use: built and running by default. Built: in the tree, and not switched on by default. Designed: decided, and not built.</p>
     {{STATUS}}
   </div>
 </section>

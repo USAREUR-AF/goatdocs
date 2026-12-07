@@ -62,19 +62,19 @@ STATUS = [
     ("An identity can be revoked, a machine held for review", "built"),
     ("Partner links checked against that partner's certificate authority alone", "built"),
     ("A client-certificate check at the front door, off by default", "built"),
-    ("A post-quantum key exchange for mesh tunnels, not enabled", "built"),
-    ("Decoy names and web paths", "built"),
+    ("Decoy names, web paths and credentials", "built"),
+    ("Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed", "built"),
+    ("Administration changes at a site that is cut off, merged when the link returns, tested with the link cut", "built"),
+    ("One bundle, signed by the operator who builds it, that carries a release to a site that is cut off", "built"),
     ("Post-quantum key exchange between organizations", "designed"),
-    ("Decoys on the data fabric, decoy credentials", "designed"),
+    ("Decoys on the data fabric, and decoy credentials that a provider issues", "designed"),
     ("Secrets replaced as part of a rebuild", "designed"),
-    ("FIPS 140-3 validated cryptography for the sign-in service (Ory), for grant encryption (grant-crypto) and for the simple boundary node's host; today only the data router uses a validated module", "designed"),
-    ("Administration changes at a site that is cut off, merged when the link returns", "designed"),
+    ("FIPS 140-3 validated cryptography for grant encryption (grant-crypto) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet", "designed"),
+    ("A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off, after a NetBird upgrade and a 50-peer load test", "designed"),
     ("A severed site rejoins after it is built again and loaded from the hub", "designed"),
     ("A site built again from a checked export", "designed"),
-    ("One signed bundle that carries a release to a site that is cut off", "designed"),
-    ("A standardized post-quantum key exchange for mesh tunnels; options are being evaluated", "planned"),
 ]
-ORDER = ["measured", "in use", "built", "designed", "planned"]
+ORDER = ["measured", "in use", "built", "designed"]
 
 # Scenes written as one module each in scenes/: the module returns its whole section and its mark.
 SCENES = ["layers", "path", "mtls", "custody", "self_documenting", "boundary", "air_gap", "grade", "timing"]
@@ -179,7 +179,7 @@ IN_THE_CODE = {
     "chain": "A deploy refuses what it cannot verify",
     "self-documenting": "Security records normalized to OCSF, and forwarded to your collector as CEF over syslog",
     "quantum": "Post-quantum key exchange preferred on the data fabric",
-    "decoy": "Decoy names and web paths",
+    "decoy": "Decoy names, web paths and credentials",
     "timing": "A site taken down by one command",
     "rebuild": "A whole site built by one command",
     "island": "Machines that have joined keep talking with no link to any other site",
