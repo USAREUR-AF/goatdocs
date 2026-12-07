@@ -59,17 +59,23 @@ HOPS = [
                 ("designed", "smart cards of other national and alliance PKIs")],
      "Encrypted up to the front door, which answers only machines on the mesh; behind it, nothing opens until the person signs in."),
     ("2", "Front door to web services",
-     "Plain HTTP that never leaves the machine: Traefik hands each request to a service over the machine's own container network, "
-     "where the sign-in services and consoles publish their ports to the machine itself only. TLS ended at the front door, and each service checks the "
-     "person's sign-in. To read or change this traffic, an attacker must already control the machine or a container on that network.",
-     "plain", [("in use", "")],
-     "Traffic that never leaves one machine's private container network is protected by the machine itself: to see it, an attacker must already control the host."),
+     "No encryption on this hop. Traefik ends TLS and hands each request to a service as plain HTTP over the machine's own container "
+     "network, where the sign-in services and consoles publish their ports to the machine itself only; each service checks the person's "
+     "sign-in. What limits exposure today: the traffic stays on one machine, so to read or change it an attacker must already control "
+     "that machine or run code in a container on that network. That limits who can reach the traffic; it is not encryption of the hop.",
+     "plain", [("in use", "plain HTTP, no encryption on this hop"),
+               ("designed", "TLS from Traefik to each service, which presents a certificate Traefik verifies; mutual where the service acts on identity")],
+     "Every hop should be encrypted and authenticated; this one is not yet, and relies only on staying inside one machine."),
     ("3", "Web services to database",
-     "No TLS (sslmode=disable). The services reach the database on the same machine's container network and log in with a password. "
-     "The database port is also open on the machine's other networks, so that peer sites can copy the database over the mesh; "
-     "there a password is the only check, and goatcore sets no firewall rule for that port. TLS to the database is not designed.",
-     "plain", [("in use", ""), ("built", "a standby copy over the site's own network, unencrypted, where a site pairs two management machines")],
-     "On one machine, the machine protects it; from any network that reaches the database port, a password is the only check."),
+     "No encryption on this hop (sslmode=disable). The services reach the database on the same machine's container network and log in "
+     "with a password. The database port is also open on the machine's other networks, so that peer sites can copy the database over "
+     "the mesh; there a password is the only check, and goatcore sets no firewall rule for that port. What limits exposure today: on one "
+     "machine, the traffic stays on that machine; between machines, the WireGuard tunnel encrypts it when it is sent to a mesh address. "
+     "Neither is encryption of the database connection itself.",
+     "plain", [("in use", "no TLS to the database; a password is the only check"),
+               ("built", "a standby copy over the site's own network, unencrypted, where a site pairs two management machines"),
+               ("designed", "TLS on every database connection, same machine or not: sslmode=verify-full and a client certificate")],
+     "Every database connection should be encrypted and the server verified; today none is, and a password is the only check."),
     ("4", "Program to data router",
      "Mutual TLS, required. The router accepts only a certificate that chains to goat's own authority, and on the one-box lite preset (goatlite) "
      "also to SPIRE. Its access rules then read the certificate's name. On the lite preset a name reads and writes only what it is granted, and a "
@@ -753,7 +759,10 @@ def _protects():
          f"<code>NET_RAW</code>, so one cannot forge a neighbour's address on the bridge ({L('GHSA-6x9h', mc, 48, 52)})",
          "none on the hop; each service checks the person's session, carried in the request",
          f"decision record 0103: \"Cryptography is concentrated at named, narrow boundaries\", and application components \"do not implement "
-         f"crypto themselves\" ({L('0103', a0103, 54, 72)}). Here the boundary is the front door, where TLS ends"),
+         f"crypto themselves\" ({L('0103', a0103, 54, 72)}). Here the boundary is the front door, where TLS ends. Staying on one machine limits "
+         f"who can reach this traffic; it is not encryption of the hop. Designed: TLS from Traefik to each service, with a certificate the "
+         f"service presents (from the site's authority or a SPIRE workload certificate) and Traefik verifies, mutual where the service acts "
+         f"on identity, each pair of services on a network of its own, all on the validated module"),
         ("3 Web services to database",
          f"on one machine, the <code>mgmt</code> network: every service reaches <code>postgres-a:5432</code> by name ({L('hydra DSN', ory, 177)}). "
          f"The database also publishes 5432 on every interface of the machine, LAN included, so peer sites can replicate over the mesh "
@@ -769,7 +778,9 @@ def _protects():
          f"<code>postgres</code> ({L('NetBird DSN', mc, 306)}). The local socket inside the container is <code>trust</code> ({L('local', hba, 7)})",
          f"no decision record gives a reason for plain PostgreSQL. <code>pg_hba.conf</code> says: \"password auth over the container network\" "
          f"and \"mesh-IP scoping is handled by the Netbird WireGuard overlay + SG rules, not by pg_hba\" ({L('pg_hba', hba, 13, 33)}). "
-         f"TLS to the database is not designed. Built, off by default: a site that pairs two management machines streams a standby copy over "
+         f"The single machine and the mesh tunnel limit who can reach this traffic; neither encrypts the database connection. Designed: TLS on "
+         f"every database connection, same machine or not, with <code>sslmode=verify-full</code> and a client certificate, on the validated "
+         f"module. Built, off by default: a site that pairs two management machines streams a standby copy over "
          f"its LAN with <code>sslmode=prefer</code>, and the server offers no TLS, so the copy is unencrypted "
          f"({L('primary_conninfo', 'ops/ansible/roles/postgres-streaming-replication/tasks/main.yml', 371)})"),
         ("4 Program to data router",
@@ -820,7 +831,7 @@ def _protects():
          "one roster, so a machine built by the standard path can never lock out the administrator who built it (the access invariant in "
          f"{L('all.yml', 'ops/ansible/group_vars/all.yml', 397, 405)})"),
     ]
-    head = ("<h3>What protects each hop, and why it is built this way</h3>\n"
+    head = ("<h3>What limits exposure on each hop, and why it is built this way</h3>\n"
             "<p>For each hop: the network its traffic is confined to, what an attacker would already need to see or change it, the check "
             "that identifies the other end, and the reason on record. The principle the security page gives each hop rests on this table.</p>\n"
             "<div class=\"tw\"><table>\n<tr><th>Hop</th><th>Confined to</th><th>An attacker would need</th><th>Identity check</th><th>Why it is built this way</th></tr>\n")
@@ -873,11 +884,11 @@ def notes():
 <h3>Where no client certificate is checked</h3>
 <ul>
 <li>The front door, Traefik, by default. Sign-in with a US DoD smart card (CAC) and the public client-certificate gate are built and off by default; other national and alliance PKIs are designed.</li>
-<li>The front door to the web services, and the web services to PostgreSQL: no TLS at all on these hops.</li>
+<li>The front door to the web services, and the web services to PostgreSQL: in use, no TLS at all on these hops. Designed: TLS on both, with the server's certificate verified (for the database, <code>sslmode=verify-full</code> and a client certificate).</li>
 <li>The mesh relay: TLS without client authentication; admission by token.</li>
 <li>SSH: public keys.</li>
 </ul>
-<p>What protects each of these hops instead is in the next table.</p>
+<p>What limits exposure on each of these hops today, and the designed fix where there is one, is in the next table. A limit on who can reach a hop is not encryption of it.</p>
 """ + _protects() + """</section>
 <section id="fips"><h2>FIPS 140-3</h2>
 <p>One transport runs in a validated module: the data router on the FIPS image, which is the fleet pin, the image every goatnet in the pin table runs unless it declares a deviation. Every other hop uses a library that is not a validated module, or algorithms that are not FIPS-approved.</p>
