@@ -184,3 +184,20 @@ ul.ev code { font-size: 13.5px; }
 .status.s-planned { background: none; border-style: dotted; color: var(--quiet); }
 .sr .sc.s-planned::before { border-style: dotted; border-color: var(--line); }
 @media (max-width: 760px) { .sr .sc.s-planned::after { border-style: dotted; } }
+
+/* the post-quantum section's table: one row per layer, in the notes page's table style; below 600 px each row stacks as a labeled card */
+.scene table.pq { border-collapse: collapse; width: 100%; margin: 22px 0 0; font-size: 14.5px; line-height: 1.45; border-top: 2px solid var(--rule); }
+.scene table.pq th, .scene table.pq td { text-align: left; vertical-align: top; padding: 8px 8px; border-bottom: 1px solid var(--rule); color: var(--quiet); }
+.scene table.pq th { font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; border-bottom: 2px solid var(--rule); }
+.scene table.pq tr:nth-child(even) td { background: var(--panel); }
+.scene table.pq td:first-child { color: var(--ink); font-weight: 600; width: 26%; }
+.scene table.pq .status { margin: 0 6px 3px 0; vertical-align: 1px; }
+.scene p.pq-hops { margin: 12px 0 0; font-size: 15.5px; color: var(--quiet); }
+@media (max-width: 600px) {
+  .scene table.pq, .scene table.pq tbody, .scene table.pq tr, .scene table.pq td { display: block; width: auto; }
+  .scene table.pq tr:first-child { display: none; }
+  .scene table.pq tr { border-bottom: 1px solid var(--rule); padding: 8px 0; }
+  .scene table.pq td { border: 0; padding: 3px 8px; }
+  .scene table.pq td:first-child { width: auto; }
+  .scene table.pq td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin-top: 4px; }
+}

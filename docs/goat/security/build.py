@@ -61,12 +61,12 @@ STATUS = [
     ("A partner is verified without being granted anything", "built"),
     ("An identity can be revoked, a machine held for review", "built"),
     ("Partner links checked against that partner's certificate authority alone", "built"),
+    ("Post-quantum key exchange on a partner's data-fabric link, at its edge router", "built"),
     ("A client-certificate check at the front door, off by default", "built"),
     ("Decoy names, web paths and credentials", "built"),
     ("Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed", "built"),
     ("Administration changes at a site that is cut off, merged when the link returns, tested with the link cut", "built"),
     ("One bundle, signed by the operator who builds it, that carries a release to a site that is cut off", "built"),
-    ("Post-quantum key exchange between organizations", "designed"),
     ("Decoys on the data fabric, and decoy credentials that a provider issues", "designed"),
     ("Secrets replaced as part of a rebuild", "designed"),
     ("FIPS 140-3 validated cryptography for grant encryption (grant-crypto) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet", "designed"),
@@ -300,11 +300,12 @@ def render():
     page = re.sub(measure, put, page)
     # the notes page: the scenes' own notes in page order, then the notes kept beside this script
     body = "\n".join(notes) + "\n" + read(HERE, "notes-own.html") + "\n" + code_table()
-    for sid, what in IN_THE_CODE.items():        # ONE small link in each scene: after its status rows, or after its three blocks
+    for sid, what in IN_THE_CODE.items():        # ONE small link in each scene: after its status rows or table, or after its three blocks
         sec = re.search(r'<section class="scene[^"]*" id="%s">.*?</section>' % re.escape(sid), page, flags=re.S)
         if not sec:
             sys.exit(f"build.py: no scene {sid} for its code link")
-        inner = re.search(r'<ul class="ev">.*?</ul>', sec.group(0), flags=re.S) or re.search(r'</dl>', sec.group(0))
+        inner = (re.search(r'<ul class="ev">.*?</ul>', sec.group(0), flags=re.S) or re.search(r'<table class="pq">.*?</table>', sec.group(0), flags=re.S)
+                 or re.search(r'</dl>', sec.group(0)))
         at = sec.start() + inner.end()
         page = page[:at] + f'\n      <p class="incode"><a href="notes/#{code_id(what)}">in the code</a></p>' + page[at:]
     for sec in re.finditer(r'<section class="scene[^"]*" id="([^"]+)">.*?</section>', page, flags=re.S):
