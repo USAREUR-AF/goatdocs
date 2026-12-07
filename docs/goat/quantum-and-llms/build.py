@@ -27,10 +27,10 @@ SECURITY = SITE + "security/"
 # The hero is a photo collage cut from openly licensed photographs by hero/collage.py (sources and licences in
 # hero/CREDITS.md): hero.jpg (1600x840) on the page, thumb.jpg (1200x630) as the link preview.
 HERO_IMG, HERO_W, HERO_H, THUMB = "hero.jpg", 1600, 840, "thumb.jpg"
-HERO_ALT = ("Collage of photographs cut out and pasted on brown paper: Whitfield Diffie and Martin Hellman hold up a "
-            "photograph of the Earth, ringed by cut-out laptops, phones and servers joined by inked dotted lines with "
-            "padlocks on them, while a quantum computer and an AI data-center rack, given pencil-drawn arms, legs and "
-            "scowling eyes, close in on them from both sides with hands outstretched.")
+HERO_ALT = ("Collage of photographs cut out and pasted on dark brown board: Whitfield Diffie and Martin Hellman hold up "
+            "a photograph of the Earth, ringed by cut-out laptops, phones and servers joined by inked dotted lines with "
+            "padlocks on them, while an AI data-center rack from the left and a quantum computer from the right, given "
+            "pencil-drawn arms, legs and scowling eyes, close in on them with hands outstretched.")
 
 
 EDITORIAL_CSS = open(os.path.join(HERE, "editorial.css")).read()

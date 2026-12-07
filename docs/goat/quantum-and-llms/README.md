@@ -27,5 +27,5 @@ claim with its source and date.
   figure whose labels overlap or leave the canvas.
 - `hero.jpg` (1600 x 840) is the collage at the top of the page and `thumb.jpg` (1200 x 630) the
   link preview named by the page's `og:image` and `twitter:image` tags. `hero/collage.py` cuts both from
-  openly licensed photographs listed in `hero/CREDITS.md`; `hero/variant-b.jpg` and `hero/variant-c.jpg`
+  openly licensed photographs listed in `hero/CREDITS.md`; `hero/variant-a.jpg` and `hero/variant-c.jpg`
   are two other arrangements of the same cut-outs.
