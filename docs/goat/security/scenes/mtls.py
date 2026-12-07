@@ -588,10 +588,17 @@ FIPS = [
       "service connection inside it gets its own TLS on a validated module.",
       None, "",
       "ChaCha20-Poly1305, Curve25519, BLAKE2s"),
-     ("Front door, sign-in and mesh control (Traefik, oauth2-proxy, Ory, NetBird, SPIRE)",
-      "Protects browser sessions, sign-in, and the mesh's setup and machine identities.",
+     ("Sign-in (Ory Kratos and Hydra)",
+      "Protects sign-in, and the sessions and tokens it issues.",
+      "The running sign-in uses the standard upstream images, whose encryption library is not switched to its validated mode.",
+      "Closes the gap: images built with Go's validated module, and a check that the module is in use, are built; "
+      "deploying them follows goatbuilder 1.0.",
+      "built", "not yet deployed",
+      "Go Cryptographic Module, NIST CMVP certificate 5247; Kratos runs with fips140=only, Hydra with fips140=on"),
+     ("Front door and mesh control (Traefik, oauth2-proxy, NetBird, SPIRE)",
+      "Protects browser sessions, and the mesh's setup and machine identities.",
       "Standard builds whose encryption library is not switched to its validated mode.",
-      "Closes the gap: each built with Go's validated module, sign-in (Ory) first.",
+      "Closes the gap: each built with Go's validated module, as sign-in now is.",
       "designed", "decided, being built",
       "Go crypto/tls in the upstream images; Go's FIPS mode is not set"),
      ("Programs, tools and the mesh relay (goat's own software)",
@@ -619,7 +626,6 @@ FIPS_SESSION = ("One session, two ends: a connection is only as validated as its
                 "the data router is validated only at the router end.")
 FIPS_DESIGNED = ["Every connection between two services encrypted, and both ends authenticated, on a validated module, "
                  "on one machine or between machines.",
-                 "Sign-in (Ory) built with Go's validated encryption module.",
                  "Encryption of data streams for the machines granted them (grant-crypto), on a validated module.",
                  "The simple boundary node's host on validated OpenSSL (Ubuntu Pro FIPS): real data may cross to "
                  "another organization only over IPsec on a validated module."]
@@ -813,7 +819,8 @@ def html():
          ("built", "Sign-in with a US DoD smart card (CAC), and a client-certificate gate at the front door, both off by default"),
          ("designed", "Sign-in with the smart cards of other national and alliance PKIs"),
          ("in use", "A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects"),
-         ("designed", "FIPS 140-3 validated cryptography for the sign-in service (Ory), for grant encryption (grant-crypto, <a href=\"../hybrid-encryption/#goat\">how that sealing works</a>) and for the simple boundary node's host; today only the data router uses a validated module")],
+         ("built", "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed"),
+         ("designed", "FIPS 140-3 validated cryptography for grant encryption (grant-crypto, <a href=\"../hybrid-encryption/#goat\">how that sealing works</a>) and for the simple boundary node's host; today only the data router uses a validated module")],
         "{F1}", mark())
     w, n = figure_wide(), figure_narrow()
     more = ('    <figure class="full"><div class="frame">' + w[1] + "\n" + n[1] + '</div></figure>\n'
@@ -1016,7 +1023,7 @@ def notes():
 <tr><td>Data router, FIPS image <code>zenoh-pqc-fips</code></td><td>rustls <code>fips</code> → aws-lc-rs <code>fips</code> → aws-lc-fips-sys 0.13.11, which is AWS-LC FIPS 3.1.0</td><td>yes: CMVP 5298 (dynamic), 5314 (static), with ML-KEM in the boundary. It is the fleet pin, written into every goatnet in the pin table that declares no deviation (fleet table and goatlite sidecar); the standup preflight refuses that image without <code>goat_zenoh_fips_variant: true</code>. A site outside the pin table gets the role's own default image, the non-FIPS <code>zenoh-pqc</code>. The deploy fails unless the router logs that the module is active. X25519MLKEM768 is offered first under SP 800-56C rev2; a classical client falls back to P-256</td><td>{L("Dockerfile.fips", "ops/zenoh/pqc-image/Dockerfile.fips", 1, 9)}<br>{L("fleet pin", "ops/pins/fleet-pins.yaml", 109, 118)}<br>{L("generate-pins.py: every goatnet in the table", "ops/pins/generate-pins.py", 4, 9)}<br>{L("zenoh_router_image: zenoh-pqc", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 48)}<br>{L("preflight: image and flag together", "ops/scripts/standup-config-preflight.py", 1215, 1229)}<br>{L("FIPS boot marker", "ops/ansible/roles/goat-zenoh/tasks/main.yml", 1150, 1160)}<br>{L("negotiation", "docs/design/zenoh-pqc-tls.md", 207, 214)}</td></tr>
 <tr><td>Programs and tools on the data fabric</td><td>aws-lc-rs without FIPS, or ring</td><td>no: the validated end of a session is the router's end only</td><td>{L("decision record 1086: post-quantum adoption, one endpoint at a time", "docs/adr/1086-pqc-adoption-pattern.md", 40, 42)}</td></tr>
 <tr><td>Front door, Traefik</td><td>Go <code>crypto/tls</code>, upstream image</td><td>no; no Go FIPS mode set. The role's TLS 1.3 list names ChaCha20-Poly1305, which is not FIPS-approved, and Go does not apply a TLS 1.3 suite list</td><td>{L("cipherSuites", "ops/ansible/roles/traefik/templates/dynamic.yml.j2", 14, 23)}</td></tr>
-<tr><td>oauth2-proxy, Ory, NetBird, SPIRE</td><td>Go, upstream images (<code>oryd/kratos</code>, <code>oryd/hydra</code>)</td><td>no. Designed: Ory's binaries built with a FIPS-validated Go toolchain, as decided in decision record 0411, which chose Ory for sign-in; being built for every one of them, {ADR1302}</td><td>{L("decision record 0411: Ory for sign-in", "docs/adr/0411-ory-idp-mvp.md", 135, 137)}</td></tr>
+<tr><td>oauth2-proxy, Ory, NetBird, SPIRE</td><td>Go, upstream images (<code>oryd/kratos</code>, <code>oryd/hydra</code>)</td><td>no. Built, not yet deployed: Ory Kratos and Hydra images on Go's validated module, NIST CMVP certificate 5247, with a check that the module is in use ({M("the Ory image build", "ops/ory-fips/Dockerfile")}, {M("its check", "ops/ory-fips/tests/probe.sh")}); deploying them follows goatbuilder 1.0. Designed, being built for the others, {ADR1302}</td><td>{L("decision record 0411: Ory for sign-in", "docs/adr/0411-ory-idp-mvp.md", 135, 137)}</td></tr>
 <tr><td>Mesh tunnels</td><td>WireGuard: ChaCha20-Poly1305, Curve25519, BLAKE2s</td><td>no: the algorithms are not FIPS-approved, so no library change validates it. A written waiver accepts non-validated encryption inside the mesh, resting on these conditions: data crossing to another organization passes validated cryptography at the boundary node, each pair of machines has its own keys, and a hybrid post-quantum rekey is named as protection inside the mesh. The waiver is re-affirmed periodically and ends when WireGuard's algorithms are validated</td><td>{L("decision record 0607: the WireGuard FIPS waiver", "docs/adr/0607-wireguard-fips-waiver.md", 30, 50)}</td></tr>
 <tr><td>Mesh relay</td><td>rustls on ring</td><td>no</td><td>{L("Cargo.toml", "goat-relay/Cargo.toml", 22, 23)}</td></tr>
 <tr><td>Small-computer image</td><td>OpenSSL 3.5.9 FIPS provider, built from the release (commit <code>b2f18a5c2</code>, #2543)</td><td>loaded and activated beside the default provider, with no <code>default_properties</code>, so a program that asks for no provider can still use a non-approved algorithm; no certificate number is recorded. sshd is limited to approved algorithms</td><td>{L("OSSL_FIPS_VERSION", "ops/rpi-base-image/05-enable-fips.sh", 114, 117)}<br>{L("activate = 1", "ops/rpi-base-image/05-enable-fips.sh", 194, 200)}</td></tr>
