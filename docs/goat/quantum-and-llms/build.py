@@ -13,7 +13,10 @@ from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "crypto-kit"))
-from kit import write_or_check, Svg, figure, page, sup, esc, f  # noqa: E402
+import json  # noqa: E402
+import kit  # noqa: E402
+kit._METRICS = json.load(open(os.path.join(HERE, "figure-metrics.json")))   # Geist and the kit stack
+from kit import write_or_check, Svg, page, sup, esc, f, text_width  # noqa: E402
 
 HYBRID = "https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/"
 DH = "../diffie-hellman/"
@@ -28,6 +31,19 @@ HERO_ALT = ("Collage of photographs cut out and pasted on brown paper: Whitfield
             "photograph of the Earth, ringed by cut-out laptops, phones and servers joined by inked dotted lines with "
             "padlocks on them, while a quantum computer and an AI data-center rack, given pencil-drawn arms, legs and "
             "scowling eyes, close in on them from both sides with hands outstretched.")
+
+
+EDITORIAL_CSS = open(os.path.join(HERE, "editorial.css")).read()
+FONTS_HEAD = ('<link rel="preconnect" href="https://fonts.googleapis.com">\n'
+              '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
+              '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,400..600&amp;display=swap">\n')
+
+
+def efig(svg, title, caption, wide=True):
+    """An editorial figure: the finding as its title, the drawing on a full-width sheet, the caption under it."""
+    cls = ' class="wide"' if wide else ""
+    return (f'<figure{cls}><p class="fig-title">{title}</p><div class="sheet">{svg.render()}</div>'
+            f'<figcaption>{caption}</figcaption></figure>')
 
 
 def hero_img():
@@ -208,58 +224,38 @@ def p2(v):
 
 
 # ---- figures --------------------------------------------------------------------------------------------
-def fig_oneway():
-    s = Svg("fig-oneway", 600, 210,
-            f"Two rows. Easy direction: multiplying the primes {HP} and {HQ} gives {HN} in one step. Hard direction: "
-            f"given {HN}, finding the two primes means searching for a divisor; trial division finds {HQ} on its "
-            f"{TRIES}th try, and the search grows exponentially with the length of the number.")
-    s.text(16, 26, "easy direction", 14, 700, "tq")
-    y = 44
-    s.rect(16, y, 84, 48, "bx"); s.text(58, y + 31, str(HP), 18, 700, "t", "middle")
-    s.text(116, y + 31, "×", 18, 400, "t", "middle")
-    s.rect(132, y, 84, 48, "bx"); s.text(174, y + 31, str(HQ), 18, 700, "t", "middle")
-    s.arrow([(228, y + 24), (372, y + 24)], "ln", "fl")
-    s.text(300, y + 14, "multiply", 14, 700, "t", "middle")
-    s.text(300, y + 44, "one step", 13, 400, "tq", "middle")
-    s.rect(384, y, 200, 48, "ba"); s.text(484, y + 31, str(HN), 18, 700, "t", "middle")
-    s.text(16, 128, "hard direction", 14, 700, "tq")
-    y = 146
-    s.rect(16, y, 200, 48, "ba"); s.text(116, y + 31, str(HN), 18, 700, "t", "middle")
-    s.arrow([(228, y + 24), (372, y + 24)], "la", "fa")
-    s.text(300, y + 14, "factor", 14, 700, "t", "middle")
-    s.text(300, y + 44, f"search: {TRIES} tries here", 13, 400, "tq", "middle")
-    s.rect(384, y, 84, 48, "bxd"); s.text(426, y + 31, "?", 18, 700, "t", "middle")
-    s.text(484, y + 31, "×", 18, 400, "t", "middle")
-    s.rect(500, y, 84, 48, "bxd"); s.text(542, y + 31, "?", 18, 700, "t", "middle")
-    return s
 
 
 def fig_period():
     n = len(SEQ1)
-    s = Svg("fig-period", 600, 318,
-            f"A dot chart of 2 to the power x, mod 21, for x from 0 to {n - 1}. The values run 1, 2, 4, 8, 16, 11 and "
-            f"then repeat, so the sequence returns to 1 at x = 0, 6 and 12: the period is r = {R1}.")
-    x0, x1, y0, y1 = 64, 580, 252, 60
+    s = Svg("fig-period", 640, 316,
+            f"Stems for 2 to the power x, mod 21, for x from 0 to {n - 1}. The values run 1, 2, 4, 8, 16, 11 and then "
+            f"repeat, three times over; the sequence returns to 1 at x = 0, 6 and 12, so the period is r = {R1}.")
+    x0, x1, yb, yt = 58, 612, 250, 92
     X = lambda x: x0 + x * (x1 - x0) / (n - 1)
-    Y = lambda v: y0 - v * (y0 - y1) / 20
-    for v in (0, 5, 10, 15, 20):
-        s.path(f"M{x0} {f(Y(v))}H{x1}", "grid")
-        s.text(x0 - 12, Y(v) + 5, str(v), 13, 400, "tq", "end")
-    for x in range(0, n, 3):
-        s.text(X(x), y0 + 22, str(x), 13, 400, "tq", "middle")
-    s.text(x1, y0 + 46, "exponent x", 13, 700, "tq", "end")
-    s.text(16, 22, "2ˣ mod 21", 13, 700, "tq")
-    s.poly([(X(x), Y(v)) for x, v in enumerate(SEQ1)], "cvq")
+    Y = lambda v: yb - v * (yb - yt) / 20
+    half = (x1 - x0) / (n - 1) / 2
+    for k in range(n // R1):
+        a, b = X(k * R1) - half + 2, X(k * R1 + R1 - 1) + half - 2
+        s.rect(a, yt - 16, b - a, yb - yt + 16, "cyc" if k % 2 == 0 else "cyc2", rx=6)
+    for v in (0, 10, 20):
+        s.path(f"M{x0 - half} {f(Y(v))}H{x1 + half}", "grid")
+        s.text(x0 - half - 8, Y(v) + 5, str(v), 14, 400, "tq", "end")
     for x, v in enumerate(SEQ1):
-        s.circle(X(x), Y(v), 6, "ptb" if v == 1 else "ptk")
-        if x < R1:
-            s.text(X(x) + (10 if x else 12), Y(v) - 10, str(v), 13, 700, "t", halo=True)
-    # period brackets
-    for k in range(2):
-        a, b = X(k * R1), X((k + 1) * R1)
-        yb = 40
-        s.path(f"M{f(a)} {yb + 8}V{yb}H{f(b)}V{yb + 8}", "la")
-        s.text((a + b) / 2, yb - 8, f"period r = {R1}", 14, 700, "t", "middle", halo=True)
+        s.path(f"M{f(X(x))} {yb}V{f(Y(v))}", "stem" if v != 1 else "stema")
+        s.circle(X(x), Y(v), 7 if v == 1 else 5.5, "pta" if v == 1 else "ptk")
+        s.text(X(x), Y(v) - 14, str(v), 14, 700 if v == 1 else 400, "ta" if v == 1 else "tq", "middle", halo=True)
+    for x in range(0, n, R1):
+        s.text(X(x), yb + 24, f"x = {x}", 14, 700, "ta", "middle")
+    for x in (3, 9, 15):
+        s.text(X(x), yb + 24, str(x), 14, 400, "tq", "middle")
+    s.text(x1 + half, yb + 50, "exponent x", 14, 700, "tq", "end")
+    s.text(x0 - half, yb + 50, "value of 2ˣ mod 21", 14, 700, "tq")
+    for k in range(n // R1):
+        a, b = X(k * R1), X(k * R1 + R1)
+        b = min(b, X(n - 1) + half)
+        s.path(f"M{f(a)} 62V52H{f(b)}V62", "brk")
+        s.text((a + b) / 2, 40, f"r = {R1}" if k else f"period r = {R1}", 16, 700, "ta", "middle", halo=True)
     return s
 
 
@@ -291,91 +287,110 @@ def fig_qft():
 
 
 def fig_scale():
-    s = Svg("fig-scale", 600, 360,
-            f"A chart of work against key length, from 64 to 4096 bits, on a log scale. Trial division doubles its work with "
-            f"every two bits and leaves the chart at 400 bits. The number field sieve grows more slowly: about "
+    s = Svg("fig-scale", 640, 380,
+            f"A chart of work against key length, from 64 to 4096 bits, with work on a log scale. Trial division doubles its "
+            f"work with every two bits and leaves the chart at 400 bits. The number field sieve grows more slowly: about "
             f"{p2(GNFS2048)} operations at 2048 bits. Shor's algorithm grows as the cube of the length: about "
             f"{p2(SHOR2048)} quantum gates at 2048 bits. Two real factoring records, RSA-250 and RSA-896, sit on the sieve curve.")
-    x0, x1, yb, yt = 76, 488, 296, 40
+    x0, x1, yb, yt = 70, 500, 312, 44
     bmin, bmax, vmax = 64, 4096, 200
     X = lambda b: x0 + (b - bmin) * (x1 - x0) / (bmax - bmin)
     Y = lambda v: yb - v * (yb - yt) / vmax
     for v in (0, 50, 100, 150, 200):
         s.path(f"M{x0} {f(Y(v))}H{x1}", "grid")
-        s.text(x0 - 12, Y(v) + 5, p2(v), 13, 400, "tq", "end")
+        s.text(x0 - 10, Y(v) + 5, p2(v), 14, 400, "tq", "end")
     for b in (64, 1024, 2048, 3072, 4096):
-        s.text(X(b), yb + 22, str(b), 13, 400, "tq", "middle")
-    s.text(x1, yb + 46, "length of N in bits", 13, 700, "tq", "end")
-    s.text(16, 22, "work (operations or gates)", 13, 700, "tq")
+        s.text(X(b), yb + 24, str(b), 14, 400, "tq", "middle")
+    s.text(x1, yb + 52, "length of N in bits", 14, 700, "tq", "end")
+    s.text(x0 - 46, 20, "work (operations or gates)", 14, 700, "tq")
     bs = list(range(bmin, bmax + 1, 16))
-    td = [(X(b), Y(log2_trial(b))) for b in bs if log2_trial(b) <= vmax]
-    s.poly(td, "cvq")
-    s.poly([(X(b), Y(log2_gnfs(b))) for b in bs], "seriesb")
-    s.poly([(X(b), Y(math.log2(toffoli_ge2019(b)))) for b in bs], "cv")
-    # labels at the right end of each curve
-    s.text(X(400) + 12, Y(200) + 14, "trial division", 14, 700, "tq")
-    s.text(x1 + 8, Y(log2_gnfs(bmax)) + 5, "number field", 14, 700, "tb")
-    s.text(x1 + 8, Y(log2_gnfs(bmax)) + 23, "sieve", 14, 700, "tb")
-    s.text(x1 + 8, Y(math.log2(toffoli_ge2019(bmax))) + 5, "Shor", 14, 700, "t")
-    # the 2048-bit line
+    gn = [(X(b), Y(log2_gnfs(b))) for b in bs]
+    s.raw('<path d="M' + "L".join(f"{f(x)} {f(y)}" for x, y in gn) + f'L{x1} {yb}L{x0} {yb}Z" class="areab"/>')
+    s.poly([(X(b), Y(log2_trial(b))) for b in bs if log2_trial(b) <= vmax], "cvd")
+    s.poly(gn, "seriesb")
+    s.poly([(X(b), Y(math.log2(toffoli_ge2019(b)))) for b in bs], "seriesa")
+    s.text(X(400) + 10, Y(184), "trial division", 14, 700, "tq")
+    s.text(x1 + 10, Y(log2_gnfs(bmax)) + 5, "number field", 15, 700, "tb")
+    s.text(x1 + 10, Y(log2_gnfs(bmax)) + 24, "sieve", 15, 700, "tb")
+    s.text(x1 + 10, Y(math.log2(toffoli_ge2019(bmax))) + 5, "Shor", 15, 700, "ta")
+    s.text(x1 + 10, Y(math.log2(toffoli_ge2019(bmax))) + 24, "(quantum)", 14, 400, "tq")
     s.path(f"M{f(X(2048))} {f(Y(vmax))}V{yb}", "lnd")
-    s.text(X(2048) + 8, Y(GNFS2048) - 18, f"{p2(GNFS2048)}", 14, 700, "tb", halo=True)
-    s.text(X(2048) + 8, Y(SHOR2048) - 10, f"{p2(SHOR2048)}", 14, 700, "t", halo=True)
-    # factoring records on the sieve curve
+    s.circle(X(2048), Y(GNFS2048), 6, "ptb")
+    s.circle(X(2048), Y(SHOR2048), 6, "pta")
+    s.text(X(2048) + 12, Y(GNFS2048) - 12, f"≈ {p2(GNFS2048)} operations", 15, 700, "tb", halo=True)
+    s.text(X(2048) + 12, Y(SHOR2048) - 12, f"≈ {p2(SHOR2048)} gates", 15, 700, "ta", halo=True)
+    s.text(X(2048) + 8, Y(vmax) + 14, "2048 bits", 14, 700, "tq", halo=True)
     for b in (829, 896):
-        s.circle(X(b), Y(log2_gnfs(b)), 5, "ptb")
-    lx, ly = X(420), Y(128)
-    s.path(f"M{f(X(860))} {f(Y(GNFS829) - 8)}L{f(X(860))} {f(ly + 24)}", "ln")
-    s.text(lx, ly, "records: RSA-250 (2020)", 13, 700, "t")
-    s.text(lx, ly + 18, "and RSA-896 (2026)", 13, 700, "t")
+        s.circle(X(b), Y(log2_gnfs(b)), 5, "ringb")
+    s.path(f"M{f(X(862))} {f(Y(GNFS829) + 9)}V{f(Y(62) - 18)}", "ln")
+    s.text(X(862) - 60, Y(62), "records: RSA-250 (2020)", 14, 700, "t", halo=True)
+    s.text(X(862) - 60, Y(62) + 19, "and RSA-896 (2026)", 14, 700, "t", halo=True)
     return s
 
 
 def fig_dlog():
-    s = Svg("fig-dlog", 600, 330,
+    s = Svg("fig-dlog", 640, 352,
             f"A grid of dots for x from 0 to {DORD - 1} across and y from 0 to {DROWS - 1} down, marking where "
-            f"5 to the x times 8 to the y is 1 mod 23. One dot per row is marked, and each row's dot sits {DS} places to "
-            f"the left of the row above, wrapping round. That fixed step is the secret exponent {DS}.")
-    x0, y0, dx, dy = 70, 52, 24, 28
+            f"5 to the x times 8 to the y is 1 mod 23. The marked dots fall on parallel slanted lines: each row's dot sits "
+            f"{DS} places to the left of the row above, wrapping round at {DORD}. That slant is the secret exponent {DS}.")
+    x0, y0, dx, dy = 70, 60, 25, 30
+    X = lambda x: x0 + x * dx
+    Yr = lambda y: y0 + y * dy
+    s.rect(X(-0.5), Yr(-0.5), dx * DORD, dy * DROWS, "plate", rx=6)
     for x in (0, 5, 10, 15, DORD - 1):
-        s.text(x0 + x * dx, 30, str(x), 13, 400, "tq", "middle")
-    s.text(16, 30, "x →", 13, 700, "tq")
+        s.text(X(x), 32, str(x), 14, 400, "tq", "middle")
+    s.text(X(-0.5) - 6, 32, "x", 14, 700, "tq", "end")
     for y in range(DROWS):
-        s.text(40, y0 + y * dy + 5, f"y = {y}", 13, 400, "tq", "end")
+        s.text(X(-0.5) - 8, Yr(y) + 5, f"y = {y}", 14, 400, "tq", "end")
+    segs = []
+    for k in range(3):
+        xa, ya = 22 * k + DS * 0.5, -0.5                        # x = 22k - 6y, clipped to the plate
+        xb, yb_ = 22 * k - DS * (DROWS - 0.5), DROWS - 0.5
+        if xa > DORD - 0.5:
+            ya, xa = (22 * k - (DORD - 0.5)) / DS, DORD - 0.5
+        if xb < -0.5:
+            yb_, xb = (22 * k + 0.5) / DS, -0.5
+        segs.append(f"M{f(X(xa))} {f(Yr(ya))}L{f(X(xb))} {f(Yr(yb_))}")
+    lines = "".join(segs)
+    s.raw(f'<path d="{lines}" class="lane" data-lint="nohead"/>')
+    for y in range(DROWS):
         for x in range(DORD):
             if x in HITS[y]:
-                s.circle(x0 + x * dx, y0 + y * dy, 7, "ptb")
+                s.circle(X(x), Yr(y), 8, "pta")
             else:
-                s.circle(x0 + x * dx, y0 + y * dy, 2.5, "dotq")
-    for y in range(DROWS - 1):
-        xa, xb = HITS[y][0], HITS[y + 1][0]
-        if xb < xa:
-            s.arrow([(x0 + xa * dx - 8, y0 + y * dy + 6), (x0 + xb * dx + 9, y0 + (y + 1) * dy - 5)], "la", "fa", 7)
-    yl = y0 + (DROWS - 1) * dy + 40
-    s.text(x0, yl, f"marked: 5ˣ · 8ʸ mod 23 = 1", 14, 700, "t")
-    s.text(x0, yl + 20, f"each row steps {DS} to the left, wrapping at {DORD}", 13, 400, "tq")
+                s.circle(X(x), Yr(y), 2.6, "dotq")
+    ya = Yr(1) - 16
+    s.path(f"M{f(X(10))} {f(ya + 6)}V{f(ya)}H{f(X(16))}V{f(ya + 6)}", "brk")
+    s.text(X(13), ya - 6, f"{DS} steps", 14, 700, "ta", "middle", halo=True)
+    yl = Yr(DROWS - 1) + 44
+    s.text(X(-0.5), yl, "marked: 5ˣ · 8ʸ mod 23 = 1", 15, 700, "t")
+    s.text(X(-0.5), yl + 22, f"each row steps {DS} to the left, wrapping at {DORD}", 14, 400, "tq")
     return s
 
 
 def fig_margin():
-    s = Svg("fig-margin", 600, 300,
+    s = Svg("fig-margin", 640, 318,
             "A bar chart of work in bits. AES-128: 128 bits classically, 64 with Grover's algorithm. AES-256: 256 and 128. "
             f"RSA-2048: 112 bits classically, about {round(math.log2(GID25_T))} with Shor's algorithm. A 256-bit elliptic curve: "
-            f"128 bits classically, about {round(math.log2(BAB26_T))} with Shor's algorithm.")
-    x0, wmax = 150, 380
+            f"128 bits classically, about {round(math.log2(BAB26_T))} with Shor's algorithm. Grover's steps cannot be shared "
+            "out: a million times faster needs a trillion machines.")
+    x0, wmax = 150, 400
     sc = wmax / 256
-    y = 40
-    s.rect(x0, 12, 14, 12, "fl", rx=2); s.text(x0 + 20, 23, "best classical attack", 13, 400, "tq")
-    s.rect(x0 + 200, 12, 14, 12, "fa", rx=2); s.text(x0 + 220, 23, "with a quantum computer", 13, 400, "tq")
+    y = 44
+    s.rect(x0, 12, 14, 12, "fgy", rx=2); s.text(x0 + 20, 23, "best classical attack", 14, 400, "tq")
+    s.rect(x0 + 210, 12, 14, 12, "fs", rx=2); s.text(x0 + 230, 23, "with a quantum computer", 14, 400, "tq")
     for name, c, qv, alg in MARGIN:
-        s.text(x0 - 14, y + 28, name, 14, 700, "t", "end")
-        s.rect(x0, y + 4, c * sc, 18, "fl", rx=3)
-        s.text(x0 + c * sc + 8, y + 18, p2(c), 13, 700, "t")
-        s.rect(x0, y + 26, max(qv * sc, 3), 18, "fa", rx=3)
-        s.text(x0 + qv * sc + 8, y + 40, f"{p2(qv)}  {alg}", 13, 700, "tb")
+        s.text(x0 - 14, y + 29, name, 15, 700, "t", "end")
+        s.rect(x0, y + 4, c * sc, 18, "fgy", rx=3)
+        s.text(x0 + c * sc + 8, y + 19, p2(c), 14, 700, "t")
+        s.rect(x0, y + 26, max(qv * sc, 3), 18, "fs", rx=3)
+        s.text(x0 + qv * sc + 8, y + 41, f"{p2(qv)}  {alg}", 14, 700, "ta")
         y += 60
-    s.path(f"M{x0} 34V{y - 6}", "axis")
-    s.text(x0, y + 12, "work in bits: each extra bit doubles the effort", 13, 400, "tq")
+    for k, line in enumerate(["and these steps cannot be", "shared out: a million times",
+                              "faster needs a trillion machines"]):
+        s.text(410, 52 + 18 * k, line, 14, 400, "tq")
+    s.path(f"M{x0} 38V{y - 8}", "axis")
+    s.text(x0, y + 14, "work in bits: each extra bit doubles the effort", 14, 400, "tq")
     return s
 
 
@@ -415,328 +430,622 @@ def fig_bugmath():
 
 
 def fig_hndl():
-    s = Svg("fig-hndl", 600, 232,
-            "A timeline starting today. The first bar is the time needed to migrate to post-quantum cryptography. The "
-            "second bar, starting where migration ends, is how long the data recorded up to then must stay secret. A dashed "
-            "line marks the unknown day a quantum computer can break today's keys. The part of the secrecy bar past that line "
-            "is exposed.")
-    x0, x1 = 40, 584
-    s.arrow([(x0, 196), (x1, 196)], "axis", "fl")
-    s.path(f"M{x0} 188V204", "axis")
-    s.text(x0, 222, "today", 13, 700, "tq", "middle")
-    ym, ys = 54, 116
-    mig_end, sec_end, z = 200, 570, 420
-    s.rect(x0, ym, mig_end - x0, 30, "ba", rx=6)
-    s.text(x0 + 10, ym + 20, "y: time to migrate", 14, 700, "t")
-    s.rect(mig_end, ys, sec_end - mig_end, 30, "bx", rx=6)
-    s.rect(z, ys, sec_end - z, 30, "chipa", rx=0)
-    s.text(mig_end + 10, ys + 20, "x: data must stay secret", 14, 700, "t")
-    s.text(z + 10, ys + 52, "exposed", 14, 700, "tb")
-    s.path(f"M{z} 30V188", "lnd")
-    s.text(z + 8, 26, "z: a quantum computer arrives", 13, 700, "t", "middle")
-    s.path(f"M{mig_end} {ym + 30}V{ys}", "rule")
+    s = Svg("fig-hndl", 640, 468,
+            "Two timelines starting today. Top: migration takes y, and data encrypted at the end of migration must stay "
+            "secret for a further x. A quantum computer or a new attack arrives after z. Because y + x runs past z, the "
+            "overlap is shaded: data recorded before migration finishes can be decrypted while it still matters. Bottom: "
+            "migration is short enough that y + x ends before z, and nothing is exposed.")
+    x0, x1 = 24, 616
+    # state 1: y + x > z
+    ye, xe, ze = 216, 520, 404
+    s.text(x0, 20, "Migration too slow: x + y > z", 15, 700, "t")
+    s.text(x0, 50, "y: time to finish migrating", 14, 700, "t")
+    s.text(x0, 68, "to post-quantum encryption", 14, 400, "tq")
+    s.text(ye + 10, 50, "x: how long data encrypted at the end of", 14, 700, "ta")
+    s.text(ye + 10, 68, "migration must stay secret", 14, 400, "tq")
+    s.rect(ze, 80, xe - ze, 136, "expo", rx=0)
+    s.rect(x0, 80, ye - x0, 28, "bgy", rx=4)
+    s.rect(ye, 80, xe - ye, 28, "bs", rx=4)
+    s.rect(ze, 80, xe - ze, 28, "expob", rx=0)
+    s.text(x0, 140, "z: until a quantum computer (or a new attack)", 14, 700, "t")
+    s.text(x0, 158, "can break today's key exchange", 14, 400, "tq")
+    s.rect(x0, 168, ze - x0, 28, "bzz", rx=4)
+    s.path(f"M{ze} 74V216", "lnd")
+    s.arrow([(x0, 216), (x1, 216)], "axis", "fl")
+    s.path(f"M{x0} 209V223", "axis")
+    s.text(x0, 238, "today", 14, 700, "tq")
+    s.text(x1, 238, "time", 14, 400, "tq", "end")
+    s.text(x1, 262, "exposed: data recorded before migration", 14, 700, "tx", "end")
+    s.text(x1, 280, "finishes can be decrypted while it still matters", 14, 400, "tq", "end")
+    s.path(f"M{(ze + xe) / 2} 222V246", "ln")
+    # state 2: y + x < z
+    top = 318
+    ye2, xe2, ze2 = 104, 384, 500
+    s.path(f"M{x0} {top - 22}H{x1}", "rule")
+    s.text(x0, top, "Migration early enough: x + y < z", 15, 700, "t")
+    s.rect(x0, top + 12, ye2 - x0, 32, "bgy", rx=4)
+    s.rect(ye2, top + 12, xe2 - ye2, 32, "bs", rx=4)
+    s.text((x0 + ye2) / 2, top + 33, "y", 15, 700, "t", "middle")
+    s.text((ye2 + xe2) / 2, top + 33, "x", 15, 700, "ta", "middle")
+    s.rect(x0, top + 52, ze2 - x0, 32, "bzz", rx=4)
+    s.text((x0 + ze2) / 2, top + 73, "z", 15, 700, "t", "middle")
+    s.path(f"M{xe2} {top + 8}V{top + 100}", "lnd")
+    s.arrow([(x0, top + 100), (x1, top + 100)], "axis", "fl")
+    s.path(f"M{x0} {top + 93}V{top + 107}", "axis")
+    s.text(x0, top + 122, "today", 14, 700, "tq")
+    s.text(xe2 + 10, top + 122, "secrecy ends before the break:", 14, 700, "ta")
+    s.text(xe2 + 10, top + 140, "nothing exposed", 14, 400, "tq")
     return s
 
 
-def fig_lattice():
-    s = Svg("fig-lattice", 600, 300,
-            "A two-dimensional lattice of points made from two basis arrows. A public target point sits a short distance "
-            "from one lattice point, displaced by small noise. Finding that nearest lattice point is easy by eye in two "
-            "dimensions and believed hard in the hundreds of dimensions ML-KEM uses.")
-    b1, b2 = (46, 12), (14, 40)
-    ox, oy = 300, 160
-    pts = []
-    for i in range(-8, 9):
-        for j in range(-6, 7):
-            x = ox + i * b1[0] + j * b2[0]
-            y = oy - (i * b1[1] + j * b2[1])
-            if 20 <= x <= 580 and 16 <= y <= 284:
-                pts.append((i, j, x, y))
-    near = (1, 1)
-    nx = ox + near[0] * b1[0] + near[1] * b2[0]
-    ny = oy - (near[0] * b1[1] + near[1] * b2[1])
-    tx, ty = nx + 15, ny + 10
-    labels_zone = lambda x, y: (x > 396 and y < 74) or (x < 196 and y > 226)
-    for i, j, x, y in pts:
-        if labels_zone(x, y):
-            continue
-        s.circle(x, y, 3.5, "dot")
-    s.arrow([(ox, oy), (ox + b1[0], oy - b1[1])], "la", "fa", 8)
-    s.arrow([(ox, oy), (ox + b2[0], oy - b2[1])], "la", "fa", 8)
-    s.circle(nx, ny, 9, "ringb")
-    s.text(nx - 14, ny - 12, "hidden point", 14, 700, "tb", "end", halo=True)
-    s.circle(tx, ty, 18, "cvq")
-    s.path(f"M{tx - 5} {ty - 5}l10 10M{tx + 5} {ty - 5}l-10 10", "xmark")
-    s.path(f"M{f(tx + 14)} {f(ty - 12)}L432 52", "ln")
-    s.text(436, 46, "public point b", 14, 700, "t")
-    s.text(436, 64, "= hidden point + noise", 13, 400, "tq")
-    s.path(f"M{ox - 6} {oy + 6}L190 236", "ln")
-    s.text(24, 252, "two basis arrows", 14, 700, "t")
-    s.text(24, 270, "generate every point", 13, 400, "tq")
+
+
+def fig_gap():
+    """Figure 1: one log time ruler; the forward arrow is short, the backward arrow leaves the page."""
+    s = Svg("fig-gap", 640, 232,
+            "A time ruler on a logarithmic scale from a millionth of a second to beyond the age of the universe. A short "
+            "arrow at the left, under a ten-thousandth of a second, is the forward calculation on a laptop. A long gray "
+            "arrow from the same start runs past the age of the universe and off the edge: undoing it with the best known "
+            "method on every computer on Earth.")
+    x0, dec = 40, 22.4
+    X = lambda log10s: x0 + (log10s + 6) * dec
+    ya = 150
+    s.path(f"M{x0} {ya}H{f(X(19.2))}", "axis")
+    ticks = [(-6, "a millionth of a second", 2, "start"), (0, "a second", 1, "middle"), (math.log10(86400), "a day", 2, "middle"),
+             (math.log10(80 * 3.156e7), "a human life", 1, "middle"), (math.log10(5000 * 3.156e7), "all of recorded history", 2, "middle"),
+             (math.log10(13.8e9 * 3.156e7), "age of the universe", 1, "end")]
+    for lg, label, row, anc in ticks:
+        x = X(lg)
+        yl = ya + 24 + (row - 1) * 22
+        s.path(f"M{f(x)} {ya - 6}V{f(yl - 15) if row > 1 else ya + 6}", "axis")
+        tx = x + 8 if anc == "end" else x
+        s.text(tx, yl, label, 14, 700 if row == 1 and lg > 17 else 400, "tq", anc)
+    s.text(X(math.log10(13.8e9 * 3.156e7)) + 8, ya + 68, "13.8 billion years", 14, 400, "tq", "end")
+    # the two directions
+    s.arrow([(x0, 76), (634, 76)], "lgy", "fl", 11)
+    s.text(x0, 58, "backward: best known method, every computer on Earth", 15, 700, "tq")
+    s.arrow([(x0, 112), (X(-5), 112)], "lsa", "fs", 10)
+    s.text(X(-5) + 12, 117, "forward: your laptop, every connection", 15, 700, "ta")
+    s.path(f"M{x0} 68V{ya}", "rule")
     return s
 
 
-# ---- tables ---------------------------------------------------------------------------------------------
-def worked_table():
-    rows = [
-        ("1. pick a", f"a = {A1}, which shares no factor with {N1}", f"a = {A2}"),
-        ("2. powers of a mod N", ", ".join(map(str, SEQ1[:R1 + 1])) + ", …", ", ".join(map(str, SEQ2[:R2 + 1])) + ", …"),
-        ("3. the period r", f"r = {R1}: 2{sup(R1)} = 64 = 3·21 + 1", f"r = {R2}: 7{sup(R2)} = 2401 = 160·15 + 1"),
-        ("4. half-way value", f"a^(r/2) = 2³ = {H1}", f"a^(r/2) = 7² = 49 → {H2}"),
-        ("5. two gcds", f"gcd({H1 - 1}, {N1}) = {G1M},  gcd({H1 + 1}, {N1}) = {G1P}", f"gcd({H2 - 1}, {N2}) = {G2M},  gcd({H2 + 1}, {N2}) = {G2P}"),
-        ("result", f"{N1} = {G1M} × {G1P}", f"{N2} = {G2M} × {G2P}"),
-    ]
-    body = "".join(f"<tr><td>{esc(a)}</td><td class=\"mono\">{esc(b)}</td><td class=\"mono\">{esc(c)}</td></tr>" for a, b, c in rows)
-    return ('<div class="tw"><table><thead><tr><th>Step</th><th>N = 21</th><th>N = 15</th></tr></thead>'
-            f"<tbody>{body}</tbody></table></div>")
+def fig_jobs():
+    """Figure 2: two lanes between browser and server; a key-exchange break reaches back, a signature break does not."""
+    s = Svg("fig-jobs", 640, 312,
+            "A browser and a server joined by two lanes: key exchange with X25519, and the signature on the certificate. "
+            "Below, a time axis with three marks: recorded, today and the day the math breaks. From that day an arrow "
+            "curves back to the recording: a key-exchange break opens old recordings. A second arrow points only "
+            "forward: a signature break forges new certificates from that day on.")
+    s.rect(20, 34, 92, 140, "bx", rx=8); s.text(66, 109, "browser", 15, 700, "t", "middle")
+    s.rect(528, 34, 92, 140, "bx", rx=8); s.text(574, 109, "server", 15, 700, "t", "middle")
+    s.path("M112 72H528", "lsa")
+    s.text(320, 60, "1 · key exchange: agree on a secret", 15, 700, "ta", "middle")
+    s.text(320, 92, "X25519", 14, 400, "tq", "middle")
+    s.path("M112 140H528", "lk")
+    s.text(320, 128, "2 · signature: prove who you are", 15, 700, "t", "middle")
+    s.text(320, 160, "certificate, ECDSA or RSA", 14, 400, "tq", "middle")
+    ya = 236
+    s.arrow([(20, ya), (626, ya)], "axis", "fl")
+    marks = [(92, "recorded"), (300, "today"), (500, "the day the math breaks")]
+    for x, lab in marks:
+        s.path(f"M{x} {ya - 6}V{ya + 6}", "axis")
+        s.text(x, ya + 24, lab, 14, 700, "tq", "middle")
+    # tape reel at "recorded"
+    s.circle(84, ya - 16, 7, "reel"); s.circle(102, ya - 16, 7, "reel"); s.path(f"M84 {ya - 9}H102", "reelt")
+    ex, ey, cx_, cy_ = 116, ya - 20, 300, 132
+    L = math.hypot(ex - cx_, ey - cy_)
+    ux, uy = (ex - cx_) / L, (ey - cy_) / L
+    bx_, by_ = ex - ux * 12, ey - uy * 12
+    s.raw(f'<path d="M500 {ya - 8}Q{cx_} {cy_} {f(bx_)} {f(by_)}" class="lsa" data-lint="nohead"/>')
+    s.raw(f'<path d="M{ex} {ey}L{f(bx_ - uy * 6)} {f(by_ + ux * 6)}L{f(bx_ + uy * 6)} {f(by_ - ux * 6)}Z" class="fs"/>')
+    s.text(300, 196, "opens old recordings", 14, 700, "ta", "middle", halo=True)
+    s.circle(500, ya + 44, 4, "fi")
+    s.arrow([(504, ya + 44), (622, ya + 44)], "lk", "fi", 10)
+    s.text(620, ya + 68, "forges new certificates from this day on", 14, 700, "t", "end")
+    return s
 
 
-def lwe_eq():
-    rows = []
-    for row, e, b0, b in zip(LA, LE, LB0, LB):
-        rows.append(f"[{' '.join(f'{a:>2}' for a in row)}]")
-    a_txt = "  ".join(rows)
-    return (f'<div class="eq">A = {esc(a_txt)}<br>secret s = ({", ".join(map(str, LS))}),  small noise e = ({", ".join(map(str, LE))})<br>'
-            f'A·s mod {LQ} = ({", ".join(map(str, LB0))})<br>published b = A·s + e mod {LQ} = ({", ".join(map(str, LB))})</div>')
+def fig_qec():
+    """Figure 8: one physical qubit, one logical qubit (Willow's 101), and the 1,399-logical-qubit machine."""
+    s = Svg("fig-qec", 640, 368,
+            "Three panels. One physical qubit, wrong about once in a thousand operations. One logical qubit: Google's Willow "
+            "chip used 101 physical qubits to hold one, and each step up in code size cut the error by 2.14. The machine for "
+            "RSA-2048: 1,399 logical qubits, about a million physical qubits in Gidney's 2025 design, beside a speck for "
+            "today's largest chips, hundreds to thousands of physical qubits.")
+    # A
+    s.text(20, 28, "one physical qubit", 15, 700, "t")
+    s.circle(78, 140, 13, "ptk")
+    s.path("M58 112q5 -7 10 0t10 0t10 0t10 0", "lwob")
+    s.text(20, 272, "wrong about once", 14, 400, "tq")
+    s.text(20, 290, "in 1,000 operations", 14, 400, "tq")
+    # B: 7 x 7 data qubits, 6 x 6 inner checks, 16 boundary checks = 101
+    bx0, by0, p = 202, 66, 24
+    s.rect(bx0 - 16, by0 - 16, 6 * p + 32, 6 * p + 32, "patch", rx=6)
+    for i in range(6):
+        for j in range(6):
+            s.circle(bx0 + p * i + p / 2, by0 + p * j + p / 2, 3.6, "chk")
+    for i in range(0, 6, 2):
+        for side in range(4):
+            x, y = [(bx0 + p * i + p / 2, by0 - 8), (bx0 + p * (i + 1) + p / 2, by0 + 6 * p + 8),
+                    (bx0 - 8, by0 + p * (i + 1) + p / 2), (bx0 + 6 * p + 8, by0 + p * i + p / 2)][side]
+            s.circle(x, y, 3.6, "chk")
+    for side in range(4):
+        x, y = [(bx0 + p * 5.5, by0 - 8), (bx0 + p * 0.5, by0 + 6 * p + 8), (bx0 - 8, by0 + p * 0.5), (bx0 + 6 * p + 8, by0 + p * 5.5)][side]
+        s.circle(x, y, 3.6, "chk")
+    for i in range(7):
+        for j in range(7):
+            s.circle(bx0 + p * i, by0 + p * j, 4.6, "ptk")
+    s.text(bx0 - 16, 28, "one logical qubit", 15, 700, "ta")
+    for k, line in enumerate(["Google Willow, 2024:", "101 qubits hold one logical", "qubit; each step up in size",
+                              "cuts the error by 2.14"]):
+        s.text(bx0 - 16, 272 + 18 * k, line, 14, 700 if k == 0 else 400, "t" if k == 0 else "tq")
+    # C: 1,399 logical qubits as a dense pattern, 38 x 37 cells (1,406; the last row is partial)
+    cx0, cy0, cp = 408, 50, 5.4
+    cols, full = 38, 1399 // 38
+    s.raw(f'<defs><pattern id="lq" width="{cp}" height="{cp}" patternUnits="userSpaceOnUse">'
+          f'<rect x="0.5" y="0.5" width="{f(cp - 1.4)}" height="{f(cp - 1.4)}" class="lqs"/></pattern></defs>')
+    s.raw(f'<rect x="{cx0}" y="{cy0}" width="{f(cols * cp)}" height="{f(full * cp)}" fill="url(#lq)"/>')
+    s.raw(f'<rect x="{cx0}" y="{f(cy0 + full * cp)}" width="{f((1399 - cols * full) * cp)}" height="{f(cp)}" fill="url(#lq)"/>')
+    s.text(cx0, 28, "the machine for RSA-2048", 15, 700, "t")
+    for k, line in enumerate(["1,399 logical qubits ≈", "just under 1,000,000 physical", "qubits (Gidney, 2025)"]):
+        s.text(cx0, 272 + 18 * k, line, 14, 700 if k == 0 else 400, "t" if k == 0 else "tq")
+    s.rect(cx0, 334, 3, 3, "spk", rx=0)
+    s.text(cx0 + 12, 340, "largest chips today: hundreds to", 13, 400, "tq")
+    s.text(cx0 + 12, 356 - 1, "thousands of physical qubits", 13, 400, "tq")
+    return s
+
+
+def fig_gates():
+    """Figure 9: gates that must all succeed, log scale: 21, IBM's logical computation, RSA-2048."""
+    s = Svg("fig-gates", 640, 320,
+            "A logarithmic axis of gates that must all succeed, from 1 to 10 billion. At the far left, factoring 21 in 2012: "
+            "a handful of gates, in a circuit shortened using the answer, also matched by an abacus and a dog. In the "
+            "middle, the largest error-detected logical computation, IBM and the University of Chicago in July 2026: 468 T "
+            "gates on 70 logical qubits. At the far right, RSA-2048 in Gidney's 2025 design: 6.5 billion Toffoli gates on "
+            "1,399 logical qubits. A dashed bracket over the gap is what error correction has to cover.")
+    x0, x1, ya = 40, 600, 172
+    X = lambda lg: x0 + lg * (x1 - x0) / 10
+    s.path(f"M{x0} {ya}H{x1 + 14}", "axis")
+    for lg, lab in [(0, "1"), (2, "100"), (4, "10⁴"), (6, "10⁶"), (8, "10⁸"), (10, "10¹⁰")]:
+        s.path(f"M{f(X(lg))} {ya - 5}V{ya + 5}", "axis")
+        s.text(X(lg), ya + 24, lab, 14, 400, "tq", "middle")
+    s.text(x1 + 14, 304, "gates that must all succeed (log scale)", 14, 700, "tq", "end")
+    a, b, c = X(1.0), X(math.log10(468)), X(math.log10(6.5e9))
+    s.circle(a, ya, 6, "ptk"); s.circle(b, ya, 6, "pta"); s.circle(c, ya, 7, "ptb")
+    s.path(f"M{f(a)} {ya - 8}V100", "ln")
+    for k, line in enumerate(["factoring 21 (2012)", "a handful of gates, circuit", "shortened using the answer",
+                              "also achieved by: abacus, dog", "(Gutmann and Neuhaus, 2025)"]):
+        s.text(20, 18 + 18 * k, line, 14, 700 if k == 0 else 400, "t" if k == 0 else "tq")
+    s.path(f"M{f(c)} {ya - 9}V82", "ln")
+    for k, line in enumerate(["RSA-2048 (Gidney, 2025)", "6.5 billion Toffoli gates", "on 1,399 logical qubits"]):
+        s.text(620, 18 + 18 * k, line, 14, 700 if k == 0 else 400, "tb" if k == 0 else "tq", "end")
+    s.path(f"M{f(b + 10)} 140V132H{f(c - 10)}V140", "brkd")
+    s.text((b + c) / 2, 122, "what error correction has to cover", 14, 700, "tq", "middle", halo=True)
+    s.path(f"M{f(b)} {ya + 8}V{ya + 34}", "ln")
+    for k, line in enumerate(["largest error-detected logical computation", "(IBM and U. Chicago, July 2026):",
+                              "468 T gates on 70 logical qubits"]):
+        s.text(b - 40, ya + 52 + 18 * k, line, 14, 700 if k == 0 else 400, "ta" if k == 0 else "tq")
+    return s
+
+
+def fig_bits():
+    """Figure 11: a vertical ruler of security in bits, with one dashed mark for the rumor."""
+    s = Svg("fig-bits", 640, 380,
+            "A vertical ruler of security in bits from 0 to 130. Solid marks: 128 bits for 256-bit curves as sold and "
+            "AES-128; 112 for RSA-2048; 80 for RSA-1024, never broken in public and no longer allowed; 63 for the SHA-1 "
+            "collision computed in 2017. A dashed mark at 85 is the rumored, unconfirmed cost of the undisclosed curve "
+            "attack. Between 128 and 85 is the margin that may be gone; between 85 and 63 the margin that would be left.")
+    rx, yb, yt = 250, 350, 30
+    Y = lambda b: yb - b * (yb - yt) / 130
+    s.path(f"M{rx} {yb}V{yt}", "ruler")
+    for b in range(0, 131, 10):
+        s.path(f"M{rx - (8 if b % 50 == 0 else 5)} {f(Y(b))}H{rx}", "axis")
+        if b % 20 == 0:
+            s.text(rx - 14, Y(b) + 5, str(b), 14, 400, "tq", "end")
+    s.text(rx - 14, yt - 8 + 2, "bits", 14, 700, "tq", "end")
+    marks = [(128, 48, ["256-bit curves as sold; AES-128"], False), (112, 88, ["RSA-2048"], False),
+             (85, 132, ["rumored cost of the undisclosed", "curve attack (unconfirmed)"], True),
+             (80, 180, ["RSA-1024: never broken in public,", "no longer allowed"], False),
+             (63, 228, ["SHA-1 collision, computed in 2017;", "warned of in 2005"], False)]
+    for b, ly, lab, dashed in marks:
+        y = Y(b)
+        s.circle(rx, y, 6, "hollow" if dashed else "ptb")
+        s.path(f"M{rx + 8} {f(y)}L{rx + 22} {f(y)}L{rx + 34} {ly - 5}H{rx + 40}", "lnd" if dashed else "ln")
+        lead = f"{b} ·"
+        w = s.text(rx + 46, ly, lead, 14, 700, "tq" if dashed else "t")
+        for k, line in enumerate(lab):
+            s.text(rx + 52 + w, ly + 18 * k, line, 14, 700 if k == 0 and not dashed else 400, "tq" if dashed or k else "t")
+    bx = rx - 64
+    s.path(f"M{bx + 6} {f(Y(128))}H{bx}V{f(Y(85))}H{bx + 6}", "brk")
+    s.text(bx - 8, Y(106.5) - 4, "margin that", 14, 700, "ta", "end")
+    s.text(bx - 8, Y(106.5) + 14, "may be gone", 14, 700, "ta", "end")
+    s.path(f"M{bx + 6} {f(Y(84))}H{bx}V{f(Y(63))}H{bx + 6}", "brkq")
+    s.text(bx - 8, Y(73.5) - 4, "margin that", 14, 400, "tq", "end")
+    s.text(bx - 8, Y(73.5) + 14, "would be left", 14, 400, "tq", "end")
+    s.text(rx + 46, 300, "each bit doubles the attacker's work", 14, 400, "tq")
+    return s
+
+
+# Figure 12: the same lattice in a good and a bad basis. The good basis is short and nearly square; the bad basis
+# is a unimodular change of it (det 1), so both generate exactly the same points.
+LG1, LG2 = (34, 6), (-5, 31)
+LUM = ((5, 2), (2, 1))
+assert LUM[0][0] * LUM[1][1] - LUM[0][1] * LUM[1][0] == 1
+LB1 = (LUM[0][0] * LG1[0] + LUM[0][1] * LG2[0], LUM[0][0] * LG1[1] + LUM[0][1] * LG2[1])
+LB2 = (LUM[1][0] * LG1[0] + LUM[1][1] * LG2[0], LUM[1][0] * LG1[1] + LUM[1][1] * LG2[1])
+
+
+def babai_round(t, u, v):
+    """Coefficients of t in the basis (u, v), rounded: Babai's rounding."""
+    det = u[0] * v[1] - u[1] * v[0]
+    a = (t[0] * v[1] - t[1] * v[0]) / det
+    b = (u[0] * t[1] - u[1] * t[0]) / det
+    return round(a), round(b), a, b
+
+
+def fig_basis():
+    s = Svg("fig-basis", 640, 366,
+            "Two panels showing the same lattice of dots and the same published point, just off one lattice point. Left, the "
+            "private key: two short, nearly perpendicular basis arrows; rounding in that basis lands on the hidden point. "
+            "Right, the public key: two long, nearly parallel arrows that generate the same dots; the cell they span is a "
+            "long thin sliver, and rounding lands on a wrong, distant point. Two dimensions shown; ML-KEM-768 works in 768.")
+    pw, ph, top = 290, 228, 50
+    panels = [(20, "private key: a good basis", LG1, LG2, "round to the corner: correct", "ta"),
+              (330, "public key: a bad basis", LB1, LB2, "round to the corner: wrong point", "tb")]
+    hid = (4, 2)                                      # hidden point, in good-basis coordinates from the origin
+    noise = (-7, -4)
+    for px, title, u, v, cap, ccls in panels:
+        ox, oy = px + 100, top + ph - 80
+        P = lambda a, b: (ox + a * LG1[0] + b * LG2[0], oy - (a * LG1[1] + b * LG2[1]))
+        s.raw(f'<clipPath id="cl{px}"><rect x="{px}" y="{top}" width="{pw}" height="{ph}" rx="6"/></clipPath>')
+        s.rect(px, top, pw, ph, "plate", rx=6)
+        s.text(px, top - 14, title, 15, 700, ccls)
+        hx, hy = P(*hid)
+        tx, ty = hx + noise[0], hy + noise[1]
+        ra, rb, fa, fb = babai_round((tx - ox, oy - ty), u, v)
+        ca, cb = math.floor(fa), math.floor(fb)
+        corner = lambda a, b: (ox + a * u[0] + b * v[0], oy - (a * u[1] + b * v[1]))
+        cell = [corner(ca, cb), corner(ca + 1, cb), corner(ca + 1, cb + 1), corner(ca, cb + 1)]
+        s.raw(f'<path d="M' + "L".join(f"{f(x)} {f(y)}" for x, y in cell) + f'Z" class="{"cellg" if ccls == "ta" else "cellb"}" clip-path="url(#cl{px})"/>')
+        for a in range(-6, 9):
+            for b in range(-4, 8):
+                x, y = P(a, b)
+                if px + 8 <= x <= px + pw - 8 and top + 8 <= y <= top + ph - 8:
+                    s.circle(x, y, 3, "dotl")
+        s.arrow([(ox, oy), (ox + u[0], oy - u[1])], "lsa" if ccls == "ta" else "lna", "fs" if ccls == "ta" else "fa", 9)
+        s.arrow([(ox, oy), (ox + v[0], oy - v[1])], "lsa" if ccls == "ta" else "lna", "fs" if ccls == "ta" else "fa", 9)
+        gx, gy = corner(ra, rb)
+        assert px + 6 <= gx <= px + pw - 6 and top + 6 <= gy <= top + ph - 6, (title, gx, gy)
+        if ccls == "ta":
+            assert (round(gx), round(gy)) == (round(hx), round(hy))
+            s.circle(hx, hy, 9, "ringa")
+        else:
+            assert math.hypot(gx - hx, gy - hy) > 60
+            s.circle(hx, hy, 9, "ringq")
+            s.circle(gx, gy, 9, "ringb")
+            L = math.hypot(gx - tx, gy - ty)
+            s.arrow([(tx + (gx - tx) * 7 / L, ty + (gy - ty) * 7 / L), (gx - (gx - tx) * 11 / L, gy - (gy - ty) * 11 / L)], "lna", "fa", 8)
+        s.path(f"M{f(tx - 4.5)} {f(ty - 4.5)}l9 9M{f(tx + 4.5)} {f(ty - 4.5)}l-9 9", "xmarkb")
+        s.text(px, top + ph + 24, cap, 14, 700, ccls)
+    s.path(f"M20 {top + ph + 44}l7 7M27 {top + ph + 44}l-7 7", "xmarkb")
+    s.text(36, top + ph + 52, "published point = hidden point + small noise", 14, 400, "tq")
+    s.text(20, top + ph + 76, "two dimensions shown; ML-KEM-768 works in 768", 14, 700, "tq")
+    return s
+
+
+def padlock(s, x, y, shut=True, cls="lkb", w=30):
+    """A padlock: body w x 0.8w at (x, y) top-left, shackle above; open shackle lifts and swings."""
+    h = w * 0.78
+    r = w * 0.3
+    if shut:
+        s.path(f"M{f(x + w / 2 - r)} {f(y)}V{f(y - r * 0.6)}a{f(r)} {f(r)} 0 0 1 {f(2 * r)} 0V{f(y)}", "shk")
+    else:
+        s.path(f"M{f(x + w / 2 - r)} {f(y - r * 0.9)}V{f(y - r * 1.5)}a{f(r)} {f(r)} 0 0 1 {f(2 * r)} 0V{f(y - r * 0.6)}", "shk")
+    s.rect(x, y, w, h, cls, rx=4)
+
+
+def fig_hybrid():
+    s = Svg("fig-hybrid", 640, 348,
+            "A strongbox holding the session key, closed by two padlocks in series: X25519, an elliptic curve, and ML-KEM-768, "
+            "a lattice. Beneath, three outcomes: if the curve is broken the second lock still holds; if the lattice is broken "
+            "the first still holds; only if both are broken is the box open. A certificate nameplate, the signature, sits "
+            "outside and is not covered.")
+    s.rect(20, 56, 190, 120, "box", rx=10)
+    s.path("M20 84H210", "boxl")
+    s.text(115, 136, "session key", 16, 700, "t", "middle")
+    s.path("M210 104H262", "hasp"); s.path("M262 92V116", "hasp")
+    padlock(s, 230, 128, True, "lka", 30)
+    padlock(s, 268, 128, True, "lkb", 30)
+    s.path("M245 128V116M283 128V104", "hasp")
+    s.text(318, 70, "1 · X25519: elliptic curve, 32 bytes,", 14, 700, "ta")
+    s.text(318, 88, "decades of attacks survived", 14, 400, "tq")
+    s.text(318, 128, "2 · ML-KEM-768: lattice, 1,088 bytes,", 14, 700, "tb")
+    s.text(318, 146, "standardized 2024", 14, 400, "tq")
+    s.path("M298 66H312M298 124H312", "ln")
+    cases = [(20, "curve broken", False, True, "box stays shut"), (178, "lattice broken", True, False, "box stays shut"),
+             (336, "both broken", False, False, "box open")]
+    for x, lab, a_shut, b_shut, res in cases:
+        s.text(x, 230, lab, 14, 700, "t")
+        padlock(s, x, 258, a_shut, "lka", 24)
+        padlock(s, x + 34, 258, b_shut, "lkb", 24)
+        ok = a_shut or b_shut
+        if ok:
+            s.path(f"M{x + 72} 270l6 6l12 -13", "tick")
+        else:
+            s.path(f"M{x + 72} 264l12 12M{x + 84} 264l-12 12", "xmark")
+        s.text(x, 314, res, 14, 700 if not ok else 400, "t" if not ok else "tq")
+    s.rect(458, 214, 170, 64, "plateq", rx=6)
+    s.text(543, 240, "certificate: signature,", 13, 700, "t", "middle")
+    s.text(543, 258, "still ECDSA or RSA", 13, 400, "tq", "middle")
+    s.text(543, 300, "not covered", 14, 700, "tq", "middle")
+    return s
+
+
+def fig_shrink():
+    s = Svg("fig-shrink", 640, 390,
+            "A chart of physical qubits needed to break RSA-2048, log scale, by year. A falling staircase through about a "
+            "billion in 2012, 20 million in 2019 (Gidney and Ekerå) and under a million in 2025 (Gidney). Two hollow points "
+            "in 2026 are designs for hardware not yet built: 22,593 cat qubits (Alice & Bob) and 26,000 neutral atoms for "
+            "P-256 (Cain et al.). A gray bar at 2026 marks the largest machines built: about 100 qubits in an error-corrected "
+            "patch, and over 6,000 atoms trapped. A question mark sits in the gap between them.")
+    x0, x1, yb, yt = 96, 414, 300, 34
+    X = lambda yr: x0 + (yr - 2012) * (x1 - x0) / 14
+    Y = lambda lg: yb - (lg - 1) * (yb - yt) / 8
+    for lg in range(1, 10):
+        s.path(f"M{x0} {f(Y(lg))}H{x1 + 12}", "grid")
+    for lg, lab in [(1, "10"), (3, "1,000"), (5, "100,000"), (7, "10 million"), (9, "1 billion")]:
+        s.text(x0 - 10, Y(lg) + 5, lab, 14, 400, "tq", "end")
+    for yr in (2012, 2016, 2020, 2024, 2026):
+        s.text(X(yr), yb + 24, str(yr), 14, 400, "tq", "middle")
+    s.text(20, 16, "physical qubits needed for RSA-2048", 14, 700, "tq")
+    pts = [(2012, 9.0), (2019, math.log10(2e7)), (2025, 6.0)]
+    d = f"M{f(X(pts[0][0]))} {f(Y(pts[0][1]))}"
+    for (ya_, la), (yb_, lb) in zip(pts, pts[1:]):
+        d += f"H{f(X(yb_))}V{f(Y(lb))}"
+    s.raw(f'<path d="{d}" class="stair" data-lint="nohead"/>')
+    for yr, lg in pts:
+        s.circle(X(yr), Y(lg), 6, "ptk")
+    s.text(X(2012) + 10, Y(9) + 24, "2012 · about 1 billion", 14, 700, "t")
+    s.text(X(2012) + 10, Y(9) + 42, "(Fowler et al.)", 14, 400, "tq", halo=True)
+    s.text(X(2019) + 10, Y(math.log10(2e7)) - 26, "2019 · 20 million", 14, 700, "t", halo=True)
+    s.text(X(2019) + 10, Y(math.log10(2e7)) - 8, "(Gidney and Ekerå)", 14, 400, "tq", halo=True)
+    s.text(X(2025) - 10, Y(6) + 24, "2025 · under", 14, 700, "t", "end", halo=True)
+    s.text(X(2025) - 10, Y(6) + 42, "1 million (Gidney)", 14, 400, "tq", "end", halo=True)
+    s.circle(X(2026) - 5, Y(math.log10(22593)), 6, "hollowa")
+    s.circle(X(2026) + 7, Y(math.log10(26000)), 6, "hollowa")
+    s.rect(X(2026) - 7, Y(math.log10(6000)), 14, Y(2) - Y(math.log10(6000)), "band", rx=3)
+    s.text(X(2026) - 18, (Y(math.log10(6000)) + Y(math.log10(22593))) / 2 + 6, "?", 18, 700, "tq", "end", halo=True)
+    lx = 446
+    s.path(f"M{f(X(2026) + 14)} {f(Y(4.4))}H{lx - 6}", "ln")
+    for k, (line, cls, w) in enumerate([("designs for hardware", "ta", 700), ("not yet built:", "ta", 700),
+                                        ("22,593 cat qubits", "tq", 400), ("(Alice & Bob, RSA-2048)", "tq", 400),
+                                        ("26,000 atoms, P-256", "tq", 400), ("(Cain et al.)", "tq", 400)]):
+        s.text(lx, Y(4.4) + 5 - 36 + 18 * k, line, 14, w, cls)
+    yb2 = Y(4.4) + 5 - 36 + 18 * 6 + 22
+    s.path(f"M{f(X(2026) + 10)} {f(Y(2.6))}L{lx - 14} {f(yb2 - 5)}H{lx - 6}", "ln")
+    for k, (line, cls, w) in enumerate([("largest machines built:", "t", 700), ("about 100", "tq", 400), ("(superconducting,", "tq", 400),
+                                        ("error-corrected patch)", "tq", 400), ("6,000+ atoms trapped", "tq", 400)]):
+        s.text(lx, yb2 + 18 * k, line, 14, w, cls)
+    return s
+
+
+# ---- the article ----------------------------------------------------------------------------------------
+# article.md is the page's text. This renderer reads the small subset it uses: headings, paragraphs, **bold**,
+# *italic*, `code`, [links](url), tables, lists, indented equations, [HIGHLIGHT] passages, [PULL QUOTE] and
+# [QUOTE] blocks, [[sidenotes]], and fenced [FIGURE n] specifications, which it replaces with the figure drawn here.
+import re  # noqa: E402
+
+SECTION_IDS = {1: "jobs", 2: "problems", 3: "shor", 4: "grover", 5: "qec", 6: "small", 7: "week", 8: "weakened",
+               9: "hybrid", 10: "estimates", 11: "hndl", 12: "goat", 13: "known"}
+PULL_OUT = {"galactic", "Nothing in the world", "strategic call", "Confidence in cryptography"}   # pull quotes set wide
+FIELDS = ("What is drawn:", "The one finding:", "Labels:", "Caption:", "Note for the builder:", "Rule for the builder:",
+          "Do not draw:", "Keep the current", "Title on the figure:", "Footnote for the caption:")
+
+
+class Article:
+    def __init__(self, figs):
+        self.figs, self.sn, self.pending = figs, 0, []
+
+    def inline(self, t):
+        t = esc(t).replace("&#x27;", "'")
+        t = re.sub(r"&quot;(.+?)&quot;", "\u201c\\1\u201d", t)            # typographic quotes and apostrophes
+        t = re.sub(r"(?<=[\w)])'(?=[\w\s,.;:)]|$)", "\u2019", t)
+        t = re.sub(r"\[\[\* (.+?)\]\]", lambda m: self.note_mark(m.group(1)), t)
+        t = re.sub(r"\[\[(.+?)\]\]", lambda m: self.sidenote(m.group(1)), t)
+        t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', t)
+        t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+        t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
+        t = re.sub(r"(?<![\w*])\*(?!\s)([^*]+?)\*(?!\w)", r"<em>\1</em>", t)
+        return t
+
+    def note_mark(self, text):
+        """An asterisk note: a plain mark in the sentence; the note itself sits beside the paragraph or under it."""
+        self.pending.append(text)
+        return '<span class="ast" aria-hidden="true">*</span>'
+
+    def sidenote(self, raw):
+        self.sn += 1
+        n = self.sn
+        body = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", raw)
+        return (f'<label class="sn-ref" for="sn{n}" aria-label="note {n}">{n}</label>'
+                f'<input type="checkbox" class="sn-tg" id="sn{n}"><span class="sn"><span class="sn-n">{n}</span> {body}</span>')
+
+    def table(self, rows):
+        cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
+        head, body = cells[0], cells[2:]
+        if head[:2] == ["Date (2026)", "Headline"]:
+            return self.timeline(body)
+        cls = " dated" if head[0].startswith("Date") else ""
+        th = "".join(f"<th>{self.inline(c)}</th>" for c in head)
+        tb = "".join("<tr>" + "".join(f"<td>{self.inline(c)}</td>" for c in r) + "</tr>" for r in body)
+        return f'<div class="tw{cls}"><table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table></div>'
+
+    def timeline(self, rows):
+        """The dated record as a timeline: date, one plain headline, a short line, a status tag; the full text folds away."""
+        def tag(status):
+            word = status.split(";")[0].split(",")[0].strip()
+            kind = ("demo" if word.startswith(("Shown", "Proven")) else "claim" if word.startswith(("Claimed", "Stated"))
+                    else "pol" if word.startswith("Policy") else "ctx")
+            rest = status[len(word):].lstrip(",; ").strip()
+            return f'<span class="tag t-{kind}">{self.inline(word)}</span>' + (f' <span class="st">{self.inline(rest)}</span>' if rest else "")
+        items = "".join(
+            f'<li><p class="d">{self.inline(d)}</p><div class="e"><h4>{self.inline(h)}</h4><p>{self.inline(sh)}</p>'
+            f'<p class="tg">{tag(st)}</p><details><summary>Full statement</summary><p>{self.inline(full)}</p></details></div></li>'
+            for d, h, sh, full, st in rows)
+        return f'<ol class="tl">{items}</ol>'
+
+    def quote(self, lines):
+        text = " ".join(l.lstrip(">").strip() for l in lines)
+        kind = "pq" if text.startswith("[PULL QUOTE]") else "pq dc" if text.startswith("[DEEP CUT]") else "iq"
+        text = re.sub(r"^\[(PULL QUOTE|QUOTE|DEEP CUT)\]\s*", "", text)
+        words, attr = text.split(" — ", 1)
+        url = re.search(r"(https://\S+)$", attr).group(1)
+        attr = attr[: -len(url)].rstrip(" .")
+        a = self.inline(attr)
+        if "<em>" in a:
+            a = re.sub(r"<em>(.+?)</em>", rf'<a href="{url}"><em>\1</em></a>', a, count=1)
+        else:
+            a += f' (<a href="{url}">source</a>)'
+        q = self.inline(words.strip().strip('"'))
+        if kind == "pq dc":
+            kick = '<p class="dc-k">From the record</p>'
+            return (f'<figure class="pq dc">{kick}<blockquote><p>{q}</p></blockquote>'
+                    f'<figcaption>{a}</figcaption></figure>')
+        out = " out" if kind == "pq" and any(k in words for k in PULL_OUT) else ""
+        return (f'<figure class="{kind}{out}"><blockquote><p>{q}</p></blockquote>'
+                f'<figcaption>{a}</figcaption></figure>')
+
+    def figure(self, lines):
+        head = re.match(r"\[(?:KEEP )?FIGURE (\d+)\]\s*(.+)", lines[0].strip())
+        n, title = int(head.group(1)), head.group(2)
+        fields, cur = {}, None
+        for l in lines[1:]:
+            s = l.strip()
+            hit = next((k for k in FIELDS if s.startswith(k)), None)
+            if hit:
+                cur = hit
+                fields[cur] = s[len(hit):].strip()
+            elif cur:
+                fields[cur] += " " + s
+        cap = fields.get("Caption:") or fields.get("The one finding:", "")
+        cap = cap.strip().strip('"').strip()
+        cap = cap[0].upper() + cap[1:]
+        if not cap.endswith("."):
+            cap += "."
+        if "Footnote for the caption:" in fields:
+            note = fields["Footnote for the caption:"].strip()
+            cap += " " + note[0].upper() + note[1:]
+        return efig(self.figs[n], self.inline(title), self.inline(cap))
+
+    def blocks(self, md):
+        lines, i, out = md.split("\n"), 0, []
+        while i < len(lines):
+            l = lines[i]
+            if not l.strip():
+                i += 1
+            elif l.startswith("```"):
+                j = i + 1
+                while not lines[j].startswith("```"):
+                    j += 1
+                out.append(("fig", self.figure(lines[i + 1:j])))
+                i = j + 1
+            elif l.startswith("    "):
+                j = i
+                while j < len(lines) and lines[j].startswith("    "):
+                    j += 1
+                out.append(("eq", '<pre class="eq" data-box="output">' + esc("\n".join(x[4:] for x in lines[i:j])) + "</pre>"))
+                i = j
+            elif l.startswith("|"):
+                j = i
+                while j < len(lines) and lines[j].startswith("|"):
+                    j += 1
+                out.append(("table", self.table(lines[i:j])))
+                i = j
+            elif l.startswith(">"):
+                j = i
+                while j < len(lines) and lines[j].startswith(">"):
+                    j += 1
+                out.append(("quote", self.quote(lines[i:j])))
+                i = j
+            elif l.startswith("- "):
+                j = i
+                while j < len(lines) and lines[j].startswith("- "):
+                    j += 1
+                out.append(("list", "<ul>" + "".join(f"<li>{self.inline(x[2:])}</li>" for x in lines[i:j]) + "</ul>"))
+                i = j
+            elif l.startswith("#"):
+                level = len(l) - len(l.lstrip("#"))
+                out.append((f"h{level}", l[level:].strip()))
+                i += 1
+            elif l.strip() == "---":
+                out.append(("rule", ""))
+                i += 1
+            else:
+                t = l.strip()
+                if t.startswith("[HIGHLIGHT]"):
+                    t = t[len("[HIGHLIGHT]"):].replace("[/HIGHLIGHT]", "").strip()
+                    m = re.match(r"\*\*(.+?)\*\*\s*(.*)", t)
+                    lead, rest = (m.group(1), m.group(2)) if m else (t, "")
+                    out.append(("p", f'<p class="key"><mark class="hl"><strong>{self.inline(lead)}</strong></mark> {self.inline(rest)}</p>'))
+                else:
+                    para = f"<p>{self.inline(t)}</p>"
+                    if self.pending:
+                        notes = "".join(f'<aside class="ast-note">* {n}</aside>' for n in self.pending)
+                        para = f'<div class="noted">{para}{notes}</div>'
+                        self.pending = []
+                    out.append(("p", para))
+                i += 1
+        return out
+
+    def render(self, md, hero):
+        bl = self.blocks(md)
+        title = bl[0][1]
+        dek = re.sub(r"</?p>", "", bl[1][1])
+        k = 2
+        story = []
+        while bl[k][0] != "rule":
+            story.append(bl[k][1])
+            k += 1
+        k += 1
+        html = [f'<header class="hero"><div class="wrap"><p class="kicker">goat · security explainers</p>'
+                f'<h1>{self.inline(title).replace("public-key", "<span class=\"nw\">public-key</span>")}</h1><p class="lede">{dek}</p></div>'
+                f'<div class="hero-art">{hero}</div></header>',
+                '<section id="story" class="story"><div class="wrap">' + "\n".join(story) + "</div></section>"]
+        deep, sec, tail = [], None, []
+
+        def close():
+            if sec is not None:
+                deep.append("\n".join(sec) + "</div></section>")
+        for kind, val in bl[k:]:
+            if kind == "h1":
+                deep.append(f'<section id="long" class="deep-open"><div class="wrap"><p class="layer">For the enthusiast and the deep diver</p>'
+                            f'<h2>{self.inline(val)}</h2></div></section>')
+                continue
+            if kind == "h2":
+                close()
+                m = re.match(r"(\d+)\.\s+(.+)", val)
+                if m:
+                    n = int(m.group(1))
+                    sec = [f'<section id="{SECTION_IDS[n]}"><div class="wrap"><p class="num"><b>{n}</b></p>'
+                           f'<h2>{self.inline(m.group(2))}</h2>']
+                else:
+                    sid = re.sub(r"[^a-z]+", "-", val.lower()).strip("-")
+                    sid = "next" if sid == "read-next" else sid
+                    sec = [f'<section id="{sid}" class="end"><div class="wrap"><h2>{self.inline(val)}</h2>']
+                continue
+            if kind == "rule":
+                continue
+            if kind == "h3":
+                sec.append(f"<h3>{self.inline(val)}</h3>")
+            else:
+                sec.append(val)
+        close()
+        return "\n".join(html) + '\n<div class="deep">\n' + "\n".join(deep) + "\n</div>"
 
 
 # ---- page -----------------------------------------------------------------------------------------------
-def build():
-    figs = dict(oneway=fig_oneway(), period=fig_period(), qft=fig_qft(), scale=fig_scale(), dlog=fig_dlog(),
-                margin=fig_margin(), bugmath=fig_bugmath(), hndl=fig_hndl(), lattice=fig_lattice())
-    good_frac = f"{len(GOOD21)} of the {len(COPRIME21)}"
-    body = f"""
-<header class="hero">
-  <div class="wrap">
-    <div class="hero-art">{hero_img()}</div>
-    <p class="kicker">Quantum computers, AI models and public-key cryptography</p>
-    <h1>Why today's public-key math is under threat</h1>
-    <p class="lede">Your bank, your email and every website you open rest on one gap: a laptop does the forward math in a millionth of a second, and every computer on Earth could not work it backward in all the time the universe has existed.<sup><a href="#lede-note">*</a></sup> Nobody ever proved that gap would last. It has held for fifty years because nobody found a way through. On 5 December, two AI labs said they had found weaknesses in the math behind some of the encryption in use today. They did not say which. Here is what is known, what is not, and why goat was built for this.</p>
-    <p id="lede-note"><small>* For X25519, the key exchange nearly all browser connections use: about 2<sup>125.8</sup> operations, some 2.4 trillion years at a billion billion (10<sup>18</sup>) operations per second, against the universe's 13.8 billion years.</small></p>
-  </div>
-</header>
-
-<section id="story" class="story">
-  <div class="wrap">
-    <h2>Two math problems keep internet traffic private, and two new kinds of machine are coming for them</h2>
-    <p>Whitfield Diffie and Martin Hellman published the trick in 1976, and the RSA system followed a year later. Both work because some arithmetic is easy one way and hard the other. Multiply two large prime numbers and a computer has the answer at once. Hand someone only the answer and ask for the two primes, and every known method takes longer than anyone can wait; RSA rests on that. Diffie and Hellman's own method rests on a second problem that is hard in the same way: undoing a repeated multiplication. Almost everything private on the internet, from a bank login to a text message, starts by leaning on one of those two.</p>
-    {figure(figs['oneway'], f"Multiplying is one step. Undoing it is a search, and real keys use numbers {DIGITS_2048} digits long.")}
-    <p>Two challengers now come at those problems from different sides. A quantum computer would not search faster. It would use physics to pick out a hidden rhythm in the numbers, and the rhythm gives the answer away. A frontier AI model does something else again: it reads and writes mathematics, and might find a shortcut people missed for half a century.</p>
-    <p>The quantum side is still small. The largest numbers factored on real quantum hardware this way are 15 and 21, and both experiments took shortcuts that only work when the answer is already known. The AI side moved this month. On 2 December, three US agencies said AI companies had disclosed discoveries that affect some cryptography in use, with no immediate, widespread threat. On 5 December, OpenAI and Anthropic said their unreleased models had found weaknesses in the mathematics itself. Neither said which algorithms.</p>
-    <p>Anyone can record encrypted traffic today and keep it until one of the challengers succeeds. The defense is two locks on every key: one from the familiar elliptic-curve math and one from ML-KEM, a newer standard built on a different kind of problem, which the labs say their findings do not touch. A recording stays sealed while either lock holds. goat's data fabric already sets up its connections this way whenever both ends support it. The same pairing for the data an owner seals is built and not yet switched on.</p>
-    <p>What nobody outside the labs and the government knows yet is which algorithms are weaker, by how much, and when a quantum computer big enough to matter will exist. The old locks held for fifty years. The safe course is to stop trusting them alone.</p>
-    <p class="handoff"><b>The rest of this page is the detailed version.</b> It works the mathematics through with small numbers, sets out what each challenger has shown and what is only claimed, and gives the current estimates, each with its source. <a href="#problems">Start the detailed version</a>.</p>
-  </div>
-</section>
-
-<section id="problems" class="expert-start">
-  <div class="wrap">
-    <p class="layer">The detailed version</p>
-    <p class="num">1 · The two problems</p>
-    <h2>Public-key cryptography rests on factoring and on the discrete logarithm</h2>
-    <p>A public-key system publishes one number and keeps a related number secret. The security claim is that nobody can get from the public number to the secret one. In practice that claim rests on one of two problems.</p>
-    <p><dfn>Factoring</dfn>. An RSA public key contains a large number <span class="math">N</span> made by multiplying two secret primes, <span class="math">N = p × q</span>. Whoever knows <span class="math">p</span> and <span class="math">q</span> can compute the private key; whoever knows only <span class="math">N</span> has to find them. The hard part is finding which two primes were multiplied.</p>
-    <p>The <dfn>discrete logarithm</dfn>. Diffie-Hellman publishes <span class="math">gᵃ mod p</span> and keeps the exponent <span class="math">a</span> secret; finding <span class="math">a</span> from the result is the discrete logarithm (<a href="{DH}">the Diffie-Hellman page</a> works it through with <span class="math">p = 23</span>). Elliptic-curve cryptography, including X25519 and P-256, is the same problem with points on a curve in place of numbers, written <span class="math">A = aG</span> (<a href="{EC}">the elliptic-curve page</a>).</p>
-  </div>
-</section>
-
-<section id="classical">
-  <div class="wrap">
-    <p class="num">2 · Why ordinary computers fail</p>
-    <h2>The best known classical methods grow faster than any computer can keep up with</h2>
-    <p>The obvious method is <dfn>trial division</dfn>: divide <span class="math">N</span> by 2, 3, 5, 7 and so on up to <span class="math">√N</span>. For {HN} that is at most {TRIES} tries. For a 2048-bit <span class="math">N</span>, <span class="math">√N</span> is a 1024-bit number, and the search takes on the order of <span class="math">2¹⁰²⁴</span> steps: every two extra bits double the work.</p>
-    <p>The best known classical method, the <dfn>general number field sieve</dfn>, is far cleverer and still grows faster than any power of the length. Its cost is roughly</p>
-    <p class="eq">exp((64/9)^(1/3) · (ln N)^(1/3) · (ln ln N)^(2/3))</p>
-    <p>For a 2048-bit modulus that is about {p2(GNFS2048)} operations by the formula alone; the US National Institute of Standards and Technology (NIST) rates RSA-2048 at 112 bits of security. The largest RSA challenge numbers factored in public are RSA-250 (829 bits, February 2020) and RSA-896 (896 bits, announced 19 September 2026, about 30 GPU-years with the open-source CADO-NFS sieve). The discrete logarithm modulo a prime falls to a similar sieve; on a well-chosen elliptic curve no sieve is known at all, and the best attack takes about the square root of the group size, <span class="math">2¹²⁸</span> for a 256-bit curve.</p>
-    {figure(figs['scale'], "Work against key length, computed from each method's formula (the sieve's lower-order term dropped; Shor's count is the gate formula of Gidney and Ekerå, 2019). The sieve curve bends but keeps climbing; Shor's stays near the floor.")}
-  </div>
-</section>
-
-<section id="period">
-  <div class="wrap">
-    <p class="num">3 · Factoring as a rhythm</p>
-    <h2>Factoring N reduces to finding how often the powers of a number repeat</h2>
-    <p>Peter Shor's 1994 insight turns factoring into a question about rhythm. Pick any number <span class="math">a</span> that shares no factor with <span class="math">N</span>, and list <span class="math">a¹, a², a³, …</span> mod <span class="math">N</span>. The list always comes back to 1 and then repeats. The number of steps before it repeats is the <dfn>period</dfn>, <span class="math">r</span>. Once <span class="math">r</span> is known, factoring is a few lines of school arithmetic.</p>
-    {figure(figs['period'], f"The powers of 2 mod 21 repeat every {R1} steps. Finding that rhythm is the whole of the hard work.")}
-    <p>The recipe: if <span class="math">r</span> is even, compute <span class="math">h = a^(r/2) mod N</span>. Then <span class="math">h² − 1 = (h − 1)(h + 1)</span> is a multiple of <span class="math">N</span>, so the greatest common divisor (gcd) of <span class="math">h − 1</span> with <span class="math">N</span>, and of <span class="math">h + 1</span> with <span class="math">N</span>, usually splits <span class="math">N</span> into its two factors. The gcd is quick to compute, even for numbers hundreds of digits long. Both small examples work:</p>
-    {worked_table()}
-    <p>Not every <span class="math">a</span> works. With <span class="math">N = 15</span> and <span class="math">a = 14</span>, the period is {RF} and <span class="math">h = 14</span>, which is <span class="math">−1 mod 15</span>; the gcds come out as {GFM} and {GFP}, which say nothing. Then one picks another <span class="math">a</span>. For <span class="math">N = 21</span>, {good_frac} usable choices of <span class="math">a</span> work, and in general at least half do.</p>
-    <p>The catch is step 3. For a 2048-bit <span class="math">N</span>, the period can be almost as large as <span class="math">N</span> itself, a number with {DIGITS_2048} digits. Listing powers until they repeat would take longer than the sieve. No classical shortcut to the period is known; that is where the quantum computer comes in.</p>
-  </div>
-</section>
-
-<section id="shor">
-  <div class="wrap">
-    <p class="num">4 · What the quantum computer does</p>
-    <h2>A quantum computer finds the period by interference, not by listing powers</h2>
-    <p>A register of <span class="math">m</span> qubits can hold a <dfn>superposition</dfn> of all <span class="math">2ᵐ</span> values at once, each with an amplitude, a number that can be positive, negative or complex. Shor's algorithm loads every exponent <span class="math">x</span> from 0 to <span class="math">Q − 1</span> into such a register, computes <span class="math">aˣ mod N</span> on all of them in one pass of the circuit, and then applies the <dfn>quantum Fourier transform</dfn>. That transform makes the amplitudes of wrong answers cancel and the amplitudes that fit the rhythm add up, the way waves on water reinforce where crests meet crests.</p>
-    <p>Measuring the register then gives one number <span class="math">y</span>, almost always close to a multiple of <span class="math">Q/r</span>. The figure is the exact probability of each result for <span class="math">N = 21</span>, <span class="math">a = 2</span>, with <span class="math">Q = 2⁹ = {Q}</span> (the algorithm needs <span class="math">Q ≥ N²</span>), computed by the build script. {NEAR:.0%} of the probability lies within one step of the six spikes.</p>
-    {figure(figs['qft'], f"Six spikes at the multiples of {Q}/6. The spikes at 0 and 256 each hold {P0:.3f} of the probability; the others split theirs between two neighbouring values because {Q}/6 is not a whole number.")}
-    <p>An ordinary computer finishes the job. The fraction <span class="math">85/512</span> is closest to <span class="math">1/6</span> among fractions with a small denominator (the continued-fraction expansion finds it), so <span class="math">r = 6</span>. A reading of 171 gives <span class="math">1/3</span>, a divisor of the period; checking <span class="math">2³ mod 21 = 8 ≠ 1</span> and trying twice that recovers 6. A few runs settle it.</p>
-    <p>The cost is what changes. The circuit needs on the order of <span class="math">n³</span> gates for an <span class="math">n</span>-bit number. Estimates count <dfn>Toffoli gates</dfn>, a three-qubit operation (flip one qubit if both others are 1) that is the expensive step on an error-corrected machine: about {p2(SHOR2048)} for 2048 bits by the 2019 Gidney-Ekerå formula, against about {p2(GNFS2048)} operations for the sieve. The gates have to run on qubits protected by error correction, which multiplies the physical hardware by hundreds or thousands; section 10 gives the current estimates. On real hardware, the largest numbers factored by running Shor's algorithm are 15 (2001) and 21 (2012), and both experiments used shortcuts that depend on knowing the answer in advance.</p>
-  </div>
-</section>
-
-<section id="dlog">
-  <div class="wrap">
-    <p class="num">5 · Discrete logarithms</p>
-    <h2>The same trick finds a secret exponent: the period is in two dimensions</h2>
-    <p>For a discrete logarithm the hidden rhythm lies in a grid. Take the Diffie-Hellman page's numbers: <span class="math">g = {DG}</span>, <span class="math">p = {DP}</span>, and the public value <span class="math">h = 5⁶ mod 23 = {DH_}</span>. Look at <span class="math">5ˣ · 8ʸ mod 23</span> for every pair <span class="math">(x, y)</span>. Because <span class="math">8 = 5⁶</span>, the product is <span class="math">5^(x + 6y)</span>, which equals 1 exactly when <span class="math">x + 6y</span> is a multiple of {DORD}. The pairs where it equals 1 form a slanted, repeating pattern, and its slant is the secret.</p>
-    {figure(figs['dlog'], f"Every row's marked dot sits {DS} places left of the one above. A quantum computer reads that step with a two-dimensional Fourier transform, the same way it read the period for factoring.")}
-    <p>Shor's algorithm loads a superposition of all pairs <span class="math">(x, y)</span>, computes <span class="math">gˣhʸ</span>, and applies the Fourier transform in both directions; the measurement gives a pair from which the slope, and so the secret exponent, follows. On an elliptic curve the multiplication is replaced by point addition and nothing else changes. Elliptic curves need fewer qubits and far fewer gates than RSA at the same classical strength, because their numbers are much shorter: 256 bits where RSA uses 2048 to 3072. The current estimates put a 256-bit curve at under 90 million Toffoli gates against about 6.5 billion for RSA-2048 (section 10), so on a quantum computer curves fall first.</p>
-  </div>
-</section>
-
-<section id="grover">
-  <div class="wrap">
-    <p class="num">6 · Symmetric keys and hashes</p>
-    <h2>AES-256 and SHA-256 are weakened by a square root, not broken</h2>
-    <p>Symmetric ciphers such as the Advanced Encryption Standard (AES) have no period to find. The best known quantum attack on them is <dfn>Grover's algorithm</dfn> (1996), which searches <span class="math">2ᵏ</span> possible keys in about <span class="math">2^(k/2)</span> steps: a square-root speedup. It is proven that no quantum algorithm does better on unstructured search. A 256-bit key keeps <span class="math">2¹²⁸</span> work against Grover, the same margin AES-128 has today against ordinary computers. Grover's steps also have to run one after another; splitting the search across many machines saves far less than it does classically.</p>
-    {figure(figs['margin'], "Work in bits before and after a quantum computer. Grover halves the bits; Shor turns the hard problem into a modest circuit. The units differ (a Grover step is a full AES evaluation, a Shor count is Toffoli gates), so read the bars for the size of the drop.")}
-    <p>Hash functions are affected the same way: finding an input for a given output of the hash function SHA-256 takes about <span class="math">2¹²⁸</span> Grover steps. For the public-key algorithms, which Shor does break, NIST's transition plan, NIST IR 8547 (final version 27 October 2026), schedules the quantum-vulnerable public-key algorithms for deprecation after 2030 and disallowal after 2035.</p>
-  </div>
-</section>
-
-<section id="llm">
-  <div class="wrap">
-    <p class="num">7 · What AI models have shown</p>
-    <h2>AI models have found bugs, weakened candidate schemes and cut quantum-attack estimates; the labs say they found more and have not said what</h2>
-    <p>Two different things are being called "breaking cryptography". A <dfn>bug</dfn> is a mistake in one program: a library frees memory twice, or leaks timing. It is fixed by patching that program, and the mathematics is untouched. A <dfn>mathematical break</dfn> is a faster way to solve the hard problem itself. Every correct program built on that problem is affected, and the fix is to replace the algorithm.</p>
-    {figure(figs['bugmath'], "A bug breaks one program; a mathematical break breaks every program built on the same problem.")}
-    <p>Frontier models have been shown doing both kinds of work, on targets that matter less than RSA and elliptic curves. On 5 December 2026 OpenAI and Anthropic said their unreleased models had gone further, on the mathematics of some deployed cryptography, and published no details. The record, by date:</p>
-    <div class="tw"><table><thead><tr><th>Date (2026)</th><th>What</th><th>Status</th></tr></thead><tbody>
-      <tr><td>9 June</td><td>OpenSSL patched CVE-2026-45447, a use-after-free in <code>PKCS7_verify()</code> that a crafted signed message can trigger. Credited to a researcher working with Claude and Anthropic Research. An implementation bug.</td><td>Demonstrated, patched</td></tr>
-      <tr><td>28 July</td><td>Anthropic: Claude Mythos Preview cut the cost of key recovery for HAWK-256, a candidate in NIST's additional post-quantum signature process, from about 2⁶⁴ to about 2³⁸, with attack code released; and found a 200 to 800 times faster attack on AES-128 reduced to 7 of its 10 rounds. Anthropic: "neither of these results has a practical impact on today's computer systems".</td><td>Demonstrated; HAWK is not deployed, full AES unaffected</td></tr>
-      <tr><td>19 September</td><td>RSA-896 factored with the classical number field sieve; Claude ported CADO-NFS to GPUs and ran the computation. The announcement says the sieve's running time was not meaningfully improved.</td><td>Demonstrated; engineering, not new mathematics</td></tr>
-      <tr><td>16 October</td><td>Anthropic: Claude traced the published seeds of the NIST curves P-192 to P-521 to a C library random-number generator seeded with timestamps from 1997 and 1998. Anthropic: "This is not a cryptographic break, new attack, or weakness in the ECDSA curves."</td><td>Demonstrated; no weakness</td></tr>
-      <tr><td>6 to 27 November</td><td>Preprints from Singapore Management University (6 November, revised 27 November) and a Tsinghua University group (23 November) cut the gate count of Shor's circuit for RSA-2048, the Tsinghua one using a "large language model (LLM)-driven search" over circuit compilations: under one billion Toffoli gates at about 2,400 logical qubits, against 6.5 billion at 1,399 logical qubits in Gidney's 2025 estimate.</td><td>Published, not peer reviewed; on paper only</td></tr>
-      <tr><td>30 November</td><td>Anthropic published four lattice papers whose results were "discovered by an internal research Claude model", with machine-checked Lean proofs. The first gives a quantum algorithm for module lattices, the structure under ML-KEM and ML-DSA (NIST's post-quantum key-exchange and signature standards), that is quasi-polynomial in the limit; "the algorithms are not practical for the parameter sets of ML-KEM and ML-DSA". The Cryptography Incident Review Group, a panel of cryptographers, assessed it as not a practical break.</td><td>Proven; impractical at deployed sizes</td></tr>
-      <tr><td>2 December</td><td>The Office of the National Cyber Director (ONCD), the National Security Agency (NSA) and the Cybersecurity and Infrastructure Security Agency (CISA): frontier AI models have "demonstrated the capability to solve some of the most complex and previously unsolved problems in the field of mathematics"; "American SI companies have disclosed discoveries that impact the security of some cryptography currently in use", and these advances "do not present an immediate and widespread threat". SI is the statement's term, superintelligence. The NSA told operators of national security systems to accelerate the move to post-quantum cryptography and to inventory algorithms outside CNSA 1.0 and 2.0 (its approved algorithm suites), naming among its examples, as quoted by Valsorda, elliptic curves other than the larger NIST curves P-384 and P-521, and EdDSA, the signature family that includes Ed25519.</td><td>Stated by the government; findings not public</td></tr>
-      <tr><td>2 December</td><td>Cryptographer Filippo Valsorda read the advisory's list as a sign that 256-bit curves (P-256, X25519, Ed25519) are broken or weaker than thought, most likely by a classical attack.</td><td>Inference from the advisory's wording</td></tr>
-      <tr><td>4 December</td><td>The Chrome Root Program announced it will reject certificate chains with an ECDSA P-256 key in any certificate-authority (CA) certificate from 15 March 2027, citing "the increasing urgency to move to post-quantum cryptography and, in the meantime, stronger classical algorithms". Leaf keys are not affected for now.</td><td>Policy action; gives no attack</td></tr>
-      <tr><td>5 December</td><td>OpenAI and Anthropic, jointly: researchers at both companies, testing unreleased models, "separately found weaknesses in some of the cryptography that protects the internet". The weaknesses "are in the underlying mathematics and have always existed", "do not affect NIST's post-quantum standards", are not an immediate public threat and are unrelated to the lattice papers. Methods, timelines and the algorithms affected are withheld.</td><td>Claimed; reported to the US government; not public</td></tr>
-    </tbody></table></div>
-    <p>Taken together, as of 7 December 2026, the record splits three ways. In public, models have found implementation bugs in widely used cryptographic code, new mathematical attacks on a candidate post-quantum signature (HAWK) and on reduced-round AES, and machine-checked theorems about lattice problems that outside cryptographers judged impractical at deployed sizes. They have also helped shrink quantum-attack circuits on paper and run a classical factoring record. None of it breaks RSA, Diffie-Hellman, elliptic curves, full AES, ML-KEM or ML-DSA as deployed.</p>
-    <p>Then there is what is claimed but not shown. Two labs say their models found weaknesses in the mathematics of some deployed, non-post-quantum cryptography, and three US agencies say such findings were disclosed to them. No algorithm, method or cost has been published, so nobody outside the labs and the government can yet say how large the weakness is.</p>
-    <p>The rest is inference. The NSA's removal list and Chrome's P-256 decision fit the reading that 256-bit elliptic curves are the target; neither says so. Rumours in the weeks before 30 November that RSA-2048 had been broken have no source behind them.</p>
-    <p>Whatever the undisclosed weakness is, the response named by every party is the same one the quantum threat already required: move to post-quantum key exchange, in hybrid form.</p>
-  </div>
-</section>
-
-<section id="hndl">
-  <div class="wrap">
-    <p class="num">8 · Harvest now, decrypt later</p>
-    <h2>Traffic recorded today is exposed on the day the math breaks, so key exchange has to move first</h2>
-    <p>An adversary can record encrypted traffic now and keep it. The NSA's 2 December advisory says adversaries are "already collecting encrypted information to decrypt once the capabilities become available". Whether the capability comes from a quantum computer or from new mathematics, recorded traffic protected only by RSA or elliptic-curve key exchange opens on that day. Michele Mosca put the arithmetic in one line: if <span class="math">x</span> is how long the data must stay secret, <span class="math">y</span> how long migration takes and <span class="math">z</span> how long until the attack exists, then <span class="math">x + y &gt; z</span> means data is exposed.</p>
-    {figure(figs['hndl'], "Mosca's inequality. Nobody knows z; it can be shortened by better quantum hardware, by cheaper circuits, or by a new classical attack. Shortening y is the only part anyone controls.")}
-    <p>That is why goat pairs X25519 with ML-KEM-768. Its data fabric routers prefer a hybrid key exchange of this kind in TLS 1.3, and a client that supports it gets it; that is in use. Its post-quantum suite for sealed data wraps each recipient's key with both, so the combined secret stays safe while either one holds (<a href="{HYBRID}#pq">the hybrid-encryption page</a>); that suite is built and not yet switched on, and sealing today uses ECDH P-256 alone (<a href="{HYBRID}#goat">the hybrid page</a> lists both suites). If the elliptic-curve half falls, to a quantum computer or to the weakness the labs describe, ML-KEM still protects the key. If a flaw ever appears in ML-KEM, X25519 still does, against anyone without a quantum computer.</p>
-  </div>
-</section>
-
-<section id="lattice">
-  <div class="wrap">
-    <p class="num">9 · What ML-KEM rests on</p>
-    <h2>ML-KEM's security rests on finding a point hidden by noise in a lattice of hundreds of dimensions</h2>
-    <p>A <dfn>lattice</dfn> is a regular grid of points built by adding whole-number multiples of a few basis vectors. Hide a lattice point by moving it a small random distance, publish the result, and ask for the original point: in two dimensions the eye does it at once; in hundreds of dimensions, with a skewed basis, no practical method is known, classical or quantum. Unlike factoring, the problem has no repeating rhythm for Shor's algorithm to find.</p>
-    {figure(figs['lattice'], "Two dimensions make the nearest lattice point obvious. ML-KEM-768 works in 768.")}
-    <p>The form ML-KEM uses is <dfn>Module Learning With Errors</dfn> (Module-LWE): publish a matrix <span class="math">A</span> and <span class="math">b = A·s + e mod q</span>, where <span class="math">s</span> is the secret and <span class="math">e</span> is small noise. Without <span class="math">e</span>, ordinary linear algebra would recover <span class="math">s</span>; the noise is what makes it hard. A miniature with <span class="math">q = {LQ}</span>:</p>
-    {lwe_eq()}
-    <p>In ML-KEM-768 (FIPS 203, August 2024) the entries of <span class="math">A</span> are polynomials of degree {MLKEM_N} and the module has rank {MLKEM_K}, which gives a lattice of dimension {MLKEM_DIM}, with <span class="math">q = {MLKEM_Q}</span>. The structure that keeps keys small, polynomials instead of plain numbers, is the structure Anthropic's 30 November algorithm uses; at ML-KEM's sizes it is impractical, and it gives no classical speedup. That structure is one more reason to keep the X25519 half of the hybrid.</p>
-  </div>
-</section>
-
-<section id="estimates">
-  <div class="wrap">
-    <p class="num">10 · Resource estimates</p>
-    <h2>RSA-2048 needs about 1,400 logical qubits and billions of Toffolis; a 256-bit curve about 1,200 and tens of millions</h2>
-    <p>Estimates count <dfn>logical qubits</dfn> (error-corrected qubits seen by the algorithm), Toffoli gates (section 4), and, where stated, physical qubits and run time under assumed hardware. The usual assumption is the <dfn>surface code</dfn>, the standard error-correcting layout, which builds each logical qubit from hundreds of physical ones, with a 10⁻³ physical error rate and a 1 µs correction cycle. A Toffoli gate cannot be done directly in the surface code; each one consumes a specially prepared "magic state", which is why Toffolis dominate the cost. Rows marked "formula" are computed here from the paper's published expression. Where a cell holds two figures, they are two variants from the same paper, in the same order across the row.</p>
-    <div class="tw"><table><thead><tr><th>Source, date</th><th>Target</th><th>Logical qubits</th><th>Toffoli gates</th><th>Physical qubits, time</th></tr></thead><tbody>
-      <tr><td>Roetteler, Naehrig, Svore, Lauter (June 2017)</td><td>256-bit curve</td><td class="n">≤ {ROET_Q} (formula)</td><td class="n">≤ {ROET_T:.2e} (formula)</td><td>not given</td></tr>
-      <tr><td>Gidney, Ekerå (May 2019; <i>Quantum</i> 2021)</td><td>RSA-2048</td><td class="n">{GE_Q2048:,} (formula)</td><td class="n">{GE_T2048:.2e} (formula, leading terms)</td><td>20 million, 8 hours</td></tr>
-      <tr><td>Chevignard, Fouque, Schrottenloher (ePrint 2024/222)</td><td>RSA-2048</td><td class="n">1,730</td><td class="n">2³⁶ per run, about 40 runs</td><td>not given</td></tr>
-      <tr><td>Gidney (21 May 2025)</td><td>RSA-2048</td><td class="n">{GID25_LQ:,}</td><td class="n">6.5 × 10⁹ expected</td><td>under 1 million, under a week</td></tr>
-      <tr><td>Chevignard, Fouque, Schrottenloher (ePrint 2026/280, Feb 2026)</td><td>P-256</td><td class="n">1,193</td><td class="n">2³⁸·⁹⁸ per run, {CFS26_RUNS} runs</td><td>not given</td></tr>
-      <tr><td>Babbush, Zalcman, Gidney et al. (30 March 2026)</td><td>256-bit curve (secp256k1)</td><td class="n">&lt; 1,200 or &lt; 1,450</td><td class="n">&lt; 90 or &lt; 70 million</td><td>under 500,000, minutes</td></tr>
-      <tr><td>Sharma, Lau (6 Nov 2026, revised 27 Nov)</td><td>RSA-2048</td><td class="n">1,450 / 2,998</td><td class="n">2.99 × 10⁹ / 0.828 × 10⁹</td><td>not given</td></tr>
-      <tr><td>Li, Wang, Chen, Tang, Chen, Zhang (23 Nov 2026)</td><td>RSA-2048</td><td class="n">about 2,433</td><td class="n">under 10⁹; up to 78.6% fewer than Gidney 2025</td><td>not given</td></tr>
-    </tbody></table></div>
-    <p>Babbush et al. withheld their circuits and published a zero-knowledge proof that the circuits exist; an independent open construction with fewer gates was reported in June 2026 (<a href="https://postquantum.com/security-pqc/google-ecdlp-circuits-reproduced-open/">postquantum.com</a>). The Li et al. figure of 2,433 logical qubits is from postquantum.com's reading of the paper; the abstract gives the percentage reductions. No machine today can run any of these circuits; the largest numbers factored by Shor's algorithm on hardware remain 15 and 21.</p>
-  </div>
-</section>
-
-<section id="fell">
-  <div class="wrap">
-    <p class="num">11 · Why the estimates fell</p>
-    <h2>The estimates fell through better arithmetic, cheaper error correction and, now, machine-searched circuits</h2>
-    <p>The algorithm is unchanged since 1994; the cost of running it has fallen by a factor of more than 20 in physical qubits between 2019 and 2025. Gidney's 2025 abstract credits three sources: approximate residue arithmetic (Chevignard, Fouque and Schrottenloher), storing idle logical qubits densely in yoked surface codes, and magic state cultivation, a cheaper way to prepare the magic states that Toffoli gates consume, in place of most distillation. Earlier gains came from windowed arithmetic and from Ekerå and Håstad's variant, which suits RSA's structure. For curves, the 2026 papers attack the point-addition circuit, where modular inversion dominates the cost; trading more runs for fewer qubits (22 runs in Chevignard, Fouque and Schrottenloher's 2026 curve paper) is a recurring move.</p>
-    <p>The newest source of savings is search by AI agents over circuit compilations that a classical computer can check. Khattar, Rubin, Gidney et al. (October 2026) describe the method: the bottleneck subroutines are reversible classical logic, so a candidate circuit can be verified by simulation on classical inputs, and an agent can propose many. The Li et al. preprint applies an LLM-driven version of this to RSA-2048. Babbush et al. also separate fast-clock machines (superconducting, photonic) from slow-clock ones (neutral atoms, trapped ions); a fast-clock machine is the kind that could attack a key within minutes.</p>
-  </div>
-</section>
-
-<section id="known">
-  <div class="wrap">
-    <p class="num">12 · Known and not known</p>
-    <h2>Shor's threat is proven but no machine can run it; the AI labs' findings are claimed but not public</h2>
-    <div class="tw"><table><thead><tr><th>Question</th><th>As of 7 December 2026</th></tr></thead><tbody>
-      <tr><td>Does Shor's algorithm break RSA, finite-field Diffie-Hellman and elliptic curves?</td><td>Yes, given a fault-tolerant quantum computer of roughly 1,200 to 1,500 logical qubits and enough gates. Proven since 1994.</td></tr>
-      <tr><td>Does such a computer exist?</td><td>No. No public machine can run the circuits above.</td></tr>
-      <tr><td>Have AI models broken RSA, Diffie-Hellman or elliptic curves in public?</td><td>No. No published attack, paper or proof shows it.</td></tr>
-      <tr><td>Have AI labs said they found weaknesses in the mathematics of deployed cryptography?</td><td>Yes, on 5 December, without naming algorithms; ONCD, NSA and CISA confirm disclosures were made to them and assess no immediate and widespread threat.</td></tr>
-      <tr><td>Which algorithms?</td><td>Not disclosed. The NSA's examples for removal include elliptic curves other than P-384 and P-521, and EdDSA; RSA is not named. Chrome is removing P-256 CA keys. Both stop short of saying why.</td></tr>
-      <tr><td>Are NIST's post-quantum standards affected?</td><td>The labs say the 5 December weaknesses do not affect them. The 30 November lattice algorithm is impractical at ML-KEM and ML-DSA sizes and gives no classical speedup.</td></tr>
-      <tr><td>Are AES-256 and SHA-256 affected?</td><td>Grover halves their security in bits; 2¹²⁸ remains. Reduced-round AES-128 results do not reach the full cipher.</td></tr>
-    </tbody></table></div>
-  </div>
-</section>
-
-<section id="sources">
-  <div class="wrap">
-    <p class="num">Sources</p>
-    <h2>Every cited number, with its source and date</h2>
-    <div class="tw"><table><thead><tr><th>Date</th><th>Source</th></tr></thead><tbody>
-      <tr><td>1994-11</td><td>Shor, <a href="https://arxiv.org/abs/quant-ph/9508027">Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum computer</a> (FOCS 1994; this link is the expanded 1995 version)</td></tr>
-      <tr><td>1996-05</td><td>Grover, <a href="https://arxiv.org/abs/quant-ph/9605043">A fast quantum mechanical algorithm for database search</a> (STOC 1996)</td></tr>
-      <tr><td>2001-12-20</td><td>Vandersypen et al., <a href="https://doi.org/10.1038/414883a">Experimental realization of Shor's quantum factoring algorithm using nuclear magnetic resonance</a> (<i>Nature</i> 414, 883; 15 factored)</td></tr>
-      <tr><td>2012-10</td><td>Martín-López et al., <a href="https://doi.org/10.1038/nphoton.2012.259">Experimental realization of Shor's quantum factoring algorithm using qubit recycling</a> (<i>Nature Photonics</i> 6, 773; 21 factored)</td></tr>
-      <tr><td>2013-07-11</td><td>Smolin, Smith, Vargo, <a href="https://doi.org/10.1038/499163a">Pretending to factor large numbers on a quantum computer</a> (<i>Nature</i> 499, 163; on simplified demonstrations)</td></tr>
-      <tr><td>2017-06-21</td><td>Roetteler, Naehrig, Svore, Lauter, <a href="https://arxiv.org/abs/1706.06752">Quantum resource estimates for computing elliptic curve discrete logarithms</a></td></tr>
-      <tr><td>2018</td><td>Mosca, <a href="https://doi.org/10.1109/MSP.2018.3761723">Cybersecurity in an era with quantum computers: will we be ready?</a> (<i>IEEE Security &amp; Privacy</i> 16(5); the inequality)</td></tr>
-      <tr><td>2019-05-23</td><td>Gidney, Ekerå, <a href="https://arxiv.org/abs/1905.09749">How to factor 2048 bit RSA integers in 8 hours using 20 million noisy qubits</a> (<i>Quantum</i> 5, 433, 2021)</td></tr>
-      <tr><td>2020-02-28</td><td>Boudot et al., RSA-250 factored with the number field sieve (announcement)</td></tr>
-      <tr><td>2024-02-13</td><td>Chevignard, Fouque, Schrottenloher, <a href="https://eprint.iacr.org/2024/222">Reducing the Number of Qubits in Quantum Factoring</a></td></tr>
-      <tr><td>2024-08-13</td><td>NIST, <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203, Module-Lattice-Based Key-Encapsulation Mechanism Standard</a></td></tr>
-      <tr><td>2025-05-21</td><td>Gidney, <a href="https://arxiv.org/abs/2505.15917">How to factor 2048 bit RSA integers with less than a million noisy qubits</a></td></tr>
-      <tr><td>2026-02-17</td><td>Chevignard, Fouque, Schrottenloher, <a href="https://eprint.iacr.org/2026/280">Reducing the Number of Qubits in Quantum Discrete Logarithms on Elliptic Curves</a> (EUROCRYPT 2026)</td></tr>
-      <tr><td>2026-03-30</td><td>Babbush, Zalcman, Gidney et al., <a href="https://arxiv.org/abs/2603.28846">Securing Elliptic Curve Cryptocurrencies against Quantum Vulnerabilities</a></td></tr>
-      <tr><td>2026-06-09</td><td>SecurityWeek, <a href="https://www.securityweek.com/openssl-patches-high-severity-vulnerability-found-with-ai/">OpenSSL patches high-severity vulnerability found with AI</a> (CVE-2026-45447)</td></tr>
-      <tr><td>2026-07-28</td><td>Anthropic, <a href="https://www.anthropic.com/research/discovering-cryptographic-weaknesses">Discovering cryptographic weaknesses with Claude</a> (HAWK, reduced-round AES)</td></tr>
-      <tr><td>2026-09-19</td><td>postquantum.com, <a href="https://postquantum.com/security-pqc/rsa-896-factored-claude-gpus/">RSA-896 factored</a>, reporting S. Weis's <a href="https://saweis.net/posts/rsa-896.html">announcement</a></td></tr>
-      <tr><td>2026-10-16</td><td>Anthropic, <a href="https://www.anthropic.com/research/ecdsa-curve-origins">Claude reveals ECDSA curve origins</a></td></tr>
-      <tr><td>2026-10-16</td><td>Khattar, Rubin, Gidney, Broughton, Low, Babbush, <a href="https://arxiv.org/abs/2610.23832">Leveraging verifiable structure in quantum circuits to find more efficient compilations with agentic AI</a></td></tr>
-      <tr><td>2026-10-27</td><td>NIST, <a href="https://csrc.nist.gov/pubs/ir/8547/final">IR 8547, Transition to Post-Quantum Cryptography Standards</a> (final); dates as reported by <a href="https://www.helpnetsecurity.com/2026/10/28/nist-post-quantum-cryptography-migration-roadmap/">Help Net Security, 28 Oct 2026</a></td></tr>
-      <tr><td>2026-11-06, rev. 11-27</td><td>Sharma, Lau, <a href="https://arxiv.org/abs/2611.08907">Shared Lookups and Lazy Residues: Fewer Toffoli Gates for Factoring RSA-2048</a></td></tr>
-      <tr><td>2026-11-23</td><td>Li, Wang, Chen, Tang, Chen, Zhang, <a href="https://arxiv.org/abs/2611.31158">Reducing RSA-2048 Factoring Resources Below One Billion Toffolis via LLM-Driven Verifiable Quantum Compilation</a>; summary of both preprints: <a href="https://postquantum.com/security-pqc/ai-shor-circuits-rsa-secp256k1/">postquantum.com</a></td></tr>
-      <tr><td>2026-11-30</td><td>Anthropic, <a href="https://github.com/anthropics/formal-math/tree/main/lattices">lattice papers and Lean formalization</a>; Kobeissi on the RSA rumour: <a href="https://aiweekly.co/alerts/kobeissi-anthropics-cryptanalysis-paper-doesnt-hit-rsa">AI Weekly</a>; the Cryptography Incident Review Group's assessment: <a href="https://aiweekly.co/alerts/anthropic-lattice-finding-not-a-practical-break-cirg-says">AI Weekly</a></td></tr>
-      <tr><td>2026-12-02</td><td>ONCD, NSA, CISA, <a href="https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities">Joint statement on recent advances in cryptographic and cybersecurity capabilities</a></td></tr>
-      <tr><td>2026-12-02</td><td>NSA, <a href="https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/">NSA advises immediate transition to post-quantum cryptography</a>; quoted as reported by <a href="https://therecord.media/cisa-oncd-nsa-cryptography-warnings-quantum-resistance-guidance">The Record</a></td></tr>
-      <tr><td>2026-12-02</td><td>Valsorda, <a href="https://words.filippo.io/nsa-advisory/">What to make of the NSA advisory</a></td></tr>
-      <tr><td>2026-12-04</td><td>Chrome Root Program, <a href="https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o">P-256 CA key distrust</a> (CCADB public list)</td></tr>
-      <tr><td>2026-12-04</td><td>Goldwasser, <a href="https://fortune.com/2026/12/04/ai-quantum-computing-cryptography-goldwasser-anthropic-lattice/">Fortune commentary</a></td></tr>
-      <tr><td>2026-12-05</td><td>OpenAI and Anthropic, <a href="https://www.anthropic.com/news/joint-statement-cryptography">Joint statement on recent advances in cryptography</a> (also <a href="https://openai.com/index/joint-statement-recent-advances-cryptography/">on openai.com</a>); <a href="https://techcrunch.com/2026/12/05/openai-and-anthropic-say-newfound-cryptography-vulnerabilities-arent-an-immediate-threat/">TechCrunch</a>; <a href="https://www.helpnetsecurity.com/2026/12/07/openai-anthropic-ai-models-cryptography-flaws/">Help Net Security, 7 Dec</a></td></tr>
-    </tbody></table></div>
-  </div>
-</section>
-
-<section id="next">
-  <div class="wrap">
-    <p class="num">Read next</p>
-    <h2>Where this goes</h2>
-    <p><a href="{HYBRID}">Hybrid encryption: one message, encrypted once, readable by many people</a>: the envelope, and how X25519 and ML-KEM-768 are combined.</p>
-    <p><a href="{DH}">Diffie-Hellman: agreeing on a secret in public</a> and <a href="{EC}">Elliptic-curve cryptography, and why it is called that</a>: the discrete-logarithm systems this page is about.</p>
-    <p><a href="{SECURITY}#quantum">goat security: hard to get into, easy to rebuild</a>: what goat does about the quantum threat today, with the status of each part.</p>
-  </div>
-</section>
-
+IMAGE_CREDITS = """\
 <section id="image-credits">
   <div class="wrap">
     <p><small><b>Image credits.</b> The collage at the top is cut from these photographs, all on Wikimedia Commons:
@@ -756,6 +1065,21 @@ def build():
   </div>
 </section>
 """
+
+
+def build():
+    figs = {1: fig_gap(), 2: fig_jobs(), 3: fig_scale(), 4: fig_period(), 5: fig_qft(), 6: fig_dlog(), 7: fig_margin(),
+            8: fig_qec(), 9: fig_gates(), 10: fig_bugmath(), 11: fig_bits(), 12: fig_basis(), 13: fig_hybrid(),
+            14: fig_shrink(), 15: fig_hndl()}
+    md = open(os.path.join(HERE, "article.md"), encoding="utf-8").read()
+    # every number this script computes and the article states must agree
+    for want in (f"at most {TRIES} tries", f"{DIGITS_2048} decimal digits", f"about {p2(GNFS2048)} operations",
+                 f"{p2(SHOR2048)} at 2048", f"{len(GOOD21)} of the {len(COPRIME21)} usable", f"{NEAR:.0%} of the probability",
+                 f"each hold {P0:.3f}", f"= ({', '.join(map(str, LB0))})", f"= ({', '.join(map(str, LB))})",
+                 f"dimension {MLKEM_DIM}", f"{GE_Q2048:,} (formula)", f"{GE_T2048 / 1e9:.2f} × 10⁹ (formula",
+                 f"≤ {ROET_Q:,} (formula)", f"{p2(math.log2(GID25_T))} (Shor)", f"{p2(math.log2(BAB26_T))} (Shor)"):
+        assert want in md, f"article.md does not state the computed value: {want!r}"
+    body = Article(figs).render(md, hero_img()) + IMAGE_CREDITS
     title = "Why today's public-key math is under threat"
     desc = ("Banks, email and every website rest on one-way math that has held for fifty years without proof; "
             "what AI labs and quantum computing have shown against it, what is not known, and why goat pairs it with ML-KEM.")
@@ -769,9 +1093,11 @@ def build():
     out = page(title, desc, body, head=head,
                search="A two-part explainer of why the mathematics under RSA, Diffie-Hellman and elliptic curves is under threat. "
                       "A short plain-language story for anyone, under a photo collage of Diffie and Hellman holding up the world, "
-                      "then the detailed version: factoring 21 and 15 by period finding, the quantum measurement spikes, "
-                      "classical against quantum cost, a dated record of what AI models have shown in cryptography up to "
-                      "7 December 2026, harvest now decrypt later, ML-KEM's lattices, and sourced resource estimates.")
+                      "then the long version: key exchange against signatures, factoring 21 and 15 by period finding, the quantum "
+                      "measurement spikes, Grover, error correction and logical qubits, the week of 30 November to 5 December "
+                      "2026 sorted into shown, claimed and guessed, what a hybrid key exchange buys, ML-KEM's lattices, "
+                      "falling resource estimates, harvest now decrypt later, and goat's status by layer.")
+    out = out.replace("</head>", f"{FONTS_HEAD}<style>{EDITORIAL_CSS}</style>\n</head>", 1)
     write_or_check(os.path.join(HERE, "index.html"), out)
 
 
