@@ -9,9 +9,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "crypto-kit"))
-from kit import write_or_check, sitenav, Svg, figure, page, sup, esc  # noqa: E402
+from kit import write_or_check, Svg, figure, page, sup, esc  # noqa: E402
 
 HYBRID = "https://usareur-af.github.io/goatdocs/goat/hybrid-encryption/"
+SECURITY = "https://usareur-af.github.io/goatdocs/goat/security/"
 EC = "../elliptic-curves/"
 
 # ---- the numbers ----------------------------------------------------------------------------------------
@@ -396,6 +397,7 @@ def build():
     <h2>Where this goes</h2>
     <p><a href="{EC}">Elliptic-curve cryptography, and why it is called that</a>: the same exchange done with points on a curve. X25519 and P-256, the two curves in wide use, work this way.</p>
     <p><a href="{HYBRID}">Hybrid encryption: one message, encrypted once, readable by many people</a>: the envelope that uses this exchange once per reader.</p>
+    <p><a href="{SECURITY}">goat security: hard to get into, easy to rebuild</a>: where goat runs this exchange, in the handshake of every mesh tunnel and every TLS connection.</p>
   </div>
 </section>
 """
@@ -404,8 +406,6 @@ def build():
                "How two parties agree on a secret key when every message between them is overheard: the paint picture, "
                "a worked example with p = 23, the hardness assumptions, forward secrecy, man-in-the-middle attacks, and "
                "how hybrid encryption uses the agreed secret.", body, script,
-               nav=sitenav([("#exchange", "The exchange"), ("#eve", "What Eve sees"), ("#forward", "Forward secrecy"), ("#mitm", "Authentication"), ("#hybrid", "In hybrid encryption")],
-                           [("../elliptic-curves/", "Elliptic curves"), ("../quantum-and-llms/", "Quantum threat"), ("../hybrid-encryption/", "Hybrid encryption"), ("../security/", "goat security")]),
                search="An illustrated explainer of the Diffie-Hellman key exchange. The reader follows a paint-mixing picture, then a worked example with p = 23 and sliders to pick the two secret numbers, then an expert section on hardness assumptions, forward secrecy, man-in-the-middle attacks and HKDF in hybrid encryption. Green and blue line figures on a pale sheet, light and dark.")
     write_or_check(os.path.join(HERE, "index.html"), out)
 

@@ -7,15 +7,16 @@
 site     writes <repo-root>/site/ (index.html, assets/, build.py, fitcheck.py, README.md,
          .gitignore) and <repo-root>/.github/workflows/pages.yml.
 subpage  writes <goatdocs-root>/docs/goat/<slug>/index.html as ONE self-contained file
-         (styles and script inline, icon as a data URL; the top bar links
-         goatdocs' design-system sitenav) and a README.md beside it, then
-         prints the three wiring edits goatdocs needs.
+         (styles and script inline, icon as a data URL; the navigation is goatdocs'
+         site bar, left as marker pairs for docs/design-system/sitebar.py) and a
+         README.md beside it, then prints the wiring edits goatdocs needs.
 
 Any value not given stays a placeholder; site/build.py refuses to pass until every
 placeholder is replaced.
 """
 import argparse
 import os
+import re
 import shutil
 import sys
 import urllib.parse
@@ -81,12 +82,14 @@ def subpage(a):
     page = page.replace('<link rel="stylesheet" href="assets/site.css">', "<style>\n" + css + "</style>")
     page = page.replace('<script src="assets/site.js" defer></script>', "<script>\n" + js + "</script>")
     page = page.replace('href="assets/icon.svg"', f'href="{icon}"').replace('src="assets/icon.svg"', f'src="{icon}"')
-    # the sitenav is goatdocs' own copy, linked, not inlined; a sub-page links back to goat
-    for f in ("sitenav.css", "sitenav.js", "fonts/geist-latin.woff2"):
-        page = page.replace(f'"assets/{f}"', f'"../../design-system/{f}"')
-    page = page.replace('</nav>\n    </div>\n    <a class="sitenav__gh"',
-                        '</nav>\n      <nav class="sitenav__site" aria-label="Other pages"><a class="sitenav__link" href="../">goat</a></nav>'
-                        '\n    </div>\n    <a class="sitenav__gh"', 1)
+    # a goatdocs sub-page carries the site bar, not the standalone page's strip and top bar: three marker
+    # pairs that docs/design-system/sitebar.py fills once the page has its row in PAGES and GROUPS
+    page = re.sub(r'<link rel="preload" href="assets/fonts/geist-latin.woff2"[^>]*>\n<link rel="stylesheet" href="assets/sitenav.css">\n'
+                  r'<script src="assets/sitenav.js" defer></script>', '<!-- sitebar:head --><!-- /sitebar:head -->', page)
+    page = re.sub(r'<style>/\* goat-tree:.*?</style>\n', '', page, flags=re.S)
+    page = re.sub(r'<nav class="goat-tree".*?</nav>\n', '', page, flags=re.S)
+    page = re.sub(r'<!-- The top bar.*?</header>', '<!-- sitebar:top --><!-- /sitebar:top -->', page, count=1, flags=re.S)
+    page = page.replace('\n<footer', '\n<!-- sitebar:pager --><!-- /sitebar:pager -->\n<footer', 1)
     d = os.path.join(root, "docs", "goat", a.slug)
     write(os.path.join(d, "index.html"), page)
     write(os.path.join(d, "README.md"),
@@ -95,6 +98,8 @@ def subpage(a):
           "Every number on it names the command that measures it.\n")
     print(f"""
 next, in goatdocs:
+  0. docs/design-system/sitebar.py: a row for goat/{a.slug}/ in PAGES (label, sections) and its path in one
+     group of GROUPS, then  python3 -I docs/design-system/sitebar.py --write
   1. docs/goat/index.html: link goat/{a.slug}/ from the card that names its repository, and from the footer.
   2. mkdocs.yml exclude_docs: add  goat/{a.slug}/README.md
   3. .github/workflows/pages.yml: append  goat/{a.slug}/index.html  to the fitcheck.py line.

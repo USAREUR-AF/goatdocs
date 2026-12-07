@@ -391,26 +391,21 @@ ul.ev code { font-size: 13.5px; }
 .sources b { color: var(--ink); }
 
 </style>
-<style>/* goat-tree: the same strip on every goat landing page, back to the catalogue of them all */
-.goat-tree{font:600 13px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.02em;padding:7px max(20px,env(safe-area-inset-left,0px));border-bottom:1px solid color-mix(in srgb,currentColor 18%,transparent);background:color-mix(in srgb,currentColor 5%,transparent)}
-.goat-tree a{color:inherit;text-decoration:none}.goat-tree a:hover,.goat-tree a:focus-visible{text-decoration:underline;text-underline-offset:3px}
-@media print{.goat-tree{display:none}}</style>
-<link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../design-system/sitenav.css">
-<script src="../../design-system/sitenav.js" defer></script>
+<!-- sitebar:head --><link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../design-system/sitebar.css">
+<script src="../../design-system/sitebar.js" defer></script>
+<noscript><style>.sitebar__group:hover>.sitebar__menu,.sitebar__group:focus-within>.sitebar__menu{display:block}.sitebar__page .sitebar__pagebtn{display:none!important}.sitebar__page>div>.sitebar__pagelabel{display:none}.sitebar__page .sitebar__pagelinks{display:flex!important;position:static!important;flex-direction:row!important;overflow-x:auto;box-shadow:none!important;border:0!important;background:none!important;padding:0!important}@media (max-width:899px){.sitebar__toggle{display:none!important}.sitebar__nav{display:block;position:static;overflow-x:auto;box-shadow:none;border:0}.sitebar__list{flex-direction:row;padding:0}.sitebar__item{border:0}.sitebar__group>.sitebar__menu{display:none!important}}</style></noscript><!-- /sitebar:head -->
 </head>
 <body>
-<nav class="goat-tree" aria-label="goat pages"><a href="https://usareur-af.github.io/goatdocs/goat/pages/"><span aria-hidden="true">&larr;</span> All goat pages</a></nav>
-<header class="sitenav">
-  <div class="sitenav__bar">
-    <a class="sitenav__brand" href="#top"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22 stroke=%22%231b5e7a%22 stroke-width=%224%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2232%22 cy=%2236%22 r=%2222%22/%3E%3Cpath d=%22M32 36V22M32 36l9 6M26 6h12M32 6v8%22/%3E%3C/svg%3E" width="26" height="26" alt=""><span>goat security</span></a>
-    <div class="sitenav__links">
-      <nav class="sitenav__sections" aria-label="On this page"><a class="sitenav__link" href="#position">The idea</a><a class="sitenav__link" href="#rebuild">Rebuild</a><a class="sitenav__link" href="#status">Status</a><a class="sitenav__link" href="#start">Try it</a></nav>
-      <nav class="sitenav__site" aria-label="Other pages"><a class="sitenav__link" href="../hybrid-encryption/">Hybrid encryption</a><a class="sitenav__link" href="../">goat</a></nav>
-    </div>
-    <a class="sitenav__gh" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+<!-- sitebar:top --><header class="sitebar">
+  <div class="sitebar__bar">
+    <a class="sitebar__brand" href="../"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" aria-hidden="true"><path d="M24 22L12 18L6 28L10 40L18 44"/><path d="M40 22L52 18L58 28L54 40L46 44"/><path d="M24 22L26 38L32 48L38 38L40 22"/></svg><span>goat</span></a>
+    <button class="sitebar__toggle" type="button" aria-expanded="false" aria-controls="sitebar-nav"><span class="sitebar__burger" aria-hidden="true"></span>Menu</button>
+    <nav class="sitebar__nav" id="sitebar-nav" aria-label="goat pages"><ul class="sitebar__list"><li class="sitebar__item"><a class="sitebar__top" href="../">Overview</a></li><li class="sitebar__item sitebar__group" data-current><button class="sitebar__top" type="button" aria-expanded="false" aria-controls="sitebar-m1">Security<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__menu" id="sitebar-m1"><li><a href="./" aria-current="page">Security</a></li><li><a href="../sec4laymen/">Security in plain words</a></li><li><a href="../hybrid-encryption/">Hybrid encryption</a></li><li><a href="../diffie-hellman/">Diffie-Hellman</a></li><li><a href="../elliptic-curves/">Elliptic curves</a></li><li><a href="../quantum-and-llms/">Quantum and AI threats</a></li><li><a href="notes/">Security notes and sources</a></li></ul></li><li class="sitebar__item sitebar__group"><button class="sitebar__top" type="button" aria-expanded="false" aria-controls="sitebar-m2">Components<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__menu" id="sitebar-m2"><li><a href="../goatbuilder/">goatbuilder</a></li><li><a href="../goat-cli/">goat command line</a></li><li><a href="../panoscope/">panoscope</a></li><li><a href="../fieldkit-feeds/">Fieldkit feeds</a></li><li><a href="../industry/">For industry</a></li></ul></li><li class="sitebar__item sitebar__group"><button class="sitebar__top" type="button" aria-expanded="false" aria-controls="sitebar-m3">Guides<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__menu" id="sitebar-m3"><li><a href="../../hello-galaxy/">Hello Galaxy tutorial</a></li><li><a href="../splash-page/">Landing pages</a></li></ul></li><li class="sitebar__item"><a class="sitebar__top" href="../pages/">All pages</a></li></ul></nav>
+    <a class="sitebar__gh" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
   </div>
-</header>
+  <nav class="sitebar__page" aria-label="On this page"><div class="sitebar__pagein"><span class="sitebar__pagelabel">On this page</span><button class="sitebar__pagebtn" type="button" aria-expanded="false" aria-controls="sitebar-onpage"><span class="sitebar__pagelabel">On this page</span><span class="sitebar__pagecur"></span><svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__pagelinks" id="sitebar-onpage"><li><a href="#position">The idea</a></li><li><a href="#rebuild">Rebuild</a></li><li><a href="#status">Status</a></li><li><a href="#start">Try it</a></li></ul></div></nav>
+</header><!-- /sitebar:top -->
 
 <main id="top">
 <section class="hero" aria-labelledby="name">
@@ -559,6 +554,7 @@ environments:
         <a class="idea" href="#hub"><svg class="mark mark-hub" viewBox="0 0 96 96" role="img" aria-label="A hub with three links. One link is ended, and the site at its end is still there."><circle cx="48" cy="26" r="12" class="mkf"/><path d="M38 36L20 62M48 38V62" class="mk"/><path d="M58 36L66 48" class="mk"/><path d="M58 54L74 44" class="mka"/><circle cx="18" cy="72" r="8" class="mkf"/><circle cx="48" cy="72" r="8" class="mkf"/><circle cx="78" cy="72" r="8" class="mkf"/></svg><b>A severed site</b></a>
         <a class="idea" href="#boundary"><svg class="mark mark-boundary" viewBox="0 0 96 96" role="img" aria-label="A wall with two openings: through the wide one run two lines, through the narrow one runs a single arrow."><path d="M48 6V26M48 54V62M48 76V90" class="mk"/><path d="M24 35H72M24 45H72" class="mka"/><path d="M24 69H70M61 61L71 69L61 77" class="mka mkt"/></svg><b>Across the edge</b></a>
     </div>
+<!-- sitebar:related --><aside class="sitebar-related" aria-labelledby="sitebar-related-h"><h2 id="sitebar-related-h">Related explainers</h2><ul><li><a href="../hybrid-encryption/"><strong>Hybrid encryption</strong><span>One message encrypted once, readable by many people.</span></a></li><li><a href="../diffie-hellman/"><strong>Diffie-Hellman</strong><span>How two machines agree on a secret key in public.</span></a></li><li><a href="../elliptic-curves/"><strong>Elliptic curves</strong><span>The math behind today&#x27;s small, fast public keys.</span></a></li><li><a href="../quantum-and-llms/"><strong>Quantum and AI threats</strong><span>Why that math is under threat, and what replaces it.</span></a></li></ul></aside><!-- /sitebar:related -->
   </div>
 </section>
 
@@ -1881,7 +1877,7 @@ environments:
 <g transform="translate(193.0 446.0) scale(0.8)" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
 <circle cx="193.0" cy="410.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
 <text x="193.0" y="414.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
-<text x="244.0" y="428.0" font-size="13.5" fill="var(--quiet)">to every machine</text>
+<text x="244.0" y="428.0" font-size="13.5" fill="var(--quiet)">a separate session to each machine</text>
 <path d="M24 528 H68" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="78.0" y="533.0" font-size="14" fill="var(--quiet)">mutual TLS: both ends show one</text>
 <path d="M296 528 H340" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
@@ -3876,6 +3872,7 @@ environments:
 </section>
 </main>
 
+<!-- sitebar:pager --><nav class="sitebar-pager" aria-label="Security pages"><span class="sitebar-pager__prev" aria-hidden="true"></span><a class="sitebar-pager__group" href="./">Security <span>1 of 7</span></a><a class="sitebar-pager__next" href="../sec4laymen/" rel="next"><span>Next</span><strong>Security in plain words</strong></a></nav><!-- /sitebar:pager -->
 <footer>
   <div class="wrap">
     <p><a href="https://github.com/USAREUR-AF/goatcore">Repository</a><a href="https://github.com/USAREUR-AF/goatcore/blob/main/LICENSE">Apache License 2.0</a><a href="https://github.com/USAREUR-AF/goatcore/blob/main/SECURITY.md">Security policy</a><a href="notes/">Notes and sources</a><a href="../sec4laymen/">The same ideas in plain words</a></p>

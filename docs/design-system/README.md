@@ -46,8 +46,9 @@ specific; the design will be better for matching them.
 | `SKILL.md` | Cross-compatible skill entry point for Agent Skills / Claude Code. |
 | `colors_and_type.css` | All design tokens — primitives + semantic vars + base typography. Import this. |
 | `components.css` | Reusable component classes — buttons, chips, inputs, tables, banners, etc. |
-| `sitenav.css`, `sitenav.js` | Site navigation: the top bar of every hand-built page (see SITE NAVIGATION). |
-| `fonts/geist-latin.woff2` | Geist, Latin subset, variable weight (SIL OFL 1.1, `fonts/LICENSE-OFL-Geist.txt`), loaded by `sitenav.css`. |
+| `sitebar.py`, `sitebar.css`, `sitebar.js` | The site bar: the one navigation of every goat page goatdocs serves (see SITE BAR). |
+| `sitenav.css`, `sitenav.js` | The top bar of a landing page in its own repository, copied by the splash-page skill (see SITE NAVIGATION). |
+| `fonts/geist-latin.woff2` | Geist, Latin subset, variable weight (SIL OFL 1.1, `fonts/LICENSE-OFL-Geist.txt`), loaded by `sitebar.css` and `sitenav.css`. |
 | `assets/goat-logo.svg` | The original goat-head mark from the repo (single-path, `#20964f`). |
 | `assets/goat-mark.svg` | **Working default mark** — geometric horns + wedge, uses `currentColor`. |
 | `assets/goat-mark-curve.svg` | Alternative mark — spiral horns, monoline. |
@@ -278,19 +279,96 @@ tokens do not change.
 
 ---
 
-## SITE NAVIGATION
+## SITE BAR
 
-`sitenav.css` and `sitenav.js` are the top bar of every hand-built page under
-`docs/goat/` and `docs/hello-galaxy/`, and of every page the splash-page skill
-lays down: the skill carries a copy in `templates/site/assets/`, and
-`docs/goat/splash-page/build.py --check` fails when the copies differ. Preview:
-`preview/components-sitenav.html`.
+**The rule: the site bar never changes between pages.** Every goat page goatdocs
+serves (`docs/goat/**` and `docs/hello-galaxy/`) carries the same bar, with the
+same items in the same order, at the same width, in the same colors. Only the
+mark of the current page and its group differs.
+
+| File | Role |
+|---|---|
+| `sitebar.py` | The structure (`GROUPS`, `PAGES`) and the generator. The only place the navigation is written down |
+| `sitebar.css` | The look: its own palette, light and dark, Geist from `fonts/` |
+| `sitebar.js` | Menus (click, Enter/Space, arrow keys, Home/End, Escape, a click outside), the phone menu, and "On this page" scroll-spy |
+
+The bar, left to right: the goat wordmark (to `goat/`), **Overview**,
+**Security** (menu), **Components** (menu), **Guides** (menu), **All pages**,
+and GitHub at the far right.
+
+| Group | Pages, in previous/next order | Back to |
+|---|---|---|
+| Security | Security, Security in plain words, Hybrid encryption, Diffie-Hellman, Elliptic curves, Quantum and AI threats, Security notes and sources | `goat/security/` |
+| Components | goatbuilder, goat command line, panoscope, Fieldkit feeds, For industry | `goat/#parts` |
+| Guides | Hello Galaxy tutorial, Landing pages | `goat/pages/` |
+
+A page never writes this markup. It holds marker pairs, and `sitebar.py` fills them:
 
 ```html
-<!-- in <head>; the paths are relative to the page -->
-<link rel="preload" href="../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../design-system/sitenav.css">
-<script src="../../design-system/sitenav.js" defer></script>
+<head> … <!-- sitebar:head --><!-- /sitebar:head --></head>          face, sitebar.css, sitebar.js
+<body><!-- sitebar:top --><!-- /sitebar:top -->                      the bar and the "On this page" row
+  … <!-- sitebar:related --><!-- /sitebar:related -->                 optional: "Related explainers" (RELATED)
+  <!-- sitebar:pager --><!-- /sitebar:pager --><footer> …            previous / next within the group
+```
+
+A page with a `build.py` calls `sitebar.apply(html, "goat/<slug>/")` on what it
+writes (the crypto explainers through `crypto-kit/kit.py`'s `write_or_check`). A
+hand-written page is filled by `python3 -I docs/design-system/sitebar.py --write`.
+CI runs `sitebar.py --check`: it fails when any page's markers differ from what
+the generator writes, when a page's site bar differs from the canonical one once
+the current marks are removed and links resolved, when an "On this page" link
+names an id the page lacks, and when a page still carries the old `sitenav` bar
+or the goat-tree strip.
+
+CI also runs `.github/pages/navcheck.py site`, which renders every page in Chrome
+(Playwright) at 360, 390, 768, 1024, 1440 and 1920 px, with the menus closed and
+then each menu open, and fails on any of these:
+
+| Never | What the check measures |
+|---|---|
+| More than one top bar | a strip above the site bar, a second bar stuck to the top, or the old `sitenav` beside it |
+| A cut label | a label's `scrollWidth` above its `clientWidth`; a label outside the window or outside a box that clips it; a row of links that overflows and hides some |
+| A wrapped label | any label laid out on two lines |
+| Overlap | two items of the bar, or of one open menu, intersecting |
+| An orphan separator | a separator without an item on both sides, or a stray character (a dot, a bar) in the bar outside any item |
+| A bare mark | the wordmark not being the goat mark plus the word goat |
+| Changed markup | the bar's markup differing from the one `sitebar.py` writes |
+
+What keeps a label whole: the bar's items are a fixed set that fits at 900 px and
+up; below 900 px the groups move into the Menu panel. The "On this page" row
+never scrolls and never fades: when its sections do not all fit on one line,
+`sitebar.js` turns it into one button that opens them as a menu (on phones it is
+always the button). Sections never go in the site bar.
+
+To add a page: a row in `PAGES` (path, label, sections), its path in one group of
+`GROUPS`, the three marker pairs in the page, then `--write` or its `build.py`.
+
+| Rule | How |
+|---|---|
+| Same everywhere | items, order, width (1200 px, 24 px padding), height (56 px) and palette are fixed in `sitebar.css` and `sitebar.py`, never taken from the page |
+| Current page and group | the page's own link gets `aria-current="page"` (accent bar and accent text in its menu); its group's button gets `data-current` (2 px accent underline on the bar's lower edge) |
+| Menus | a button with `aria-expanded` and `aria-controls`; one open at a time; Escape returns focus to the button. Without the script a `<noscript>` rule opens them on hover and keyboard focus |
+| Phones (below 900 px) | the wordmark, one Menu button and the GitHub mark. Menu opens the same groups as one panel, every group expanded |
+| On this page | a slim 40 px row under the bar, the same on every long page: the label "On this page", then up to seven sections on one line. When they do not fit (and always on a phone) the row is one button, "On this page" plus the section in view, that opens them as a menu. The section in view gets `aria-current="location"`, drawn as the accent underline |
+| Previous / next | at the end of every page in a group: previous, "Group n of m" back to the group, next. The empty end keeps its space, so the row never shifts |
+| Type | Geist, self-hosted and preloaded; the wordmark in the system monospace. No label wraps |
+| Light and dark | `prefers-color-scheme`, overridden by a page's `data-theme="light"` or `"dark"` on `<html>` |
+| Focus | a 2 px accent ring on every link and button |
+| No layout shift | the markup is static HTML; the script only toggles attributes |
+
+## SITE NAVIGATION
+
+`sitenav.css` and `sitenav.js` are the top bar of a landing page that lives in
+its own repository and is laid down by the splash-page skill (goatdocs' own
+pages use the SITE BAR above). The skill carries a copy in
+`templates/site/assets/`, and `docs/goat/splash-page/build.py --check` fails when
+the copies differ. Preview: `preview/components-sitenav.html`.
+
+```html
+<!-- in <head>; the skill's copy sits in assets/ -->
+<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/sitenav.css">
+<script src="assets/sitenav.js" defer></script>
 
 <!-- the first element after the goat-tree strip, a direct child of <body> so it can stick -->
 <header class="sitenav">

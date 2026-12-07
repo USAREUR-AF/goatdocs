@@ -240,7 +240,7 @@ def map_wide():
     hop(f, "M160 428 H222", "ssh", arrow=True)
     f.key(193, 446, 0.8, INK)
     f.num(193, 410, "8", 11)
-    f.t(244, 428, "to every machine", 13.5, 400, QUIET)
+    f.t(244, 428, "a separate session to each machine", 13.5, 400, QUIET)
     # legend
     y = _legend(f, 24, 528)
     # the numbered list, in two columns
@@ -282,7 +282,7 @@ def _site_narrow(f, top):
     hop(f, f"M141 {o + 52} V{o + 96}", "server")
     f.openlock(141, o + 110, 0.8)
     f.num(164, o + 74, "1", 11)
-    # 8 administrator -> every machine
+    # 8 administrator -> each machine, one session each
     hop(f, f"M355 {o + 52} V{o + 66}", "ssh", arrow=True)
     f.num(378, o + 92, "8", 11)
     # 2 front door -> web services; 3 web services -> database

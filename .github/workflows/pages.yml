@@ -79,6 +79,11 @@ jobs:
       - name: check every hand-built page is in the list and the catalogue
         run: python3 -I .github/pages/check-catalogue-lists.py
 
+      # One navigation: every goat page carries the design system's site bar, and the bar never
+      # changes between pages (docs/design-system/sitebar.py; README, SITE BAR).
+      - name: check every goat page carries the one site bar
+        run: python3 -I docs/design-system/sitebar.py --check
+
       # The splash-page skill's own page is written by a script from the skill's
       # files: it is current, its numbers match the tree, its pictures exist.
       - name: check the splash-page page against the skill
@@ -117,6 +122,12 @@ jobs:
       # 390 px, and no output box at 1440 px (headless Chrome, on the runner).
       - name: check the landing pages' command boxes
         run: python .github/pages/fitcheck.py site goat/index.html hello-galaxy/index.html goat/fieldkit-feeds/index.html goat/panoscope/index.html goat/splash-page/index.html goat/pages/index.html goat/goatbuilder/index.html goat/goat-cli/index.html goat/industry/index.html goat/security/index.html goat/sec4laymen/index.html goat/hybrid-encryption/index.html goat/diffie-hellman/index.html goat/elliptic-curves/index.html goat/quantum-and-llms/index.html
+
+      # Every goat page rendered in Chrome at 360, 390, 768, 1024, 1440 and 1920 px, menus closed and
+      # each one open: one top bar, no label cut or wrapped, no items overlapping, no orphan separator,
+      # the wordmark is the mark plus "goat", and the bar's markup is the canonical one.
+      - name: check the site bar renders whole at every width
+        run: python .github/pages/navcheck.py site
 
       - name: configure Pages
         if: github.event_name != 'pull_request'
