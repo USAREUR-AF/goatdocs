@@ -265,7 +265,7 @@ section.scene { padding: 88px 0; border-top: 1px solid var(--rule); }
 
 /* where each part stands: one row a part, one column a status */
 .sgrid { border: 1px solid var(--rule); background: var(--panel); }
-.sr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(5, 7.4em); align-items: center; border-top: 1px solid var(--rule); }
+.sr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 7.4em); align-items: center; border-top: 1px solid var(--rule); }
 .sr:first-child { border-top: 0; }
 .sr .sw { padding: 9px 16px; font-size: 16px; }
 .sr .sh { font: 700 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); text-align: center; padding: 10px 4px; }
@@ -857,7 +857,7 @@ environments:
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>nothing of a site is reachable from the public internet; every release is signed and verified</span></li>
-        <li><span class="status s-designed">designed</span><span>one signed bundle that carries a release to a site that is cut off</span></li>
+        <li><span class="status s-built">built</span><span>one bundle, signed by the operator who builds it, that carries a release to a site that is cut off</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-machines-that-have-joined-keep-talking-with-no-l">in the code</a></p>
     </div>
@@ -1436,7 +1436,7 @@ environments:
       </ul>
       <p class="incode"><a href="notes/#code-three-layers-of-encryption-each-with-its-own-key">in the code</a></p>
     </div>
-    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 743" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two." font-family="var(--sans)">
+    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 735" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two." font-family="var(--sans)">
 <defs><marker id="ly-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <circle cx="296.0" cy="330.0" r="270" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
 <circle cx="296.0" cy="330.0" r="206" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2.4"/>
@@ -1466,46 +1466,44 @@ environments:
 <text x="706.0" y="143.1" font-size="14" fill="var(--quiet)">Keys held by the two machines, and no one else.</text>
 <rect x="672.0" y="157.4" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
 <text x="702.8" y="171.4" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="672.0" y="183.4" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="699.0" y="197.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="736.0" y="197.9" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange, not enabled</text>
-<rect x="672.0" y="209.4" width="69.2" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="1 3"/>
-<text x="706.6" y="223.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">PLANNED</text>
-<text x="751.2" y="223.9" font-size="13.5" fill="var(--quiet)">a standardized replacement</text>
-<path d="M494.0 273.2 L570 276.41999999999996 L626 276.41999999999996" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="672.0" y="183.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="710.4" y="197.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="758.8" y="197.9" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange: NetBird&#x27;s hybrid</text>
+<text x="758.8" y="216.5" font-size="13.5" fill="var(--quiet)">ML-KEM, after an upgrade and a load test</text>
+<path d="M494.0 273.2 L570 268.41999999999996 L626 268.41999999999996" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(494.0 273.2) scale(1.0)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2"/><rect x="-5.5" y="-1.5" width="11" height="9" rx="2" fill="var(--ink)"/><path d="M-3.4 -1.5 v-3 a3.4 3.4 0 0 1 6.8 0 v3" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<circle cx="644.0" cy="276.4" r="15" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="644.0" y="282.0" font-size="15" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
-<text x="672.0" y="275.4" font-size="19" font-weight="700" fill="var(--ink)">Data fabric link · Zenoh</text>
-<text x="672.0" y="296.4" font-size="14" fill="var(--quiet)" font-style="italic">between a program and a router</text>
-<text x="672.0" y="323.4" font-size="15" fill="var(--ink)">Each link to a Zenoh router is TLS 1.3 and prefers a</text>
-<text x="672.0" y="344.1" font-size="15" fill="var(--ink)">hybrid post-quantum key exchange. Access rules, by</text>
-<text x="672.0" y="364.8" font-size="15" fill="var(--ink)">identity, decide who may publish or read each topic.</text>
-<g transform="translate(684.0 382.5) scale(0.9)" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
-<text x="706.0" y="387.5" font-size="14" fill="var(--quiet)">Keys held by the two ends of the link.</text>
-<rect x="672.0" y="401.8" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="702.8" y="415.8" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<path d="M427.7 383.2 L570 468.84 L626 468.84" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="644.0" cy="268.4" r="15" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="644.0" y="274.0" font-size="15" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
+<text x="672.0" y="267.4" font-size="19" font-weight="700" fill="var(--ink)">Data fabric link · Zenoh</text>
+<text x="672.0" y="288.4" font-size="14" fill="var(--quiet)" font-style="italic">between a program and a router</text>
+<text x="672.0" y="315.4" font-size="15" fill="var(--ink)">Each link to a Zenoh router is TLS 1.3 and prefers a</text>
+<text x="672.0" y="336.1" font-size="15" fill="var(--ink)">hybrid post-quantum key exchange. Access rules, by</text>
+<text x="672.0" y="356.8" font-size="15" fill="var(--ink)">identity, decide who may publish or read each topic.</text>
+<g transform="translate(684.0 374.5) scale(0.9)" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
+<text x="706.0" y="379.5" font-size="14" fill="var(--quiet)">Keys held by the two ends of the link.</text>
+<rect x="672.0" y="393.8" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="702.8" y="407.8" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<path d="M427.7 383.2 L570 460.84 L626 460.84" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <g transform="translate(427.7 383.2) scale(1.0)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2"/><rect x="-5.5" y="-1.5" width="11" height="9" rx="2" fill="var(--ink)"/><path d="M-3.4 -1.5 v-3 a3.4 3.4 0 0 1 6.8 0 v3" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<circle cx="644.0" cy="468.8" r="15" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="644.0" y="474.4" font-size="15" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
-<text x="672.0" y="467.8" font-size="19" font-weight="700" fill="var(--ink)">Grant encryption</text>
-<text x="672.0" y="488.8" font-size="14" fill="var(--quiet)" font-style="italic">from the owner to named readers</text>
-<text x="672.0" y="515.8" font-size="15" fill="var(--ink)">The owner seals a data set once. The key that opens it</text>
-<text x="672.0" y="536.5" font-size="15" fill="var(--ink)">is then sealed separately for each named reader, with</text>
-<text x="672.0" y="557.2" font-size="15" fill="var(--ink)">that reader&#x27;s own key. So several readers can open the</text>
-<text x="672.0" y="577.9" font-size="15" fill="var(--ink)">same data, each with a different key, and a reader can</text>
-<text x="672.0" y="598.6" font-size="15" fill="var(--ink)">be added or removed without changing anyone else&#x27;s</text>
-<text x="672.0" y="619.3" font-size="15" fill="var(--ink)">key. It is turned on per data set.</text>
-<g transform="translate(684.0 637.0) scale(0.9)" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
-<text x="706.0" y="642.0" font-size="14" fill="var(--quiet)">Keys held by the named readers. Routers and the</text>
-<text x="706.0" y="661.4" font-size="14" fill="var(--quiet)">platform hold none.</text>
-<rect x="672.0" y="675.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="702.8" y="689.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="743.6" y="690.2" font-size="13.5" fill="var(--quiet)">for the data sets an owner seals</text>
-<text x="24.0" y="725.0" font-size="16" fill="var(--quiet)">With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two.</text>
+<circle cx="644.0" cy="460.8" r="15" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="644.0" y="466.4" font-size="15" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
+<text x="672.0" y="459.8" font-size="19" font-weight="700" fill="var(--ink)">Grant encryption</text>
+<text x="672.0" y="480.8" font-size="14" fill="var(--quiet)" font-style="italic">from the owner to named readers</text>
+<text x="672.0" y="507.8" font-size="15" fill="var(--ink)">The owner seals a data set once. The key that opens it</text>
+<text x="672.0" y="528.5" font-size="15" fill="var(--ink)">is then sealed separately for each named reader, with</text>
+<text x="672.0" y="549.2" font-size="15" fill="var(--ink)">that reader&#x27;s own key. So several readers can open the</text>
+<text x="672.0" y="569.9" font-size="15" fill="var(--ink)">same data, each with a different key, and a reader can</text>
+<text x="672.0" y="590.6" font-size="15" fill="var(--ink)">be added or removed without changing anyone else&#x27;s</text>
+<text x="672.0" y="611.3" font-size="15" fill="var(--ink)">key. It is turned on per data set.</text>
+<g transform="translate(684.0 629.0) scale(0.9)" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
+<text x="706.0" y="634.0" font-size="14" fill="var(--quiet)">Keys held by the named readers. Routers and the</text>
+<text x="706.0" y="653.4" font-size="14" fill="var(--quiet)">platform hold none.</text>
+<rect x="672.0" y="667.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="702.8" y="681.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="743.6" y="682.2" font-size="13.5" fill="var(--quiet)">for the data sets an owner seals</text>
+<text x="24.0" y="717.0" font-size="16" fill="var(--quiet)">With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two.</text>
 </svg>
-<svg class="viz narrow" viewBox="0 0 464 1211" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two." font-family="var(--sans)">
+<svg class="viz narrow" viewBox="0 0 464 1203" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two." font-family="var(--sans)">
 <defs><marker id="lyn-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <circle cx="232.0" cy="222.0" r="212" fill="var(--panel)" stroke="var(--ink)" stroke-width="3"/>
 <circle cx="232.0" cy="222.0" r="162" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2.4"/>
@@ -1536,42 +1534,40 @@ environments:
 <text x="92.0" y="593.1" font-size="14" fill="var(--quiet)">Keys held by the two machines, and no one else.</text>
 <rect x="58.0" y="607.4" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
 <text x="88.8" y="621.4" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="58.0" y="633.4" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="85.0" y="647.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="122.0" y="647.9" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange, not enabled</text>
-<rect x="58.0" y="659.4" width="69.2" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="1 3"/>
-<text x="92.6" y="673.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">PLANNED</text>
-<text x="137.2" y="673.9" font-size="13.5" fill="var(--quiet)">a standardized replacement</text>
-<circle cx="30.0" cy="720.4" r="15" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="30.0" y="726.0" font-size="15" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
-<text x="58.0" y="719.4" font-size="19" font-weight="700" fill="var(--ink)">Data fabric link · Zenoh</text>
-<text x="58.0" y="740.4" font-size="14" fill="var(--quiet)" font-style="italic">between a program and a router</text>
-<text x="58.0" y="767.4" font-size="15" fill="var(--ink)">Each link to a Zenoh router is TLS 1.3 and prefers a</text>
-<text x="58.0" y="788.1" font-size="15" fill="var(--ink)">hybrid post-quantum key exchange. Access rules, by</text>
-<text x="58.0" y="808.8" font-size="15" fill="var(--ink)">identity, decide who may publish or read each topic.</text>
-<g transform="translate(70.0 826.5) scale(0.9)" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
-<text x="92.0" y="831.5" font-size="14" fill="var(--quiet)">Keys held by the two ends of the link.</text>
-<rect x="58.0" y="845.8" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="88.8" y="859.8" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="30.0" cy="906.8" r="15" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="30.0" y="912.4" font-size="15" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
-<text x="58.0" y="905.8" font-size="19" font-weight="700" fill="var(--ink)">Grant encryption</text>
-<text x="58.0" y="926.8" font-size="14" fill="var(--quiet)" font-style="italic">from the owner to named readers</text>
-<text x="58.0" y="953.8" font-size="15" fill="var(--ink)">The owner seals a data set once. The key that opens it</text>
-<text x="58.0" y="974.5" font-size="15" fill="var(--ink)">is then sealed separately for each named reader, with</text>
-<text x="58.0" y="995.2" font-size="15" fill="var(--ink)">that reader&#x27;s own key. So several readers can open the</text>
-<text x="58.0" y="1015.9" font-size="15" fill="var(--ink)">same data, each with a different key, and a reader can</text>
-<text x="58.0" y="1036.6" font-size="15" fill="var(--ink)">be added or removed without changing anyone else&#x27;s</text>
-<text x="58.0" y="1057.3" font-size="15" fill="var(--ink)">key. It is turned on per data set.</text>
-<g transform="translate(70.0 1075.0) scale(0.9)" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
-<text x="92.0" y="1080.0" font-size="14" fill="var(--quiet)">Keys held by the named readers. Routers and the</text>
-<text x="92.0" y="1099.4" font-size="14" fill="var(--quiet)">platform hold none.</text>
-<rect x="58.0" y="1113.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="88.8" y="1127.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="129.6" y="1128.2" font-size="13.5" fill="var(--quiet)">for the data sets an owner seals</text>
-<text x="14.0" y="1172.7" font-size="15" fill="var(--quiet)">With grant encryption turned on, opening a</text>
-<text x="14.0" y="1193.4" font-size="15" fill="var(--quiet)">message takes all three keys, each held by a</text>
-<text x="14.0" y="1214.1" font-size="15" fill="var(--quiet)">different party; without it, two.</text>
+<rect x="58.0" y="633.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="96.4" y="647.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="144.8" y="647.9" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange: NetBird&#x27;s hybrid</text>
+<text x="144.8" y="666.6" font-size="13.5" fill="var(--quiet)">ML-KEM, after an upgrade and a load test</text>
+<circle cx="30.0" cy="712.4" r="15" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="30.0" y="718.0" font-size="15" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
+<text x="58.0" y="711.4" font-size="19" font-weight="700" fill="var(--ink)">Data fabric link · Zenoh</text>
+<text x="58.0" y="732.4" font-size="14" fill="var(--quiet)" font-style="italic">between a program and a router</text>
+<text x="58.0" y="759.4" font-size="15" fill="var(--ink)">Each link to a Zenoh router is TLS 1.3 and prefers a</text>
+<text x="58.0" y="780.1" font-size="15" fill="var(--ink)">hybrid post-quantum key exchange. Access rules, by</text>
+<text x="58.0" y="800.8" font-size="15" fill="var(--ink)">identity, decide who may publish or read each topic.</text>
+<g transform="translate(70.0 818.5) scale(0.9)" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
+<text x="92.0" y="823.5" font-size="14" fill="var(--quiet)">Keys held by the two ends of the link.</text>
+<rect x="58.0" y="837.8" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="88.8" y="851.8" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<circle cx="30.0" cy="898.8" r="15" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="30.0" y="904.4" font-size="15" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
+<text x="58.0" y="897.8" font-size="19" font-weight="700" fill="var(--ink)">Grant encryption</text>
+<text x="58.0" y="918.8" font-size="14" fill="var(--quiet)" font-style="italic">from the owner to named readers</text>
+<text x="58.0" y="945.8" font-size="15" fill="var(--ink)">The owner seals a data set once. The key that opens it</text>
+<text x="58.0" y="966.5" font-size="15" fill="var(--ink)">is then sealed separately for each named reader, with</text>
+<text x="58.0" y="987.2" font-size="15" fill="var(--ink)">that reader&#x27;s own key. So several readers can open the</text>
+<text x="58.0" y="1007.9" font-size="15" fill="var(--ink)">same data, each with a different key, and a reader can</text>
+<text x="58.0" y="1028.6" font-size="15" fill="var(--ink)">be added or removed without changing anyone else&#x27;s</text>
+<text x="58.0" y="1049.3" font-size="15" fill="var(--ink)">key. It is turned on per data set.</text>
+<g transform="translate(70.0 1067.0) scale(0.9)" fill="none" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
+<text x="92.0" y="1072.0" font-size="14" fill="var(--quiet)">Keys held by the named readers. Routers and the</text>
+<text x="92.0" y="1091.4" font-size="14" fill="var(--quiet)">platform hold none.</text>
+<rect x="58.0" y="1105.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
+<text x="88.8" y="1119.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="129.6" y="1120.2" font-size="13.5" fill="var(--quiet)">for the data sets an owner seals</text>
+<text x="14.0" y="1164.7" font-size="15" fill="var(--quiet)">With grant encryption turned on, opening a</text>
+<text x="14.0" y="1185.4" font-size="15" fill="var(--quiet)">message takes all three keys, each held by a</text>
+<text x="14.0" y="1206.1" font-size="15" fill="var(--quiet)">different party; without it, two.</text>
 </svg></div></figure>
   </div>
 </section>
@@ -1802,7 +1798,7 @@ environments:
         <li><span class="status s-designed">designed</span><span>Sign-in with the smart cards of other national and alliance PKIs</span></li>
         <li><span class="status s-inuse">in use</span><span>A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects</span></li>
         <li><span class="status s-built">built</span><span>Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed</span></li>
-        <li><span class="status s-designed">designed</span><span>FIPS 140-3 validated cryptography for grant encryption (grant-crypto, <a href="../hybrid-encryption/#goat">how that sealing works</a>) and for the simple boundary node's host; today only the data router uses a validated module</span></li>
+        <li><span class="status s-designed">designed</span><span>FIPS 140-3 validated cryptography for grant encryption (grant-crypto, <a href="../hybrid-encryption/#goat">how that sealing works</a>) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-a-client-certificate-required-on-every-link-to-a">in the code</a></p>
     </div>
@@ -3218,8 +3214,7 @@ environments:
       </dl>
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>the data fabric</span></li>
-        <li><span class="status s-built">built</span><span>a post-quantum key exchange for mesh tunnels, not enabled</span></li>
-        <li><span class="status s-planned">planned</span><span>a standardized post-quantum key exchange for mesh tunnels; options are being evaluated</span></li>
+        <li><span class="status s-designed">designed</span><span>a post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off, after a NetBird upgrade and a 50-peer load test</span></li>
         <li><span class="status s-designed">designed</span><span>links between organizations</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-post-quantum-key-exchange-preferred-on-the-data">in the code</a></p>
@@ -3268,13 +3263,13 @@ environments:
       <p class="known"><i>Known as: deception technology, honeytokens, canaries</i></p>
       <dl>
         <dt>Usually</dt><dd class="usual">Detection must pick unusual behavior out of normal use, so quiet exploration can go unseen for a long time.</dd>
-        <dt>Here</dt><dd class="here">A site carries decoys: names and web paths that no person or program has a reason to use. Any use of one is hostile, and the first use alerts the operator on call.</dd>
+        <dt>Here</dt><dd class="here">A site carries decoys: names, web paths and credentials that no person or program has a reason to use. Any use of one is hostile, and the first use alerts the operator on call.</dd>
       </dl>
       <ul class="ev">
-        <li><span class="status s-built">built</span><span>decoy names and web paths</span></li>
-        <li><span class="status s-designed">designed</span><span>decoys on the data fabric, decoy credentials</span></li>
+        <li><span class="status s-built">built</span><span>decoy names, web paths and credentials</span></li>
+        <li><span class="status s-designed">designed</span><span>decoys on the data fabric, and decoy credentials that a provider issues</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-decoy-names-and-web-paths">in the code</a></p>
+      <p class="incode"><a href="notes/#code-decoy-names-web-paths-and-credentials">in the code</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-decoy" class="viz" viewBox="8 0 464 276" role="img" aria-label="A site offers real names, real web paths and real services, and also a decoy that nothing has a reason to use. When an intruder uses the decoy, the first use raises an alert, and the alert reaches the operator on call.">
 <text x="16" y="24" class="t" font-size="16" font-weight="700">What a site offers</text>
@@ -3562,7 +3557,7 @@ environments:
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>machines that have joined keep talking to each other with no link to any other site</span></li>
         <li><span class="status s-built">built</span><span>each site runs its own sign-in and mesh control, both tested with the link cut</span></li>
-        <li><span class="status s-designed">designed</span><span>changes made in the portal and the administration console at a site that is cut off, merged when the link returns</span></li>
+        <li><span class="status s-built">built</span><span>changes made in the portal and the administration console at a site that is cut off, merged when the link returns, tested with the link cut</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-machines-that-have-joined-keep-talking-with-no-l">in the code</a></p>
     </div>
@@ -3823,51 +3818,51 @@ environments:
 <section class="band" id="status">
   <div class="wrap">
     <h2>Where each part stands</h2>
-    <p class="sub">Measured: a named run on real machines. In use: built and running by default. Built: in the tree, and not switched on by default. Designed: decided, and not built. Planned: intended, with options being evaluated.</p>
-    <div class="sgrid" role="list" aria-label="The status of each part of the design"><div class="sr shead" aria-hidden="true"><span class="sw"></span><span class="sh">measured</span><span class="sh">in use</span><span class="sh">built</span><span class="sh">designed</span><span class="sh">planned</span></div>
-      <div class="sr" role="listitem"><span class="sw">A whole site built by one command</span><span class="sc on s-measured" data-s="measured" role="img" aria-label="measured"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A site taken down by one command</span><span class="sc on s-measured" data-s="measured" role="img" aria-label="measured"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Every site runs on hardware its owner holds</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A cloud holds relays only, and a relay reads nothing</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A private mesh overlay that rides on any link</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Mesh tunnels on a common open protocol</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">No answer to a packet that cannot be authenticated</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">No site has a public address</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Service names are known inside only</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">An identity for each person, machine and workload</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">No connection without a declared rule</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Access rules generated from a reviewed declaration</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">The secret store cannot read what it holds</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Shared data sealed for named readers; the platform holds no key</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">No central broker on the data fabric</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Three layers of encryption, each with its own keys</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Machines connect directly; a relay is a fallback</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A client certificate required on every link to a data router</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A data router on a FIPS 140-3 validated module: the image every goatnet&#x27;s fleet pin selects</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A deploy refuses what it cannot verify</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Post-quantum key exchange preferred on the data fabric</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Machines that have joined keep talking with no link to any other site</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A declared table of roles, enforced</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Each site runs its own sign-in and mesh control, tested with the link cut</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">The hub&#x27;s sever directive: nothing a severed site writes reaches another site</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Federation between two environments, set up and backed out by one command</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A simple boundary node: one stream, one way, to one destination</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Security records normalized to OCSF, and forwarded to your collector as CEF over syslog</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A partner is verified without being granted anything</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">An identity can be revoked, a machine held for review</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Partner links checked against that partner&#x27;s certificate authority alone</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A client-certificate check at the front door, off by default</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A post-quantum key exchange for mesh tunnels, not enabled</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Decoy names and web paths</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Post-quantum key exchange between organizations</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Decoys on the data fabric, decoy credentials</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Secrets replaced as part of a rebuild</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">FIPS 140-3 validated cryptography for the sign-in service (Ory), for grant encryption (grant-crypto) and for the simple boundary node&#x27;s host; today only the data router uses a validated module</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">Administration changes at a site that is cut off, merged when the link returns</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A severed site rejoins after it is built again and loaded from the hub</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A site built again from a checked export</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">One signed bundle that carries a release to a site that is cut off</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span><span class="sc"></span></div>
-      <div class="sr" role="listitem"><span class="sw">A standardized post-quantum key exchange for mesh tunnels; options are being evaluated</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-planned" data-s="planned" role="img" aria-label="planned"></span></div></div>
+    <p class="sub">Measured: a named run on real machines. In use: built and running by default. Built: in the tree, and not switched on by default. Designed: decided, and not built.</p>
+    <div class="sgrid" role="list" aria-label="The status of each part of the design"><div class="sr shead" aria-hidden="true"><span class="sw"></span><span class="sh">measured</span><span class="sh">in use</span><span class="sh">built</span><span class="sh">designed</span></div>
+      <div class="sr" role="listitem"><span class="sw">A whole site built by one command</span><span class="sc on s-measured" data-s="measured" role="img" aria-label="measured"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A site taken down by one command</span><span class="sc on s-measured" data-s="measured" role="img" aria-label="measured"></span><span class="sc"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Every site runs on hardware its owner holds</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A cloud holds relays only, and a relay reads nothing</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A private mesh overlay that rides on any link</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Mesh tunnels on a common open protocol</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">No answer to a packet that cannot be authenticated</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">No site has a public address</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Service names are known inside only</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">An identity for each person, machine and workload</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">No connection without a declared rule</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Access rules generated from a reviewed declaration</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">The secret store cannot read what it holds</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Shared data sealed for named readers; the platform holds no key</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">No central broker on the data fabric</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Three layers of encryption, each with its own keys</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Machines connect directly; a relay is a fallback</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A client certificate required on every link to a data router</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A data router on a FIPS 140-3 validated module: the image every goatnet&#x27;s fleet pin selects</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A deploy refuses what it cannot verify</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Post-quantum key exchange preferred on the data fabric</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Machines that have joined keep talking with no link to any other site</span><span class="sc"></span><span class="sc on s-inuse" data-s="in use" role="img" aria-label="in use"></span><span class="sc"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A declared table of roles, enforced</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Each site runs its own sign-in and mesh control, tested with the link cut</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">The hub&#x27;s sever directive: nothing a severed site writes reaches another site</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Federation between two environments, set up and backed out by one command</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A simple boundary node: one stream, one way, to one destination</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Security records normalized to OCSF, and forwarded to your collector as CEF over syslog</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A partner is verified without being granted anything</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">An identity can be revoked, a machine held for review</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Partner links checked against that partner&#x27;s certificate authority alone</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A client-certificate check at the front door, off by default</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Decoy names, web paths and credentials</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Sign-in (Ory) images built with Go&#x27;s FIPS 140-3 validated module, with a check that the module is in use; not yet deployed</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Administration changes at a site that is cut off, merged when the link returns, tested with the link cut</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">One bundle, signed by the operator who builds it, that carries a release to a site that is cut off</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Post-quantum key exchange between organizations</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Decoys on the data fabric, and decoy credentials that a provider issues</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Secrets replaced as part of a rebuild</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
+      <div class="sr" role="listitem"><span class="sw">FIPS 140-3 validated cryptography for grant encryption (grant-crypto) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A post-quantum key exchange for mesh tunnels: NetBird&#x27;s hybrid ML-KEM exchange, in place of the one built and switched off, after a NetBird upgrade and a 50-peer load test</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A severed site rejoins after it is built again and loaded from the hub</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
+      <div class="sr" role="listitem"><span class="sw">A site built again from a checked export</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div></div>
   </div>
 </section>
 

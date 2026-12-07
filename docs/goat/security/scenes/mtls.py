@@ -822,7 +822,7 @@ def html():
          ("designed", "Sign-in with the smart cards of other national and alliance PKIs"),
          ("in use", "A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects"),
          ("built", "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed"),
-         ("designed", "FIPS 140-3 validated cryptography for grant encryption (grant-crypto, <a href=\"../hybrid-encryption/#goat\">how that sealing works</a>) and for the simple boundary node's host; today only the data router uses a validated module")],
+         ("designed", "FIPS 140-3 validated cryptography for grant encryption (grant-crypto, <a href=\"../hybrid-encryption/#goat\">how that sealing works</a>) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet")],
         "{F1}", mark())
     w, n = figure_wide(), figure_narrow()
     more = ('    <figure class="full"><div class="frame">' + w[1] + "\n" + n[1] + '</div></figure>\n'

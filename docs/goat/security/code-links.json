@@ -524,30 +524,10 @@
    "note": ""
   },
   {
-   "claim": "A post-quantum key exchange for mesh tunnels, not enabled",
+   "claim": "Decoy names, web paths and credentials",
    "code": [
     [
-     "one setting, off by default",
-     "ops/ansible/group_vars/all.yml",
-     29,
-     40
-    ]
-   ],
-   "test": [
-    [
-     "a check of the setting, and what it cannot prove",
-     "ops/ci/check-rosenpass-pq-actually-negotiated.sh",
-     12,
-     23
-    ]
-   ],
-   "note": ""
-  },
-  {
-   "claim": "Decoy names and web paths",
-   "code": [
-    [
-     "decoys planted from the declaration",
+     "decoys planted from the declaration, a decoy credential among them",
      "ops/decoy/decoy.py",
      211,
      235
@@ -563,17 +543,30 @@
      "ops/ansible/roles/decoy/files/decoy-alerts.yml",
      4,
      17
+    ],
+    [
+     "off until a goatnet switches it on",
+     "ops/ansible/roles/decoy/defaults/main.yml",
+     6,
+     6
     ]
    ],
    "test": [
     [
      "only decoy names are answered",
      "ops/decoy/test_decoy.py",
-     113,
-     128
+     145,
+     158
+    ],
+    [
+     "a presented decoy credential raises a credential touch",
+     "ops/decoy/test_decoy.py",
+     163,
+     176
     ]
    ],
-   "note": ""
+   "note": "",
+   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
    "claim": "Post-quantum key exchange between organizations",
@@ -589,30 +582,56 @@
    "note": "Decision record."
   },
   {
-   "claim": "A standardized post-quantum key exchange for mesh tunnels; options are being evaluated",
+   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off, after a NetBird upgrade and a 50-peer load test",
    "code": [
     [
-     "the note that tracks the options",
+     "the exchange built and switched off fleet-wide",
+     "ops/ansible/group_vars/all.yml",
+     29,
+     40
+    ],
+    [
+     "why it is off",
+     "docs/adr/0602-rosenpass-hybrid-rekey.md",
+     3,
+     6
+    ],
+    [
+     "the watch row: the old exchange deprecated upstream, the hybrid ML-KEM exchange upstream",
      "docs/design/upstream-netbird-wireguard-watch.md",
      51,
      51
+    ],
+    [
+     "goatcore #2699: the upgrade, the load test, then ML-KEM, one step at a time",
+     "https://github.com/USAREUR-AF/goatcore/issues/2699",
+     0,
+     0
+    ],
+    [
+     "goatcore #2705: its decision record, ADR 1303, proposed",
+     "https://github.com/USAREUR-AF/goatcore/pull/2705",
+     0,
+     0
     ]
    ],
    "test": [],
-   "note": ""
+   "note": "Decision record proposed; no step of the build has merged.",
+   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
-   "claim": "Decoys on the data fabric, decoy credentials",
+   "claim": "Decoys on the data fabric, and decoy credentials that a provider issues",
    "code": [
     [
-     "the design document",
+     "the design document: designed, not built",
      "docs/design/deception-layer.md",
      176,
      181
     ]
    ],
    "test": [],
-   "note": "Design document."
+   "note": "Design document.",
+   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
    "claim": "Secrets replaced as part of a rebuild",
@@ -679,17 +698,37 @@
    "note": ""
   },
   {
-   "claim": "Administration changes at a site that is cut off, merged when the link returns",
+   "claim": "Administration changes at a site that is cut off, merged when the link returns, tested with the link cut",
    "code": [
     [
-     "decision record 1165: every site writes, including a site that is cut off",
-     "docs/adr/1165-island-mode-multi-writer-every-site-admits.md",
-     14,
-     21
+     "the design's state: every class of change passes its gate",
+     "docs/design/island-mode-multi-writer.md",
+     3,
+     3
+    ],
+    [
+     "the gate record: classes 1 to 5 passed",
+     "ops/ansible/files/island-write-class-g3.json",
+     1,
+     10
+    ],
+    [
+     "no class is switched on by default",
+     "ops/ansible/group_vars/all.yml",
+     579,
+     579
     ]
    ],
-   "test": [],
-   "note": "Decision record."
+   "test": [
+    [
+     "two consoles cut apart each make an invite; after the link returns both sites hold both",
+     "ops/postgres/spock/tests/partition-harness/scenarios/console-c1-invite-mint-both-sides.sh",
+     2,
+     9
+    ]
+   ],
+   "note": "",
+   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
    "claim": "The hub's sever directive: nothing a severed site writes reaches another site",
@@ -738,17 +777,31 @@
    "note": "Decision record, proposed."
   },
   {
-   "claim": "One signed bundle that carries a release to a site that is cut off",
+   "claim": "One bundle, signed by the operator who builds it, that carries a release to a site that is cut off",
    "code": [
     [
-     "decision record 1277: one signed site bundle to stand up, join or rebuild a site",
+     "the bundle and its optional signature",
+     "crates/goatbuilder/src/bundle.rs",
+     1,
+     37
+    ],
+    [
+     "decision record 1277: built in part; the release's own signed bundle is not built",
      "docs/adr/1277-one-signed-site-bundle-is-the-cold-start-artifact.md",
-     42,
-     56
+     5,
+     5
     ]
    ],
-   "test": [],
-   "note": "Decision record."
+   "test": [
+    [
+     "a signature that does not verify is refused",
+     "crates/goatbuilder/tests/bundle_sign.rs",
+     1,
+     9
+    ]
+   ],
+   "note": "",
+   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
    "claim": "A client certificate required on every link to a data router",
@@ -876,30 +929,75 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "FIPS 140-3 validated cryptography for the sign-in service (Ory), for grant encryption (grant-crypto) and for the simple boundary node's host; today only the data router uses a validated module",
+   "claim": "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed",
    "code": [
     [
-     "decision record 0411: Ory on a validated Go toolchain",
-     "docs/adr/0411-ory-idp-mvp.md",
-     135,
-     137
+     "the images: Kratos and Hydra on the Go Cryptographic Module, CMVP 5247",
+     "ops/ory-fips/Dockerfile",
+     39,
+     89
     ],
     [
-     "the grant encryption fips feature",
-     "docs/design/grant-crypto-sdk.md",
-     67,
-     67
+     "row 1 of the build: built, not yet deployed",
+     "docs/design/validated-encryption-every-hop.md",
+     13,
+     13
     ],
     [
-     "decision record 1263: a validated module on the boundary host",
-     "docs/adr/1263-simple-boundary-node-partner-ipsec-gateway-fails-closed-and-real-data-needs-a-validated-module.md",
-     156,
-     157
+     "the running sign-in still uses the upstream images",
+     "ops/ansible/roles/ory/defaults/main.yml",
+     2,
+     3
+    ]
+   ],
+   "test": [
+    [
+     "the probe: the module, TLS on every port, sign-in end to end",
+     "ops/ory-fips/tests/probe.sh",
+     1,
+     25
+    ],
+    [
+     "the probe passing on main",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/47897644086",
+     0,
+     0
+    ]
+   ],
+   "note": "",
+   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
+  },
+  {
+   "claim": "FIPS 140-3 validated cryptography for grant encryption (grant-crypto) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet",
+   "code": [
+    [
+     "decision record 1302: every hop on a validated module; designed and being built",
+     "docs/adr/1302-every-hop-is-encrypted-and-authenticated-on-a-fips-140-3-validated-module.md",
+     5,
+     5
+    ],
+    [
+     "its decisions for each component and for the boundary host",
+     "docs/adr/1302-every-hop-is-encrypted-and-authenticated-on-a-fips-140-3-validated-module.md",
+     37,
+     43
+    ],
+    [
+     "the build rows: boundary host and grant-crypto, designed",
+     "docs/design/validated-encryption-every-hop.md",
+     14,
+     15
+    ],
+    [
+     "goatcore #2703: the boundary host on the OpenSSL FIPS provider, open",
+     "https://github.com/USAREUR-AF/goatcore/pull/2703",
+     0,
+     0
     ]
    ],
    "test": [],
-   "note": "Decision records and a design document.",
-   "commit": "b174654255451103cf4da8742589ef2b402a272a"
+   "note": "Decision record and design document.",
+   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   }
  ]
 }
