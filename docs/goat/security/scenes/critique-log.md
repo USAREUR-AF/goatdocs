@@ -51,3 +51,19 @@ five paragraphs; the timing scene keeps one line per case and moves the sources 
 Every timing value and case was read in its primary document (`timing-sources.md`). Labels changed to the documents'
 own words; "nearly 14 months" dropped (neither source states it); the SAP line cut to what the
 company itself said.
+
+## Round 6: the mutual TLS scene
+Rendered with `preview.py mtls` at 1120 and 464 wide, light and dark, and the section inside the built page at 1440 and 390 px.
+
+| Figure | Defect | Fix |
+|---|---|---|
+| map, wide | The fourth legend label ran off the right edge; the first two overlapped | Legend in two rows of four columns, shorter labels |
+| map, wide | "inside a WireGuard tunnel" crossed the inter-site link and the site's edge | Label set on three lines left of the link, with its number |
+| map, narrow | Only a list at phone width | The map folded to one column above the list |
+| map, narrow | "ONE SITE" and two numbers sat on lines | Moved clear of the lines |
+| handshake | "encrypted from here on" was far from its line, and in the narrow figure crossed a record name | Set on the line, with a halo |
+| chain | The second leaf of the site's authority read as signed by the first | A trunk from the root with one branch into each leaf |
+| chain | "trusted by" text overflowed its pill | Two-line pill, wrapped value |
+| chain | Last text lines touched their box edges | More bottom padding |
+| FIPS | "not validated" touched the left edge | Session drawing moved inward |
+
