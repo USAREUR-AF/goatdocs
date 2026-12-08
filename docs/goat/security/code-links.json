@@ -1138,6 +1138,33 @@
    "commit": "1dfc62ae080498d88724d4e9343857b38f709051"
   },
   {
+   "claim": "Console sign-in proxy (oauth2-proxy) can hold mutual TLS on SPIFFE certificates to the service it fronts; built, off by default",
+   "code": [
+    [
+     "the patch: upstream TLS cert, key, CA and SPIFFE ID, TLS 1.3, one URI SAN",
+     "ops/oauth2-proxy-fips/upstream-mtls.patch",
+     1,
+     540
+    ],
+    [
+     "the switch, off by default, and the one upstream identity accepted",
+     "ops/ansible/roles/oauth2-proxy-surface/defaults/main.yml",
+     76,
+     94
+    ]
+   ],
+   "test": [
+    [
+     "the image's probe with the mutual-TLS section passing on the pull request's head",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48182911403",
+     0,
+     0
+    ]
+   ],
+   "note": "",
+   "commit": "c89182b72f278b0505df6fd33c2a768ec51379e7"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
