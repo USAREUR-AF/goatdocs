@@ -28,6 +28,7 @@ exclude_docs: |
   goat/README.md
   goat/fieldkit-feeds/README.md
   goat/goatbuilder/README.md
+  goat/goatbuilder/roles.py
   goat/goat-cli/README.md
   goat/industry/README.md
   goat/industry/figures.py
