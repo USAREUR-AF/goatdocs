@@ -982,6 +982,45 @@
    "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
+   "claim": "Grant encryption (grant-crypto) built to run envelope suite v1 entirely in a FIPS 140-3 validated module (AWS-LC); suite v2 not validated; not yet deployed",
+   "code": [
+    [
+     "the one seam: suite v1 primitives on the AWS-LC module in the fips build; SHAKE256 and X25519 stay outside",
+     "ops/grant-crypto/sdk/core/src/backend.rs",
+     1,
+     20
+    ],
+    [
+     "the fips feature: aws-lc-rs 1.17.1 on aws-lc-fips-sys 0.13.11",
+     "ops/grant-crypto/sdk/core/Cargo.toml",
+     42,
+     50
+    ],
+    [
+     "row 3 of the build: suite v1 in the module, suite v2 not validated",
+     "docs/design/validated-encryption-every-hop.md",
+     15,
+     15
+    ]
+   ],
+   "test": [
+    [
+     "the module probe: FIPS mode on, suite v1 and bundle signing through the backend",
+     "ops/grant-crypto/sdk/core/tests/fips_module.rs",
+     1,
+     83
+    ],
+    [
+     "cargo test --features fips passing on the pull request's head",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48046820137",
+     0,
+     0
+    ]
+   ],
+   "note": "",
+   "commit": "0dc32fae0a2a04c3a2ba1034114002d1167dd5d9"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
