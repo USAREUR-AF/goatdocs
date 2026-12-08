@@ -14,9 +14,9 @@
 .plate .print img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
 .plate .print:hover { border-color: var(--accent); }
 .plate .no { font: 13px var(--mono); color: var(--quiet); overflow-wrap: anywhere; }
-.plate h3 { font: 800 clamp(24px, 2.4vw, 32px)/1.15 var(--mono); letter-spacing: -0.02em; margin: 4px 0 8px; }
-.plate h3 a { color: var(--ink); text-decoration: none; }
-.plate h3 a:hover { color: var(--accent); }
+.plate h4 { font: 800 clamp(24px, 2.4vw, 32px)/1.15 var(--mono); letter-spacing: -0.02em; margin: 4px 0 8px; }
+.plate h4 a { color: var(--ink); text-decoration: none; }
+.plate h4 a:hover { color: var(--accent); }
 .plate .tg { font-weight: 700; color: var(--accent); font-size: 18px; line-height: 1.35; margin: 0 0 8px; }
 .plate .ld { color: var(--quiet); margin: 0 0 16px; font-size: 16px; }
 .plate .fs { font-size: 14px; color: var(--quiet); margin: 0 0 16px; }
@@ -34,7 +34,7 @@
 .groups a { font: 700 14px var(--mono); padding: 8px 14px; border: 1px solid var(--rule); background: var(--panel); color: var(--ink); border-radius: 3px; text-decoration: none; }
 .groups a span { color: var(--quiet); font-weight: 400; margin-left: 4px; }
 .groups a:hover { border-color: var(--accent); color: var(--accent); }
-.group { padding: 56px 0 4px; }
-.group .gh { font: 800 clamp(22px, 2.2vw, 28px)/1.2 var(--sans); margin: 0 0 6px; color: var(--accent); }
-.group .gs { color: var(--quiet); margin: 0; max-width: 46em; }
-.plate h3 .st { display: inline-block; vertical-align: middle; font: 700 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); border: 1px dashed var(--quiet); border-radius: 3px; padding: 3px 8px; margin-left: 8px; }
+/* A section label is a label, not a page title: small uppercase, muted, on a rule; the card names below it are the headlines. */
+.gh { display: flex; align-items: center; gap: 14px; margin: 64px 0 0; padding: 0 0 10px; font: 700 13px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); border-bottom: 2px solid var(--ink); scroll-margin-top: 72px; }
+.gh + .plate { border-top: 0; }
+.plate h4 .st { display: inline-block; vertical-align: middle; font: 700 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); border: 1px dashed var(--quiet); border-radius: 3px; padding: 3px 8px; margin-left: 8px; }

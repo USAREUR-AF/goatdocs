@@ -607,7 +607,8 @@
    "lede": "The group can set it up itself, keep it hidden from strangers, and set it up again from a clean start with less than an hour of machine work.",
    "numbers": [],
    "measured": 3,
-   "tree": true
+   "tree": true,
+   "parent": "security"
   },
   {
    "name": "hybrid-encryption",
@@ -621,7 +622,8 @@
    "lede": "The message is locked with a fresh random key. That key, a few dozen bytes, is then locked separately for each reader with that reader's public key. Every reader gets the same ciphertext and opens only their own small lock.",
    "numbers": [],
    "measured": 0,
-   "tree": true
+   "tree": true,
+   "parent": "security"
   },
   {
    "name": "diffie-hellman",
@@ -635,7 +637,8 @@
    "lede": "Two people who have never met can end up holding the same secret number, even though every message between them is overheard. Each keeps one number private, sends one number openly, and combines what arrives with what was kept.",
    "numbers": [],
    "measured": 0,
-   "tree": true
+   "tree": true,
+   "parent": "security"
   },
   {
    "name": "elliptic-curves",
@@ -649,7 +652,8 @@
    "lede": "The points on a certain kind of curve can be added together like numbers. Adding a point to itself many times is fast, and working out afterward how many times it was added is, for the curves in use, beyond any computer. That one-way step gives the same protection as RSA, the older public-key system, with keys about a twelfth the size.",
    "numbers": [],
    "measured": 0,
-   "tree": true
+   "tree": true,
+   "parent": "security"
   },
   {
    "name": "quantum-and-llms",
@@ -663,7 +667,8 @@
    "lede": "Every time a browser shows a padlock, two computers that have never met agree on a secret while anyone can listen. The trick behind it is fifty years old, and this month it met two new challengers.",
    "numbers": [],
    "measured": 0,
-   "tree": true
+   "tree": true,
+   "parent": "security"
   },
   {
    "name": "industry",

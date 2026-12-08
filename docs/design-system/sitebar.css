@@ -210,3 +210,11 @@ a.sitebar-pager__prev:hover, a.sitebar-pager__next:hover { border-color: var(--s
 
 @media (prefers-reduced-motion: reduce) { .sitebar *, .sitebar-pager *, .sitebar-related * { transition: none; } }
 @media print { .sitebar { position: static; } .sitebar__nav, .sitebar__toggle, .sitebar__contents, .sitebar__gh, .sitebar-toc, .sitebar-pager { display: none; } }
+
+/* The footer's Elsewhere links (sitebar.py, elsewhere): each group's label is the footer's own label style
+   (the page's footer h2); its links run on as one wrapped line, so the column stays short. */
+.sitebar-elsewhere ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 16px; padding: 0; list-style: none; }
+.sitebar-elsewhere ul:last-child { margin-bottom: 0; }
+.sitebar-elsewhere li { margin: 0; }
+.sitebar-elsewhere a[aria-current="page"] { font-weight: 600; text-decoration: none; }
+.sitebar-elsewhere__st { font-size: .8em; opacity: .75; }
