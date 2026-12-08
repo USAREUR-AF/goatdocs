@@ -425,22 +425,22 @@
    "lede": "goat joins people, machines and services across sites into one network. They publish and subscribe to data, and access is decided by who they are, not where they sit. A device that has joined keeps talking to its peers directly, with or without the cloud.",
    "numbers": [
     {
-     "n": "0.05 s",
+     "n": "0.2 s",
      "l": "to rehearse a full standup of the example environment on a laptop: 5 components on 4 machines, 14 checks",
      "how": ""
     },
     {
-     "n": "331",
+     "n": "444",
      "l": "error codes, each with what happened, why, and what to do; goat explain reads them offline",
      "how": ""
     },
     {
-     "n": "377",
+     "n": "414",
      "l": "decision records in the repository, one per design decision, never rewritten",
      "how": ""
     },
     {
-     "n": "20.7 MB",
+     "n": "25.5 MB",
      "l": "the largest goatbuilder release binary; one file per platform, four platforms",
      "how": ""
     }
@@ -457,21 +457,21 @@
    "slug": "goatbuilder",
    "title": "goatbuilder: one tool for every machine in a goatnet",
    "tagline": "One tool for every machine in a goatnet, from the core servers to the billie kids.",
-   "lede": "Declare what a machine is for. goatbuilder takes it from a reachable Ubuntu host to its role in the goatnet, then checks the result. Five roles build today. Eight more, from boundaries to processing to the network tap, are designed as target types, with a place for a role of your own.",
+   "lede": "Declare what a machine is for. goatbuilder takes it from a reachable Ubuntu host to its role in the goatnet, then checks the result. Release 0.18.3 builds all fourteen roles, from the core servers to boundaries, processing, sensors and the network tap, and a role of your own.",
    "numbers": [
     {
-     "n": "13",
-     "l": "machine roles in one design; each becomes one data file that every verb reads",
+     "n": "14",
+     "l": "machine roles built by goatbuilder join-node today, release 0.18.3; each is one data file that every verb reads",
      "how": ""
     },
     {
-     "n": "5",
-     "l": "of them built by goatbuilder join-node today, release 0.7.3",
+     "n": "4",
+     "l": "hardware families: host-class, cloud, small computer and phone",
      "how": ""
     },
     {
-     "n": "34",
-     "l": "services goatbuilder deploy can put on those machines today",
+     "n": "0.2 s",
+     "l": "to rehearse a standup of the example site on a laptop: 5 components on 4 machines, 14 checks",
      "how": ""
     },
     {

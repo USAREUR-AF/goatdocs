@@ -4,4 +4,4 @@
 
 The first screen draws the machine roles of a goatnet: solid where `goatbuilder join-node` builds one today, dashed where it is designed as a target type ([goatcore #1091](https://github.com/usareur-af/goatcore/pull/1091)). The same drawing for READMEs is made by `docs/assets/goatbuilder-roles.py` in goatcore. When a role is built, change its status in both.
 
-The terminal blocks are real output of release 0.7.3, and the type file is the sketch from the design. Every `<pre>` is marked `data-box="command"` or `data-box="output"`, and the pages workflow checks the page at 1440 and 390 px with `.github/pages/fitcheck.py`.
+The terminal blocks are real output of release 0.18.3, and the type file is `ops/goatbuilder/targets/breakglass.yaml` as that release reads it, with its comments left out. The figure's SVG and the role data in the page's script come from the same table, `T` in `docs/assets/goatbuilder-roles.py` in goatcore. Every `<pre>` is marked `data-box="command"` or `data-box="output"`, and the pages workflow checks the page at 1440 and 390 px with `.github/pages/fitcheck.py`.
