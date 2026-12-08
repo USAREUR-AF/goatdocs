@@ -1854,612 +1854,292 @@ environments:
     <div class="say wide">
       <div class="mk-anchor" aria-hidden="true"><svg class="mark mark-mtls" viewBox="0 0 96 96" role="img" aria-label="Two certificates facing each other, with an arrow from each to the other."><rect x="6" y="28" width="30" height="40" rx="5" class="mk"/><rect x="60" y="28" width="30" height="40" rx="5" class="mka"/><path d="M42 40H54M49 35L54 40L49 45" class="mk mkt"/><path d="M54 56H42M47 51L42 56L47 61" class="mka mkt"/></svg></div>
       <p class="eyebrow">Mutual TLS</p>
-      <h2>The data fabric checks both ends; the front door checks one</h2>
-      <p class="known"><i>Known as: mutual TLS (mTLS), TLS termination, client certificates, SPIFFE, FIPS 140-3</i></p>
+      <h2>Every connection: both ends prove who they are</h2>
+      <p class="known"><i>Known as: mutual TLS (mTLS), client certificates, SPIFFE, post-quantum key exchange, FIPS 140-3</i></p>
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">With ordinary TLS only the server shows a certificate. The site learns who you are later, from a password.</dd></div>
-        <div><dt>Here</dt><dd class="here">With mutual TLS both ends show one. goat's data routers and partner links require it. The web front door does not; the mesh tunnel under every link proves both machines' keys.</dd></div>
+        <div><dt>Here</dt><dd class="here">With mutual TLS both ends show one. In goat's design every connection works this way, on TLS 1.3 with a post-quantum key exchange inside a FIPS 140-3 validated module, and every link between machines also runs inside the WireGuard mesh.</dd></div>
       </dl>
-      <ul class="ev">
-        <li><span class="status s-inuse">in use</span><span>Data router: a client certificate on every link, access by the certificate's name</span></li>
-        <li><span class="status s-inuse">in use</span><span>Front door: the web proxy (Traefik) opens TLS and asks for no client certificate; the person signs in after</span></li>
-        <li><span class="status s-built">built</span><span>Partner links: mutual TLS at an edge router that trusts only that partner's certificate authority</span></li>
-        <li><span class="status s-built">built</span><span>Sign-in with a US DoD smart card (CAC), and a client-certificate gate at the front door, both off by default</span></li>
-        <li><span class="status s-designed">designed</span><span>Sign-in with the smart cards of other national and alliance PKIs</span></li>
-        <li><span class="status s-inuse">in use</span><span>A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects</span></li>
-        <li><span class="status s-built">built</span><span>Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed</span></li>
-        <li><span class="status s-designed">designed</span><span>FIPS 140-3 validated cryptography for grant encryption (grant-crypto, <a href="../hybrid-encryption/#goat">how that sealing works</a>) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet</span></li>
-      </ul>
       <p class="incode"><a href="notes/#code-a-client-certificate-required-on-every-link-to-a">in the code</a></p>
     </div>
-    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 2524" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key. Post-quantum key exchange on each hop: 1: post-quantum today: X25519MLKEM768 with current browsers, which Traefik negotiates by default. No FIPS claim on this hop. 2: none today (plain HTTP). Designed: TLS with SecP256r1MLKEM768. 3: none today (no TLS). Designed: TLS on a validated OpenSSL module; that module has no ML-KEM yet, so the hop is not post-quantum until a certified module with ML-KEM is available. 4: X25519MLKEM768 when the program offers it. Designed: SecP256r1MLKEM768 on both ends. 5: X25519MLKEM768. Designed: SecP256r1MLKEM768. 6: X25519MLKEM768 when the partner offers it. Designed: SecP256r1MLKEM768. 7: none: WireGuard&#x27;s X25519 is not post-quantum. Designed: NetBird&#x27;s ML-KEM key. 8: a post-quantum hybrid by default (Ubuntu 24.04: sntrup761x25519; 26.04: mlkem768x25519), not an approved (FIPS) key exchange. The small-computer image allows only approved, classical exchanges." font-family="var(--sans)">
+    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 1305" role="img" aria-label="A map of one goat site and its eight kinds of connection, all following one design: TLS 1.3; both ends prove identity by certificate; hybrid post-quantum key exchange (P-256 + ML-KEM-768); FIPS 140-3 validated module; inside the WireGuard mesh. 1, browser to front door: The browser presents the certificate on the person&#x27;s smart card, and the front door checks it against the card&#x27;s issuing authority. The front door presents its own certificate, which the browser checks. They agree the hybrid key browsers offer, X25519 + ML-KEM-768, and the front door&#x27;s end runs in its validated module. 2, front door to web services: The front door and each web service present certificates from the site&#x27;s SPIRE, and each checks the other&#x27;s. The service takes the person&#x27;s identity from that checked connection, never from a header alone. 3, web services to database: Each service connects as its own database role with a certificate from the site&#x27;s SPIRE, and checks the database&#x27;s certificate and name. The database accepts only these connections, on one machine or between machines. 4, program to data router: The program presents a certificate from goat&#x27;s own authority, and the router presents its own; each checks the other. The router&#x27;s access rules then read the program&#x27;s certificate name to decide what it may read or write. 5, router to router, between sites: Each site&#x27;s router presents its certificate, named goat-zenoh-router, from goat&#x27;s own authority, and checks the other&#x27;s. The link runs inside the WireGuard mesh tunnel. 6, partner to edge router: Each partner reaches an edge router of its own, which trusts only that partner&#x27;s certificate authority and one exact certificate name. The edge router presents our certificate in return, and an expired certificate ends the session. 7, machine to machine: the mesh: Every link between two machines runs inside a WireGuard tunnel. Each machine makes its own key pair, both ends prove their keys on every tunnel, and the tunnel&#x27;s keys add a post-quantum ML-KEM key. Every connection above it has its own TLS. 8, administrator to machine: The administrator&#x27;s laptop presents a certificate from the site&#x27;s authority, and the machine presents its own; each checks the other before a session opens. Every machine gets its own session. Status: designed, goatcore decision records 1302 and 1305; every goatnet in the fleet pin table runs it once deployed." font-family="var(--sans)">
 <defs><marker id="mtm-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
-<text x="24.0" y="34.0" font-size="20" font-weight="700" fill="var(--ink)">Where each connection&#x27;s encryption is opened, and where a certificate is checked</text>
-<rect x="230.0" y="62.0" width="620.0" height="428.0" rx="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
-<text x="248.0" y="86.0" font-size="13" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">ONE SITE · MACHINES ITS OWNER HOLDS</text>
-<path d="M640 316 H760 V228 H900" fill="none" stroke="var(--accent-soft)" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="742.0" y="240.0" font-size="13.5" fill="var(--quiet)" text-anchor="end">inside a</text>
-<text x="742.0" y="257.0" font-size="13.5" fill="var(--quiet)" text-anchor="end">WireGuard</text>
-<text x="742.0" y="274.0" font-size="13.5" fill="var(--quiet)" text-anchor="end">tunnel</text>
-<rect x="20.0" y="120.0" width="140.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="90.0" y="144.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">a browser</text>
-<text x="90.0" y="163.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">a person</text>
-<rect x="20.0" y="400.0" width="140.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="90.0" y="424.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">administrator</text>
-<text x="90.0" y="443.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">a laptop</text>
-<rect x="262.0" y="120.0" width="150.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="337.0" y="144.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">front door</text>
-<text x="337.0" y="163.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">Traefik</text>
-<rect x="470.0" y="104.0" width="170.0" height="88.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="555.0" y="136.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">web services</text>
-<text x="555.0" y="155.0" font-size="13.5" fill="var(--quiet)" text-anchor="middle">portal · sign-in (Ory)</text>
-<text x="555.0" y="172.0" font-size="13.5" fill="var(--quiet)" text-anchor="middle">mesh control (NetBird)</text>
-<rect x="700.0" y="120.0" width="130.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="765.0" y="144.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">database</text>
-<text x="765.0" y="163.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">PostgreSQL</text>
-<rect x="262.0" y="300.0" width="150.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="337.0" y="324.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">a program</text>
-<text x="337.0" y="343.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">publishes, reads</text>
-<rect x="470.0" y="300.0" width="170.0" height="56.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
-<text x="555.0" y="324.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">data router</text>
-<text x="555.0" y="343.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">zenohd</text>
-<rect x="690.0" y="380.0" width="140.0" height="64.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
-<text x="760.0" y="408.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">edge router</text>
-<text x="760.0" y="427.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">one per partner</text>
-<rect x="900.0" y="200.0" width="200.0" height="56.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
-<text x="1000.0" y="224.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">data router</text>
-<text x="1000.0" y="243.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">another site</text>
-<rect x="900.0" y="380.0" width="200.0" height="64.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="1000.0" y="408.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">partner&#x27;s router</text>
-<text x="1000.0" y="427.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">another owner</text>
-<rect x="262.0" y="190.0" width="150.0" height="44.0" rx="7" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 3"/>
-<text x="337.0" y="208.0" font-size="13.5" fill="var(--quiet)" text-anchor="middle">card check,</text>
-<text x="337.0" y="225.0" font-size="13.5" fill="var(--quiet)" text-anchor="middle">client-cert gate</text>
-<path d="M160 148 H248" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(262.0 148.0) scale(0.85)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<circle cx="206.0" cy="130.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="206.0" y="134.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
-<path d="M412 148 H470" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<circle cx="441.0" cy="130.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="441.0" y="134.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
-<path d="M640 148 H700" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<circle cx="670.0" cy="130.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="670.0" y="134.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
-<path d="M412 328 H456" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(470.0 328.0) scale(0.85)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(470.0 362.0) scale(1.0)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<circle cx="436.0" cy="310.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="436.0" y="314.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
-<path d="M640 316 H760 V228 H886" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(900.0 228.0) scale(0.85)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(900.0 262.0) scale(1.0)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<circle cx="810.0" cy="210.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="810.0" y="214.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
-<path d="M900 412 H844" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(830.0 412.0) scale(0.85)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(830.0 446.0) scale(1.0)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<circle cx="866.0" cy="394.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="866.0" y="398.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
-<path d="M690 412 H555 V370" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(555.0 370.0) scale(1.0)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<circle cx="652.0" cy="252.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="652.0" y="256.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
-<path d="M160 428 H222" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5" marker-end="url(#mtm-ah)"/>
-<g transform="translate(193.0 446.0) scale(0.8)" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="-9" cy="0" r="5.5"/><path d="M-3.5 0H13M8 0v5M12.5 0v4"/></g>
-<circle cx="193.0" cy="410.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="193.0" y="414.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
-<text x="244.0" y="428.0" font-size="13.5" fill="var(--quiet)">a separate session to each machine</text>
-<path d="M24 528 H68" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="78.0" y="533.0" font-size="14" fill="var(--quiet)">mutual TLS: both ends show one</text>
-<path d="M296 528 H340" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="350.0" y="533.0" font-size="14" fill="var(--quiet)">TLS: only the server shows one</text>
-<path d="M568 528 H612" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<text x="622.0" y="533.0" font-size="14" fill="var(--quiet)">no TLS on this hop</text>
-<path d="M840 528 H884" fill="none" stroke="var(--accent-soft)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/>
-<path d="M840 528 H884" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 4"/>
-<text x="894.0" y="533.0" font-size="14" fill="var(--quiet)">WireGuard: both prove keys</text>
-<g transform="translate(46.0 562.0) scale(0.8)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<text x="78.0" y="567.0" font-size="14" fill="var(--quiet)">the encryption is opened here</text>
-<g transform="translate(318.0 562.0) scale(0.85)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="350.0" y="567.0" font-size="14" fill="var(--quiet)">client certificate checked here</text>
-<rect x="575.0" y="551.0" width="30.0" height="22.0" rx="4" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 3"/>
-<text x="622.0" y="567.0" font-size="14" fill="var(--quiet)">built, off by default</text>
-<path d="M24 610 H1096" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="38.0" cy="644.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="38.0" y="649.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
-<text x="62.0" y="650.0" font-size="17" font-weight="700" fill="var(--ink)">Browser to front door</text>
-<text x="62.0" y="676.0" font-size="15" fill="var(--ink)">TLS is opened at the front door, Traefik. No client</text>
-<text x="62.0" y="696.7" font-size="15" fill="var(--ink)">certificate is asked for; the person signs in with a</text>
-<text x="62.0" y="717.4" font-size="15" fill="var(--ink)">password and, once enrolled, a second factor. The web pages</text>
-<text x="62.0" y="738.1" font-size="15" fill="var(--ink)">answer only machines on the mesh, and on a site enrolled</text>
-<text x="62.0" y="758.8" font-size="15" fill="var(--ink)">over its own network also that network. From the internet,</text>
-<text x="62.0" y="779.5" font-size="15" fill="var(--ink)">through a cloud relay that holds no key, only the mesh&#x27;s</text>
-<text x="62.0" y="800.2" font-size="15" fill="var(--ink)">enrollment service is reached.</text>
-<path d="M63 824.9 V883.3" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="74.0" y="836.9" font-size="15" font-weight="700" fill="var(--ink)">Encrypted up to the front door, which answers only</text>
-<text x="74.0" y="857.6" font-size="15" font-weight="700" fill="var(--ink)">machines on the mesh; behind it, nothing opens until the</text>
-<text x="74.0" y="878.3" font-size="15" font-weight="700" fill="var(--ink)">person signs in.</text>
-<text x="62.0" y="919.0" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="62.0" y="939.0" font-size="14" fill="var(--quiet)">post-quantum today: X25519MLKEM768 with current browsers,</text>
-<text x="62.0" y="958.3" font-size="14" fill="var(--quiet)">which Traefik negotiates by default. No FIPS claim on this</text>
-<text x="62.0" y="977.6" font-size="14" fill="var(--quiet)">hop.</text>
-<rect x="62.0" y="990.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="92.8" y="1004.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="62.0" y="1016.0" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="89.0" y="1030.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="126.0" y="1030.5" font-size="13.5" fill="var(--quiet)">sign-in with a US DoD smart card (CAC), and a</text>
-<text x="126.0" y="1049.1" font-size="13.5" fill="var(--quiet)">client-certificate gate, both off by default</text>
-<rect x="62.0" y="1060.0" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="100.4" y="1074.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="148.8" y="1074.5" font-size="13.5" fill="var(--quiet)">smart cards of other national and alliance</text>
-<text x="148.8" y="1093.1" font-size="13.5" fill="var(--quiet)">PKIs</text>
-<circle cx="594.0" cy="644.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="594.0" y="649.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
-<text x="618.0" y="650.0" font-size="17" font-weight="700" fill="var(--ink)">Front door to web services</text>
-<text x="618.0" y="676.0" font-size="15" fill="var(--ink)">No encryption on this hop. Traefik ends TLS and hands each</text>
-<text x="618.0" y="696.7" font-size="15" fill="var(--ink)">request to a service as plain HTTP over the machine&#x27;s own</text>
-<text x="618.0" y="717.4" font-size="15" fill="var(--ink)">container network, where the sign-in services and consoles</text>
-<text x="618.0" y="738.1" font-size="15" fill="var(--ink)">publish their ports to the machine itself only; each service</text>
-<text x="618.0" y="758.8" font-size="15" fill="var(--ink)">checks the person&#x27;s sign-in. What limits exposure today: the</text>
-<text x="618.0" y="779.5" font-size="15" fill="var(--ink)">traffic stays on one machine, so to read or change it an</text>
-<text x="618.0" y="800.2" font-size="15" fill="var(--ink)">attacker must already control that machine or run code in a</text>
-<text x="618.0" y="820.9" font-size="15" fill="var(--ink)">container on that network. That limits who can reach the</text>
-<text x="618.0" y="841.6" font-size="15" fill="var(--ink)">traffic; it is not encryption of the hop.</text>
-<path d="M619 866.3 V904.0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="630.0" y="878.3" font-size="15" font-weight="700" fill="var(--ink)">Every hop should be encrypted and authenticated; this one</text>
-<text x="630.0" y="899.0" font-size="15" font-weight="700" fill="var(--ink)">is not yet, and relies only on staying inside one machine.</text>
-<text x="618.0" y="939.7" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="618.0" y="959.7" font-size="14" fill="var(--quiet)">none today (plain HTTP). Designed: TLS with</text>
-<text x="618.0" y="979.0" font-size="14" fill="var(--quiet)">SecP256r1MLKEM768.</text>
-<rect x="618.0" y="991.3" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="648.8" y="1005.3" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="689.6" y="1005.8" font-size="13.5" fill="var(--quiet)">plain HTTP, no encryption on this hop</text>
-<rect x="618.0" y="1017.3" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="656.4" y="1031.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="704.8" y="1031.8" font-size="13.5" fill="var(--quiet)">being built, under the decision that every hop</text>
-<text x="704.8" y="1050.5" font-size="13.5" fill="var(--quiet)">is encrypted and authenticated: TLS from</text>
-<text x="704.8" y="1069.1" font-size="13.5" fill="var(--quiet)">Traefik to each service, which presents a</text>
-<text x="704.8" y="1087.7" font-size="13.5" fill="var(--quiet)">certificate Traefik verifies; mutual where the</text>
-<text x="704.8" y="1106.4" font-size="13.5" fill="var(--quiet)">service acts on identity</text>
-<circle cx="38.0" cy="1154.3" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="38.0" y="1159.5" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
-<text x="62.0" y="1160.3" font-size="17" font-weight="700" fill="var(--ink)">Web services to database</text>
-<text x="62.0" y="1186.3" font-size="15" fill="var(--ink)">No encryption on this hop (sslmode=disable). The services</text>
-<text x="62.0" y="1207.0" font-size="15" fill="var(--ink)">reach the database on the same machine&#x27;s container network</text>
-<text x="62.0" y="1227.7" font-size="15" fill="var(--ink)">and log in with a password, the only check on this hop; peer</text>
-<text x="62.0" y="1248.4" font-size="15" fill="var(--ink)">sites also copy the database between machines. What limits</text>
-<text x="62.0" y="1269.1" font-size="15" fill="var(--ink)">exposure today: on one machine, the traffic stays on that</text>
-<text x="62.0" y="1289.8" font-size="15" fill="var(--ink)">machine; between machines, the WireGuard tunnel encrypts it</text>
-<text x="62.0" y="1310.5" font-size="15" fill="var(--ink)">when it is sent to a mesh address. Neither is encryption of</text>
-<text x="62.0" y="1331.2" font-size="15" fill="var(--ink)">the database connection itself.</text>
-<path d="M63 1355.9399999999998 V1414.3" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="74.0" y="1367.9" font-size="15" font-weight="700" fill="var(--ink)">Every database connection should be encrypted and the</text>
-<text x="74.0" y="1388.6" font-size="15" font-weight="700" fill="var(--ink)">server verified; today none is, and a password is the only</text>
-<text x="74.0" y="1409.3" font-size="15" font-weight="700" fill="var(--ink)">check.</text>
-<text x="62.0" y="1450.0" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="62.0" y="1470.0" font-size="14" fill="var(--quiet)">none today (no TLS). Designed: TLS on a validated OpenSSL</text>
-<text x="62.0" y="1489.4" font-size="14" fill="var(--quiet)">module; that module has no ML-KEM yet, so the hop is not</text>
-<text x="62.0" y="1508.7" font-size="14" fill="var(--quiet)">post-quantum until a certified module with ML-KEM is</text>
-<text x="62.0" y="1528.0" font-size="14" fill="var(--quiet)">available.</text>
-<rect x="62.0" y="1540.3" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="92.8" y="1554.3" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="133.6" y="1554.8" font-size="13.5" fill="var(--quiet)">no TLS to the database; a password is the only</text>
-<text x="133.6" y="1573.4" font-size="13.5" fill="var(--quiet)">check</text>
-<rect x="62.0" y="1584.3" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="89.0" y="1598.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="126.0" y="1598.8" font-size="13.5" fill="var(--quiet)">a standby copy over the site&#x27;s own network,</text>
-<text x="126.0" y="1617.4" font-size="13.5" fill="var(--quiet)">unencrypted, where a site pairs two management</text>
-<text x="126.0" y="1636.1" font-size="13.5" fill="var(--quiet)">machines</text>
-<rect x="62.0" y="1646.3" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="100.4" y="1660.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="148.8" y="1660.8" font-size="13.5" fill="var(--quiet)">being built, under the decision that every hop</text>
-<text x="148.8" y="1679.4" font-size="13.5" fill="var(--quiet)">is encrypted and authenticated: TLS on every</text>
-<text x="148.8" y="1698.1" font-size="13.5" fill="var(--quiet)">database connection, same machine or not:</text>
-<text x="148.8" y="1716.7" font-size="13.5" fill="var(--quiet)">sslmode=verify-full and a client certificate</text>
-<circle cx="594.0" cy="1154.3" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="594.0" y="1159.5" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
-<text x="618.0" y="1160.3" font-size="17" font-weight="700" fill="var(--ink)">Program to data router</text>
-<text x="618.0" y="1186.3" font-size="15" fill="var(--ink)">Mutual TLS, required. The router accepts only a certificate</text>
-<text x="618.0" y="1207.0" font-size="15" fill="var(--ink)">that chains to goat&#x27;s own authority, and on goatlite (the</text>
-<text x="618.0" y="1227.7" font-size="15" fill="var(--ink)">lite preset: a first goatnet on one machine, from one file,</text>
-<text x="618.0" y="1248.4" font-size="15" fill="var(--ink)">never for production) also to SPIRE. Its access rules then</text>
-<text x="618.0" y="1269.1" font-size="15" fill="var(--ink)">read the certificate&#x27;s name. On the lite preset a name reads</text>
-<text x="618.0" y="1289.8" font-size="15" fill="var(--ink)">and writes only what it is granted, and a valid certificate</text>
-<text x="618.0" y="1310.5" font-size="15" fill="var(--ink)">with no grant gets nothing; under the role&#x27;s default model</text>
-<text x="618.0" y="1331.2" font-size="15" fill="var(--ink)">any valid certificate may read.</text>
-<path d="M619 1355.9399999999998 V1393.6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="630.0" y="1367.9" font-size="15" font-weight="700" fill="var(--ink)">No certificate from goat&#x27;s authority, no connection; the</text>
-<text x="630.0" y="1388.6" font-size="15" font-weight="700" fill="var(--ink)">certificate&#x27;s name decides what may be read or written.</text>
-<text x="618.0" y="1429.3" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="618.0" y="1449.3" font-size="14" fill="var(--quiet)">X25519MLKEM768 when the program offers it. Designed:</text>
-<text x="618.0" y="1468.7" font-size="14" fill="var(--quiet)">SecP256r1MLKEM768 on both ends.</text>
-<rect x="618.0" y="1481.0" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="648.8" y="1495.0" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="38.0" cy="1765.3" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="38.0" y="1770.5" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
-<text x="62.0" y="1771.3" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
-<text x="62.0" y="1797.3" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites: join-node</text>
-<text x="62.0" y="1818.0" font-size="15" fill="var(--ink)">refuses a joining site whose router dials no other router.</text>
-<text x="62.0" y="1838.7" font-size="15" fill="var(--ink)">Each router presents its certificate, named goat-zenoh-</text>
-<text x="62.0" y="1859.4" font-size="15" fill="var(--ink)">router, and the other checks it. The link runs inside the</text>
-<text x="62.0" y="1880.1" font-size="15" fill="var(--ink)">mesh tunnel. A single site has no such link.</text>
-<path d="M63 1904.8199999999997 V1942.5" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="74.0" y="1916.8" font-size="15" font-weight="700" fill="var(--ink)">Two locks: the mesh tunnel between the machines, and</text>
-<text x="74.0" y="1937.5" font-size="15" font-weight="700" fill="var(--ink)">inside it each router proves its certificate.</text>
-<text x="62.0" y="1978.2" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="62.0" y="1998.2" font-size="14" fill="var(--quiet)">X25519MLKEM768. Designed: SecP256r1MLKEM768.</text>
-<rect x="62.0" y="2010.5" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="92.8" y="2024.5" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="133.6" y="2025.0" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more sites</text>
-<circle cx="594.0" cy="1765.3" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="594.0" y="1770.5" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
-<text x="618.0" y="1771.3" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
-<text x="618.0" y="1797.3" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each partner. It</text>
-<text x="618.0" y="1818.0" font-size="15" fill="var(--ink)">trusts only that partner&#x27;s certificate authority and accepts</text>
-<text x="618.0" y="1838.7" font-size="15" fill="var(--ink)">one exact certificate name; an expired certificate closes</text>
-<text x="618.0" y="1859.4" font-size="15" fill="var(--ink)">the session. Inward, it presents our own certificate.</text>
-<path d="M619 1884.1199999999997 V1921.8" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="630.0" y="1896.1" font-size="15" font-weight="700" fill="var(--ink)">A partner is trusted only at its own door: one edge</text>
-<text x="630.0" y="1916.8" font-size="15" font-weight="700" fill="var(--ink)">router, that partner&#x27;s authority alone, one exact name.</text>
-<text x="618.0" y="1957.5" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="618.0" y="1977.5" font-size="14" fill="var(--quiet)">X25519MLKEM768 when the partner offers it. Designed:</text>
-<text x="618.0" y="1996.8" font-size="14" fill="var(--quiet)">SecP256r1MLKEM768.</text>
-<rect x="618.0" y="2009.2" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="645.0" y="2023.2" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="682.0" y="2023.7" font-size="13.5" fill="var(--quiet)">set up for each partner by goatbuilder</text>
-<text x="682.0" y="2042.3" font-size="13.5" fill="var(--quiet)">federate</text>
-<circle cx="38.0" cy="2092.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="38.0" y="2097.3" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
-<text x="62.0" y="2098.2" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
-<text x="62.0" y="2124.2" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine makes its own key pair,</text>
-<text x="62.0" y="2144.9" font-size="15" fill="var(--ink)">both ends prove their keys on every tunnel, and every packet</text>
-<text x="62.0" y="2165.6" font-size="15" fill="var(--ink)">is encrypted and authenticated. A machine joins with a one-</text>
-<text x="62.0" y="2186.3" font-size="15" fill="var(--ink)">use key that lasts an hour, and access rules decide which</text>
-<text x="62.0" y="2207.0" font-size="15" fill="var(--ink)">ports one machine may reach on another; there is no allow-</text>
-<text x="62.0" y="2227.7" font-size="15" fill="var(--ink)">all rule. A relay, used when two machines cannot reach each</text>
-<text x="62.0" y="2248.4" font-size="15" fill="var(--ink)">other, wraps the packets in its own TLS, admits by token,</text>
-<text x="62.0" y="2269.1" font-size="15" fill="var(--ink)">and cannot read them.</text>
-<path d="M63 2293.7599999999998 V2331.5" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="74.0" y="2305.8" font-size="15" font-weight="700" fill="var(--ink)">Between machines, every packet is sealed with keys only</text>
-<text x="74.0" y="2326.5" font-size="15" font-weight="700" fill="var(--ink)">the two machines hold, whatever network carries it.</text>
-<text x="62.0" y="2367.2" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="62.0" y="2387.2" font-size="14" fill="var(--quiet)">none: WireGuard&#x27;s X25519 is not post-quantum. Designed:</text>
-<text x="62.0" y="2406.5" font-size="14" fill="var(--quiet)">NetBird&#x27;s ML-KEM key.</text>
-<rect x="62.0" y="2418.8" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="92.8" y="2432.8" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="62.0" y="2444.8" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="89.0" y="2458.8" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="126.0" y="2459.3" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange for the tunnels,</text>
-<text x="126.0" y="2477.9" font-size="13.5" fill="var(--quiet)">switched off fleet-wide</text>
-<circle cx="594.0" cy="2092.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="594.0" y="2097.3" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
-<text x="618.0" y="2098.2" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
-<text x="618.0" y="2124.2" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys on the</text>
-<text x="618.0" y="2144.9" font-size="15" fill="var(--ink)">administrators&#x27; list, from the site&#x27;s network or the mesh.</text>
-<text x="618.0" y="2165.6" font-size="15" fill="var(--ink)">No certificate is involved.</text>
-<path d="M619 2190.2599999999998 V2248.7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="630.0" y="2202.3" font-size="15" font-weight="700" fill="var(--ink)">Only someone holding a private key on the administrators&#x27;</text>
-<text x="630.0" y="2223.0" font-size="15" font-weight="700" fill="var(--ink)">list can log in, whichever network the connection comes</text>
-<text x="630.0" y="2243.7" font-size="15" font-weight="700" fill="var(--ink)">over.</text>
-<text x="618.0" y="2284.4" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="618.0" y="2304.4" font-size="14" fill="var(--quiet)">a post-quantum hybrid by default (Ubuntu 24.04:</text>
-<text x="618.0" y="2323.7" font-size="14" fill="var(--quiet)">sntrup761x25519; 26.04: mlkem768x25519), not an approved</text>
-<text x="618.0" y="2343.0" font-size="14" fill="var(--quiet)">(FIPS) key exchange. The small-computer image allows only</text>
-<text x="618.0" y="2362.3" font-size="14" fill="var(--quiet)">approved, classical exchanges.</text>
-<rect x="618.0" y="2374.6" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="648.8" y="2388.6" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="24.0" y="34.0" font-size="20" font-weight="700" fill="var(--ink)">One design for every connection: both ends prove who they are</text>
+<text x="24.0" y="60.0" font-size="15" fill="var(--quiet)">Every connection: TLS 1.3 · both ends prove identity by certificate · hybrid post-quantum key exchange (P-256 + ML-KEM-768) · FIPS 140-3</text>
+<text x="24.0" y="80.7" font-size="15" fill="var(--quiet)">validated module · inside the WireGuard mesh.</text>
+<rect x="230.0" y="102.0" width="620.0" height="428.0" rx="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
+<text x="248.0" y="126.0" font-size="13" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">ONE SITE · MACHINES ITS OWNER HOLDS</text>
+<path d="M640 356 H760 V268 H900" fill="none" stroke="var(--accent-soft)" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="742.0" y="280.0" font-size="13.5" fill="var(--quiet)" text-anchor="end">inside a</text>
+<text x="742.0" y="297.0" font-size="13.5" fill="var(--quiet)" text-anchor="end">WireGuard</text>
+<text x="742.0" y="314.0" font-size="13.5" fill="var(--quiet)" text-anchor="end">tunnel</text>
+<rect x="20.0" y="160.0" width="140.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="90.0" y="184.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">a browser</text>
+<text x="90.0" y="203.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">a person</text>
+<rect x="20.0" y="440.0" width="140.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="90.0" y="464.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">administrator</text>
+<text x="90.0" y="483.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">a laptop</text>
+<rect x="262.0" y="160.0" width="150.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="337.0" y="184.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">front door</text>
+<text x="337.0" y="203.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">Traefik</text>
+<rect x="470.0" y="144.0" width="170.0" height="88.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="555.0" y="176.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">web services</text>
+<text x="555.0" y="195.0" font-size="13.5" fill="var(--quiet)" text-anchor="middle">portal · sign-in (Ory)</text>
+<text x="555.0" y="212.0" font-size="13.5" fill="var(--quiet)" text-anchor="middle">mesh control (NetBird)</text>
+<rect x="700.0" y="160.0" width="130.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="765.0" y="184.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">database</text>
+<text x="765.0" y="203.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">PostgreSQL</text>
+<rect x="262.0" y="340.0" width="150.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="337.0" y="364.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">a program</text>
+<text x="337.0" y="383.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">publishes, reads</text>
+<rect x="470.0" y="340.0" width="170.0" height="56.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
+<text x="555.0" y="364.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">data router</text>
+<text x="555.0" y="383.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">zenohd</text>
+<rect x="690.0" y="420.0" width="140.0" height="64.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
+<text x="760.0" y="448.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">edge router</text>
+<text x="760.0" y="467.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">one per partner</text>
+<rect x="900.0" y="240.0" width="200.0" height="56.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
+<text x="1000.0" y="264.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">data router</text>
+<text x="1000.0" y="283.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">another site</text>
+<rect x="900.0" y="420.0" width="200.0" height="64.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="1000.0" y="448.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">partner&#x27;s router</text>
+<text x="1000.0" y="467.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">another owner</text>
+<path d="M160 188 H262" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="211.0" cy="170.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="211.0" y="174.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
+<path d="M412 188 H470" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="441.0" cy="170.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="441.0" y="174.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
+<path d="M640 188 H700" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="670.0" cy="170.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="670.0" y="174.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
+<path d="M412 368 H470" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="441.0" cy="350.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="441.0" y="354.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
+<path d="M640 356 H760 V268 H900" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="810.0" cy="250.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="810.0" y="254.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
+<path d="M900 452 H830" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="866.0" cy="434.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="866.0" y="438.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
+<path d="M690 452 H555 V396" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="652.0" cy="292.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="652.0" y="296.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
+<path d="M160 468 H222" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mtm-ah)"/>
+<circle cx="191.0" cy="450.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="191.0" y="454.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
+<text x="244.0" y="473.0" font-size="13.5" fill="var(--quiet)">a separate session to each machine</text>
+<path d="M24 568 H68" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80.0" y="573.0" font-size="14" fill="var(--quiet)">mutual TLS: both ends prove identity</text>
+<path d="M444 568 H488" fill="none" stroke="var(--accent-soft)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="500.0" y="573.0" font-size="14" fill="var(--quiet)">WireGuard mesh tunnel underneath</text>
+<path d="M24 606 H1096" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="38.0" cy="640.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="38.0" y="645.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
+<text x="62.0" y="646.0" font-size="17" font-weight="700" fill="var(--ink)">Browser to front door</text>
+<text x="62.0" y="672.0" font-size="15" fill="var(--ink)">The browser presents the certificate on the person&#x27;s smart</text>
+<text x="62.0" y="692.7" font-size="15" fill="var(--ink)">card, and the front door checks it against the card&#x27;s</text>
+<text x="62.0" y="713.4" font-size="15" fill="var(--ink)">issuing authority. The front door presents its own</text>
+<text x="62.0" y="734.1" font-size="15" fill="var(--ink)">certificate, which the browser checks. They agree the hybrid</text>
+<text x="62.0" y="754.8" font-size="15" fill="var(--ink)">key browsers offer, X25519 + ML-KEM-768, and the front</text>
+<text x="62.0" y="775.5" font-size="15" fill="var(--ink)">door&#x27;s end runs in its validated module.</text>
+<circle cx="594.0" cy="640.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="594.0" y="645.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
+<text x="618.0" y="646.0" font-size="17" font-weight="700" fill="var(--ink)">Front door to web services</text>
+<text x="618.0" y="672.0" font-size="15" fill="var(--ink)">The front door and each web service present certificates</text>
+<text x="618.0" y="692.7" font-size="15" fill="var(--ink)">from the site&#x27;s SPIRE, and each checks the other&#x27;s. The</text>
+<text x="618.0" y="713.4" font-size="15" fill="var(--ink)">service takes the person&#x27;s identity from that checked</text>
+<text x="618.0" y="734.1" font-size="15" fill="var(--ink)">connection, never from a header alone.</text>
+<circle cx="38.0" cy="820.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="38.0" y="825.4" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
+<text x="62.0" y="826.2" font-size="17" font-weight="700" fill="var(--ink)">Web services to database</text>
+<text x="62.0" y="852.2" font-size="15" fill="var(--ink)">Each service connects as its own database role with a</text>
+<text x="62.0" y="872.9" font-size="15" fill="var(--ink)">certificate from the site&#x27;s SPIRE, and checks the database&#x27;s</text>
+<text x="62.0" y="893.6" font-size="15" fill="var(--ink)">certificate and name. The database accepts only these</text>
+<text x="62.0" y="914.3" font-size="15" fill="var(--ink)">connections, on one machine or between machines.</text>
+<circle cx="594.0" cy="820.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="594.0" y="825.4" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
+<text x="618.0" y="826.2" font-size="17" font-weight="700" fill="var(--ink)">Program to data router</text>
+<text x="618.0" y="852.2" font-size="15" fill="var(--ink)">The program presents a certificate from goat&#x27;s own</text>
+<text x="618.0" y="872.9" font-size="15" fill="var(--ink)">authority, and the router presents its own; each checks the</text>
+<text x="618.0" y="893.6" font-size="15" fill="var(--ink)">other. The router&#x27;s access rules then read the program&#x27;s</text>
+<text x="618.0" y="914.3" font-size="15" fill="var(--ink)">certificate name to decide what it may read or write.</text>
+<circle cx="38.0" cy="959.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="38.0" y="964.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
+<text x="62.0" y="965.0" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
+<text x="62.0" y="991.0" font-size="15" fill="var(--ink)">Each site&#x27;s router presents its certificate, named</text>
+<text x="62.0" y="1011.7" font-size="15" fill="var(--ink)">goat-zenoh-router, from goat&#x27;s own authority, and checks the</text>
+<text x="62.0" y="1032.4" font-size="15" fill="var(--ink)">other&#x27;s. The link runs inside the WireGuard mesh tunnel.</text>
+<circle cx="594.0" cy="959.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="594.0" y="964.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
+<text x="618.0" y="965.0" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
+<text x="618.0" y="991.0" font-size="15" fill="var(--ink)">Each partner reaches an edge router of its own, which trusts</text>
+<text x="618.0" y="1011.7" font-size="15" fill="var(--ink)">only that partner&#x27;s certificate authority and one exact</text>
+<text x="618.0" y="1032.4" font-size="15" fill="var(--ink)">certificate name. The edge router presents our certificate</text>
+<text x="618.0" y="1053.1" font-size="15" fill="var(--ink)">in return, and an expired certificate ends the session.</text>
+<circle cx="38.0" cy="1097.8" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="38.0" y="1103.0" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
+<text x="62.0" y="1103.8" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
+<text x="62.0" y="1129.8" font-size="15" fill="var(--ink)">Every link between two machines runs inside a WireGuard</text>
+<text x="62.0" y="1150.5" font-size="15" fill="var(--ink)">tunnel. Each machine makes its own key pair, both ends prove</text>
+<text x="62.0" y="1171.2" font-size="15" fill="var(--ink)">their keys on every tunnel, and the tunnel&#x27;s keys add a</text>
+<text x="62.0" y="1191.9" font-size="15" fill="var(--ink)">post-quantum ML-KEM key. Every connection above it has its</text>
+<text x="62.0" y="1212.6" font-size="15" fill="var(--ink)">own TLS.</text>
+<circle cx="594.0" cy="1097.8" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="594.0" y="1103.0" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
+<text x="618.0" y="1103.8" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
+<text x="618.0" y="1129.8" font-size="15" fill="var(--ink)">The administrator&#x27;s laptop presents a certificate from the</text>
+<text x="618.0" y="1150.5" font-size="15" fill="var(--ink)">site&#x27;s authority, and the machine presents its own; each</text>
+<text x="618.0" y="1171.2" font-size="15" fill="var(--ink)">checks the other before a session opens. Every machine gets</text>
+<text x="618.0" y="1191.9" font-size="15" fill="var(--ink)">its own session.</text>
+<path d="M24 1253.3 H1096" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24.0" y="1270.3" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="62.4" y="1284.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="110.8" y="1284.8" font-size="14" fill="var(--quiet)">goatcore decision records 1302 and 1305; every goatnet in the fleet pin table runs it once deployed</text>
 </svg>
-<svg class="viz narrow" viewBox="0 0 464 5093" role="img" aria-label="A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the program&#x27;s certificate. 5: the data router and the router of another site check each other&#x27;s certificates, inside a WireGuard tunnel. 6: a partner&#x27;s router reaches an edge router, one per partner, with mutual TLS, and the edge router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key. Post-quantum key exchange on each hop: 1: post-quantum today: X25519MLKEM768 with current browsers, which Traefik negotiates by default. No FIPS claim on this hop. 2: none today (plain HTTP). Designed: TLS with SecP256r1MLKEM768. 3: none today (no TLS). Designed: TLS on a validated OpenSSL module; that module has no ML-KEM yet, so the hop is not post-quantum until a certified module with ML-KEM is available. 4: X25519MLKEM768 when the program offers it. Designed: SecP256r1MLKEM768 on both ends. 5: X25519MLKEM768. Designed: SecP256r1MLKEM768. 6: X25519MLKEM768 when the partner offers it. Designed: SecP256r1MLKEM768. 7: none: WireGuard&#x27;s X25519 is not post-quantum. Designed: NetBird&#x27;s ML-KEM key. 8: a post-quantum hybrid by default (Ubuntu 24.04: sntrup761x25519; 26.04: mlkem768x25519), not an approved (FIPS) key exchange. The small-computer image allows only approved, classical exchanges." font-family="var(--sans)">
+<svg class="viz narrow" viewBox="0 0 464 2313" role="img" aria-label="A map of one goat site and its eight kinds of connection, all following one design: TLS 1.3; both ends prove identity by certificate; hybrid post-quantum key exchange (P-256 + ML-KEM-768); FIPS 140-3 validated module; inside the WireGuard mesh. 1, browser to front door: The browser presents the certificate on the person&#x27;s smart card, and the front door checks it against the card&#x27;s issuing authority. The front door presents its own certificate, which the browser checks. They agree the hybrid key browsers offer, X25519 + ML-KEM-768, and the front door&#x27;s end runs in its validated module. 2, front door to web services: The front door and each web service present certificates from the site&#x27;s SPIRE, and each checks the other&#x27;s. The service takes the person&#x27;s identity from that checked connection, never from a header alone. 3, web services to database: Each service connects as its own database role with a certificate from the site&#x27;s SPIRE, and checks the database&#x27;s certificate and name. The database accepts only these connections, on one machine or between machines. 4, program to data router: The program presents a certificate from goat&#x27;s own authority, and the router presents its own; each checks the other. The router&#x27;s access rules then read the program&#x27;s certificate name to decide what it may read or write. 5, router to router, between sites: Each site&#x27;s router presents its certificate, named goat-zenoh-router, from goat&#x27;s own authority, and checks the other&#x27;s. The link runs inside the WireGuard mesh tunnel. 6, partner to edge router: Each partner reaches an edge router of its own, which trusts only that partner&#x27;s certificate authority and one exact certificate name. The edge router presents our certificate in return, and an expired certificate ends the session. 7, machine to machine: the mesh: Every link between two machines runs inside a WireGuard tunnel. Each machine makes its own key pair, both ends prove their keys on every tunnel, and the tunnel&#x27;s keys add a post-quantum ML-KEM key. Every connection above it has its own TLS. 8, administrator to machine: The administrator&#x27;s laptop presents a certificate from the site&#x27;s authority, and the machine presents its own; each checks the other before a session opens. Every machine gets its own session. Status: designed, goatcore decision records 1302 and 1305; every goatnet in the fleet pin table runs it once deployed." font-family="var(--sans)">
 <defs><marker id="mtmn-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
-<text x="14.0" y="30.0" font-size="19" font-weight="700" fill="var(--ink)">Where each connection&#x27;s encryption</text>
-<text x="14.0" y="54.7" font-size="19" font-weight="700" fill="var(--ink)">is opened, and where a certificate</text>
-<text x="14.0" y="79.4" font-size="19" font-weight="700" fill="var(--ink)">is checked</text>
-<rect x="14.0" y="104.0" width="190.0" height="52.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="109.0" y="126.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">a browser</text>
-<text x="109.0" y="145.5" font-size="14" fill="var(--quiet)" text-anchor="middle">a person</text>
-<rect x="260.0" y="104.0" width="190.0" height="52.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="355.0" y="126.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">administrator</text>
-<text x="355.0" y="145.5" font-size="14" fill="var(--quiet)" text-anchor="middle">a laptop</text>
-<rect x="52.0" y="174.0" width="360.0" height="470.0" rx="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
-<text x="196.0" y="200.0" font-size="13" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">ONE SITE</text>
-<path d="M262 450 V476 H112 V680" fill="none" stroke="var(--accent-soft)" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round"/>
-<rect x="66.0" y="214.0" width="150.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="141.0" y="238.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">front door</text>
-<text x="141.0" y="257.5" font-size="14" fill="var(--quiet)" text-anchor="middle">Traefik</text>
-<rect x="252.0" y="214.0" width="146.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="325.0" y="238.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">web services</text>
-<text x="325.0" y="257.5" font-size="14" fill="var(--quiet)" text-anchor="middle">portal, sign-in</text>
-<rect x="66.0" y="284.0" width="150.0" height="44.0" rx="7" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 3"/>
-<text x="141.0" y="302.0" font-size="14" fill="var(--quiet)" text-anchor="middle">card check,</text>
-<text x="141.0" y="320.0" font-size="14" fill="var(--quiet)" text-anchor="middle">client-cert gate</text>
-<rect x="252.0" y="304.0" width="146.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="325.0" y="328.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">database</text>
-<text x="325.0" y="347.5" font-size="14" fill="var(--quiet)" text-anchor="middle">PostgreSQL</text>
-<rect x="66.0" y="394.0" width="150.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="141.0" y="418.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">a program</text>
-<text x="141.0" y="437.5" font-size="14" fill="var(--quiet)" text-anchor="middle">publishes, reads</text>
-<rect x="252.0" y="394.0" width="146.0" height="56.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
-<text x="325.0" y="418.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">data router</text>
-<text x="325.0" y="437.5" font-size="14" fill="var(--quiet)" text-anchor="middle">zenohd</text>
-<rect x="252.0" y="524.0" width="146.0" height="60.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
-<text x="325.0" y="550.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">edge router</text>
-<text x="325.0" y="569.5" font-size="14" fill="var(--quiet)" text-anchor="middle">one per partner</text>
-<rect x="14.0" y="680.0" width="196.0" height="56.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
-<text x="112.0" y="704.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">data router</text>
-<text x="112.0" y="723.5" font-size="14" fill="var(--quiet)" text-anchor="middle">another site</text>
-<rect x="254.0" y="680.0" width="196.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="352.0" y="704.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">partner&#x27;s router</text>
-<text x="352.0" y="723.5" font-size="14" fill="var(--quiet)" text-anchor="middle">another owner</text>
-<path d="M141 156 V200" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(141.0 214.0) scale(0.8)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<circle cx="164.0" cy="178.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="164.0" y="182.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
-<path d="M355 156 V170" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5" marker-end="url(#mtmn-ah)"/>
-<circle cx="378.0" cy="196.0" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="378.0" y="200.1" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
-<path d="M216 242 H252" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<circle cx="234.0" cy="224.0" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="234.0" y="227.7" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
-<path d="M325 270 V304" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<circle cx="345.0" cy="287.0" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="345.0" y="290.7" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
-<path d="M216 422 H240" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(252.0 422.0) scale(0.75)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(252.0 456.0) scale(0.85)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<circle cx="232.0" cy="402.0" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="232.0" y="405.7" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
-<path d="M262 450 V476 H112 V666" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(112.0 680.0) scale(0.75)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<circle cx="90.0" cy="574.0" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="90.0" y="577.7" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
-<text x="124.0" y="512.0" font-size="14" fill="var(--quiet)">inside a</text>
-<text x="124.0" y="529.5" font-size="14" fill="var(--quiet)">WireGuard</text>
-<text x="124.0" y="547.0" font-size="14" fill="var(--quiet)">tunnel</text>
-<circle cx="90.0" cy="524.0" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="90.0" y="527.7" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
-<path d="M352 680 V598" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(352.0 584.0) scale(0.75)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(384.0 584.0) scale(0.85)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<circle cx="374.0" cy="644.0" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="374.0" y="647.7" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
-<path d="M300 524 V464" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(300.0 464.0) scale(0.85)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<path d="M14 772 H58" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="68.0" y="777.0" font-size="14" fill="var(--quiet)">mutual TLS: both ends show one</text>
-<path d="M14 802 H58" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="68.0" y="807.0" font-size="14" fill="var(--quiet)">TLS: only the server shows one</text>
-<path d="M14 832 H58" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<text x="68.0" y="837.0" font-size="14" fill="var(--quiet)">no TLS on this hop</text>
-<path d="M14 862 H58" fill="none" stroke="var(--accent-soft)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/>
-<path d="M14 862 H58" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 4"/>
-<text x="68.0" y="867.0" font-size="14" fill="var(--quiet)">WireGuard: both prove keys</text>
-<g transform="translate(36.0 892.0) scale(0.8)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<text x="68.0" y="897.0" font-size="14" fill="var(--quiet)">the encryption is opened here</text>
-<g transform="translate(36.0 922.0) scale(0.85)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="68.0" y="927.0" font-size="14" fill="var(--quiet)">client certificate checked here</text>
-<rect x="21.0" y="941.0" width="30.0" height="22.0" rx="4" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="4 3"/>
-<text x="68.0" y="957.0" font-size="14" fill="var(--quiet)">built, off by default</text>
-<path d="M14 994 H450" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="22.0" cy="1026.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="1031.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
-<text x="46.0" y="1032.0" font-size="17" font-weight="700" fill="var(--ink)">Browser to front door</text>
-<path d="M46 1054 H106" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(120.0 1054.0) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<text x="46.0" y="1088.0" font-size="15" fill="var(--ink)">TLS is opened at the front door, Traefik. No</text>
-<text x="46.0" y="1108.7" font-size="15" fill="var(--ink)">client certificate is asked for; the person signs</text>
-<text x="46.0" y="1129.4" font-size="15" fill="var(--ink)">in with a password and, once enrolled, a second</text>
-<text x="46.0" y="1150.1" font-size="15" fill="var(--ink)">factor. The web pages answer only machines on the</text>
-<text x="46.0" y="1170.8" font-size="15" fill="var(--ink)">mesh, and on a site enrolled over its own network</text>
-<text x="46.0" y="1191.5" font-size="15" fill="var(--ink)">also that network. From the internet, through a</text>
-<text x="46.0" y="1212.2" font-size="15" fill="var(--ink)">cloud relay that holds no key, only the mesh&#x27;s</text>
-<text x="46.0" y="1232.9" font-size="15" fill="var(--ink)">enrollment service is reached.</text>
-<path d="M47 1257.6 V1316.0" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="1269.6" font-size="15" font-weight="700" fill="var(--ink)">Encrypted up to the front door, which answers</text>
-<text x="58.0" y="1290.3" font-size="15" font-weight="700" fill="var(--ink)">only machines on the mesh; behind it, nothing</text>
-<text x="58.0" y="1311.0" font-size="15" font-weight="700" fill="var(--ink)">opens until the person signs in.</text>
-<text x="46.0" y="1351.7" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="46.0" y="1371.7" font-size="14" fill="var(--quiet)">post-quantum today: X25519MLKEM768 with current</text>
-<text x="46.0" y="1391.0" font-size="14" fill="var(--quiet)">browsers, which Traefik negotiates by default. No</text>
-<text x="46.0" y="1410.3" font-size="14" fill="var(--quiet)">FIPS claim on this hop.</text>
-<rect x="46.0" y="1422.7" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="1436.7" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="46.0" y="1448.7" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="73.0" y="1462.7" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="110.0" y="1463.2" font-size="13.5" fill="var(--quiet)">sign-in with a US DoD smart card</text>
-<text x="110.0" y="1481.8" font-size="13.5" fill="var(--quiet)">(CAC), and a client-certificate</text>
-<text x="110.0" y="1500.4" font-size="13.5" fill="var(--quiet)">gate, both off by default</text>
-<rect x="46.0" y="1510.7" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="84.4" y="1524.7" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="132.8" y="1525.2" font-size="13.5" fill="var(--quiet)">smart cards of other national and</text>
-<text x="132.8" y="1543.8" font-size="13.5" fill="var(--quiet)">alliance PKIs</text>
-<circle cx="22.0" cy="1591.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="1596.8" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
-<text x="46.0" y="1597.7" font-size="17" font-weight="700" fill="var(--ink)">Front door to web services</text>
-<path d="M46 1619.6599999999999 H106" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<text x="46.0" y="1653.7" font-size="15" fill="var(--ink)">No encryption on this hop. Traefik ends TLS and</text>
-<text x="46.0" y="1674.4" font-size="15" fill="var(--ink)">hands each request to a service as plain HTTP over</text>
-<text x="46.0" y="1695.1" font-size="15" fill="var(--ink)">the machine&#x27;s own container network, where the</text>
-<text x="46.0" y="1715.8" font-size="15" fill="var(--ink)">sign-in services and consoles publish their ports</text>
-<text x="46.0" y="1736.5" font-size="15" fill="var(--ink)">to the machine itself only; each service checks</text>
-<text x="46.0" y="1757.2" font-size="15" fill="var(--ink)">the person&#x27;s sign-in. What limits exposure today:</text>
-<text x="46.0" y="1777.9" font-size="15" fill="var(--ink)">the traffic stays on one machine, so to read or</text>
-<text x="46.0" y="1798.6" font-size="15" fill="var(--ink)">change it an attacker must already control that</text>
-<text x="46.0" y="1819.3" font-size="15" fill="var(--ink)">machine or run code in a container on that</text>
-<text x="46.0" y="1840.0" font-size="15" fill="var(--ink)">network. That limits who can reach the traffic; it</text>
-<text x="46.0" y="1860.7" font-size="15" fill="var(--ink)">is not encryption of the hop.</text>
-<path d="M47 1885.36 V1943.8" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="1897.4" font-size="15" font-weight="700" fill="var(--ink)">Every hop should be encrypted and authenticated;</text>
-<text x="58.0" y="1918.1" font-size="15" font-weight="700" fill="var(--ink)">this one is not yet, and relies only on staying</text>
-<text x="58.0" y="1938.8" font-size="15" font-weight="700" fill="var(--ink)">inside one machine.</text>
-<text x="46.0" y="1979.5" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="46.0" y="1999.5" font-size="14" fill="var(--quiet)">none today (plain HTTP). Designed: TLS with</text>
-<text x="46.0" y="2018.8" font-size="14" fill="var(--quiet)">SecP256r1MLKEM768.</text>
-<rect x="46.0" y="2031.1" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="2045.1" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="117.6" y="2045.6" font-size="13.5" fill="var(--quiet)">plain HTTP, no encryption on this</text>
-<text x="117.6" y="2064.2" font-size="13.5" fill="var(--quiet)">hop</text>
-<rect x="46.0" y="2075.1" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="84.4" y="2089.1" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="132.8" y="2089.6" font-size="13.5" fill="var(--quiet)">being built, under the decision that</text>
-<text x="132.8" y="2108.2" font-size="13.5" fill="var(--quiet)">every hop is encrypted and</text>
-<text x="132.8" y="2126.9" font-size="13.5" fill="var(--quiet)">authenticated: TLS from Traefik to</text>
-<text x="132.8" y="2145.5" font-size="13.5" fill="var(--quiet)">each service, which presents a</text>
-<text x="132.8" y="2164.1" font-size="13.5" fill="var(--quiet)">certificate Traefik verifies; mutual</text>
-<text x="132.8" y="2182.8" font-size="13.5" fill="var(--quiet)">where the service acts on identity</text>
-<circle cx="22.0" cy="2228.1" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="2233.3" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
-<text x="46.0" y="2234.1" font-size="17" font-weight="700" fill="var(--ink)">Web services to database</text>
-<path d="M46 2256.1 H106" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
-<text x="46.0" y="2290.1" font-size="15" fill="var(--ink)">No encryption on this hop (sslmode=disable). The</text>
-<text x="46.0" y="2310.8" font-size="15" fill="var(--ink)">services reach the database on the same machine&#x27;s</text>
-<text x="46.0" y="2331.5" font-size="15" fill="var(--ink)">container network and log in with a password, the</text>
-<text x="46.0" y="2352.2" font-size="15" fill="var(--ink)">only check on this hop; peer sites also copy the</text>
-<text x="46.0" y="2372.9" font-size="15" fill="var(--ink)">database between machines. What limits exposure</text>
-<text x="46.0" y="2393.6" font-size="15" fill="var(--ink)">today: on one machine, the traffic stays on that</text>
-<text x="46.0" y="2414.3" font-size="15" fill="var(--ink)">machine; between machines, the WireGuard tunnel</text>
-<text x="46.0" y="2435.0" font-size="15" fill="var(--ink)">encrypts it when it is sent to a mesh address.</text>
-<text x="46.0" y="2455.7" font-size="15" fill="var(--ink)">Neither is encryption of the database connection</text>
-<text x="46.0" y="2476.4" font-size="15" fill="var(--ink)">itself.</text>
-<path d="M47 2501.1 V2559.5" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="2513.1" font-size="15" font-weight="700" fill="var(--ink)">Every database connection should be encrypted</text>
-<text x="58.0" y="2533.8" font-size="15" font-weight="700" fill="var(--ink)">and the server verified; today none is, and a</text>
-<text x="58.0" y="2554.5" font-size="15" font-weight="700" fill="var(--ink)">password is the only check.</text>
-<text x="46.0" y="2595.2" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="46.0" y="2615.2" font-size="14" fill="var(--quiet)">none today (no TLS). Designed: TLS on a validated</text>
-<text x="46.0" y="2634.5" font-size="14" fill="var(--quiet)">OpenSSL module; that module has no ML-KEM yet, so</text>
-<text x="46.0" y="2653.8" font-size="14" fill="var(--quiet)">the hop is not post-quantum until a certified</text>
-<text x="46.0" y="2673.2" font-size="14" fill="var(--quiet)">module with ML-KEM is available.</text>
-<rect x="46.0" y="2685.5" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="2699.5" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="117.6" y="2700.0" font-size="13.5" fill="var(--quiet)">no TLS to the database; a password</text>
-<text x="117.6" y="2718.6" font-size="13.5" fill="var(--quiet)">is the only check</text>
-<rect x="46.0" y="2729.5" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="73.0" y="2743.5" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="110.0" y="2744.0" font-size="13.5" fill="var(--quiet)">a standby copy over the site&#x27;s own</text>
-<text x="110.0" y="2762.6" font-size="13.5" fill="var(--quiet)">network, unencrypted, where a site</text>
-<text x="110.0" y="2781.2" font-size="13.5" fill="var(--quiet)">pairs two management machines</text>
-<rect x="46.0" y="2791.5" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="84.4" y="2805.5" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="132.8" y="2806.0" font-size="13.5" fill="var(--quiet)">being built, under the decision that</text>
-<text x="132.8" y="2824.6" font-size="13.5" fill="var(--quiet)">every hop is encrypted and</text>
-<text x="132.8" y="2843.2" font-size="13.5" fill="var(--quiet)">authenticated: TLS on every database</text>
-<text x="132.8" y="2861.9" font-size="13.5" fill="var(--quiet)">connection, same machine or not:</text>
-<text x="132.8" y="2880.5" font-size="13.5" fill="var(--quiet)">sslmode=verify-full and a client</text>
-<text x="132.8" y="2899.1" font-size="13.5" fill="var(--quiet)">certificate</text>
-<circle cx="22.0" cy="2944.5" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="2949.7" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
-<text x="46.0" y="2950.5" font-size="17" font-weight="700" fill="var(--ink)">Program to data router</text>
-<path d="M46 2972.48 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(120.0 2972.5) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(150.0 2972.5) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="46.0" y="3006.5" font-size="15" fill="var(--ink)">Mutual TLS, required. The router accepts only a</text>
-<text x="46.0" y="3027.2" font-size="15" fill="var(--ink)">certificate that chains to goat&#x27;s own authority,</text>
-<text x="46.0" y="3047.9" font-size="15" fill="var(--ink)">and on goatlite (the lite preset: a first goatnet</text>
-<text x="46.0" y="3068.6" font-size="15" fill="var(--ink)">on one machine, from one file, never for</text>
-<text x="46.0" y="3089.3" font-size="15" fill="var(--ink)">production) also to SPIRE. Its access rules then</text>
-<text x="46.0" y="3110.0" font-size="15" fill="var(--ink)">read the certificate&#x27;s name. On the lite preset a</text>
-<text x="46.0" y="3130.7" font-size="15" fill="var(--ink)">name reads and writes only what it is granted, and</text>
-<text x="46.0" y="3151.4" font-size="15" fill="var(--ink)">a valid certificate with no grant gets nothing;</text>
-<text x="46.0" y="3172.1" font-size="15" fill="var(--ink)">under the role&#x27;s default model any valid</text>
-<text x="46.0" y="3192.8" font-size="15" fill="var(--ink)">certificate may read.</text>
-<path d="M47 3217.48 V3275.9" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="3229.5" font-size="15" font-weight="700" fill="var(--ink)">No certificate from goat&#x27;s authority, no</text>
-<text x="58.0" y="3250.2" font-size="15" font-weight="700" fill="var(--ink)">connection; the certificate&#x27;s name decides what</text>
-<text x="58.0" y="3270.9" font-size="15" font-weight="700" fill="var(--ink)">may be read or written.</text>
-<text x="46.0" y="3311.6" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="46.0" y="3331.6" font-size="14" fill="var(--quiet)">X25519MLKEM768 when the program offers it.</text>
-<text x="46.0" y="3350.9" font-size="14" fill="var(--quiet)">Designed: SecP256r1MLKEM768 on both ends.</text>
-<rect x="46.0" y="3363.2" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="3377.2" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<circle cx="22.0" cy="3426.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="3431.4" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
-<text x="46.0" y="3432.2" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
-<path d="M46 3454.22 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(120.0 3454.2) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(150.0 3454.2) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="46.0" y="3488.2" font-size="15" fill="var(--ink)">Mutual TLS, in a goatnet of two or more sites:</text>
-<text x="46.0" y="3508.9" font-size="15" fill="var(--ink)">join-node refuses a joining site whose router</text>
-<text x="46.0" y="3529.6" font-size="15" fill="var(--ink)">dials no other router. Each router presents its</text>
-<text x="46.0" y="3550.3" font-size="15" fill="var(--ink)">certificate, named goat-zenoh-router, and the</text>
-<text x="46.0" y="3571.0" font-size="15" fill="var(--ink)">other checks it. The link runs inside the mesh</text>
-<text x="46.0" y="3591.7" font-size="15" fill="var(--ink)">tunnel. A single site has no such link.</text>
-<path d="M47 3616.4199999999996 V3674.8" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="3628.4" font-size="15" font-weight="700" fill="var(--ink)">Two locks: the mesh tunnel between the machines,</text>
-<text x="58.0" y="3649.1" font-size="15" font-weight="700" fill="var(--ink)">and inside it each router proves its</text>
-<text x="58.0" y="3669.8" font-size="15" font-weight="700" fill="var(--ink)">certificate.</text>
-<text x="46.0" y="3710.5" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="46.0" y="3730.5" font-size="14" fill="var(--quiet)">X25519MLKEM768. Designed: SecP256r1MLKEM768.</text>
-<rect x="46.0" y="3742.8" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="3756.8" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<text x="117.6" y="3757.3" font-size="13.5" fill="var(--quiet)">where a goatnet has two or more</text>
-<text x="117.6" y="3776.0" font-size="13.5" fill="var(--quiet)">sites</text>
-<circle cx="22.0" cy="3823.8" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="3829.0" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
-<text x="46.0" y="3829.8" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
-<path d="M46 3851.8399999999997 H106" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-<g transform="translate(120.0 3851.8) scale(0.7)"><circle r="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-dasharray="3 3"/><rect x="-5.5" y="-0.5" width="11" height="9" rx="2" fill="none" stroke="var(--ink)" stroke-width="2"/><path d="M-3.4 -0.5 v-4 a3.4 3.4 0 0 1 6.8 0" fill="none" stroke="var(--ink)" stroke-width="2"/></g>
-<g transform="translate(150.0 3851.8) scale(0.8)"><rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="var(--paper)" stroke="var(--accent)" stroke-width="2.4"/><path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
-<text x="46.0" y="3885.8" font-size="15" fill="var(--ink)">Mutual TLS at an edge router, one for each</text>
-<text x="46.0" y="3906.5" font-size="15" fill="var(--ink)">partner. It trusts only that partner&#x27;s certificate</text>
-<text x="46.0" y="3927.2" font-size="15" fill="var(--ink)">authority and accepts one exact certificate name;</text>
-<text x="46.0" y="3947.9" font-size="15" fill="var(--ink)">an expired certificate closes the session. Inward,</text>
-<text x="46.0" y="3968.6" font-size="15" fill="var(--ink)">it presents our own certificate.</text>
-<path d="M47 3993.3399999999997 V4051.7" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="4005.3" font-size="15" font-weight="700" fill="var(--ink)">A partner is trusted only at its own door: one</text>
-<text x="58.0" y="4026.0" font-size="15" font-weight="700" fill="var(--ink)">edge router, that partner&#x27;s authority alone, one</text>
-<text x="58.0" y="4046.7" font-size="15" font-weight="700" fill="var(--ink)">exact name.</text>
-<text x="46.0" y="4087.4" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="46.0" y="4107.4" font-size="14" fill="var(--quiet)">X25519MLKEM768 when the partner offers it.</text>
-<text x="46.0" y="4126.8" font-size="14" fill="var(--quiet)">Designed: SecP256r1MLKEM768.</text>
-<rect x="46.0" y="4139.1" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="73.0" y="4153.1" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="110.0" y="4153.6" font-size="13.5" fill="var(--quiet)">set up for each partner by</text>
-<text x="110.0" y="4172.2" font-size="13.5" fill="var(--quiet)">goatbuilder federate</text>
-<circle cx="22.0" cy="4220.1" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="4225.3" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
-<text x="46.0" y="4226.1" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
-<path d="M46 4248.08 H106" fill="none" stroke="var(--accent-soft)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/>
-<path d="M46 4248.08 H106" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 4"/>
-<text x="46.0" y="4282.1" font-size="15" fill="var(--ink)">Not TLS. WireGuard: each machine makes its own key</text>
-<text x="46.0" y="4302.8" font-size="15" fill="var(--ink)">pair, both ends prove their keys on every tunnel,</text>
-<text x="46.0" y="4323.5" font-size="15" fill="var(--ink)">and every packet is encrypted and authenticated. A</text>
-<text x="46.0" y="4344.2" font-size="15" fill="var(--ink)">machine joins with a one-use key that lasts an</text>
-<text x="46.0" y="4364.9" font-size="15" fill="var(--ink)">hour, and access rules decide which ports one</text>
-<text x="46.0" y="4385.6" font-size="15" fill="var(--ink)">machine may reach on another; there is no allow-</text>
-<text x="46.0" y="4406.3" font-size="15" fill="var(--ink)">all rule. A relay, used when two machines cannot</text>
-<text x="46.0" y="4427.0" font-size="15" fill="var(--ink)">reach each other, wraps the packets in its own</text>
-<text x="46.0" y="4447.7" font-size="15" fill="var(--ink)">TLS, admits by token, and cannot read them.</text>
-<path d="M47 4472.38 V4530.8" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="4484.4" font-size="15" font-weight="700" fill="var(--ink)">Between machines, every packet is sealed with</text>
-<text x="58.0" y="4505.1" font-size="15" font-weight="700" fill="var(--ink)">keys only the two machines hold, whatever</text>
-<text x="58.0" y="4525.8" font-size="15" font-weight="700" fill="var(--ink)">network carries it.</text>
-<text x="46.0" y="4566.5" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="46.0" y="4586.5" font-size="14" fill="var(--quiet)">none: WireGuard&#x27;s X25519 is not post-quantum.</text>
-<text x="46.0" y="4605.8" font-size="14" fill="var(--quiet)">Designed: NetBird&#x27;s ML-KEM key.</text>
-<rect x="46.0" y="4618.1" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="4632.1" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
-<rect x="46.0" y="4644.1" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
-<text x="73.0" y="4658.1" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
-<text x="110.0" y="4658.6" font-size="13.5" fill="var(--quiet)">a post-quantum key exchange for the</text>
-<text x="110.0" y="4677.3" font-size="13.5" fill="var(--quiet)">tunnels, switched off fleet-wide</text>
-<circle cx="22.0" cy="4725.1" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
-<text x="22.0" y="4730.3" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
-<text x="46.0" y="4731.1" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
-<path d="M46 4753.120000000001 H106" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 5"/>
-<text x="46.0" y="4787.1" font-size="15" fill="var(--ink)">SSH, not TLS. A machine accepts the public keys on</text>
-<text x="46.0" y="4807.8" font-size="15" fill="var(--ink)">the administrators&#x27; list, from the site&#x27;s network</text>
-<text x="46.0" y="4828.5" font-size="15" fill="var(--ink)">or the mesh. No certificate is involved.</text>
-<path d="M47 4853.220000000001 V4911.6" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
-<text x="58.0" y="4865.2" font-size="15" font-weight="700" fill="var(--ink)">Only someone holding a private key on the</text>
-<text x="58.0" y="4885.9" font-size="15" font-weight="700" fill="var(--ink)">administrators&#x27; list can log in, whichever</text>
-<text x="58.0" y="4906.6" font-size="15" font-weight="700" fill="var(--ink)">network the connection comes over.</text>
-<text x="46.0" y="4947.3" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.6">POST-QUANTUM KEY EXCHANGE</text>
-<text x="46.0" y="4967.3" font-size="14" fill="var(--quiet)">a post-quantum hybrid by default (Ubuntu 24.04:</text>
-<text x="46.0" y="4986.6" font-size="14" fill="var(--quiet)">sntrup761x25519; 26.04: mlkem768x25519), not an</text>
-<text x="46.0" y="5006.0" font-size="14" fill="var(--quiet)">approved (FIPS) key exchange. The small-computer</text>
-<text x="46.0" y="5025.3" font-size="14" fill="var(--quiet)">image allows only approved, classical exchanges.</text>
-<rect x="46.0" y="5037.6" width="61.6" height="19.0" rx="3" fill="var(--ink)" stroke="var(--ink)" stroke-width="1.4"/>
-<text x="76.8" y="5051.6" font-size="11.5" font-weight="700" fill="var(--paper)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">IN USE</text>
+<text x="14.0" y="30.0" font-size="19" font-weight="700" fill="var(--ink)">One design for every connection:</text>
+<text x="14.0" y="54.7" font-size="19" font-weight="700" fill="var(--ink)">both ends prove who they are</text>
+<text x="14.0" y="88.0" font-size="15" fill="var(--quiet)">Every connection: TLS 1.3 · both ends prove identity</text>
+<text x="14.0" y="108.7" font-size="15" fill="var(--quiet)">by certificate · hybrid post-quantum key exchange</text>
+<text x="14.0" y="129.4" font-size="15" fill="var(--quiet)">(P-256 + ML-KEM-768) · FIPS 140-3 validated module ·</text>
+<text x="14.0" y="150.1" font-size="15" fill="var(--quiet)">inside the WireGuard mesh.</text>
+<rect x="14.0" y="190.8" width="190.0" height="52.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="109.0" y="213.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">a browser</text>
+<text x="109.0" y="232.3" font-size="14" fill="var(--quiet)" text-anchor="middle">a person</text>
+<rect x="260.0" y="190.8" width="190.0" height="52.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="355.0" y="213.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">administrator</text>
+<text x="355.0" y="232.3" font-size="14" fill="var(--quiet)" text-anchor="middle">a laptop</text>
+<rect x="52.0" y="260.8" width="360.0" height="470.0" rx="14" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.4"/>
+<text x="196.0" y="286.8" font-size="13" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">ONE SITE</text>
+<path d="M262 536.8 V562.8 H112 V766.8" fill="none" stroke="var(--accent-soft)" stroke-width="22" stroke-linecap="butt" stroke-linejoin="round"/>
+<rect x="66.0" y="300.8" width="150.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="141.0" y="325.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">front door</text>
+<text x="141.0" y="344.3" font-size="14" fill="var(--quiet)" text-anchor="middle">Traefik</text>
+<rect x="252.0" y="300.8" width="146.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="325.0" y="325.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">web services</text>
+<text x="325.0" y="344.3" font-size="14" fill="var(--quiet)" text-anchor="middle">portal, sign-in</text>
+<rect x="252.0" y="390.8" width="146.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="325.0" y="415.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">database</text>
+<text x="325.0" y="434.3" font-size="14" fill="var(--quiet)" text-anchor="middle">PostgreSQL</text>
+<rect x="66.0" y="480.8" width="150.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="141.0" y="505.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">a program</text>
+<text x="141.0" y="524.3" font-size="14" fill="var(--quiet)" text-anchor="middle">publishes, reads</text>
+<rect x="252.0" y="480.8" width="146.0" height="56.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
+<text x="325.0" y="505.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">data router</text>
+<text x="325.0" y="524.3" font-size="14" fill="var(--quiet)" text-anchor="middle">zenohd</text>
+<rect x="252.0" y="610.8" width="146.0" height="60.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
+<text x="325.0" y="637.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">edge router</text>
+<text x="325.0" y="656.3" font-size="14" fill="var(--quiet)" text-anchor="middle">one per partner</text>
+<rect x="14.0" y="766.8" width="196.0" height="56.0" rx="9" fill="var(--accent-soft)" stroke="var(--ink)" stroke-width="2"/>
+<text x="112.0" y="791.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">data router</text>
+<text x="112.0" y="810.3" font-size="14" fill="var(--quiet)" text-anchor="middle">another site</text>
+<rect x="254.0" y="766.8" width="196.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="352.0" y="791.3" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">partner&#x27;s router</text>
+<text x="352.0" y="810.3" font-size="14" fill="var(--quiet)" text-anchor="middle">another owner</text>
+<path d="M141 242.8 V300.8" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="164.0" cy="270.8" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="164.0" y="274.9" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
+<path d="M355 242.8 V256.8" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#mtmn-ah)"/>
+<circle cx="378.0" cy="282.8" r="11" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="378.0" y="286.9" font-size="11" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
+<path d="M216 328.8 H252" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="234.0" cy="310.8" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="234.0" y="314.5" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
+<path d="M325 356.8 V390.8" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="345.0" cy="373.8" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="345.0" y="377.5" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
+<path d="M216 508.8 H252" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="234.0" cy="490.8" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="234.0" y="494.5" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
+<path d="M262 536.8 V562.8 H112 V766.8" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="90.0" cy="660.8" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="90.0" y="664.5" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
+<text x="124.0" y="598.8" font-size="14" fill="var(--quiet)">inside a</text>
+<text x="124.0" y="616.3" font-size="14" fill="var(--quiet)">WireGuard</text>
+<text x="124.0" y="633.8" font-size="14" fill="var(--quiet)">tunnel</text>
+<circle cx="90.0" cy="610.8" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="90.0" y="614.5" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
+<path d="M352 766.8 V670.8" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="374.0" cy="720.8" r="10" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="374.0" y="724.5" font-size="10" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
+<path d="M300 610.8 V536.8" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M14 858.8 H58" fill="none" stroke="var(--accent)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70.0" y="863.8" font-size="14" fill="var(--quiet)">mutual TLS: both ends prove identity</text>
+<path d="M14 888.8 H58" fill="none" stroke="var(--accent-soft)" stroke-width="16" stroke-linecap="butt" stroke-linejoin="round"/>
+<text x="70.0" y="893.8" font-size="14" fill="var(--quiet)">WireGuard mesh tunnel underneath</text>
+<path d="M14 922.8 H450" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="22.0" cy="954.8" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="960.0" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">1</text>
+<text x="46.0" y="960.8" font-size="17" font-weight="700" fill="var(--ink)">Browser to front door</text>
+<text x="46.0" y="986.8" font-size="15" fill="var(--ink)">The browser presents the certificate on the</text>
+<text x="46.0" y="1007.5" font-size="15" fill="var(--ink)">person&#x27;s smart card, and the front door checks it</text>
+<text x="46.0" y="1028.2" font-size="15" fill="var(--ink)">against the card&#x27;s issuing authority. The front</text>
+<text x="46.0" y="1048.9" font-size="15" fill="var(--ink)">door presents its own certificate, which the</text>
+<text x="46.0" y="1069.6" font-size="15" fill="var(--ink)">browser checks. They agree the hybrid key browsers</text>
+<text x="46.0" y="1090.3" font-size="15" fill="var(--ink)">offer, X25519 + ML-KEM-768, and the front door&#x27;s</text>
+<text x="46.0" y="1111.0" font-size="15" fill="var(--ink)">end runs in its validated module.</text>
+<circle cx="22.0" cy="1155.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="1160.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">2</text>
+<text x="46.0" y="1161.7" font-size="17" font-weight="700" fill="var(--ink)">Front door to web services</text>
+<text x="46.0" y="1187.7" font-size="15" fill="var(--ink)">The front door and each web service present</text>
+<text x="46.0" y="1208.4" font-size="15" fill="var(--ink)">certificates from the site&#x27;s SPIRE, and each</text>
+<text x="46.0" y="1229.1" font-size="15" fill="var(--ink)">checks the other&#x27;s. The service takes the person&#x27;s</text>
+<text x="46.0" y="1249.8" font-size="15" fill="var(--ink)">identity from that checked connection, never from</text>
+<text x="46.0" y="1270.5" font-size="15" fill="var(--ink)">a header alone.</text>
+<circle cx="22.0" cy="1315.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="1320.4" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">3</text>
+<text x="46.0" y="1321.2" font-size="17" font-weight="700" fill="var(--ink)">Web services to database</text>
+<text x="46.0" y="1347.2" font-size="15" fill="var(--ink)">Each service connects as its own database role</text>
+<text x="46.0" y="1367.9" font-size="15" fill="var(--ink)">with a certificate from the site&#x27;s SPIRE, and</text>
+<text x="46.0" y="1388.6" font-size="15" fill="var(--ink)">checks the database&#x27;s certificate and name. The</text>
+<text x="46.0" y="1409.3" font-size="15" fill="var(--ink)">database accepts only these connections, on one</text>
+<text x="46.0" y="1430.0" font-size="15" fill="var(--ink)">machine or between machines.</text>
+<circle cx="22.0" cy="1474.7" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="1479.9" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">4</text>
+<text x="46.0" y="1480.7" font-size="17" font-weight="700" fill="var(--ink)">Program to data router</text>
+<text x="46.0" y="1506.7" font-size="15" fill="var(--ink)">The program presents a certificate from goat&#x27;s own</text>
+<text x="46.0" y="1527.4" font-size="15" fill="var(--ink)">authority, and the router presents its own; each</text>
+<text x="46.0" y="1548.1" font-size="15" fill="var(--ink)">checks the other. The router&#x27;s access rules then</text>
+<text x="46.0" y="1568.8" font-size="15" fill="var(--ink)">read the program&#x27;s certificate name to decide what</text>
+<text x="46.0" y="1589.5" font-size="15" fill="var(--ink)">it may read or write.</text>
+<circle cx="22.0" cy="1634.2" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="1639.4" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">5</text>
+<text x="46.0" y="1640.2" font-size="17" font-weight="700" fill="var(--ink)">Router to router, between sites</text>
+<text x="46.0" y="1666.2" font-size="15" fill="var(--ink)">Each site&#x27;s router presents its certificate, named</text>
+<text x="46.0" y="1686.9" font-size="15" fill="var(--ink)">goat-zenoh-router, from goat&#x27;s own authority, and</text>
+<text x="46.0" y="1707.6" font-size="15" fill="var(--ink)">checks the other&#x27;s. The link runs inside the</text>
+<text x="46.0" y="1728.3" font-size="15" fill="var(--ink)">WireGuard mesh tunnel.</text>
+<circle cx="22.0" cy="1773.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="1778.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">6</text>
+<text x="46.0" y="1779.0" font-size="17" font-weight="700" fill="var(--ink)">Partner to edge router</text>
+<text x="46.0" y="1805.0" font-size="15" fill="var(--ink)">Each partner reaches an edge router of its own,</text>
+<text x="46.0" y="1825.7" font-size="15" fill="var(--ink)">which trusts only that partner&#x27;s certificate</text>
+<text x="46.0" y="1846.4" font-size="15" fill="var(--ink)">authority and one exact certificate name. The edge</text>
+<text x="46.0" y="1867.1" font-size="15" fill="var(--ink)">router presents our certificate in return, and an</text>
+<text x="46.0" y="1887.8" font-size="15" fill="var(--ink)">expired certificate ends the session.</text>
+<circle cx="22.0" cy="1932.5" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="1937.7" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">7</text>
+<text x="46.0" y="1938.5" font-size="17" font-weight="700" fill="var(--ink)">Machine to machine: the mesh</text>
+<text x="46.0" y="1964.5" font-size="15" fill="var(--ink)">Every link between two machines runs inside a</text>
+<text x="46.0" y="1985.2" font-size="15" fill="var(--ink)">WireGuard tunnel. Each machine makes its own key</text>
+<text x="46.0" y="2005.9" font-size="15" fill="var(--ink)">pair, both ends prove their keys on every tunnel,</text>
+<text x="46.0" y="2026.6" font-size="15" fill="var(--ink)">and the tunnel&#x27;s keys add a post-quantum ML-KEM</text>
+<text x="46.0" y="2047.3" font-size="15" fill="var(--ink)">key. Every connection above it has its own TLS.</text>
+<circle cx="22.0" cy="2092.0" r="14" fill="var(--ink)" stroke="none" stroke-width="0"/>
+<text x="22.0" y="2097.2" font-size="14" font-weight="700" fill="var(--paper)" text-anchor="middle">8</text>
+<text x="46.0" y="2098.0" font-size="17" font-weight="700" fill="var(--ink)">Administrator to machine</text>
+<text x="46.0" y="2124.0" font-size="15" fill="var(--ink)">The administrator&#x27;s laptop presents a certificate</text>
+<text x="46.0" y="2144.7" font-size="15" fill="var(--ink)">from the site&#x27;s authority, and the machine</text>
+<text x="46.0" y="2165.4" font-size="15" fill="var(--ink)">presents its own; each checks the other before a</text>
+<text x="46.0" y="2186.1" font-size="15" fill="var(--ink)">session opens. Every machine gets its own session.</text>
+<path d="M14 2222.7999999999997 H450" fill="none" stroke="var(--rule)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="14.0" y="2239.8" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="52.4" y="2253.8" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="100.8" y="2254.3" font-size="14" fill="var(--quiet)">goatcore decision records 1302 and 1305;</text>
+<text x="100.8" y="2273.6" font-size="14" fill="var(--quiet)">every goatnet in the fleet pin table runs</text>
+<text x="100.8" y="2292.9" font-size="14" fill="var(--quiet)">it once deployed</text>
 </svg></div></figure>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 921" role="img" aria-label="A handshake between a program and a data router, in seven steps from top to bottom. The program says hello with its half of a new key; the router answers with its half, and everything after that is encrypted. The router then asks for the program&#x27;s certificate, which is the step that makes the connection mutual, and sends its own certificate with a signature made with its private key. The program sends its certificate and signature. Then each side checks the other: the program checks that the router&#x27;s certificate chains to goat&#x27;s own authority; the router checks that the program&#x27;s certificate chains to a root in its bundle, goat&#x27;s own authority and on the lite preset (goatlite) also SPIRE, and its access rules read the certificate&#x27;s name." font-family="var(--sans)">
 <defs><marker id="mth-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
@@ -3371,7 +3051,7 @@ environments:
         <tr><td data-l="">Symmetric encryption</td><td data-l="Today"><span class="status s-inuse">in use</span> AES-256-GCM in sealed data; AES-GCM in TLS 1.3</td><td data-l="Next step">none</td></tr>
       </table>
       <p class="incode"><a href="notes/#code-post-quantum-key-exchange-preferred-on-the-data">in the code</a></p>
-      <p class="pq-hops">The key exchange on each connection, today and as designed, is under <a href="#mtls">Mutual TLS</a>.</p>
+      <p class="pq-hops">The design every connection follows, its key exchange included, is under <a href="#mtls">Mutual TLS</a>; each hop's key exchange today is in <a href="notes/#mtls">the notes</a>.</p>
       <p class="more"><a href="../quantum-and-llms/">Why quantum computers and AI models put today's public-key math under threat.</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-quantum" class="viz" viewBox="8 0 464 382" role="img" aria-label="Today two machines agree on a key, and a recorder keeps the encrypted traffic. Years later, with a quantum computer, a recording protected by one key exchange of the usual kind opens. A recording protected by two key exchanges, the usual kind and one built to resist that computer, stays closed, because both must be broken to read the traffic.">
@@ -4013,7 +3693,7 @@ environments:
       <div class="sr" role="listitem"><span class="sw">One bundle, signed by the operator who builds it, that carries a release to a site that is cut off</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Decoys on the data fabric, and decoy credentials that a provider issues</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
       <div class="sr" role="listitem"><span class="sw">Secrets replaced as part of a rebuild</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
-      <div class="sr" role="listitem"><span class="sw">FIPS 140-3 validated cryptography for grant encryption (grant-crypto) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Every connection mutual TLS 1.3, with a post-quantum key exchange, on a FIPS 140-3 validated module (goatcore decision records 1302 and 1305)</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
       <div class="sr" role="listitem"><span class="sw">A post-quantum key exchange for mesh tunnels: NetBird&#x27;s hybrid ML-KEM exchange, in place of the one built and switched off, after a NetBird upgrade and a 50-peer load test</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
       <div class="sr" role="listitem"><span class="sw">A severed site rejoins after it is built again and loaded from the hub</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>
       <div class="sr" role="listitem"><span class="sw">A site built again from a checked export</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div></div>

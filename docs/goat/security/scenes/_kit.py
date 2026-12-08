@@ -106,6 +106,7 @@ def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, m
         return "\n".join(f'        <dt>{t}</dt><dd class="{c}">{v}</dd>' for t, c, v in out)
     cls = {"in use": "s-inuse", "built": "s-built", "designed": "s-designed", "measured": "s-measured", "planned": "s-planned"}
     rows = "\n".join(f'        <li><span class="status {cls[w]}">{w}</span><span>{t}</span></li>' for w, t in status)
+    ev = f'      <ul class="ev">\n{rows}\n      </ul>\n' if status else ""
     say = f'''      <div class="mk-anchor" aria-hidden="true">{mark_html}</div>
       <p class="eyebrow">{eyebrow}</p>
       <h2>{title}</h2>
@@ -118,10 +119,7 @@ def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, m
       <dl class="cols">
 {blocks(True)}
       </dl>
-      <ul class="ev">
-{rows}
-      </ul>
-    </div>
+{ev}    </div>
     <figure class="full"><div class="frame">{figure_html}</div></figure>
   </div>
 </section>'''
@@ -132,10 +130,7 @@ def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, m
       <dl>
 {blocks(False)}
       </dl>
-      <ul class="ev">
-{rows}
-      </ul>
-    </div>
+{ev}    </div>
     <figure><div class="frame">{figure_html}</div></figure>
   </div>
 </section>'''

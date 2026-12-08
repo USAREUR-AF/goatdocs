@@ -261,7 +261,7 @@ environments:
         <tr><td data-l="">Signatures and certificates</td><td data-l="Today"><span class="status s-inuse">in use</span> ECDSA P-256 signatures from goat's own authority and SPIRE; a program's client certificate, issued by goat's authority, holds an Ed25519 key</td><td data-l="Next step"><span class="status s-designed">designed</span> ML-DSA once the validated module, the TLS stack on both ends and the issuer support it</td></tr>
         <tr><td data-l="">Symmetric encryption</td><td data-l="Today"><span class="status s-inuse">in use</span> AES-256-GCM in sealed data; AES-GCM in TLS 1.3</td><td data-l="Next step">none</td></tr>
       </table>
-      <p class="pq-hops">The key exchange on each connection, today and as designed, is under <a href="#mtls">Mutual TLS</a>.</p>
+      <p class="pq-hops">The design every connection follows, its key exchange included, is under <a href="#mtls">Mutual TLS</a>; each hop's key exchange today is in <a href="notes/#mtls">the notes</a>.</p>
       <p class="more"><a href="../quantum-and-llms/">Why quantum computers and AI models put today's public-key math under threat.</a></p>
     </div>
     <figure><div class="frame">{{FIG_QUANTUM}}</div></figure>
