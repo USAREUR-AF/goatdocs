@@ -8,8 +8,12 @@
                                                 lacks its tagline, or when a
                                                 capture is missing
 
-catalog.json is written by collect.py from the live pages; groups.json sets the order
-and the group headings, and every page must be in exactly one group. The styles are the
+catalog.json is written by collect.py from the live pages. Only top-level pages are
+listed: an entry with a parent is a sub-page, reached from its parent page, and is
+left out. groups.json sets the order of the sections and their labels; every top-level
+page is in exactly one section, and a page not ready for use (named in status) is in
+the last section, dev, which holds nothing else. A section with one page shows no
+heading, except dev. The styles are the
 splash-page skill's own (.claude/skills/splash-page/templates/site/assets/site.css)
 with this page's tokens (extra.css) and additions (extra-tail.css).
 """
@@ -27,6 +31,8 @@ sys.path.insert(0, os.path.join(ROOT, "docs", "design-system"))
 import sitebar  # noqa: E402
 SKILL = os.path.join(ROOT, ".claude", "skills", "splash-page")
 OUT = os.path.join(HERE, "index.html")
+DEV = "dev"        # the last section: every page not ready for use, and nothing else
+LABEL_MAX = 24     # a section label's length; longer reads as a headline that competes with the cards
 HEAD = "<!-- Written by docs/goat/pages/build.py from page.html and catalog.json; edit those, then run the script. -->\n"
 sys.path.insert(0, HERE)
 from collect import pages as listed  # noqa: E402  the same reading of examples.md collect.py uses
@@ -52,7 +58,7 @@ def plate(i, p, status=None):
       <a class="print" href="{esc(p["url"])}"><picture><source media="(prefers-color-scheme: dark)" srcset="shots/{p["slug"]}-dark.jpg"><img src="shots/{p["slug"]}-light.jpg" width="1080" height="675" loading="lazy" alt="The first screen of the {esc(p["name"])} landing page."></picture></a>
       <div>
         <span class="no">{esc(addr)}</span>
-        <h3><a href="{esc(p["url"])}">{esc(p["name"])}</a>{f' <span class="st">{esc(status)}</span>' if status else ""}</h3>
+        <h4><a href="{esc(p["url"])}">{esc(p["name"])}</a>{f' <span class="st">{esc(status)}</span>' if status else ""}</h4>
         <p class="tg">{esc(p["tagline"])}</p>
         <p class="ld">{esc(p["lede"])}</p>
         <p class="fs"><b>First screen:</b> {md(p["shows"])}</p>
@@ -65,17 +71,66 @@ def plates(groups):
     status = json.loads(read(HERE, "groups.json")).get("status", {})
     out, i = [], 0
     for g, members in groups:
-        out.append(f'    <div class="group" id="g-{g["id"]}"><h3 class="gh">{esc(g["title"])}</h3><p class="gs">{esc(g["says"])}</p></div>')
+        if headed(g, members):
+            out.append(f'    <h3 class="gh" id="g-{g["id"]}"><span>{esc(g["title"])}</span></h3>')
         for p in members:
             i += 1
             out.append(plate(i, p, status.get(p["slug"])))
     return "\n".join(out)
 
 
+def headed(g, members):
+    """A section carries its label when it has more than one page; the In development section always does."""
+    return len(members) > 1 or g["id"] == DEV
+
+
 def grouped(cat):
-    """[(group, [page, ...]), ...] in the order of groups.json."""
-    by = {p["slug"]: p for p in cat["pages"]}
+    """[(group, [top-level page, ...]), ...] in the order of groups.json. Sub-pages are left out."""
+    by = {p["slug"]: p for p in cat["pages"] if not p.get("parent")}
     return [(g, [by[s] for s in g["pages"] if s in by]) for g in json.loads(read(HERE, "groups.json"))["groups"]]
+
+
+def problems(cat, groups_doc):
+    """What is wrong with the catalogue's structure: sub-pages, sections, the In development section."""
+    bad = []
+    by = {p["slug"]: p for p in cat["pages"]}
+    sub = {s for s, p in by.items() if p.get("parent")}
+    status = groups_doc.get("status", {})
+    for s in sorted(sub):
+        par = by[s]["parent"]
+        if par not in by:
+            bad.append(f"{s}: its parent {par} is not in catalog.json")
+        elif by[par].get("parent"):
+            bad.append(f"{s}: its parent {par} is itself a sub-page; a parent is a top-level page")
+    placed = [s for g in groups_doc["groups"] for s in g["pages"]]
+    for s in sorted(set(placed) & sub):
+        bad.append(f"groups.json places {s}, a sub-page of {by[s]['parent']}; sub-pages are reached from their parent and are in no section")
+    for s in sorted(set(by) - sub - set(placed)):
+        bad.append(f"{s} is a top-level page in catalog.json and in no section of groups.json")
+    for s in sorted(set(placed) - set(by)):
+        bad.append(f"groups.json names {s}, which catalog.json does not have")
+    for s in sorted({s for s in placed if placed.count(s) > 1}):
+        bad.append(f"groups.json puts {s} in more than one section")
+    for s in sorted(set(status) - set(by)):
+        bad.append(f"groups.json status names {s}, which catalog.json does not have")
+    ids = [g["id"] for g in groups_doc["groups"]]
+    if status and (not ids or ids[-1] != DEV):
+        bad.append(f"groups.json: pages not ready for use are listed in status, and the last section is not {DEV}")
+    for g in groups_doc["groups"]:
+        if g["id"] == DEV:
+            for s in g["pages"]:
+                if s not in status:
+                    bad.append(f"groups.json: {s} is in the In development section and has no status; a released page goes in its own section")
+        else:
+            for s in g["pages"]:
+                if s in status:
+                    bad.append(f"groups.json: {s} is {status[s]} and sits in section {g['id']}; a page not ready for use goes in the last section, {DEV}")
+        t = g["title"]
+        if "says" in g:
+            bad.append(f"groups.json section {g['id']}: a section has a label only, no line under it that restates its pages")
+        if len(t) > LABEL_MAX or t.endswith((".", ":")) or len(t.split()) > 4:
+            bad.append(f"groups.json section {g['id']}: \"{t}\" reads as a sentence; a section title is a short label (at most four words, {LABEL_MAX} characters)")
+    return bad
 
 
 def render(cat):
@@ -91,7 +146,7 @@ def render(cat):
         "FIRST_NAME": esc(ps[0]["name"]), "FIRST_URL": esc(ps[0]["url"]), "FIRST_SLUG": ps[0]["slug"],
         "COUNT": str(len(ps)),
         "PLATES": plates(groups),
-        "GROUPNAV": "".join(f'<a href="#g-{g["id"]}">{esc(g["title"])} <span>{len(m)}</span></a>' for g, m in groups),
+        "GROUPNAV": "".join(f'<a href="#g-{g["id"]}">{esc(g["title"])} <span>{len(m)}</span></a>' for g, m in groups if headed(g, m)),
         "PAGES_JSON": json.dumps([{"name": p["name"], "url": p["url"], "slug": p["slug"]} for p in ps]),
     }.items():
         page = page.replace("{{" + k + "}}", v)
@@ -120,23 +175,15 @@ def main():
         for scheme in ("light", "dark"):
             if not os.path.exists(os.path.join(HERE, "shots", f"{p['slug']}-{scheme}.jpg")):
                 bad.append(f"shots/{p['slug']}-{scheme}.jpg is missing")
-    placed = [s for g in json.loads(read(HERE, "groups.json"))["groups"] for s in g["pages"]]
-    slugs = [p["slug"] for p in cat["pages"]]
-    for s in sorted(set(slugs) - set(placed)):
-        bad.append(f"{s} is in catalog.json but in no group of groups.json")
-    for s in sorted(set(placed) - set(slugs)):
-        bad.append(f"groups.json names {s}, which catalog.json does not have")
-    for s in sorted(set(json.loads(read(HERE, "groups.json")).get("status", {})) - set(slugs)):
-        bad.append(f"groups.json status names {s}, which catalog.json does not have")
-    for s in sorted({s for s in placed if placed.count(s) > 1}):
-        bad.append(f"groups.json puts {s} in more than one group")
+    bad += problems(cat, json.loads(read(HERE, "groups.json")))
     if "{{" in page:
         bad.append("a {{...}} marker was not filled")
     for b in bad:
         print("docs/goat/pages:", b)
     if bad:
         return 1
-    print(f"docs/goat/pages: current; {len(cat['pages'])} pages")
+    top = sum(len(m) for _, m in grouped(cat))
+    print(f"docs/goat/pages: current; {top} top-level pages listed, {len(cat['pages']) - top} sub-pages reached from their parents")
     return 0
 
 

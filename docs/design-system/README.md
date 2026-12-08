@@ -313,7 +313,13 @@ A page never writes this markup. It holds marker pairs, and `sitebar.py` fills t
 <body><!-- sitebar:top --><!-- /sitebar:top -->                      the bar and the page's contents list
   … <!-- sitebar:related --><!-- /sitebar:related -->                 optional: "Related explainers" (RELATED)
   <!-- sitebar:pager --><!-- /sitebar:pager --><footer> …            previous / next within the group
+    <!-- sitebar:elsewhere --><!-- /sitebar:elsewhere --> …          optional, in the footer: the Elsewhere links
 ```
+
+The footer's Elsewhere links come from `docs/goat/pages/groups.json` (`elsewhere`): a
+few groups, each a short label over at least two links, naming catalogue pages by
+slug. Only top-level pages may be named; the generator refuses a sub-page (an entry
+with a `parent` in `catalog.json`) and marks a page not ready for use with its status.
 
 A page with a `build.py` calls `sitebar.apply(html, "goat/<slug>/")` on what it
 writes (the crypto explainers through `crypto-kit/kit.py`'s `write_or_check`). A

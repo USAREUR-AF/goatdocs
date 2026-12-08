@@ -8,6 +8,8 @@ The list of pages is .claude/skills/splash-page/examples.md, the same list the
 splash-page skill keeps. For each page it records, from the live page itself:
 the title, the tagline, the lede, and the numbers strip (value, label, how it is
 measured).
+A page's parent (the page a sub-page belongs under, set by hand) is carried over
+from the catalog.json being replaced.
 Standard library only. build.py renders the catalogue from catalog.json without
 the network.
 """
@@ -112,6 +114,11 @@ def shoot(url, out, scheme):
 
 def main():
     rows = []
+    try:
+        with open(os.path.join(HERE, "catalog.json")) as f:
+            kept = {p["url"]: p["parent"] for p in json.load(f)["pages"] if p.get("parent")}
+    except FileNotFoundError:
+        kept = {}
     for p in pages():
         page = get(p["url"])
         p.update({
@@ -126,6 +133,8 @@ def main():
             "tree": bool(re.search(r'<nav class="goat-tree"[^>]*><a href="https://usareur-af\.github\.io/goatdocs/goat/pages/"', page)
                          or re.search(r'<header class="sitebar">.*?>All pages</a>', page, re.S)),
         })
+        if p["url"] in kept:
+            p["parent"] = kept[p["url"]]
         rows.append(p)
         print(f"{p['slug']}: " + " | ".join(f"{c['n']} {c['l'][:28]}" for c in p["numbers"]))
         if "--shots" in sys.argv[1:]:

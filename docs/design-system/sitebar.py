@@ -9,6 +9,8 @@ a pair of markers:
   <!-- sitebar:top --> ... <!-- /sitebar:top -->      the site bar, and the page's "On this page" row
   <!-- sitebar:pager --> ... <!-- /sitebar:pager -->  previous / next within the page's group
   <!-- sitebar:related --> ... <!-- /sitebar:related -->  optional: a "Related explainers" block
+  <!-- sitebar:elsewhere --> ... <!-- /sitebar:elsewhere -->  optional: the footer's Elsewhere links, in short
+                                                       labelled groups, from the catalogue (docs/goat/pages/groups.json)
 
 Every page's build calls apply(); a hand-written page is rewritten with --write.
 
@@ -20,6 +22,7 @@ The rule: the site bar never changes between pages. Only the mark of the current
 the current group differs, and the check strips those before it compares.
 """
 import html
+import json
 import os
 import posixpath
 import re
@@ -190,7 +193,52 @@ def related(page):
             f'<ul>{cards}</ul></aside>')
 
 
-PARTS = {"head": head, "top": top, "pager": pager, "related": related}
+# The footer's Elsewhere links: groups.json "elsewhere" names catalogue pages by slug, plus three fixed
+# destinations. Only top-level pages may appear (a sub-page is reached from its parent), and a page
+# not ready for use carries its status. Every group has at least two links, so its label never just
+# repeats its one link.
+CATALOGUE = os.path.join(DOCS, "goat", "pages")
+FIXED = {"@docs": ("Documentation", None), "@pages": ("Every goat page", "goat/pages/"),
+         "@repos": ("Every public repository", "reference/repositories/")}
+SITE = "https://usareur-af.github.io/goatdocs/"
+
+
+def elsewhere(page):
+    with open(os.path.join(CATALOGUE, "groups.json"), encoding="utf-8") as f:
+        doc = json.load(f)
+    with open(os.path.join(CATALOGUE, "catalog.json"), encoding="utf-8") as f:
+        by = {p["slug"]: p for p in json.load(f)["pages"]}
+    status = doc.get("status", {})
+    out = []
+    for g in doc["elsewhere"]:
+        if len(g["links"]) < 2:
+            raise SystemExit(f"sitebar.py: Elsewhere group {g['title']!r} has one link; fold it into another group")
+        items = []
+        for s in g["links"]:
+            mark = ""
+            if s in FIXED:
+                label, to = FIXED[s]
+                link = (posixpath.relpath(".", page.rstrip("/")) + "/") if to is None else href(page, to)
+            elif s not in by:
+                raise SystemExit(f"sitebar.py: Elsewhere names {s}, which docs/goat/pages/catalog.json does not have")
+            elif by[s].get("parent"):
+                raise SystemExit(f"sitebar.py: Elsewhere names {s}, a sub-page of {by[s]['parent']}; only top-level pages go there")
+            else:
+                p = by[s]
+                if p["url"].startswith(SITE):
+                    to = p["url"][len(SITE):]
+                    label, link = PAGES[to][0] if to in PAGES else p["name"], href(page, to)
+                else:
+                    label, link = p["name"], p["url"]
+                if s in status:
+                    mark = f' <span class="sitebar-elsewhere__st">{esc(status[s].lower())}</span>'
+            cur = ' aria-current="page"' if link == "./" else ""
+            items.append(f'<li><a href="{esc(link)}"{cur}>{esc(label)}</a>{mark}</li>')
+        out.append(f'<h2>{esc(g["title"])}</h2><ul>{"".join(items)}</ul>')
+    return f'<nav class="sitebar-elsewhere" aria-label="Elsewhere">{"".join(out)}</nav>'
+
+
+PARTS = {"head": head, "top": top, "pager": pager, "related": related, "elsewhere": elsewhere}
 REQUIRED = ("head", "top", "pager")
 
 
