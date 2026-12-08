@@ -65,7 +65,7 @@ STATUS = [
     ("A client-certificate check at the front door, off by default", "built"),
     ("Decoy names, web paths and credentials", "built"),
     ("Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed", "built"),
-    ("Grant encryption (grant-crypto) built to run envelope suite v1 entirely in a FIPS 140-3 validated module (AWS-LC); suite v2 not validated; not yet deployed", "built"),
+    ("Grant encryption (grant-crypto) built to run envelope suite v1 entirely in a FIPS 140-3 validated module (AWS-LC for the Rust core, the Go Cryptographic Module for the Go reference); suite v2 not validated; not yet deployed", "built"),
     ("Front door (Traefik) image built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed", "built"),
     ("Administration changes at a site that is cut off, merged when the link returns, tested with the link cut", "built"),
     ("One bundle, signed by the operator who builds it, that carries a release to a site that is cut off", "built"),

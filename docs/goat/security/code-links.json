@@ -982,7 +982,7 @@
    "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
-   "claim": "Grant encryption (grant-crypto) built to run envelope suite v1 entirely in a FIPS 140-3 validated module (AWS-LC); suite v2 not validated; not yet deployed",
+   "claim": "Grant encryption (grant-crypto) built to run envelope suite v1 entirely in a FIPS 140-3 validated module (AWS-LC for the Rust core, the Go Cryptographic Module for the Go reference); suite v2 not validated; not yet deployed",
    "code": [
     [
      "the one seam: suite v1 primitives on the AWS-LC module in the fips build; SHAKE256 and X25519 stay outside",
@@ -997,10 +997,16 @@
      50
     ],
     [
-     "row 3 of the build: suite v1 in the module, suite v2 not validated",
+     "row 3 of the build: suite v1 in the module for the Rust core and the Go reference, suite v2 not validated",
      "docs/design/validated-encryption-every-hop.md",
      15,
      15
+    ],
+    [
+     "the Go reference's FIPS job: GOFIPS140 and fips140=only, then fips140=on for suite v2",
+     ".github/workflows/grant-crypto.yml",
+     65,
+     95
     ]
    ],
    "test": [
@@ -1015,44 +1021,56 @@
      "https://github.com/USAREUR-AF/goatcore/actions/runs/48046820137",
      0,
      0
+    ],
+    [
+     "the Go reference's module probe: enabled and enforced, suite v1 in the module, X25519 refused",
+     "ops/grant-crypto/envelope/fips140_test.go",
+     1,
+     109
+    ],
+    [
+     "the Go reference's FIPS job passing on the pull request's head",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48153789555",
+     0,
+     0
     ]
    ],
    "note": "",
-   "commit": "0dc32fae0a2a04c3a2ba1034114002d1167dd5d9"
+   "commit": "f9fc4638089d7777c83e5129ac95a6d0ff261bbe"
   },
- {
-  "claim": "Front door (Traefik) image built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed",
-  "code": [
-   [
-    "the image: Traefik on the Go Cryptographic Module (CMVP 5247), GOFIPS140 and fips140=only",
-    "ops/traefik-fips/Dockerfile",
-    1,
-    16
+  {
+   "claim": "Front door (Traefik) image built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed",
+   "code": [
+    [
+     "the image: Traefik on the Go Cryptographic Module (CMVP 5247), GOFIPS140 and fips140=only",
+     "ops/traefik-fips/Dockerfile",
+     1,
+     16
+    ],
+    [
+     "row 8 of the build: Traefik and the other Go components on the Go module",
+     "docs/design/validated-encryption-every-hop.md",
+     20,
+     20
+    ]
    ],
-   [
-    "row 8 of the build: Traefik and the other Go components on the Go module",
-    "docs/design/validated-encryption-every-hop.md",
-    20,
-    20
-   ]
-  ],
-  "test": [
-   [
-    "the probe: the module in the binary and the process, approved handshake accepted, ChaCha20 and X25519 alone refused",
-    "ops/traefik-fips/tests/probe.sh",
-    1,
-    40
+   "test": [
+    [
+     "the probe: the module in the binary and the process, approved handshake accepted, ChaCha20 and X25519 alone refused",
+     "ops/traefik-fips/tests/probe.sh",
+     1,
+     40
+    ],
+    [
+     "the probe passing on amd64 and arm64 on the pull request's head",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48143321887",
+     0,
+     0
+    ]
    ],
-   [
-    "the probe passing on amd64 and arm64 on the pull request's head",
-    "https://github.com/USAREUR-AF/goatcore/actions/runs/48143321887",
-    0,
-    0
-   ]
-  ],
-  "note": "",
-  "commit": "543cec78cc462f0ce403605c2a919059d1ebee8b"
- },
+   "note": "",
+   "commit": "543cec78cc462f0ce403605c2a919059d1ebee8b"
+  },
   {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
