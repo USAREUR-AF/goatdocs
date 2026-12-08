@@ -172,6 +172,8 @@ Two motions taken in sequence, never collapsed into one:
 
 **Hard rule:** never use a long playbook run / full soak / production-shape mechanism as the *validation step* for a hypothesis. The validation is the smallest possible probe; the production-shape mechanism comes later as the codification, when we know what we're codifying.
 
+**While a long run is going, the inchworm keeps diving.** A long run that must happen anyway (a release round, a soak, a goatnet stand-up the gate measures) spends most of its clock on settled, repetitive steps. Use that clock: in parallel, probe every area of the run that is still in doubt, starting with the steps the run reaches last. A probe that finds a fault the run would hit tells you before the run gets there: fix it, and stop or restart the run early instead of waiting for it to fail. A probe that finds nothing raises the confidence in the run at no cost to its clock. The probes must not touch what the run uses (its hosts, home directory, state or locks): run them on a copy, a second box, or read-only. The rule is the same for a person running a long run by hand and for an agent.
+
 **Anti-patterns the inchworm forbids** (verbatim from `tech-strategy.md` §"The fast/slow inchworm"):
 - Comprehensive solution to an unmeasured problem (full Ansible role for an issue we don't yet understand).
 - "Fast move" that becomes permanent (throwaway probe script ends up running in production untracked).
