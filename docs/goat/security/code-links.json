@@ -982,7 +982,7 @@
    "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
-   "claim": "Every connection mutual TLS 1.3, with a post-quantum key exchange, on a FIPS 140-3 validated module (goatcore decision records 1302 and 1305)",
+   "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
      "decision record 1302: every hop on a validated module; designed and being built",

@@ -124,3 +124,4 @@ Rendered at 1120 and 464 wide, light and dark, two rounds.
 | hop list | each hop carried a principle, a post-quantum line and status rows | each hop is two or three sentences stating what the connection does in the design; the shared properties are one line under the title; status is one line under the list |
 | hop list | `goat-zenoh-router` split at its hyphen | wrapped without breaking on hyphens |
 | narrow | the status line ended in an orphan word | rewrapped |
+| map, legend | one key exchange claimed for every hop | each kind of connection labelled with its key exchange from goatcore ADR 1305 and validated-encryption-every-hop.md section 7.2: service hops, database hops, the browser hop, SSH, and the mesh band |
