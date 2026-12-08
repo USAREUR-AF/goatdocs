@@ -1,18 +1,14 @@
-"""Scene: where TLS is opened on each hop of goat, who checks a client certificate, who issues it,
-and which crypto runs in a FIPS 140-3 validated module. Read from the public tree, goatcore main at
+"""Scene: the one design every connection in goat follows (goatcore decision records 1302 and 1305), drawn on a map of
+one site; then the TLS 1.3 handshake with a client certificate, who issues each certificate, and which encryption runs
+in a FIPS 140-3 validated module. The notes page records each hop as read from the public tree, goatcore main at
 commit b1746542 (7 December 2026); every claim in notes() links to the line it rests on.
 
-  program -> data router        mutual TLS, required (goat-zenoh config.json5.j2: enable_mtls: true)
-  router <-> router             mutual TLS, certificate name goat-zenoh-router
-  partner -> edge router        mutual TLS, the partner's authority alone, exact name (goat-zenoh-edge)
-  browser -> front door         TLS at Traefik, no client certificate by default
-  front door -> web services    plain HTTP on the container network
-  web services -> database      no TLS (sslmode=disable)
-  machine <-> machine           WireGuard keys, not TLS; relay: TLS, token, no client certificate
-  administrator -> machine      SSH public keys, no certificate
-  FIPS                          the data router's FIPS image only (AWS-LC 3 Cryptographic Module, CMVP #5298/#5314)
-  post-quantum key exchange     X25519MLKEM768 on hops 1, 4, 5, 6; none on 2, 3, 7; hybrid SSH on 8; the FIPS form,
-                                SecP256r1MLKEM768, designed (goatcore ADR 1305, proposed)"""
+  service to service   mutual TLS, SPIFFE certificates (goat's own authority on the data fabric), validated module, SecP256r1MLKEM768
+  service to database  mutual TLS, sslmode=verify-full, OpenSSL FIPS provider, ECDH P-256
+  browser              server certificate only, X25519MLKEM768; the front door's end on a validated module
+  administrator        SSH, ML-KEM-768 + X25519
+  mesh                 WireGuard, NetBird's hybrid X25519 + ML-KEM-1024 pre-shared key
+  sources              ADR 1302, ADR 1305, docs/design/validated-encryption-every-hop.md sections 6.1 and 7.2"""
 import textwrap
 from _kit import Fig, INK, QUIET, PAPER, PANEL, ACC, SOFT, ONACC, RULE, LINE, MONO, mark as _mark, scene, esc, glance, status_tag
 
@@ -20,24 +16,23 @@ COMMIT = "b174654255451103cf4da8742589ef2b402a272a"
 REPO = "https://github.com/USAREUR-AF/goatcore"
 
 # ---- the encodings, used by the map, the list and the legend ------------------------------------
-# mutual: both ends show a certificate (accent, heavy); server: only the server shows one (ink);
-# plain: no TLS on the hop (dashed); wg: WireGuard keys, not TLS (soft band); ssh: SSH keys.
+# One design for every connection: one line style. The WireGuard mesh is drawn as a soft band under the links.
 STYLE = {
-    "mutual": dict(stroke=ACC, sw=4.2, dash=None),
-    "server": dict(stroke=INK, sw=2.4, dash=None),
-    "plain": dict(stroke=INK, sw=2, dash="6 6"),
-    "ssh": dict(stroke=INK, sw=2, dash="2 5"),
+    "service": dict(stroke=ACC, sw=4.2, dash=None),
+    "database": dict(stroke=INK, sw=3.2, dash=None),
+    "browser": dict(stroke=INK, sw=1.8, dash=None),
+    "ssh": dict(stroke=INK, sw=2.2, dash="2 5"),
 }
+DESIGN = "Every hop between goat services: mutual TLS on a FIPS 140-3 validated module, inside the WireGuard mesh."
+KEYS = [("service", "service to service: mutual TLS, SecP256r1MLKEM768"),
+        ("database", "service to database: mutual TLS, ECDH P-256"),
+        ("browser", "browser: server certificate, X25519MLKEM768"),
+        ("ssh", "administrator: SSH, ML-KEM-768 + X25519"),
+        ("wg", "WireGuard mesh: X25519 + ML-KEM-1024 pre-shared key")]
+STATUS_LINE = "goatcore decision records 1302 and 1305; every goatnet in the fleet pin table runs it once deployed"
 
 
-def card(f, x, y, tone=ACC, s=1.0):
-    """A small certificate with a tick: a client certificate is checked here."""
-    f.raw(f'<g transform="translate({x:.1f} {y:.1f}) scale({s})">'
-          f'<rect x="-15" y="-11" width="30" height="22" rx="3.5" fill="{PAPER}" stroke="{tone}" stroke-width="2.4"/>'
-          f'<path d="M-8 0.5 L-2.5 6 L8.5 -5" fill="none" stroke="{tone}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>')
-
-
-def hop(f, d, kind, arrow=False):
+def hop(f, d, kind="service", arrow=False):
     st = STYLE[kind]
     f.path(d, stroke=st["stroke"], sw=st["sw"], dash=st["dash"], arrow=arrow)
 
@@ -50,229 +45,140 @@ def node(f, x, y, w, h, title, sub=(), size=16, dash=None, fill=PANEL, sw=2, sub
         f.t(x + w / 2, ty + 19 + k * 17, s, subsize, 400, QUIET, "middle")
 
 
-# ---- the hops: (number, title, body, kind, statuses, principle, post-quantum) ----------------------
-# body: what the hop is and what protects it; principle: the one rule a reader can carry away;
-# post-quantum: the hop's key exchange against a quantum computer, today and as designed.
+# ---- the hops: (number, title, what the connection does in this design) ----------------------------
+# Source: goatcore ADR 1302, ADR 1305, and docs/design/validated-encryption-every-hop.md sections 6.1 and 7.2.
 HOPS = [
     ("1", "Browser to front door",
-     "TLS is opened at the front door, Traefik. No client certificate is asked for; the person signs in with a password and, once "
-     "enrolled, a second factor. The web pages answer only machines on the mesh, and on a site enrolled over its own network also "
-     "that network. From the internet, through a cloud relay that holds no key, only the mesh's enrollment service is reached.",
-     "server", [("in use", ""), ("built", "sign-in with a US DoD smart card (CAC), and a client-certificate gate, both off by default"),
-                ("designed", "smart cards of other national and alliance PKIs")],
-     "Encrypted up to the front door, which answers only machines on the mesh; behind it, nothing opens until the person signs in.",
-     "post-quantum today: X25519MLKEM768 with current browsers, which Traefik negotiates by default. No FIPS claim on this hop."),
+     "The front door presents its certificate and the browser checks it; the person then signs in. They agree "
+     "X25519MLKEM768, the hybrid post-quantum key current browsers offer. The front door's end runs in its validated "
+     "module; a browser is not a validated module."),
     ("2", "Front door to web services",
-     "No encryption on this hop. Traefik ends TLS and hands each request to a service as plain HTTP over the machine's own container "
-     "network, where the sign-in services and consoles publish their ports to the machine itself only; each service checks the person's "
-     "sign-in. What limits exposure today: the traffic stays on one machine, so to read or change it an attacker must already control "
-     "that machine or run code in a container on that network. That limits who can reach the traffic; it is not encryption of the hop.",
-     "plain", [("in use", "plain HTTP, no encryption on this hop"),
-               ("designed", "being built, under the decision that every hop is encrypted and authenticated: TLS from Traefik to each service, which presents a certificate Traefik verifies; mutual where the service acts on identity")],
-     "Every hop should be encrypted and authenticated; this one is not yet, and relies only on staying inside one machine.",
-     "none today (plain HTTP). Designed: TLS with SecP256r1MLKEM768."),
+     "The front door and each web service present SPIFFE certificates from the goatnet's SPIRE, and each checks the "
+     "other's. They agree SecP256r1MLKEM768 inside their validated modules. The service takes the person's identity "
+     "from that checked connection, never from a header alone."),
     ("3", "Web services to database",
-     "No encryption on this hop (sslmode=disable). The services reach the database on the same machine's container network and log in "
-     "with a password, the only check on this hop; peer sites also copy the database between machines. What limits exposure today: on one "
-     "machine, the traffic stays on that machine; between machines, the WireGuard tunnel encrypts it when it is sent to a mesh address. "
-     "Neither is encryption of the database connection itself.",
-     "plain", [("in use", "no TLS to the database; a password is the only check"),
-               ("built", "a standby copy over the site's own network, unencrypted, where a site pairs two management machines"),
-               ("designed", "being built, under the decision that every hop is encrypted and authenticated: TLS on every database connection, same machine or not: sslmode=verify-full and a client certificate")],
-     "Every database connection should be encrypted and the server verified; today none is, and a password is the only check.",
-     "none today (no TLS). Designed: TLS on a validated OpenSSL module; that module has no ML-KEM yet, so the hop is not post-quantum until a certified module with ML-KEM is available."),
+     "Each service connects as its own database role with its SPIFFE certificate, and checks the database's certificate "
+     "and name (sslmode=verify-full); the database accepts nothing else. The key exchange is ECDH on P-256 inside the "
+     "OpenSSL FIPS provider. Replication between database servers works the same way."),
     ("4", "Program to data router",
-     "Mutual TLS, required. The router accepts only a certificate that chains to goat's own authority, and on goatlite (the lite preset: a first "
-     "goatnet on one machine, from one file, never for production) also to SPIRE. Its access rules then read the certificate's name. On the lite preset a name reads and writes only what it is granted, and a "
-     "valid certificate with no grant gets nothing; under the role's default model any valid certificate may read.",
-     "mutual", [("in use", "")],
-     "No certificate from goat's authority, no connection; the certificate's name decides what may be read or written.",
-     "X25519MLKEM768 when the program offers it. Designed: SecP256r1MLKEM768 on both ends."),
+     "The program presents a certificate from goat's own authority, and the router presents its own; each checks the other. "
+     "Both ends run on the AWS-LC validated module and agree SecP256r1MLKEM768. The router grants reads and writes by the "
+     "program's certificate name."),
     ("5", "Router to router, between sites",
-     "Mutual TLS, in a goatnet of two or more sites: join-node refuses a joining site whose router dials no other router. Each router "
-     "presents its certificate, named goat-zenoh-router, and the other checks it. The link runs inside the mesh tunnel. A single site has no such link.",
-     "mutual", [("in use", "where a goatnet has two or more sites")],
-     "Two locks: the mesh tunnel between the machines, and inside it each router proves its certificate.",
-     "X25519MLKEM768. Designed: SecP256r1MLKEM768."),
+     "Each site's router presents its certificate, named goat-zenoh-router, from goat's own authority, and checks the "
+     "other's. They agree SecP256r1MLKEM768 on the AWS-LC validated module, inside the WireGuard mesh tunnel."),
     ("6", "Partner to edge router",
-     "Mutual TLS at an edge router, one for each partner. It trusts only that partner's certificate authority and accepts one exact certificate name; "
-     "an expired certificate closes the session. Inward, it presents our own certificate.",
-     "mutual", [("built", "set up for each partner by goatbuilder federate")],
-     "A partner is trusted only at its own door: one edge router, that partner's authority alone, one exact name.",
-     "X25519MLKEM768 when the partner offers it. Designed: SecP256r1MLKEM768."),
+     "Each partner reaches an edge router of its own, which trusts only that partner's certificate authority and one exact "
+     "certificate name, and presents our certificate in return. They agree SecP256r1MLKEM768, and an expired certificate "
+     "ends the session."),
     ("7", "Machine to machine: the mesh",
-     "Not TLS. WireGuard: each machine makes its own key pair, both ends prove their keys on every tunnel, and every packet is "
-     "encrypted and authenticated. A machine joins with a one-use key that lasts an hour, and access rules decide which ports one "
-     "machine may reach on another; there is no allow-all rule. A relay, used when two machines cannot reach each other, wraps the "
-     "packets in its own TLS, admits by token, and cannot read them.",
-     "wg", [("in use", ""), ("built", "a post-quantum key exchange for the tunnels, switched off fleet-wide")],
-     "Between machines, every packet is sealed with keys only the two machines hold, whatever network carries it.",
-     "none: WireGuard's X25519 is not post-quantum. Designed: NetBird's ML-KEM key."),
+     "Every link between two machines runs inside a WireGuard tunnel. Each machine makes its own key pair, both ends prove "
+     "their keys, and NetBird adds a pre-shared key from a hybrid X25519 + ML-KEM-1024 exchange. Every connection above "
+     "it has its own TLS."),
     ("8", "Administrator to machine",
-     "SSH, not TLS. A machine accepts the public keys on the administrators' list, from the site's network or the mesh. "
-     "No certificate is involved.",
-     "ssh", [("in use", "")],
-     "Only someone holding a private key on the administrators' list can log in, whichever network the connection comes over.",
-     "a post-quantum hybrid by default (Ubuntu 24.04: sntrup761x25519; 26.04: mlkem768x25519), not an approved (FIPS) key exchange. The small-computer image allows only approved, classical exchanges."),
+     "SSH: the machine proves its host key, and the administrator proves a key on the administrators' list. They agree a "
+     "hybrid post-quantum key, ML-KEM-768 with X25519, and each machine has a separate session."),
 ]
 
-MAP_ALT = ("A map of one goat site and its eight kinds of connection. 1: a browser reaches the front door, Traefik, which opens "
-           "TLS and asks for no client certificate. 2: the front door passes plain HTTP to the web services. 3: the web services "
-           "reach the database without TLS. 4: a program reaches the data router with mutual TLS; the router checks the "
-           "program's certificate. 5: the data router and the router of another site check each other's certificates, inside "
-           "a WireGuard tunnel. 6: a partner's router reaches an edge router, one per partner, with mutual TLS, and the edge "
-           "router reaches our data router with our own certificate. 7: every link between two machines runs inside a WireGuard "
-           "tunnel, whose two ends prove their keys. 8: an administrator reaches each machine over SSH with a public key. "
-           "Post-quantum key exchange on each hop: " + " ".join(f"{h[0]}: {h[6]}" for h in HOPS))
+# Each hop's key exchange as read in goatcore at COMMIT, for the notes page's record of that commit.
+PQ_AT_COMMIT = {
+    "1": "post-quantum today: X25519MLKEM768 with current browsers, which Traefik negotiates by default. No FIPS claim on this hop.",
+    "2": "none today (plain HTTP). Designed: TLS with SecP256r1MLKEM768.",
+    "3": "none today (no TLS). Designed: TLS on a validated OpenSSL module; that module has no ML-KEM yet, so the hop is not post-quantum until a certified module with ML-KEM is available.",
+    "4": "X25519MLKEM768 when the program offers it. Designed: SecP256r1MLKEM768 on both ends.",
+    "5": "X25519MLKEM768. Designed: SecP256r1MLKEM768.",
+    "6": "X25519MLKEM768 when the partner offers it. Designed: SecP256r1MLKEM768.",
+    "7": "none: WireGuard's X25519 is not post-quantum. Designed: NetBird's ML-KEM key.",
+    "8": "a post-quantum hybrid by default (Ubuntu 24.04: sntrup761x25519; 26.04: mlkem768x25519), not an approved (FIPS) key exchange. The small-computer image allows only approved, classical exchanges.",
+}
+
+MAP_ALT = ("A map of one goat site and its eight kinds of connection. " + DESIGN + " Key exchange by kind of connection: " +
+           "; ".join(t for _, t in KEYS) + ". " + " ".join(f"{n}, {t.lower()}: {b}" for n, t, b in HOPS) +
+           " Status: designed, " + STATUS_LINE + ".")
 
 
 def _legend(f, x, y, narrow=False):
-    """Seven keys: four line kinds, then the three marks. Wide: two rows of four columns; narrow: one column."""
-    items = [("mutual", "mutual TLS: both ends show one"),
-             ("server", "TLS: only the server shows one"),
-             ("plain", "no TLS on this hop"),
-             ("wg", "WireGuard: both prove keys"),
-             ("lock", "the encryption is opened here"),
-             ("card", "client certificate checked here"),
-             ("gate", "built, off by default")]
-    for k, (kind, label) in enumerate(items):
-        if narrow:
-            lx, ly = x, y + k * 30
-        else:
-            lx, ly = x + (k % 4) * 272, y + (k // 4) * 34
+    """One key for each kind of connection, with its key exchange. Wide: two columns; narrow: one. Returns the y below."""
+    for k, (kind, label) in enumerate(KEYS):
+        lx, ly = (x, y + k * 30) if narrow else (x + (k % 2) * 548, y + (k // 2) * 30)
         if kind == "wg":
             f.path(f"M{lx} {ly} H{lx + 44}", stroke=SOFT, sw=16, cap="butt")
-            f.path(f"M{lx} {ly} H{lx + 44}", stroke=ACC, sw=1.6, dash="2 4")
-        elif kind == "lock":
-            f.openlock(lx + 22, ly, 0.8)
-        elif kind == "card":
-            card(f, lx + 22, ly, s=0.85)
-        elif kind == "gate":
-            f.rect(lx + 7, ly - 11, 30, 22, 4, "none", INK, 1.6, dash="4 3")
         else:
             hop(f, f"M{lx} {ly} H{lx + 44}", kind)
-        f.t(lx + 54, ly + 5, label, 14, 400, QUIET)
-    return y + (6 * 30 if narrow else 34) + 20
+        f.t(lx + 56, ly + 5, label, 14, 400, QUIET)
+    rows = len(KEYS) if narrow else (len(KEYS) + 1) // 2
+    return y + (rows - 1) * 30 + 20
 
 
-def _status_line(f, x, y, stat, chars):
-    for word, txt in stat:
-        w = f.badge(x, y, word)
-        if txt:
-            tl = textwrap.wrap(txt, chars)
-            f.lines(x + w + 10, y + 1.5, tl, 13.5, fill=QUIET)
-            y += (len(tl) - 1) * 18
-        y += 26
-    return y
+def _design(f, x, y, chars, size=15):
+    """The one design every connection follows, under the title."""
+    return f.lines(x, y, textwrap.wrap(DESIGN, chars), size, fill=QUIET)
 
 
-def _hop_item(f, x, y, h, chars, glyph=False):
-    num, title, body, kind, stat, rule, pq = h
+def _status(f, x, y, chars):
+    """The one status line, under the figure."""
+    w = f.badge(x, y, "designed")
+    rows = textwrap.wrap(STATUS_LINE, chars)
+    f.lines(x + w + 10, y + 1.5, rows, 14, fill=QUIET)
+    return y + (len(rows) - 1) * 14 * 1.38 + 10
+
+
+def _hop_item(f, x, y, h, chars):
+    num, title, body = h
     f.num(x + 14, y + 8, num, 14)
     tx = x + 38
     f.t(tx, y + 14, title, 17, 700)
-    yy = y + 22
-    if glyph:
-        gx = x + 38
-        if kind == "wg":
-            f.path(f"M{gx} {yy + 14} H{gx + 60}", stroke=SOFT, sw=16, cap="butt")
-            f.path(f"M{gx} {yy + 14} H{gx + 60}", stroke=ACC, sw=1.6, dash="2 4")
-        else:
-            hop(f, f"M{gx} {yy + 14} H{gx + 60}", kind)
-        if kind in ("server", "mutual"):
-            f.openlock(gx + 74, yy + 14, 0.7)
-        if kind == "mutual":
-            card(f, gx + 104, yy + 14, s=0.8)
-        yy += 30
-    yy = f.lines(tx, yy + 18, textwrap.wrap(body, chars), 15)
-    yy = _principle(f, tx, yy + 4, rule, chars)
-    yy = _pq_line(f, tx, yy + 8, pq, chars)
-    return _status_line(f, tx, yy + 6, stat, chars - 14)
-
-
-def _pq_line(f, x, y, pq, chars):
-    """The hop's post-quantum key exchange: a small heading, then the line."""
-    f.t(x, y + 12, "POST-QUANTUM KEY EXCHANGE", 14, 700, QUIET, mono=True, ls="0.6")
-    return f.lines(x, y + 32, textwrap.wrap(pq, chars), 14, fill=QUIET)
-
-
-def _principle(f, x, y, rule, chars):
-    """The hop's principle: one sentence in bold, behind an accent rule, so it reads apart from the facts above it."""
-    rows = textwrap.wrap(rule, chars - 2)
-    f.path(f"M{x + 1} {y} V{y + 17 + (len(rows) - 1) * 15 * 1.38:.1f}", stroke=ACC, sw=3, cap="butt")
-    return f.lines(x + 12, y + 12, rows, 15, weight=700)
+    return f.lines(tx, y + 40, textwrap.wrap(body, chars, break_on_hyphens=False), 15)
 
 
 def map_wide():
     f = Fig(1120, 1200, MAP_ALT, uid="mtm")
-    f.t(24, 34, "Where each connection's encryption is opened, and where a certificate is checked", 20, 700)
+    f.t(24, 34, "Every connection is encrypted, and both ends are identified", 20, 700)
+    _design(f, 24, 60, 140)
+    top = 40
     # the site
-    f.rect(230, 62, 620, 428, 14, PAPER, INK, 2.4)
-    f.t(248, 86, "ONE SITE · MACHINES ITS OWNER HOLDS", 13, 700, QUIET, mono=True, ls="0.8")
+    f.rect(230, 62 + top, 620, 428, 14, PAPER, INK, 2.4)
+    f.t(248, 86 + top, "ONE SITE · MACHINES ITS OWNER HOLDS", 13, 700, QUIET, mono=True, ls="0.8")
     # WireGuard band under the inter-site link (drawn first, so it lies under the hop)
-    f.path("M640 316 H760 V228 H900", stroke=SOFT, sw=22, cap="butt")
-    f.lines(742, 240, ["inside a", "WireGuard", "tunnel"], 13.5, 1.26, fill=QUIET, anchor="end")
+    f.path(f"M640 {316 + top} H760 V{228 + top} H900", stroke=SOFT, sw=22, cap="butt")
+    f.lines(742, 240 + top, ["inside a", "WireGuard", "tunnel"], 13.5, 1.26, fill=QUIET, anchor="end")
     # nodes
-    node(f, 20, 120, 140, 56, "a browser", ["a person"])
-    node(f, 20, 400, 140, 56, "administrator", ["a laptop"])
-    node(f, 262, 120, 150, 56, "front door", ["Traefik"])
-    node(f, 470, 104, 170, 88, "web services", ["portal · sign-in (Ory)", "mesh control (NetBird)"])
-    node(f, 700, 120, 130, 56, "database", ["PostgreSQL"])
-    node(f, 262, 300, 150, 56, "a program", ["publishes, reads"])
-    node(f, 470, 300, 170, 56, "data router", ["zenohd"], fill=SOFT)
-    node(f, 690, 380, 140, 64, "edge router", ["one per partner"], fill=SOFT)
-    node(f, 900, 200, 200, 56, "data router", ["another site"], fill=SOFT)
-    node(f, 900, 380, 200, 64, "partner's router", ["another owner"])
-    # the off-by-default gate at the front door
-    f.rect(262, 190, 150, 44, 7, "none", INK, 1.6, dash="4 3")
-    f.t(337, 208, "card check,", 13.5, 400, QUIET, "middle")
-    f.t(337, 225, "client-cert gate", 13.5, 400, QUIET, "middle")
-    # 1 browser -> front door: TLS, server only
-    hop(f, "M160 148 H248", "server")
-    f.openlock(262, 148, 0.85)
-    f.num(206, 130, "1", 11)
-    # 2 front door -> web services: plain
-    hop(f, "M412 148 H470", "plain")
-    f.num(441, 130, "2", 11)
-    # 3 web services -> database: plain
-    hop(f, "M640 148 H700", "plain")
-    f.num(670, 130, "3", 11)
-    # 4 program -> router: mutual
-    hop(f, "M412 328 H456", "mutual")
-    f.openlock(470, 328, 0.85)
-    card(f, 470, 362)
-    f.num(436, 310, "4", 11)
-    # 5 router <-> other site: mutual, both check
-    hop(f, "M640 316 H760 V228 H886", "mutual")
-    f.openlock(900, 228, 0.85)
-    card(f, 900, 262)
-    f.num(810, 210, "5", 11)
-    # 6 partner -> edge -> router
-    hop(f, "M900 412 H844", "mutual")
-    f.openlock(830, 412, 0.85)
-    card(f, 830, 446)
-    f.num(866, 394, "6", 11)
-    hop(f, "M690 412 H555 V370", "mutual")
-    card(f, 555, 370)
-    # 7 the mesh, as a label on the band; 8 SSH
-    f.num(652, 252, "7", 11)
-    hop(f, "M160 428 H222", "ssh", arrow=True)
-    f.key(193, 446, 0.8, INK)
-    f.num(193, 410, "8", 11)
-    f.t(244, 428, "a separate session to each machine", 13.5, 400, QUIET)
-    # legend
-    y = _legend(f, 24, 528)
+    node(f, 20, 120 + top, 140, 56, "a browser", ["a person"])
+    node(f, 20, 400 + top, 140, 56, "administrator", ["a laptop"])
+    node(f, 262, 120 + top, 150, 56, "front door", ["Traefik"])
+    node(f, 470, 104 + top, 170, 88, "web services", ["portal · sign-in (Ory)", "mesh control (NetBird)"])
+    node(f, 700, 120 + top, 130, 56, "database", ["PostgreSQL"])
+    node(f, 262, 300 + top, 150, 56, "a program", ["publishes, reads"])
+    node(f, 470, 300 + top, 170, 56, "data router", ["zenohd"], fill=SOFT)
+    node(f, 690, 380 + top, 140, 64, "edge router", ["one per partner"], fill=SOFT)
+    node(f, 900, 200 + top, 200, 56, "data router", ["another site"], fill=SOFT)
+    node(f, 900, 380 + top, 200, 64, "partner's router", ["another owner"])
+    t = top
+    hop(f, f"M160 {148 + t} H262", "browser");  f.num(211, 130 + t, "1", 11)
+    hop(f, f"M412 {148 + t} H470");  f.num(441, 130 + t, "2", 11)
+    hop(f, f"M640 {148 + t} H700", "database");  f.num(670, 130 + t, "3", 11)
+    hop(f, f"M412 {328 + t} H470");  f.num(441, 310 + t, "4", 11)
+    hop(f, f"M640 {316 + t} H760 V{228 + t} H900");  f.num(810, 210 + t, "5", 11)
+    hop(f, f"M900 {412 + t} H830");  f.num(866, 394 + t, "6", 11)
+    hop(f, f"M690 {412 + t} H555 V{356 + t}")
+    f.num(652, 252 + t, "7", 11)
+    hop(f, f"M160 {428 + t} H222", "ssh", arrow=True);  f.num(191, 410 + t, "8", 11)
+    f.t(244, 428 + t + 5, "a separate session to each machine", 13.5, 400, QUIET)
+    y = _legend(f, 24, 528 + top)
     # the numbered list, in two columns
-    y += 28
+    y += 18
     f.path(f"M24 {y} H1096", stroke=RULE, sw=1.2)
     y += 26
     cols, ys = [24, 580], [y, y]
     for k, h in enumerate(HOPS):
         c = k % 2
-        if k % 2 == 0 and k:
+        if c == 0 and k:
             ys = [max(ys)] * 2
-        ys[c] = _hop_item(f, cols[c], ys[c], h, 60) + 18
-    f.h = round(max(ys) + 4)
+        ys[c] = _hop_item(f, cols[c], ys[c], h, 60) + 16
+    y = max(ys) + 4
+    f.path(f"M24 {y} H1096", stroke=RULE, sw=1.2)
+    y = _status(f, 24, y + 30, 120)
+    f.h = round(y + 12)
     return f.svg()
 
 
@@ -288,59 +194,40 @@ def _site_narrow(f, top):
     f.path(f"M262 {o + 346} V{o + 372} H112 V{o + 576}", stroke=SOFT, sw=22, cap="butt")
     node(f, 66, o + 110, 150, 56, "front door", ["Traefik"], **n)
     node(f, 252, o + 110, 146, 56, "web services", ["portal, sign-in"], **n)
-    f.rect(66, o + 180, 150, 44, 7, "none", INK, 1.6, dash="4 3")
-    f.t(141, o + 198, "card check,", 14, 400, QUIET, "middle")
-    f.t(141, o + 216, "client-cert gate", 14, 400, QUIET, "middle")
     node(f, 252, o + 200, 146, 56, "database", ["PostgreSQL"], **n)
     node(f, 66, o + 290, 150, 56, "a program", ["publishes, reads"], **n)
     node(f, 252, o + 290, 146, 56, "data router", ["zenohd"], fill=SOFT, **n)
     node(f, 252, o + 420, 146, 60, "edge router", ["one per partner"], fill=SOFT, **n)
     node(f, 14, o + 576, 196, 56, "data router", ["another site"], fill=SOFT, **n)
     node(f, 254, o + 576, 196, 56, "partner's router", ["another owner"], **n)
-    # 1 browser -> front door
-    hop(f, f"M141 {o + 52} V{o + 96}", "server")
-    f.openlock(141, o + 110, 0.8)
-    f.num(164, o + 74, "1", 11)
-    # 8 administrator -> each machine, one session each
-    hop(f, f"M355 {o + 52} V{o + 66}", "ssh", arrow=True)
-    f.num(378, o + 92, "8", 11)
-    # 2 front door -> web services; 3 web services -> database
-    hop(f, f"M216 {o + 138} H252", "plain")
-    f.num(234, o + 120, "2", 10)
-    hop(f, f"M325 {o + 166} V{o + 200}", "plain")
-    f.num(345, o + 183, "3", 10)
-    # 4 program -> router
-    hop(f, f"M216 {o + 318} H240", "mutual")
-    f.openlock(252, o + 318, 0.75)
-    card(f, 252, o + 352, s=0.85)
-    f.num(232, o + 298, "4", 10)
-    # 5 router -> another site, inside the tunnel
-    hop(f, f"M262 {o + 346} V{o + 372} H112 V{o + 562}", "mutual")
-    f.openlock(112, o + 576, 0.75)
-    f.num(90, o + 470, "5", 10)
+    hop(f, f"M141 {o + 52} V{o + 110}", "browser");  f.num(164, o + 80, "1", 11)
+    hop(f, f"M355 {o + 52} V{o + 66}", "ssh", arrow=True);  f.num(378, o + 92, "8", 11)
+    hop(f, f"M216 {o + 138} H252");  f.num(234, o + 120, "2", 10)
+    hop(f, f"M325 {o + 166} V{o + 200}", "database");  f.num(345, o + 183, "3", 10)
+    hop(f, f"M216 {o + 318} H252");  f.num(234, o + 300, "4", 10)
+    hop(f, f"M262 {o + 346} V{o + 372} H112 V{o + 576}");  f.num(90, o + 470, "5", 10)
     f.lines(124, o + 408, ["inside a", "WireGuard", "tunnel"], 14, 1.25, fill=QUIET)
     f.num(90, o + 420, "7", 10)
-    # 6 partner -> edge -> router
-    hop(f, f"M352 {o + 576} V{o + 494}", "mutual")
-    f.openlock(352, o + 480, 0.75)
-    card(f, 384, o + 480, s=0.85)
-    f.num(374, o + 540, "6", 10)
-    hop(f, f"M300 {o + 420} V{o + 360}", "mutual")
-    card(f, 300, o + 360, s=0.85)
+    hop(f, f"M352 {o + 576} V{o + 480}");  f.num(374, o + 530, "6", 10)
+    hop(f, f"M300 {o + 420} V{o + 346}")
     return o + 632
 
 
 def map_narrow():
     f = Fig(464, 1800, MAP_ALT, narrow=True, uid="mtmn")
-    f.lines(14, 30, ["Where each connection's encryption", "is opened, and where a certificate", "is checked"], 19, 1.3, weight=700)
-    y = _site_narrow(f, 104)
-    y = _legend(f, 14, y + 36, narrow=True) + 22
+    f.lines(14, 30, ["Every connection is encrypted,", "and both ends are identified"], 19, 1.3, weight=700)
+    y = _design(f, 14, 88, 54)
+    y = _site_narrow(f, y + 20)
+    y = _legend(f, 14, y + 36, narrow=True) + 14
     f.path(f"M14 {y} H450", stroke=RULE, sw=1.2)
     y += 24
     for h in HOPS:
-        y = _hop_item(f, 8, y, h, 50, glyph=True) + 16
-    f.h = round(y)
+        y = _hop_item(f, 8, y, h, 50) + 16
+    f.path(f"M14 {y} H450", stroke=RULE, sw=1.2)
+    y = _status(f, 14, y + 30, 42)
+    f.h = round(y + 12)
     return f.svg()
+
 
 
 # ---- the handshake ------------------------------------------------------------------------------
@@ -833,20 +720,14 @@ def mark():
 
 def html():
     s = scene(
-        "mtls", "Mutual TLS", "The data fabric checks both ends; the front door checks one",
-        "mutual TLS (mTLS), TLS termination, client certificates, SPIFFE, FIPS 140-3",
+        "mtls", "Mutual TLS", "Every connection: both ends prove who they are",
+        "mutual TLS (mTLS), client certificates, SPIFFE, post-quantum key exchange, FIPS 140-3",
         "With ordinary TLS only the server shows a certificate. The site learns who you are later, from a password.",
-        "With mutual TLS both ends show one. goat's data routers and partner links require it. The web front door does not; "
-        "the mesh tunnel under every link proves both machines' keys.",
+        "With mutual TLS both ends show one. In goat's design every connection between goat services works this way, on a "
+        "FIPS 140-3 validated module, and every link between machines also runs inside the WireGuard mesh. The map gives "
+        "each kind of connection's key exchange.",
         None,
-        [("in use", "Data router: a client certificate on every link, access by the certificate's name"),
-         ("in use", "Front door: the web proxy (Traefik) opens TLS and asks for no client certificate; the person signs in after"),
-         ("built", "Partner links: mutual TLS at an edge router that trusts only that partner's certificate authority"),
-         ("built", "Sign-in with a US DoD smart card (CAC), and a client-certificate gate at the front door, both off by default"),
-         ("designed", "Sign-in with the smart cards of other national and alliance PKIs"),
-         ("in use", "A data router on a FIPS 140-3 validated module: the image every goatnet's fleet pin selects"),
-         ("built", "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed"),
-         ("designed", "FIPS 140-3 validated cryptography for grant encryption (grant-crypto, <a href=\"../hybrid-encryption/#goat\">how that sealing works</a>) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet")],
+        [],
         "{F1}", mark())
     w, n = figure_wide(), figure_narrow()
     more = ('    <figure class="full"><div class="frame">' + w[1] + "\n" + n[1] + '</div></figure>\n'
@@ -1044,7 +925,7 @@ def notes():
           ("Confined to", ex["8"][0]), ("An attacker would need", ex["8"][1]), ("Identity check", ex["8"][2]),
           ("Why it is built this way", ex["8"][3]), ("Configuration", [f'''{L("admin_authorized_keys", "ops/ansible/group_vars/all.yml", 406)}'''])]),
     ]
-    pq = {h[0]: esc(h[6]) for h in HOPS}
+    pq = {k: esc(v) for k, v in PQ_AT_COMMIT.items()}
     for key, _cells, details in hop_rows:      # each hop's post-quantum key exchange, the line the security page gives it
         if key in pq:
             details.insert(4, ("Post-quantum key exchange", pq[key]))

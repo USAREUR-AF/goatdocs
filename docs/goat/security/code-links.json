@@ -982,7 +982,7 @@
    "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
-   "claim": "FIPS 140-3 validated cryptography for grant encryption (grant-crypto) and for the boundary host, designed and being built; today only the data router uses a validated module in a running goatnet",
+   "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
      "decision record 1302: every hop on a validated module; designed and being built",
@@ -991,27 +991,21 @@
      5
     ],
     [
-     "its decisions for each component and for the boundary host",
+     "decision 1: every hop TLS, both ends authenticated, on a validated module",
      "docs/adr/1302-every-hop-is-encrypted-and-authenticated-on-a-fips-140-3-validated-module.md",
-     37,
-     43
+     25,
+     25
     ],
     [
-     "the build rows: boundary host and grant-crypto, designed",
-     "docs/design/validated-encryption-every-hop.md",
-     14,
-     15
-    ],
-    [
-     "goatcore #2703: the boundary host on the OpenSSL FIPS provider, open",
-     "https://github.com/USAREUR-AF/goatcore/pull/2703",
-     0,
-     0
+     "decision record 1305, decision 1: the post-quantum key exchange on every mutual-TLS hop",
+     "docs/adr/1305-every-mutual-tls-hop-negotiates-a-post-quantum-key-exchange-inside-its-validated-module.md",
+     36,
+     36
     ]
    ],
    "test": [],
-   "note": "Decision record and design document.",
-   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
+   "note": "Decision records 1302 and 1305.",
+   "commit": "b56c6d801767e961958a76751be7e7f312000bee"
   }
  ]
 }

@@ -113,3 +113,15 @@ Rendered at 1440 px light and dark and 390 px dark, three rounds.
 figlint at 1440 and 390, both schemes: no errors in this figure. Accepted warnings: `small-authored` on
 "no answer", "no rule" and "scans from the internet" at the 760 px reference width (14 units; 13.6 px at
 1440); the two captions' `label-words`, unchanged from before.
+
+## Mutual TLS map: one design for every connection
+
+Rendered at 1120 and 464 wide, light and dark, two rounds.
+
+| Part | Defect seen | Change |
+|---|---|---|
+| map | four line kinds, an off-by-default box, locks and certificate cards at each hop | one line style for every connection; the mesh stays a band underneath; legend of two keys |
+| hop list | each hop carried a principle, a post-quantum line and status rows | each hop is two or three sentences stating what the connection does in the design; the shared properties are one line under the title; status is one line under the list |
+| hop list | `goat-zenoh-router` split at its hyphen | wrapped without breaking on hyphens |
+| narrow | the status line ended in an orphan word | rewrapped |
+| map, legend | one key exchange claimed for every hop | each kind of connection labelled with its key exchange from goatcore ADR 1305 and validated-encryption-every-hop.md section 7.2: service hops, database hops, the browser hop, SSH, and the mesh band |
