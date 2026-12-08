@@ -426,7 +426,7 @@ mesh_groups: [BREAKGLASS]</pre></div>
 </div></div></div>
 <div class="wrap">
 <section id="what"><p class="kicker"><svg viewBox="0 0 62 12" aria-hidden="true"><line x1="6" y1="6" x2="56" y2="6"/><circle cx="6" cy="6" r="4"/><circle cx="31" cy="6" r="4"/><circle cx="56" cy="6" r="4"/></svg>What it is</p><h2>A second path in, for when the first one is gone.</h2>
-<p class="intro">On the mesh it is in the BREAKGLASS group. It starts connections only to INFRA and NETWORK on tcp 22, and to INFRA on udp 5353. It is never in INFRA itself.</p><p class="intro">Its root disk must be encrypted. The type names hardware families, never a model, so any board of those families that delivers an encrypted root and has two wired ports can be one.</p>
+<p class="intro">On the mesh it is in the BREAKGLASS group, not INFRA (ADR 1114). INFRA reaches it on any port. It starts connections only to INFRA and NETWORK on tcp 22, and to INFRA on udp 5353 to resolve names.</p><p class="intro">Its root disk must be encrypted. The type names hardware families, never a model. A host-class board delivers an encrypted root and has the two wired ports the role needs, so it can be one too.</p>
 </section>
 <section id="build"><p class="kicker"><svg viewBox="0 0 62 12" aria-hidden="true"><line x1="6" y1="6" x2="56" y2="6"/><circle cx="6" cy="6" r="4"/><circle cx="31" cy="6" r="4"/><circle cx="56" cy="6" r="4"/></svg>What goatbuilder builds</p><h2>One play, from a reachable Ubuntu host.</h2>
 <p class="intro">The hardware families it accepts: small-computer, host-class. Phase 13 runs:</p>

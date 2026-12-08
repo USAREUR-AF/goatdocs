@@ -53,9 +53,10 @@ ROLES = [
         k="core", slug="core", name="core", cls="core",
         title="core: the management plane of a goat site",
         tagline="The management plane of a site: mesh control, identity and the fabric router.",
-        lede="Every site runs its core machines as an A and B pair. goatbuilder standup builds the core machines of "
+        lede="A host site runs its core machines as a pair (ADR 1141); a single-host site and goatlite run one "
+             "(ADR 1213). goatbuilder standup builds the core machines of "
              "the first site of a goatnet; goatbuilder join-node --class core builds the core machine of a site that joins it.",
-        h_what="Every other machine of a site is managed from its core.",
+        h_what="The management plane of a site runs here.",
         what=["A core machine holds the site's management plane: the mesh control, the identity services and the "
               "site's own fabric router.",
               "On a site that joins a goatnet, the core machine gets its own SPIRE server, under the site's own trust "
@@ -153,7 +154,7 @@ group: "{site_us}_hosts"
 preflight: "{group} --class phone"
 converges_as: core""",
         h_build="One line makes it a core machine.",
-        build="converges_as: core gives the phone every phase of the core type. Phase 13 runs:",
+        build="converges_as: core runs the core type's phases, in the same group. Phase 13 runs:",
         phases=[note('the phases of the <a href="../core/">core</a> type, as on a site that joins')],
         after="",
         status=[("goatbuilder", "Built: join-node --class phone, as a type file that converges as core."),
@@ -171,10 +172,10 @@ converges_as: core""",
         lede="A break-glass machine is a small computer or a host-class board with an out-of-band second network "
              "interface. standup builds it in phase 14; goatbuilder join-node --class breakglass adds one.",
         h_what="A second path in, for when the first one is gone.",
-        what=["On the mesh it is in the BREAKGLASS group. It starts connections only to INFRA and NETWORK on tcp 22, "
-              "and to INFRA on udp 5353. It is never in INFRA itself.",
-              "Its root disk must be encrypted. The type names hardware families, never a model, so any board of "
-              "those families that delivers an encrypted root and has two wired ports can be one."],
+        what=["On the mesh it is in the BREAKGLASS group, not INFRA (ADR 1114). INFRA reaches it on any port. It "
+              "starts connections only to INFRA and NETWORK on tcp 22, and to INFRA on udp 5353 to resolve names.",
+              "Its root disk must be encrypted. The type names hardware families, never a model. A host-class board "
+              "delivers an encrypted root and has the two wired ports the role needs, so it can be one too."],
         yaml="ops/goatbuilder/targets/breakglass.yaml",
         head="""schema: goatbuilder-target/v1
 type: breakglass
@@ -346,7 +347,7 @@ checks: [automatic-updates]""",
         what=["The type file goes in ops/goatbuilder/overlay/targets/, and a hardware family in "
               "ops/goatbuilder/overlay/families/. A name goatbuilder or the tree already has is refused, so a public "
               "role's meaning cannot change in one goatnet.",
-              "Public code, documents and releases never name the role. Its run records and acceptance results are "
+              "goatbuilder's code, documents, tests and releases name none of it. Its run records and acceptance results are "
               "written where the goatnet's own are written."],
         yaml="ops/e2e/vm/types/example-overlay.sh",
         head="""schema: goatbuilder-target/v1

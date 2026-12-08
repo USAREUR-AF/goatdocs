@@ -404,7 +404,7 @@ figure.system { margin-top: 44px; }
 <p class="promptline" aria-hidden="true"><span class="pr">$</span> goatbuilder join-node --class core<span class="cursor"></span></p>
 <h1 class="wordmark">core</h1>
 <p class="tagline">The management plane of a site: mesh control, identity and the fabric router.</p>
-<p class="lede">Every site runs its core machines as an A and B pair. <code>goatbuilder standup</code> builds the core machines of the first site of a goatnet; <code>goatbuilder join-node --class core</code> builds the core machine of a site that joins it.</p>
+<p class="lede">A host site runs its core machines as a pair (ADR 1141); a single-host site and goatlite run one (ADR 1213). <code>goatbuilder standup</code> builds the core machines of the first site of a goatnet; <code>goatbuilder join-node --class core</code> builds the core machine of a site that joins it.</p>
 <p class="actions"><a class="btn primary star" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>Star on GitHub</a><a class="btn" href="https://github.com/USAREUR-AF/goatcore/blob/main/ops/goatbuilder/targets/core.yaml">The type file</a><a class="btn" href="../#roles">Every role</a></p>
 <div class="cmd"><pre id="c1" data-box="command"><span class="ln">goatbuilder <span class="w">join-node</span> zagros <span class="w">--site</span> <span class="w">&lt;site&gt;</span> <span class="w">--node</span> <span class="w">&lt;name&gt;</span> <span class="w">--class</span> core <span class="w">--dry-run</span></span></pre><button class="copy" type="button" data-copy="c1">Copy</button></div>
 <p class="caption">From a goatcore checkout: the plan join-node would run for a core machine of the example goatnet zagros, without changing anything.</p>
@@ -420,7 +420,7 @@ preflight: &quot;{group}&quot;</pre></div>
 </div>
 </div></div></div>
 <div class="wrap">
-<section id="what"><p class="kicker"><svg viewBox="0 0 62 12" aria-hidden="true"><line x1="6" y1="6" x2="56" y2="6"/><circle cx="6" cy="6" r="4"/><circle cx="31" cy="6" r="4"/><circle cx="56" cy="6" r="4"/></svg>What it is</p><h2>Every other machine of a site is managed from its core.</h2>
+<section id="what"><p class="kicker"><svg viewBox="0 0 62 12" aria-hidden="true"><line x1="6" y1="6" x2="56" y2="6"/><circle cx="6" cy="6" r="4"/><circle cx="31" cy="6" r="4"/><circle cx="56" cy="6" r="4"/></svg>What it is</p><h2>The management plane of a site runs here.</h2>
 <p class="intro">A core machine holds the site&#x27;s management plane: the mesh control, the identity services and the site&#x27;s own fabric router.</p><p class="intro">On a site that joins a goatnet, the core machine gets its own SPIRE server, under the site&#x27;s own trust domain, and its own Zenoh router. The site&#x27;s fabric does not depend on reaching the first site.</p>
 </section>
 <section id="build"><p class="kicker"><svg viewBox="0 0 62 12" aria-hidden="true"><line x1="6" y1="6" x2="56" y2="6"/><circle cx="6" cy="6" r="4"/><circle cx="31" cy="6" r="4"/><circle cx="56" cy="6" r="4"/></svg>What goatbuilder builds</p><h2>Most of a core machine is goatbuilder&#x27;s own steps.</h2>

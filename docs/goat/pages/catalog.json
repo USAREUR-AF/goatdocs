@@ -492,7 +492,7 @@
    "slug": "goatbuilder-core",
    "title": "core: the management plane of a goat site",
    "tagline": "The management plane of a site: mesh control, identity and the fabric router.",
-   "lede": "Every site runs its core machines as an A and B pair. goatbuilder standup builds the core machines of the first site of a goatnet; goatbuilder join-node --class core builds the core machine of a site that joins it.",
+   "lede": "A host site runs its core machines as a pair (ADR 1141); a single-host site and goatlite run one (ADR 1213). goatbuilder standup builds the core machines of the first site of a goatnet; goatbuilder join-node --class core builds the core machine of a site that joins it.",
    "numbers": [],
    "measured": 0,
    "tree": true,

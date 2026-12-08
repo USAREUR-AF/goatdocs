@@ -425,7 +425,7 @@ converges_as: core</pre></div>
 <p class="intro">The phone type converges as core: it runs the core type&#x27;s phases, in the core group, with the declarations of <code>ops/ansible/group_vars/class_phone.yml</code>.</p><p class="intro">Two steps are goatbuilder&#x27;s own: reaching the phone over USB (<code>--via usb</code>), and preparing the phone&#x27;s Linux virtual machine in phase 2.</p>
 </section>
 <section id="build"><p class="kicker"><svg viewBox="0 0 62 12" aria-hidden="true"><line x1="6" y1="6" x2="56" y2="6"/><circle cx="6" cy="6" r="4"/><circle cx="31" cy="6" r="4"/><circle cx="56" cy="6" r="4"/></svg>What goatbuilder builds</p><h2>One line makes it a core machine.</h2>
-<p class="intro">The hardware families it accepts: phone. <code>converges_as</code>: core gives the phone every phase of the core type. Phase 13 runs:</p>
+<p class="intro">The hardware families it accepts: phone. <code>converges_as</code>: core runs the core type&#x27;s phases, in the same group. Phase 13 runs:</p>
 <ol class="phases"><li>the phases of the <a href="../core/">core</a> type, as on a site that joins</li></ol>
 
 </section>
