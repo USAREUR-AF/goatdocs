@@ -367,7 +367,7 @@ If a topic is not in the sections below, default behavior applies. In particular
 
 **Vanilla:** Application-layer protocols spoken peer-to-peer over plain WireGuard; no shared data fabric.
 
-**Why:** A unified substrate lets us absorb vendor cruft into one-per-class shims, supports Island-Mode storage consistency, and gives us PQ-ready transport via Rosenpass.
+**Why:** A unified substrate lets us absorb vendor cruft into one-per-class shims, and supports Island-Mode storage consistency.
 
 **Read more:** zenoh-data-fabric.md, zenoh-implementation.md, [phoenix-architecture.md](https://github.com/usareur-af/goatcore/blob/main/docs/design/phoenix-architecture.md), shim-pattern.md.
 
@@ -457,7 +457,7 @@ If a topic is not in the sections below, default behavior applies. In particular
 
 ### 11.1 Two distinct PQ paths — not interchangeable
 
-**Choice:** (1) **Intra-mesh real-PQ** via Rosenpass hybrid rekey of WireGuard session keys — not CMVP-validated, not a FIPS claim, tracked as Block 19. (2) **Cross-boundary FIPS PQC** via x86 boundary node with strongSwan + wolfSSL/AWS-LC FIPS + ML-KEM.
+**Choice:** (1) **Intra-mesh real-PQ** for WireGuard session keys — not CMVP-validated, not a FIPS claim, tracked as Block 19. The mesh runs an X25519 key exchange only: Rosenpass hybrid rekey ([ADR 0602](https://github.com/usareur-af/goatcore/blob/main/docs/adr/0602-rosenpass-hybrid-rekey.md)) is built and off on every goatnet (`rosenpass_enabled: false`), and NetBird's hybrid X25519 + ML-KEM-1024 pre-shared key in its place is designed, not built ([ADR 1303](https://github.com/usareur-af/goatcore/blob/main/docs/adr/1303-the-mesh-takes-netbirds-hybrid-ml-kem-key-after-an-upgrade-and-a-50-peer-load-test.md), Proposed). (2) **Cross-boundary FIPS PQC** via x86 boundary node with strongSwan + wolfSSL/AWS-LC FIPS + ML-KEM.
 
 **Vanilla:** Standard WireGuard session keys (X25519), no PQC, no boundary node.
 

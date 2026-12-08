@@ -1,12 +1,12 @@
 # Changelog, 5 December 2026: goatbuilder 0.16.0, a joining site uses its founder's identities, and a SPIRE agent that lost its identity gets a new one
 
-goatbuilder 0.16.0 is the release to run. A site that joins a goatnet now takes its shared secrets, its NetBird token and its certificate authority from its founder, and `join-node` refuses a joining site that would not end up as one of the goatnet's sites. A SPIRE agent whose stored identity can no longer be used is given a new join token on the next run, so it comes back by itself.
+goatbuilder 0.16.0 is published. The release to run is [0.18.6](https://github.com/USAREUR-AF/goatcore/releases/tag/goatbuilder/v0.18.6), the latest goatbuilder release, which carries everything here. A site that joins a goatnet now takes its shared secrets, its NetBird token and its certificate authority from its founder, and `join-node` refuses a joining site that would not end up as one of the goatnet's sites. A SPIRE agent whose stored identity can no longer be used is given a new join token on the next run, so it comes back by itself.
 
 This entry covers all public [USAREUR-AF](https://github.com/USAREUR-AF) repositories, because a change in one usually lands with matching changes in others. It follows the entry for 3 to 5 December (goatbuilder 0.15.0) and starts where that entry stopped.
 
 ## In short
 
-- **Run goatbuilder 0.16.0.** It carries everything merged since 0.15.0, including the joining-site changes the previous entry described as merged after 0.15.0 ([section 1](#1-goatbuilder-0160-is-the-release-to-run)).
+- **Run goatbuilder 0.18.6.** It carries 0.16.0, which holds everything merged since 0.15.0, including the joining-site changes the previous entry described as merged after 0.15.0 ([section 1](#1-goatbuilder-0160-carries-everything-merged-since-0150)).
 - **A joining site no longer creates a NetBird admin of its own.** At phase 11 it uses its founder's NetBird token, and phase 13 gives its portal and id console the site's Postgres password ([section 2](#2-a-joining-site-uses-what-its-founder-already-has)).
 - **A SPIRE agent that the server no longer accepts gets a new join token.** Before, a run treated any agent with stored data as attested, and the agent stayed down ([section 3](#3-a-spire-agent-recovers-by-itself)).
 - **The postgres-spock image has room for a 16-site mesh of four databases.** The slot WAL cap is 4 GB, and a site without the disk for it is refused ([section 4](#4-room-for-a-larger-mesh)).
@@ -17,7 +17,7 @@ This entry covers all public [USAREUR-AF](https://github.com/USAREUR-AF) reposit
 
 | If you | Do this | Why |
 |---|---|---|
-| run goatbuilder | Install 0.16.0 and run it from a checkout of goatcore at the tag `goatbuilder/v0.16.0` | A release trusts a checkout at its own tag |
+| run goatbuilder | Install 0.18.6 and run it from a checkout of goatcore at the tag `goatbuilder/v0.18.6` | A release trusts a checkout at its own tag |
 | run a postgres-spock site | Before deploying the new image, check that the site's disk holds the 4 GB slot WAL cap for each slot; the deploy refuses a site that does not (GB-585) | `max_slot_wal_keep_size` rose from 1 GB to 4 GB ([#2292](https://github.com/USAREUR-AF/goatcore/pull/2292)) |
 
 ## Who should read what
@@ -35,9 +35,9 @@ Each pull request's page names its author and any co-authors.
 
 ---
 
-## 1. goatbuilder 0.16.0 is the release to run
+## 1. goatbuilder 0.16.0 carries everything merged since 0.15.0
 
-goatbuilder 0.16.0 carries every change merged since 0.15.0. Its release notes and `crates/goatbuilder/CHANGELOG.md` list each change.
+goatbuilder 0.16.0 carries every change merged since 0.15.0, and 0.18.6, the release to run, carries 0.16.0. Its release notes and `crates/goatbuilder/CHANGELOG.md` list each change.
 
 | Change | What you see | PR |
 |---|---|---|
