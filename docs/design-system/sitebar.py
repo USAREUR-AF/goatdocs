@@ -193,13 +193,14 @@ def related(page):
             f'<ul>{cards}</ul></aside>')
 
 
-# The footer's Elsewhere links: groups.json "elsewhere" names catalogue pages by slug, plus three fixed
+# The footer's Elsewhere links: groups.json "elsewhere" names catalogue pages by slug, plus four fixed
 # destinations. Only top-level pages may appear (a sub-page is reached from its parent), and a page
 # not ready for use carries its status. Every group has at least two links, so its label never just
 # repeats its one link.
 CATALOGUE = os.path.join(DOCS, "goat", "pages")
 FIXED = {"@docs": ("Documentation", None), "@pages": ("Every goat page", "goat/pages/"),
-         "@repos": ("Every public repository", "reference/repositories/")}
+         "@repos": ("Every public repository", "reference/repositories/"),
+         "@errors": ("Every error code", "reference/errors/")}
 SITE = "https://usareur-af.github.io/goatdocs/"
 
 

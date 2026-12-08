@@ -318,7 +318,9 @@ A page never writes this markup. It holds marker pairs, and `sitebar.py` fills t
 
 The footer's Elsewhere links come from `docs/goat/pages/groups.json` (`elsewhere`): a
 few groups, each a short label over at least two links, naming catalogue pages by
-slug. Only top-level pages may be named; the generator refuses a sub-page (an entry
+slug, or one of four fixed destinations (`@docs`, `@pages`, `@repos`, `@errors`: the
+documentation home, the goat pages catalogue, the repository index and the error-code
+table). Only top-level pages may be named; the generator refuses a sub-page (an entry
 with a `parent` in `catalog.json`) and marks a page not ready for use with its status.
 
 A page with a `build.py` calls `sitebar.apply(html, "goat/<slug>/")` on what it
