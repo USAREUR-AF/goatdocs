@@ -1105,6 +1105,33 @@
    "commit": "41c5131af59372e9628c164c5c37f11ebdfabe63"
   },
   {
+   "claim": "Console sign-in proxy (oauth2-proxy) image built with Go's FIPS 140-3 validated module, with a check that the module is in use on its TLS; cookies still AES-CFB; not yet deployed",
+   "code": [
+    [
+     "the image: oauth2-proxy v7.6.0 on the Go Cryptographic Module (CMVP 5247) under fips140=on, and why not only: SHA-1 script ids and AES-CFB cookies",
+     "ops/oauth2-proxy-fips/Dockerfile",
+     1,
+     30
+    ]
+   ],
+   "test": [
+    [
+     "the probe: the module in the binary and the process, approved handshake accepted, ChaCha20 and X25519 alone refused, sign-in end to end",
+     "ops/oauth2-proxy-fips/tests/probe.sh",
+     1,
+     44
+    ],
+    [
+     "the probe passing on amd64 and arm64 on the pull request's head",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48167166813",
+     0,
+     0
+    ]
+   ],
+   "note": "",
+   "commit": "4658a65f48ea964ad20f2ac868e3c52718702094"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
