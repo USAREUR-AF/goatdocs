@@ -1072,6 +1072,39 @@
    "commit": "543cec78cc462f0ce403605c2a919059d1ebee8b"
   },
   {
+   "claim": "SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use; named in the pin table, not yet deployed",
+   "code": [
+    [
+     "the images: SPIRE server and agent on the Go Cryptographic Module (CMVP 5247); the server under fips140=on, the agent under fips140=only",
+     "ops/spire-fips/Dockerfile",
+     1,
+     25
+    ],
+    [
+     "row 8 of the build: SPIRE's images and their modes",
+     "docs/design/validated-encryption-every-hop.md",
+     20,
+     20
+    ]
+   ],
+   "test": [
+    [
+     "the probe: the module read from each running process, approved handshake accepted, ChaCha20 and X25519 alone refused",
+     "ops/spire-fips/tests/probe.sh",
+     1,
+     40
+    ],
+    [
+     "the probe passing on the pull request's head",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48132806053",
+     0,
+     0
+    ]
+   ],
+   "note": "",
+   "commit": "41c5131af59372e9628c164c5c37f11ebdfabe63"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
