@@ -356,10 +356,10 @@ ok    zagros/alpha/core/portal/publish                            serial 4: ghcr
       </figure>
     </div>
     <ul class="numbers" aria-label="Four measured numbers">
-      <li><b>0.05 s</b><span>to rehearse a full standup of the example environment on a laptop: 5 components on 4 machines, 14 checks</span></li>
-      <li><b>331</b><span>error codes, each with what happened, why, and what to do; <code>goat explain</code> reads them offline</span></li>
-      <li><b>377</b><span>decision records in the repository, one per design decision, never rewritten</span></li>
-      <li><b>20.7 MB</b><span>the largest <code>goatbuilder</code> release binary; one file per platform, four platforms</span></li>
+      <li><b>0.2 s</b><span>to rehearse a full standup of the example environment on a laptop: 5 components on 4 machines, 14 checks</span></li>
+      <li><b>444</b><span>error codes, each with what happened, why, and what to do; <code>goat explain</code> reads them offline</span></li>
+      <li><b>414</b><span>decision records in the repository, one per design decision, never rewritten</span></li>
+      <li><b>25.5 MB</b><span>the largest <code>goatbuilder</code> release binary; one file per platform, four platforms</span></li>
     </ul>
     <p class="source">Every figure is reproduced with a command in <a href="#numbers">Numbers</a>.</p>
   </div>
@@ -494,7 +494,8 @@ ok    zagros/alpha/core/portal/publish                            serial 4: ghcr
   <div class="wrap">
     <p class="kicker"><svg viewBox="0 0 62 12" aria-hidden="true"><line x1="6" y1="6" x2="28" y2="6"/><line x1="34" y1="6" x2="56" y2="6" stroke-dasharray="3 3"/><circle cx="6" cy="6" r="4"/><circle cx="31" cy="6" r="4"/><circle cx="56" cy="6" r="4"/></svg>What it is</p>
     <h2 id="what-h">One network across sites. No central broker. Access by identity.</h2>
-    <p class="intro">goat is an integration of established open-source projects, assembled and operated as one system. A <strong>goatnet</strong> is one environment: its own mesh, identity service, certificate authority and data fabric. Two command-line tools come with it: <code>goatbuilder</code> builds, releases and deploys a goatnet, and <a href="goat-cli/"><code>goat</code></a> operates one.</p>
+    <p class="intro">goat is an integration of established open-source projects, assembled and operated as one system. A <strong>goatnet</strong> is one environment: its own mesh, identity service, certificate authority and data fabric. Two command-line tools come with it: <a href="goatbuilder/"><code>goatbuilder</code></a> builds, releases and deploys a goatnet, and <a href="goat-cli/"><code>goat</code></a> operates one.</p>
+    <p class="intro">goatbuilder release 0.18.3 builds all fourteen machine roles, from the core servers to boundaries, sensors and the network tap. Every hop between services is to be encrypted and authenticated on a FIPS 140-3 validated module with a hybrid post-quantum key exchange; the browser's link to the front door and the data fabric's links already negotiate one. <a href="security/">Security</a> has the state of each part, and four short explainers cover the ideas behind it: <a href="hybrid-encryption/">hybrid encryption</a>, <a href="diffie-hellman/">Diffie-Hellman</a>, <a href="elliptic-curves/">elliptic curves</a> and <a href="quantum-and-llms/">why today's public-key math is under threat</a>. To price a site, use the <a href="cost-calculator/">cost calculator</a>.</p>
     <div class="three">
       <div><h3>Nothing sensitive faces the internet</h3><p>Every service listens only inside the encrypted network. The public internet sees DNS records, not open ports.</p></div>
       <div><h3>Joined devices keep working when the center goes down</h3><p>The management service is needed to enroll a device, not to keep it connected. If it fails, peers carry on talking to each other.</p></div>
@@ -548,7 +549,7 @@ portal           alpha-core-2        converged  v1.4.0   v1.4.0
 zenoh-router     alpha-core-1        converged  v1.9.0   v1.9.0
 zenoh-router     alpha-core-2        converged  v1.9.0   v1.9.0</pre>
             </div>
-            <p class="caption">Real output of <code>goatbuilder status</code>, release 0.7.3, after the rehearsal in <a href="#first-hour">First hour</a>. <code>zagros</code> is the example goatnet in the repository. <span class="scrollhint">The output scrolls sideways.</span></p>
+            <p class="caption">Real output of <code>goatbuilder status</code>, release 0.18.3, after the rehearsal in <a href="#first-hour">First hour</a>. <code>zagros</code> is the example goatnet in the repository. <span class="scrollhint">The output scrolls sideways.</span></p>
           </div>
         </div>
       </article>
@@ -694,10 +695,12 @@ zenoh-router     alpha-core-2        converged  v1.9.0   v1.9.0</pre>
     <ol class="steps">
       <li><div class="body">
         <h3>Get the code and the builder</h3>
-        <p>Clone goatcore and download <code>goatbuilder</code> for Linux or macOS. Each release lists a SHA-256 checksum per binary, signed with cosign.</p>
-        <div class="cmd"><pre id="c-get" data-box="command"><span class="ln">git clone <span class="w">https://github.com/usareur-af/goatcore</span> &amp;&amp; cd goatcore
+        <p>Find the newest <code>goatbuilder</code> release, clone goatcore at that release's tag, and download the binary for Linux or macOS. <code>shasum</code> prints <code>goatbuilder: OK</code> when it matches the release's <code>SHA256SUMS</code>, a list signed with cosign.</p>
+        <div class="cmd"><pre id="c-get" data-box="command"><span class="ln">TAG="$(git ls-remote <span class="w">--tags</span> <span class="w">--sort=-v:refname</span> <span class="w">https://github.com/usareur-af/goatcore.git</span> 'goatbuilder/v*' | sed <span class="w">-n</span> 's#.*refs/tags/\(goatbuilder/v[0-9]*\.[0-9]*\.[0-9]*\)$#\1#p' | head <span class="w">-1)"</span>
+</span><span class="ln">git clone <span class="w">--branch</span> "$TAG" <span class="w">https://github.com/usareur-af/goatcore</span> &amp;&amp; cd goatcore
 </span><span class="ln">OS="$(uname <span class="w">-s</span> | tr '[:upper:]' '[:lower:]')"; ARCH="$(uname <span class="w">-m</span> | sed <span class="w">'s/x86_64/amd64/;</span> <span class="w">s/aarch64/arm64/')"</span>
-</span><span class="ln">curl <span class="w">-fsSL</span> <span class="w">-o</span> goatbuilder <span class="w">"https://github.com/usareur-af/goatcore/releases/download/goatbuilder/v0.7.3/goatbuilder-$OS-$ARCH"</span>
+</span><span class="ln">curl <span class="w">-fsSL</span> <span class="w">-o</span> goatbuilder <span class="w">"https://github.com/usareur-af/goatcore/releases/download/$TAG/goatbuilder-$OS-$ARCH"</span>
+</span><span class="ln">curl <span class="w">-fsSL</span> <span class="w">"https://github.com/usareur-af/goatcore/releases/download/$TAG/SHA256SUMS"</span> | sed <span class="w">-n</span> "s/ goatbuilder-$OS-$ARCH\$/ goatbuilder/p" | shasum <span class="w">-a</span> 256 <span class="w">-c</span>
 </span><span class="ln">chmod +x goatbuilder</span></pre><button class="copy" type="button" data-copy="c-get">Copy</button></div>
       </div></li>
       <li><div class="body">
@@ -718,11 +721,11 @@ zenoh-router     alpha-core-2        converged  v1.9.0   v1.9.0</pre>
 </span><span class="ln"><span class="ok">ok</span>    <span class="w">zagros/alpha/core/alpha-core-1/zenoh-router</span>                 converged on <span class="w">ghcr.io/example-org/zenoh-router:v1.9.0@sha256:2b2b2b2b2b2b…</span> after 1 observation
 </span><span class="ln"><span class="ok">ok</span>    <span class="w">zagros/alpha/core/alpha-core-2/zenoh-router</span>                 converged on <span class="w">ghcr.io/example-org/zenoh-router:v1.9.0@sha256:2b2b2b2b2b2b…</span> after 1 observation
 </span><span class="ln"><span class="c">… three more phases: <span class="w">obs-stack,</span> portal, <span class="w">breakglass-node</span> …</span>
-</span><span class="ln"><span class="ok">ok</span>    measured                                                    declared → verified: 5 components on 4 machines in 3 ms — every record names its declared ref
+</span><span class="ln"><span class="ok">ok</span>    measured                                                    declared → verified: 5 components on 4 machines in 18 ms — every record names its declared ref
 </span><span class="ln">
 </span><span class="ln">standup: ok (14 checks)</span></pre>
         </div>
-        <p class="caption">Real output of the <code>standup</code> line, release 0.7.3, shortened where marked. <span class="scrollhint">The output scrolls sideways.</span></p>
+        <p class="caption">Real output of the <code>standup</code> line, release 0.18.3, shortened where marked. <span class="scrollhint">The output scrolls sideways.</span></p>
       </div></li>
       <li><div class="body">
         <h3>Stand up goatlite on one machine</h3>
@@ -759,19 +762,19 @@ GB-001 — unknown component
       <table class="facts">
         <thead><tr><th scope="col">What</th><th scope="col">Number</th><th scope="col">How to check it</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Rehearsal standup of the example environment</th><td class="n">0.05 s</td><td class="how">Time the <code>standup</code> line in step 2. Six runs of release 0.7.3 on an Apple M3 laptop took 0.048 to 0.057 s.</td></tr>
+          <tr><th scope="row">Rehearsal standup of the example environment</th><td class="n">0.2 s</td><td class="how">Time the <code>standup</code> line in step 2. Six runs of release 0.18.3 on an Apple M3 laptop took 0.12 to 0.52 s.</td></tr>
           <tr><th scope="row">What the rehearsal verifies</th><td class="n">5 on 4, 14 checks</td><td class="how">The last two lines of that command's output: 5 components on 4 machines.</td></tr>
-          <tr><th scope="row"><code>goatbuilder</code> release binary</th><td class="n">17.8 to 20.7 MB</td><td class="how">Asset sizes of release <code>goatbuilder/v0.7.3</code>: Linux and macOS, amd64 and arm64.</td></tr>
-          <tr><th scope="row">Error codes with what, why and fix</th><td class="n">331</td><td class="how"><code>grep -c '^  - code:' ops/errors/catalog.yaml</code> in goatcore</td></tr>
-          <tr><th scope="row">Decision records</th><td class="n">377</td><td class="how"><code>ls docs/adr | grep -c '^[0-9]'</code> in goatcore</td></tr>
-          <tr><th scope="row">CI checks you can run locally</th><td class="n">160</td><td class="how"><code>ls ops/ci | grep -c '^check-'</code> in goatcore</td></tr>
+          <tr><th scope="row"><code>goatbuilder</code> release binary</th><td class="n">22.0 to 25.5 MB</td><td class="how">Asset sizes of release <code>goatbuilder/v0.18.3</code>: Linux and macOS, amd64 and arm64.</td></tr>
+          <tr><th scope="row">Error codes with what, why and fix</th><td class="n">444</td><td class="how"><code>grep -c '^  - code:' ops/errors/catalog.yaml</code> in goatcore</td></tr>
+          <tr><th scope="row">Decision records</th><td class="n">414</td><td class="how"><code>ls docs/adr | grep -c '^[0-9]'</code> in goatcore</td></tr>
+          <tr><th scope="row">CI checks you can run locally</th><td class="n">182</td><td class="how"><code>ls ops/ci | grep -c '^check-'</code> in goatcore</td></tr>
           <tr><th scope="row">Phases in every standup</th><td class="n">14</td><td class="how">Tutorial 0 and the standup runbook in goatcore</td></tr>
           <tr><th scope="row">Output formats from one open-billie mapping</th><td class="n">3</td><td class="how"><code>bash deploy/bin/billie kid scan kids/examples</code> in open-billie</td></tr>
           <tr><th scope="row">Kinds of octo-pod arm</th><td class="n">4 in, 6 out</td><td class="how">The Functions section of the octo-pod README</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="source">Counts were taken on <code>main</code> of goatcore at commit <code>f2f1586</code>, open-billie at <code>a94cb4c</code> and octo-pod at <code>fe48297</code>. They grow; run the command for the current value.</p>
+    <p class="source">Counts were taken on <code>main</code> of goatcore at commit <code>67664d0</code>, open-billie at <code>a94cb4c</code> and octo-pod at <code>fe48297</code>. They grow; run the command for the current value.</p>
   </div>
 </section>
 
