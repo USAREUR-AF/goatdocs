@@ -104,6 +104,11 @@ jobs:
       - name: check the cost calculator projections against its defaults
         run: python3 -I docs/goat/cost-calculator/projections/build.py --check
 
+      # The machine-role pages are written by a script from its role table and the goatbuilder page's
+      # styles and site plan: each is current, and the site plan links every one of them.
+      - name: check the goatbuilder machine-role pages
+        run: python3 -I docs/goat/goatbuilder/roles.py --check
+
       # The plain-words security page is written by a script; its two times come from the
       # security page's run record, so the two pages cannot disagree.
       - name: check the sec4laymen page
@@ -142,7 +147,7 @@ jobs:
       # The hand-written landing pages: no command box is cut off at 1440 or
       # 390 px, and no output box at 1440 px (headless Chrome, on the runner).
       - name: check the landing pages' command boxes
-        run: python .github/pages/fitcheck.py site goat/index.html hello-galaxy/index.html goat/fieldkit-feeds/index.html goat/panoscope/index.html goat/splash-page/index.html goat/pages/index.html goat/goatbuilder/index.html goat/goat-cli/index.html goat/industry/index.html goat/security/index.html goat/sec4laymen/index.html goat/hybrid-encryption/index.html goat/diffie-hellman/index.html goat/elliptic-curves/index.html goat/quantum-and-llms/index.html
+        run: python .github/pages/fitcheck.py site goat/index.html hello-galaxy/index.html goat/fieldkit-feeds/index.html goat/panoscope/index.html goat/splash-page/index.html goat/pages/index.html goat/goatbuilder/index.html goat/goatbuilder/core/index.html goat/goatbuilder/obs/index.html goat/goatbuilder/phone/index.html goat/goatbuilder/breakglass/index.html goat/goatbuilder/network-jump/index.html goat/goatbuilder/federation-boundary/index.html goat/goatbuilder/simple-boundary/index.html goat/goatbuilder/octo-pod/index.html goat/goatbuilder/your-own-role/index.html goat/goat-cli/index.html goat/industry/index.html goat/security/index.html goat/sec4laymen/index.html goat/hybrid-encryption/index.html goat/diffie-hellman/index.html goat/elliptic-curves/index.html goat/quantum-and-llms/index.html
 
       # Every goat page rendered in Chrome at 360, 390, 768, 1024, 1280, 1440 and 1920 px, menus closed and
       # each one open: one bar only, no label cut or wrapped, no items overlapping, the margin contents over
