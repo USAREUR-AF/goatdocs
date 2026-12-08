@@ -2435,7 +2435,7 @@ environments:
 <text x="14.0" y="1748.1" font-size="15" fill="var(--quiet)">partner&#x27;s root is kept off it: added there, that root</text>
 <text x="14.0" y="1768.8" font-size="15" fill="var(--quiet)">could issue any name the rules allow.</text>
 </svg></div></figure>
-    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 1821" role="img" aria-label="Which of goat&#x27;s encryption runs in a FIPS 140-3 validated module, in two columns. Validated means three things together: the encryption runs in a module NIST has certified, the software is forced to use that module and cannot fall back to anything else, and the module&#x27;s certificate number is recorded. Validated: Data router (Zenoh, FIPS image). Protects every program&#x27;s link into the data fabric, and the links between sites. Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the default image, which is not validated. Closes the gap: nothing to close here; the deploy fails unless the router reports the module active. Status: in use. Not validated: Partner network link (strongSwan IPsec). Protects data crossing between two organizations&#x27; goatnets. Runs Ubuntu Pro fips-updates, which adds patches on top of the certified packages, so it is not the certified module; no certificate number is recorded. Closes the gap: strongSwan&#x27;s key exchange and authentication move to the OpenSSL FIPS Provider 3.1.2, built from source and enforced, as designed for the boundary host; the per-packet encryption in the Linux kernel stays not validated until a certified kernel ships for the release the edge runs. Status: designed, decision record 1304, proposed. Small computers (Raspberry Pi base image). Protects the small computer&#x27;s own connections: SSH, and programs that use the system library. The base image now builds OpenSSL&#x27;s certified FIPS provider, makes it the only one programs can use, checks that at runtime, and records its number. The Pi is not one of the platforms NIST tested that certificate on, so the certificate does not cover it. Closes the gap: a certified module whose tested platforms include the Pi&#x27;s 64-bit Arm Linux; until then the Pi runs the certified code, enforced, without the certificate&#x27;s coverage. Status: built, in the base image; the Pi is not a platform the certificate covers. Mesh tunnels between machines (WireGuard). Protects every link between two machines; all other traffic rides inside it. Its encryption methods are not on the approved list, so no change of library can validate it. Closes the gap: no library can. It stays as the mesh and is not counted as validated encryption: every service connection inside it gets its own TLS on a validated module. Sign-in (Ory Kratos and Hydra). Protects sign-in, and the sessions and tokens it issues. The running sign-in uses the standard upstream images, whose encryption library is not switched to its validated mode. Closes the gap: images built with Go&#x27;s validated module, and a check that the module is in use, are built; deploying them follows goatbuilder 1.0. Status: built, not yet deployed. Grant encryption (grant-crypto). Protects data streams sealed for the machines granted them. The running grant encryption uses an ordinary library, RustCrypto, not a validated module. Closes the gap: a build of the Rust core and grant-keyd with the fips feature runs envelope suite v1 entirely in a validated module; it is built, and no goatnet runs it yet. Suite v2 is not validated: X25519 is not an approved method, and expanding a reader&#x27;s key seed runs outside the module. Status: built, not yet deployed. Front door and mesh control (Traefik, oauth2-proxy, NetBird, SPIRE). Protects browser sessions, and the mesh&#x27;s setup and machine identities. Standard builds whose encryption library is not switched to its validated mode. Closes the gap: each built with Go&#x27;s validated module, as sign-in now is. Status: designed, decided, being built. Programs, tools and the mesh relay (goat&#x27;s own software). Protects each program&#x27;s end of its link to the data router, and relayed mesh traffic. They use ordinary encryption libraries, so their end of each session is not validated. Closes the gap: goat&#x27;s own programs move to the validated mode of their library, so both ends of a session are validated. Status: designed, decided, being built. Front door to web services (Traefik to each service). Carries every request the front door passes on, sign-in included. Plain HTTP on one machine&#x27;s container network: no encryption on this hop. Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity. Status: designed, decided, being built. Web services to database (PostgreSQL). Carries what the web services store and read, sign-in records included. No encryption on this hop; the database checks a password only. Closes the gap: TLS on every database connection, checking the server&#x27;s name, with a client certificate. Status: designed, decided, being built. One session, two ends: a connection is only as validated as its weaker end; today a program talking to the data router is validated only at the router end. Designed, being built: Every connection between two services encrypted, and both ends authenticated, on a validated module, on one machine or between machines. The boundary host on OpenSSL with a validated FIPS provider, loaded and enforced: real data may cross to another organization only over IPsec on a validated module." font-family="var(--sans)">
+    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 2154" role="img" aria-label="Which of goat&#x27;s encryption runs in a FIPS 140-3 validated module, in two columns. Validated means three things together: the encryption runs in a module NIST has certified, the software is forced to use that module and cannot fall back to anything else, and the module&#x27;s certificate number is recorded. Validated: Data router (Zenoh, FIPS image). Protects every program&#x27;s link into the data fabric, and the links between sites. Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the default image, which is not validated. Closes the gap: nothing to close here; the deploy fails unless the router reports the module active. Status: in use. Not validated: Partner network link (strongSwan IPsec). Protects data crossing between two organizations&#x27; goatnets. Runs Ubuntu Pro fips-updates, which adds patches on top of the certified packages, so it is not the certified module; no certificate number is recorded. Closes the gap: strongSwan&#x27;s key exchange and authentication move to the OpenSSL FIPS Provider 3.1.2, built from source and enforced, as designed for the boundary host; the per-packet encryption in the Linux kernel stays not validated until a certified kernel ships for the release the edge runs. Status: designed, decision record 1304, proposed. Small computers (Raspberry Pi base image). Protects the small computer&#x27;s own connections: SSH, and programs that use the system library. The base image now builds OpenSSL&#x27;s certified FIPS provider, makes it the only one programs can use, checks that at runtime, and records its number. The Pi is not one of the platforms NIST tested that certificate on, so the certificate does not cover it. Closes the gap: a certified module whose tested platforms include the Pi&#x27;s 64-bit Arm Linux; until then the Pi runs the certified code, enforced, without the certificate&#x27;s coverage. Status: built, in the base image; the Pi is not a platform the certificate covers. Mesh tunnels between machines (WireGuard). Protects every link between two machines; all other traffic rides inside it. Its encryption methods are not on the approved list, so no change of library can validate it. Closes the gap: no library can. It stays as the mesh and is not counted as validated encryption: every service connection inside it gets its own TLS on a validated module. Sign-in (Ory Kratos and Hydra). Protects sign-in, and the sessions and tokens it issues. The running sign-in uses the standard upstream images, whose encryption library is not switched to its validated mode. Closes the gap: images built with Go&#x27;s validated module, and a check that the module is in use, are built; deploying them follows goatbuilder 1.0. Status: built, not yet deployed. Grant encryption (grant-crypto). Protects data streams sealed for the machines granted them. The running grant encryption uses an ordinary library, RustCrypto, not a validated module. Closes the gap: a build of the Rust core and grant-keyd with the fips feature runs envelope suite v1 entirely in a validated module; it is built, and no goatnet runs it yet. Suite v2 is not validated: X25519 is not an approved method, and expanding a reader&#x27;s key seed runs outside the module. Status: built, not yet deployed. Front door (Traefik). Protects browser sessions into a site, and the client-certificate gates. The running front door uses the standard upstream image, whose encryption library is not switched to its validated mode. Closes the gap: an image of the same Traefik version built with Go&#x27;s validated module, with a check that the module is in use and that unapproved methods are refused, is built; no goatnet runs it yet. Status: built, not yet deployed. Mesh control (oauth2-proxy, NetBird, SPIRE). Protects console sign-in, and the mesh&#x27;s setup and machine identities. Standard builds whose encryption library is not switched to its validated mode. Closes the gap: each built with Go&#x27;s validated module, as sign-in and the front door now are. Status: designed, decided, being built. Programs, tools and the mesh relay (goat&#x27;s own software). Protects each program&#x27;s end of its link to the data router, and relayed mesh traffic. They use ordinary encryption libraries, so their end of each session is not validated. Closes the gap: goat&#x27;s own programs move to the validated mode of their library, so both ends of a session are validated. Status: designed, decided, being built. Front door to web services (Traefik to each service). Carries every request the front door passes on, sign-in included. Plain HTTP on one machine&#x27;s container network: no encryption on this hop. Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity. Status: designed, decided, being built. Web services to database (PostgreSQL). Carries what the web services store and read, sign-in records included. No encryption on this hop; the database checks a password only. Closes the gap: TLS on every database connection, checking the server&#x27;s name, with a client certificate. Status: designed, decided, being built. One session, two ends: a connection is only as validated as its weaker end; today a program talking to the data router is validated only at the router end. Designed, being built: Every connection between two services encrypted, and both ends authenticated, on a validated module, on one machine or between machines. The boundary host on OpenSSL with a validated FIPS provider, loaded and enforced: real data may cross to another organization only over IPsec on a validated module." font-family="var(--sans)">
 <defs><marker id="mtf-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="24.0" y="34.0" font-size="20" font-weight="700" fill="var(--ink)">Which encryption runs in a FIPS 140-3 validated module</text>
 <text x="24.0" y="70.0" font-size="15" fill="var(--quiet)"><tspan font-weight="700" fill="var(--ink)">Validated</tspan> means three things together: the encryption runs in a module NIST has certified, the software is forced to use that module</text>
@@ -2591,70 +2591,90 @@ environments:
 <rect x="762.0" y="461.2" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
 <text x="789.0" y="475.2" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
 <text x="826.0" y="475.7" font-size="13.5" fill="var(--quiet)">not yet deployed</text>
-<rect x="748.0" y="589.5" width="348.0" height="270.9" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M762 805.3 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="762.0" y="615.5" font-size="15.5" font-weight="700" fill="var(--ink)">Front door and mesh control (Traefik,</text>
-<text x="762.0" y="635.8" font-size="15.5" font-weight="700" fill="var(--ink)">oauth2-proxy, NetBird, SPIRE)</text>
-<text x="762.0" y="660.1" font-size="14.5" fill="var(--ink)">Protects browser sessions, and the mesh&#x27;s</text>
-<text x="762.0" y="679.4" font-size="14.5" fill="var(--ink)">setup and machine identities.</text>
-<text x="762.0" y="703.6" font-size="14.5" fill="var(--ink)">Standard builds whose encryption library is</text>
-<text x="762.0" y="722.9" font-size="14.5" fill="var(--ink)">not switched to its validated mode.</text>
-<text x="762.0" y="747.2" font-size="14.5" fill="var(--ink)">Closes the gap: each built with Go&#x27;s</text>
-<text x="762.0" y="766.5" font-size="14.5" fill="var(--ink)">validated module, as sign-in now is.</text>
-<text x="762.0" y="820.8" font-size="13.5" fill="var(--quiet)">Go crypto/tls in the upstream images; Go&#x27;s FIPS</text>
-<text x="762.0" y="838.6" font-size="13.5" fill="var(--quiet)">mode is not set</text>
-<rect x="762.0" y="781.8" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="800.4" y="795.8" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="848.8" y="796.3" font-size="13.5" fill="var(--quiet)">decided, being built</text>
-<rect x="748.0" y="874.4" width="348.0" height="272.4" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M762 1109.5 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="762.0" y="900.4" font-size="15.5" font-weight="700" fill="var(--ink)">Programs, tools and the mesh relay</text>
-<text x="762.0" y="920.7" font-size="15.5" font-weight="700" fill="var(--ink)">(goat&#x27;s own software)</text>
-<text x="762.0" y="945.0" font-size="14.5" fill="var(--ink)">Protects each program&#x27;s end of its link to</text>
-<text x="762.0" y="964.3" font-size="14.5" fill="var(--ink)">the data router, and relayed mesh traffic.</text>
-<text x="762.0" y="988.6" font-size="14.5" fill="var(--ink)">They use ordinary encryption libraries, so</text>
-<text x="762.0" y="1007.8" font-size="14.5" fill="var(--ink)">their end of each session is not validated.</text>
-<text x="762.0" y="1032.1" font-size="14.5" fill="var(--ink)">Closes the gap: goat&#x27;s own programs move to</text>
-<text x="762.0" y="1051.4" font-size="14.5" fill="var(--ink)">the validated mode of their library, so both</text>
-<text x="762.0" y="1070.7" font-size="14.5" fill="var(--ink)">ends of a session are validated.</text>
-<text x="762.0" y="1125.0" font-size="13.5" fill="var(--quiet)">aws-lc-rs without its FIPS feature, or ring</text>
-<rect x="762.0" y="1086.0" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="800.4" y="1100.0" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="848.8" y="1100.5" font-size="13.5" fill="var(--quiet)">decided, being built</text>
-<rect x="748.0" y="1160.8" width="348.0" height="272.4" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M762 1395.9 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="762.0" y="1186.8" font-size="15.5" font-weight="700" fill="var(--ink)">Front door to web services (Traefik to</text>
-<text x="762.0" y="1207.1" font-size="15.5" font-weight="700" fill="var(--ink)">each service)</text>
-<text x="762.0" y="1231.4" font-size="14.5" fill="var(--ink)">Carries every request the front door passes</text>
-<text x="762.0" y="1250.7" font-size="14.5" fill="var(--ink)">on, sign-in included.</text>
-<text x="762.0" y="1274.9" font-size="14.5" fill="var(--ink)">Plain HTTP on one machine&#x27;s container</text>
-<text x="762.0" y="1294.2" font-size="14.5" fill="var(--ink)">network: no encryption on this hop.</text>
-<text x="762.0" y="1318.5" font-size="14.5" fill="var(--ink)">Closes the gap: TLS from Traefik to each</text>
-<text x="762.0" y="1337.8" font-size="14.5" fill="var(--ink)">service with a certificate Traefik verifies,</text>
-<text x="762.0" y="1357.1" font-size="14.5" fill="var(--ink)">mutual where the service acts on identity.</text>
-<text x="762.0" y="1411.4" font-size="13.5" fill="var(--quiet)">plain HTTP or h2c today</text>
-<rect x="762.0" y="1372.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="800.4" y="1386.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="848.8" y="1386.9" font-size="13.5" fill="var(--quiet)">decided, being built</text>
-<rect x="748.0" y="1447.2" width="348.0" height="305.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M762 1662.0 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="762.0" y="1473.2" font-size="15.5" font-weight="700" fill="var(--ink)">Web services to database (PostgreSQL)</text>
-<text x="762.0" y="1497.5" font-size="14.5" fill="var(--ink)">Carries what the web services store and read,</text>
-<text x="762.0" y="1516.8" font-size="14.5" fill="var(--ink)">sign-in records included.</text>
-<text x="762.0" y="1541.0" font-size="14.5" fill="var(--ink)">No encryption on this hop; the database</text>
-<text x="762.0" y="1560.3" font-size="14.5" fill="var(--ink)">checks a password only.</text>
-<text x="762.0" y="1584.6" font-size="14.5" fill="var(--ink)">Closes the gap: TLS on every database</text>
-<text x="762.0" y="1603.9" font-size="14.5" fill="var(--ink)">connection, checking the server&#x27;s name, with</text>
-<text x="762.0" y="1623.2" font-size="14.5" fill="var(--ink)">a client certificate.</text>
-<text x="762.0" y="1677.5" font-size="13.5" fill="var(--quiet)">today sslmode=disable and a scram-sha-256</text>
-<text x="762.0" y="1695.3" font-size="13.5" fill="var(--quiet)">password; designed: sslmode=verify-full.</text>
-<text x="762.0" y="1713.1" font-size="13.5" fill="var(--quiet)">Between two machines the connection rides the</text>
-<text x="762.0" y="1730.9" font-size="13.5" fill="var(--quiet)">mesh tunnel.</text>
-<rect x="762.0" y="1638.5" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="800.4" y="1652.5" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="848.8" y="1653.0" font-size="13.5" fill="var(--quiet)">decided, being built</text>
+<rect x="748.0" y="589.5" width="348.0" height="345.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M762 862.1 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="762.0" y="615.5" font-size="15.5" font-weight="700" fill="var(--ink)">Front door (Traefik)</text>
+<text x="762.0" y="639.8" font-size="14.5" fill="var(--ink)">Protects browser sessions into a site, and</text>
+<text x="762.0" y="659.1" font-size="14.5" fill="var(--ink)">the client-certificate gates.</text>
+<text x="762.0" y="683.4" font-size="14.5" fill="var(--ink)">The running front door uses the standard</text>
+<text x="762.0" y="702.6" font-size="14.5" fill="var(--ink)">upstream image, whose encryption library is</text>
+<text x="762.0" y="721.9" font-size="14.5" fill="var(--ink)">not switched to its validated mode.</text>
+<text x="762.0" y="746.2" font-size="14.5" fill="var(--ink)">Closes the gap: an image of the same Traefik</text>
+<text x="762.0" y="765.5" font-size="14.5" fill="var(--ink)">version built with Go&#x27;s validated module,</text>
+<text x="762.0" y="784.8" font-size="14.5" fill="var(--ink)">with a check that the module is in use and</text>
+<text x="762.0" y="804.1" font-size="14.5" fill="var(--ink)">that unapproved methods are refused, is</text>
+<text x="762.0" y="823.4" font-size="14.5" fill="var(--ink)">built; no goatnet runs it yet.</text>
+<text x="762.0" y="877.6" font-size="13.5" fill="var(--quiet)">Go Cryptographic Module, NIST CMVP certificate</text>
+<text x="762.0" y="895.5" font-size="13.5" fill="var(--quiet)">5247; Traefik v3.7.16 with fips140=only, image</text>
+<text x="762.0" y="913.3" font-size="13.5" fill="var(--quiet)">goat-traefik-fips</text>
+<rect x="762.0" y="838.6" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="789.0" y="852.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="826.0" y="853.1" font-size="13.5" fill="var(--quiet)">not yet deployed</text>
+<rect x="748.0" y="949.1" width="348.0" height="290.2" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M762 1184.2 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="762.0" y="975.1" font-size="15.5" font-weight="700" fill="var(--ink)">Mesh control (oauth2-proxy, NetBird,</text>
+<text x="762.0" y="995.4" font-size="15.5" font-weight="700" fill="var(--ink)">SPIRE)</text>
+<text x="762.0" y="1019.7" font-size="14.5" fill="var(--ink)">Protects console sign-in, and the mesh&#x27;s</text>
+<text x="762.0" y="1039.0" font-size="14.5" fill="var(--ink)">setup and machine identities.</text>
+<text x="762.0" y="1063.2" font-size="14.5" fill="var(--ink)">Standard builds whose encryption library is</text>
+<text x="762.0" y="1082.5" font-size="14.5" fill="var(--ink)">not switched to its validated mode.</text>
+<text x="762.0" y="1106.8" font-size="14.5" fill="var(--ink)">Closes the gap: each built with Go&#x27;s</text>
+<text x="762.0" y="1126.1" font-size="14.5" fill="var(--ink)">validated module, as sign-in and the front</text>
+<text x="762.0" y="1145.4" font-size="14.5" fill="var(--ink)">door now are.</text>
+<text x="762.0" y="1199.7" font-size="13.5" fill="var(--quiet)">Go crypto/tls in the upstream images; Go&#x27;s FIPS</text>
+<text x="762.0" y="1217.5" font-size="13.5" fill="var(--quiet)">mode is not set</text>
+<rect x="762.0" y="1160.7" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="800.4" y="1174.7" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="848.8" y="1175.2" font-size="13.5" fill="var(--quiet)">decided, being built</text>
+<rect x="748.0" y="1253.3" width="348.0" height="272.4" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M762 1488.4 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="762.0" y="1279.3" font-size="15.5" font-weight="700" fill="var(--ink)">Programs, tools and the mesh relay</text>
+<text x="762.0" y="1299.6" font-size="15.5" font-weight="700" fill="var(--ink)">(goat&#x27;s own software)</text>
+<text x="762.0" y="1323.9" font-size="14.5" fill="var(--ink)">Protects each program&#x27;s end of its link to</text>
+<text x="762.0" y="1343.2" font-size="14.5" fill="var(--ink)">the data router, and relayed mesh traffic.</text>
+<text x="762.0" y="1367.4" font-size="14.5" fill="var(--ink)">They use ordinary encryption libraries, so</text>
+<text x="762.0" y="1386.7" font-size="14.5" fill="var(--ink)">their end of each session is not validated.</text>
+<text x="762.0" y="1411.0" font-size="14.5" fill="var(--ink)">Closes the gap: goat&#x27;s own programs move to</text>
+<text x="762.0" y="1430.3" font-size="14.5" fill="var(--ink)">the validated mode of their library, so both</text>
+<text x="762.0" y="1449.6" font-size="14.5" fill="var(--ink)">ends of a session are validated.</text>
+<text x="762.0" y="1503.9" font-size="13.5" fill="var(--quiet)">aws-lc-rs without its FIPS feature, or ring</text>
+<rect x="762.0" y="1464.9" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="800.4" y="1478.9" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="848.8" y="1479.4" font-size="13.5" fill="var(--quiet)">decided, being built</text>
+<rect x="748.0" y="1539.7" width="348.0" height="272.4" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M762 1774.8 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="762.0" y="1565.7" font-size="15.5" font-weight="700" fill="var(--ink)">Front door to web services (Traefik to</text>
+<text x="762.0" y="1586.0" font-size="15.5" font-weight="700" fill="var(--ink)">each service)</text>
+<text x="762.0" y="1610.3" font-size="14.5" fill="var(--ink)">Carries every request the front door passes</text>
+<text x="762.0" y="1629.5" font-size="14.5" fill="var(--ink)">on, sign-in included.</text>
+<text x="762.0" y="1653.8" font-size="14.5" fill="var(--ink)">Plain HTTP on one machine&#x27;s container</text>
+<text x="762.0" y="1673.1" font-size="14.5" fill="var(--ink)">network: no encryption on this hop.</text>
+<text x="762.0" y="1697.4" font-size="14.5" fill="var(--ink)">Closes the gap: TLS from Traefik to each</text>
+<text x="762.0" y="1716.7" font-size="14.5" fill="var(--ink)">service with a certificate Traefik verifies,</text>
+<text x="762.0" y="1736.0" font-size="14.5" fill="var(--ink)">mutual where the service acts on identity.</text>
+<text x="762.0" y="1790.3" font-size="13.5" fill="var(--quiet)">plain HTTP or h2c today</text>
+<rect x="762.0" y="1751.3" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="800.4" y="1765.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="848.8" y="1765.8" font-size="13.5" fill="var(--quiet)">decided, being built</text>
+<rect x="748.0" y="1826.1" width="348.0" height="305.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M762 2040.9 H1082" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="762.0" y="1852.1" font-size="15.5" font-weight="700" fill="var(--ink)">Web services to database (PostgreSQL)</text>
+<text x="762.0" y="1876.4" font-size="14.5" fill="var(--ink)">Carries what the web services store and read,</text>
+<text x="762.0" y="1895.6" font-size="14.5" fill="var(--ink)">sign-in records included.</text>
+<text x="762.0" y="1919.9" font-size="14.5" fill="var(--ink)">No encryption on this hop; the database</text>
+<text x="762.0" y="1939.2" font-size="14.5" fill="var(--ink)">checks a password only.</text>
+<text x="762.0" y="1963.5" font-size="14.5" fill="var(--ink)">Closes the gap: TLS on every database</text>
+<text x="762.0" y="1982.8" font-size="14.5" fill="var(--ink)">connection, checking the server&#x27;s name, with</text>
+<text x="762.0" y="2002.1" font-size="14.5" fill="var(--ink)">a client certificate.</text>
+<text x="762.0" y="2056.4" font-size="13.5" fill="var(--quiet)">today sslmode=disable and a scram-sha-256</text>
+<text x="762.0" y="2074.2" font-size="13.5" fill="var(--quiet)">password; designed: sslmode=verify-full.</text>
+<text x="762.0" y="2092.0" font-size="13.5" fill="var(--quiet)">Between two machines the connection rides the</text>
+<text x="762.0" y="2109.8" font-size="13.5" fill="var(--quiet)">mesh tunnel.</text>
+<rect x="762.0" y="2017.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="800.4" y="2031.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="848.8" y="2031.9" font-size="13.5" fill="var(--quiet)">decided, being built</text>
 </svg>
-<svg class="viz narrow" viewBox="0 0 464 4149" role="img" aria-label="Which of goat&#x27;s encryption runs in a FIPS 140-3 validated module, in two columns. Validated means three things together: the encryption runs in a module NIST has certified, the software is forced to use that module and cannot fall back to anything else, and the module&#x27;s certificate number is recorded. Validated: Data router (Zenoh, FIPS image). Protects every program&#x27;s link into the data fabric, and the links between sites. Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the default image, which is not validated. Closes the gap: nothing to close here; the deploy fails unless the router reports the module active. Status: in use. Not validated: Partner network link (strongSwan IPsec). Protects data crossing between two organizations&#x27; goatnets. Runs Ubuntu Pro fips-updates, which adds patches on top of the certified packages, so it is not the certified module; no certificate number is recorded. Closes the gap: strongSwan&#x27;s key exchange and authentication move to the OpenSSL FIPS Provider 3.1.2, built from source and enforced, as designed for the boundary host; the per-packet encryption in the Linux kernel stays not validated until a certified kernel ships for the release the edge runs. Status: designed, decision record 1304, proposed. Small computers (Raspberry Pi base image). Protects the small computer&#x27;s own connections: SSH, and programs that use the system library. The base image now builds OpenSSL&#x27;s certified FIPS provider, makes it the only one programs can use, checks that at runtime, and records its number. The Pi is not one of the platforms NIST tested that certificate on, so the certificate does not cover it. Closes the gap: a certified module whose tested platforms include the Pi&#x27;s 64-bit Arm Linux; until then the Pi runs the certified code, enforced, without the certificate&#x27;s coverage. Status: built, in the base image; the Pi is not a platform the certificate covers. Mesh tunnels between machines (WireGuard). Protects every link between two machines; all other traffic rides inside it. Its encryption methods are not on the approved list, so no change of library can validate it. Closes the gap: no library can. It stays as the mesh and is not counted as validated encryption: every service connection inside it gets its own TLS on a validated module. Sign-in (Ory Kratos and Hydra). Protects sign-in, and the sessions and tokens it issues. The running sign-in uses the standard upstream images, whose encryption library is not switched to its validated mode. Closes the gap: images built with Go&#x27;s validated module, and a check that the module is in use, are built; deploying them follows goatbuilder 1.0. Status: built, not yet deployed. Grant encryption (grant-crypto). Protects data streams sealed for the machines granted them. The running grant encryption uses an ordinary library, RustCrypto, not a validated module. Closes the gap: a build of the Rust core and grant-keyd with the fips feature runs envelope suite v1 entirely in a validated module; it is built, and no goatnet runs it yet. Suite v2 is not validated: X25519 is not an approved method, and expanding a reader&#x27;s key seed runs outside the module. Status: built, not yet deployed. Front door and mesh control (Traefik, oauth2-proxy, NetBird, SPIRE). Protects browser sessions, and the mesh&#x27;s setup and machine identities. Standard builds whose encryption library is not switched to its validated mode. Closes the gap: each built with Go&#x27;s validated module, as sign-in now is. Status: designed, decided, being built. Programs, tools and the mesh relay (goat&#x27;s own software). Protects each program&#x27;s end of its link to the data router, and relayed mesh traffic. They use ordinary encryption libraries, so their end of each session is not validated. Closes the gap: goat&#x27;s own programs move to the validated mode of their library, so both ends of a session are validated. Status: designed, decided, being built. Front door to web services (Traefik to each service). Carries every request the front door passes on, sign-in included. Plain HTTP on one machine&#x27;s container network: no encryption on this hop. Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity. Status: designed, decided, being built. Web services to database (PostgreSQL). Carries what the web services store and read, sign-in records included. No encryption on this hop; the database checks a password only. Closes the gap: TLS on every database connection, checking the server&#x27;s name, with a client certificate. Status: designed, decided, being built. One session, two ends: a connection is only as validated as its weaker end; today a program talking to the data router is validated only at the router end. Designed, being built: Every connection between two services encrypted, and both ends authenticated, on a validated module, on one machine or between machines. The boundary host on OpenSSL with a validated FIPS provider, loaded and enforced: real data may cross to another organization only over IPsec on a validated module." font-family="var(--sans)">
+<svg class="viz narrow" viewBox="0 0 464 4496" role="img" aria-label="Which of goat&#x27;s encryption runs in a FIPS 140-3 validated module, in two columns. Validated means three things together: the encryption runs in a module NIST has certified, the software is forced to use that module and cannot fall back to anything else, and the module&#x27;s certificate number is recorded. Validated: Data router (Zenoh, FIPS image). Protects every program&#x27;s link into the data fabric, and the links between sites. Validated on each goatnet in the fleet pin table that sets no other image; a site outside the table gets the default image, which is not validated. Closes the gap: nothing to close here; the deploy fails unless the router reports the module active. Status: in use. Not validated: Partner network link (strongSwan IPsec). Protects data crossing between two organizations&#x27; goatnets. Runs Ubuntu Pro fips-updates, which adds patches on top of the certified packages, so it is not the certified module; no certificate number is recorded. Closes the gap: strongSwan&#x27;s key exchange and authentication move to the OpenSSL FIPS Provider 3.1.2, built from source and enforced, as designed for the boundary host; the per-packet encryption in the Linux kernel stays not validated until a certified kernel ships for the release the edge runs. Status: designed, decision record 1304, proposed. Small computers (Raspberry Pi base image). Protects the small computer&#x27;s own connections: SSH, and programs that use the system library. The base image now builds OpenSSL&#x27;s certified FIPS provider, makes it the only one programs can use, checks that at runtime, and records its number. The Pi is not one of the platforms NIST tested that certificate on, so the certificate does not cover it. Closes the gap: a certified module whose tested platforms include the Pi&#x27;s 64-bit Arm Linux; until then the Pi runs the certified code, enforced, without the certificate&#x27;s coverage. Status: built, in the base image; the Pi is not a platform the certificate covers. Mesh tunnels between machines (WireGuard). Protects every link between two machines; all other traffic rides inside it. Its encryption methods are not on the approved list, so no change of library can validate it. Closes the gap: no library can. It stays as the mesh and is not counted as validated encryption: every service connection inside it gets its own TLS on a validated module. Sign-in (Ory Kratos and Hydra). Protects sign-in, and the sessions and tokens it issues. The running sign-in uses the standard upstream images, whose encryption library is not switched to its validated mode. Closes the gap: images built with Go&#x27;s validated module, and a check that the module is in use, are built; deploying them follows goatbuilder 1.0. Status: built, not yet deployed. Grant encryption (grant-crypto). Protects data streams sealed for the machines granted them. The running grant encryption uses an ordinary library, RustCrypto, not a validated module. Closes the gap: a build of the Rust core and grant-keyd with the fips feature runs envelope suite v1 entirely in a validated module; it is built, and no goatnet runs it yet. Suite v2 is not validated: X25519 is not an approved method, and expanding a reader&#x27;s key seed runs outside the module. Status: built, not yet deployed. Front door (Traefik). Protects browser sessions into a site, and the client-certificate gates. The running front door uses the standard upstream image, whose encryption library is not switched to its validated mode. Closes the gap: an image of the same Traefik version built with Go&#x27;s validated module, with a check that the module is in use and that unapproved methods are refused, is built; no goatnet runs it yet. Status: built, not yet deployed. Mesh control (oauth2-proxy, NetBird, SPIRE). Protects console sign-in, and the mesh&#x27;s setup and machine identities. Standard builds whose encryption library is not switched to its validated mode. Closes the gap: each built with Go&#x27;s validated module, as sign-in and the front door now are. Status: designed, decided, being built. Programs, tools and the mesh relay (goat&#x27;s own software). Protects each program&#x27;s end of its link to the data router, and relayed mesh traffic. They use ordinary encryption libraries, so their end of each session is not validated. Closes the gap: goat&#x27;s own programs move to the validated mode of their library, so both ends of a session are validated. Status: designed, decided, being built. Front door to web services (Traefik to each service). Carries every request the front door passes on, sign-in included. Plain HTTP on one machine&#x27;s container network: no encryption on this hop. Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity. Status: designed, decided, being built. Web services to database (PostgreSQL). Carries what the web services store and read, sign-in records included. No encryption on this hop; the database checks a password only. Closes the gap: TLS on every database connection, checking the server&#x27;s name, with a client certificate. Status: designed, decided, being built. One session, two ends: a connection is only as validated as its weaker end; today a program talking to the data router is validated only at the router end. Designed, being built: Every connection between two services encrypted, and both ends authenticated, on a validated module, on one machine or between machines. The boundary host on OpenSSL with a validated FIPS provider, loaded and enforced: real data may cross to another organization only over IPsec on a validated module." font-family="var(--sans)">
 <defs><marker id="mtfn-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
 <text x="14.0" y="30.0" font-size="19" font-weight="700" fill="var(--ink)">Which encryption runs in a FIPS 140-3</text>
 <text x="14.0" y="54.7" font-size="19" font-weight="700" fill="var(--ink)">validated module</text>
@@ -2790,77 +2810,95 @@ environments:
 <rect x="22.0" y="2577.3" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
 <text x="49.0" y="2591.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
 <text x="86.0" y="2591.8" font-size="14" fill="var(--quiet)">not yet deployed</text>
-<rect x="8.0" y="2708.2" width="448.0" height="277.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 2928.8 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="2734.2" font-size="16" font-weight="700" fill="var(--ink)">Front door and mesh control (Traefik,</text>
-<text x="22.0" y="2755.1" font-size="16" font-weight="700" fill="var(--ink)">oauth2-proxy, NetBird, SPIRE)</text>
-<text x="22.0" y="2780.1" font-size="15" fill="var(--ink)">Protects browser sessions, and the mesh&#x27;s setup and</text>
-<text x="22.0" y="2800.0" font-size="15" fill="var(--ink)">machine identities.</text>
-<text x="22.0" y="2825.0" font-size="15" fill="var(--ink)">Standard builds whose encryption library is not</text>
-<text x="22.0" y="2844.9" font-size="15" fill="var(--ink)">switched to its validated mode.</text>
-<text x="22.0" y="2869.9" font-size="15" fill="var(--ink)">Closes the gap: each built with Go&#x27;s validated</text>
-<text x="22.0" y="2889.8" font-size="15" fill="var(--ink)">module, as sign-in now is.</text>
-<text x="22.0" y="2944.8" font-size="14" fill="var(--quiet)">Go crypto/tls in the upstream images; Go&#x27;s FIPS mode is</text>
-<text x="22.0" y="2963.3" font-size="14" fill="var(--quiet)">not set</text>
-<rect x="22.0" y="2905.8" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="60.4" y="2919.8" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="108.8" y="2920.3" font-size="14" fill="var(--quiet)">decided, being built</text>
-<rect x="8.0" y="2999.8" width="448.0" height="279.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 3240.3 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="3025.8" font-size="16" font-weight="700" fill="var(--ink)">Programs, tools and the mesh relay (goat&#x27;s own</text>
-<text x="22.0" y="3046.7" font-size="16" font-weight="700" fill="var(--ink)">software)</text>
-<text x="22.0" y="3071.7" font-size="15" fill="var(--ink)">Protects each program&#x27;s end of its link to the data</text>
-<text x="22.0" y="3091.6" font-size="15" fill="var(--ink)">router, and relayed mesh traffic.</text>
-<text x="22.0" y="3116.6" font-size="15" fill="var(--ink)">They use ordinary encryption libraries, so their</text>
-<text x="22.0" y="3136.5" font-size="15" fill="var(--ink)">end of each session is not validated.</text>
-<text x="22.0" y="3161.5" font-size="15" fill="var(--ink)">Closes the gap: goat&#x27;s own programs move to the</text>
-<text x="22.0" y="3181.4" font-size="15" fill="var(--ink)">validated mode of their library, so both ends of a</text>
-<text x="22.0" y="3201.4" font-size="15" fill="var(--ink)">session are validated.</text>
-<text x="22.0" y="3256.3" font-size="14" fill="var(--quiet)">aws-lc-rs without its FIPS feature, or ring</text>
-<rect x="22.0" y="3217.3" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="60.4" y="3231.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="108.8" y="3231.8" font-size="14" fill="var(--quiet)">decided, being built</text>
-<rect x="8.0" y="3292.8" width="448.0" height="279.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 3533.3 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="3318.8" font-size="16" font-weight="700" fill="var(--ink)">Front door to web services (Traefik to each</text>
-<text x="22.0" y="3339.7" font-size="16" font-weight="700" fill="var(--ink)">service)</text>
-<text x="22.0" y="3364.7" font-size="15" fill="var(--ink)">Carries every request the front door passes on,</text>
-<text x="22.0" y="3384.6" font-size="15" fill="var(--ink)">sign-in included.</text>
-<text x="22.0" y="3409.6" font-size="15" fill="var(--ink)">Plain HTTP on one machine&#x27;s container network: no</text>
-<text x="22.0" y="3429.5" font-size="15" fill="var(--ink)">encryption on this hop.</text>
-<text x="22.0" y="3454.5" font-size="15" fill="var(--ink)">Closes the gap: TLS from Traefik to each service</text>
-<text x="22.0" y="3474.4" font-size="15" fill="var(--ink)">with a certificate Traefik verifies, mutual where</text>
-<text x="22.0" y="3494.4" font-size="15" fill="var(--ink)">the service acts on identity.</text>
-<text x="22.0" y="3549.3" font-size="14" fill="var(--quiet)">plain HTTP or h2c today</text>
-<rect x="22.0" y="3510.3" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="60.4" y="3524.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="108.8" y="3524.8" font-size="14" fill="var(--quiet)">decided, being built</text>
-<rect x="8.0" y="3585.8" width="448.0" height="295.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<path d="M22 3805.4 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="22.0" y="3611.8" font-size="16" font-weight="700" fill="var(--ink)">Web services to database (PostgreSQL)</text>
-<text x="22.0" y="3636.8" font-size="15" fill="var(--ink)">Carries what the web services store and read,</text>
-<text x="22.0" y="3656.7" font-size="15" fill="var(--ink)">sign-in records included.</text>
-<text x="22.0" y="3681.7" font-size="15" fill="var(--ink)">No encryption on this hop; the database checks a</text>
-<text x="22.0" y="3701.6" font-size="15" fill="var(--ink)">password only.</text>
-<text x="22.0" y="3726.6" font-size="15" fill="var(--ink)">Closes the gap: TLS on every database connection,</text>
-<text x="22.0" y="3746.5" font-size="15" fill="var(--ink)">checking the server&#x27;s name, with a client</text>
-<text x="22.0" y="3766.5" font-size="15" fill="var(--ink)">certificate.</text>
-<text x="22.0" y="3821.4" font-size="14" fill="var(--quiet)">today sslmode=disable and a scram-sha-256 password;</text>
-<text x="22.0" y="3839.9" font-size="14" fill="var(--quiet)">designed: sslmode=verify-full. Between two machines the</text>
-<text x="22.0" y="3858.4" font-size="14" fill="var(--quiet)">connection rides the mesh tunnel.</text>
-<rect x="22.0" y="3782.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
-<text x="60.4" y="3796.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
-<text x="108.8" y="3796.9" font-size="14" fill="var(--quiet)">decided, being built</text>
-<text x="8.0" y="3928.9" font-size="16.5" font-weight="700" fill="var(--ink)">Designed, being built</text>
-<rect x="8.0" y="3942.9" width="448.0" height="79.8" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="22.0" y="3966.9" font-size="15" fill="var(--ink)">Every connection between two services encrypted, and</text>
-<text x="22.0" y="3986.8" font-size="15" fill="var(--ink)">both ends authenticated, on a validated module, on</text>
-<text x="22.0" y="4006.8" font-size="15" fill="var(--ink)">one machine or between machines.</text>
-<rect x="8.0" y="4032.7" width="448.0" height="99.8" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
-<text x="22.0" y="4056.7" font-size="15" fill="var(--ink)">The boundary host on OpenSSL with a validated FIPS</text>
-<text x="22.0" y="4076.7" font-size="15" fill="var(--ink)">provider, loaded and enforced: real data may cross</text>
-<text x="22.0" y="4096.6" font-size="15" fill="var(--ink)">to another organization only over IPsec on a</text>
-<text x="22.0" y="4116.6" font-size="15" fill="var(--ink)">validated module.</text>
+<rect x="8.0" y="2708.2" width="448.0" height="354.9" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 2987.6 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="2734.2" font-size="16" font-weight="700" fill="var(--ink)">Front door (Traefik)</text>
+<text x="22.0" y="2759.1" font-size="15" fill="var(--ink)">Protects browser sessions into a site, and the</text>
+<text x="22.0" y="2779.1" font-size="15" fill="var(--ink)">client-certificate gates.</text>
+<text x="22.0" y="2804.0" font-size="15" fill="var(--ink)">The running front door uses the standard upstream</text>
+<text x="22.0" y="2824.0" font-size="15" fill="var(--ink)">image, whose encryption library is not switched to</text>
+<text x="22.0" y="2843.9" font-size="15" fill="var(--ink)">its validated mode.</text>
+<text x="22.0" y="2868.9" font-size="15" fill="var(--ink)">Closes the gap: an image of the same Traefik</text>
+<text x="22.0" y="2888.8" font-size="15" fill="var(--ink)">version built with Go&#x27;s validated module, with a</text>
+<text x="22.0" y="2908.8" font-size="15" fill="var(--ink)">check that the module is in use and that unapproved</text>
+<text x="22.0" y="2928.7" font-size="15" fill="var(--ink)">methods are refused, is built; no goatnet runs it</text>
+<text x="22.0" y="2948.7" font-size="15" fill="var(--ink)">yet.</text>
+<text x="22.0" y="3003.6" font-size="14" fill="var(--quiet)">Go Cryptographic Module, NIST CMVP certificate 5247;</text>
+<text x="22.0" y="3022.1" font-size="14" fill="var(--quiet)">Traefik v3.7.16 with fips140=only, image</text>
+<text x="22.0" y="3040.6" font-size="14" fill="var(--quiet)">goat-traefik-fips</text>
+<rect x="22.0" y="2964.6" width="54.0" height="19.0" rx="3" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.4"/>
+<text x="49.0" y="2978.6" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">BUILT</text>
+<text x="86.0" y="2979.1" font-size="14" fill="var(--quiet)">not yet deployed</text>
+<rect x="8.0" y="3077.1" width="448.0" height="256.6" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 3276.7 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="3103.1" font-size="16" font-weight="700" fill="var(--ink)">Mesh control (oauth2-proxy, NetBird, SPIRE)</text>
+<text x="22.0" y="3128.0" font-size="15" fill="var(--ink)">Protects console sign-in, and the mesh&#x27;s setup and</text>
+<text x="22.0" y="3148.0" font-size="15" fill="var(--ink)">machine identities.</text>
+<text x="22.0" y="3172.9" font-size="15" fill="var(--ink)">Standard builds whose encryption library is not</text>
+<text x="22.0" y="3192.9" font-size="15" fill="var(--ink)">switched to its validated mode.</text>
+<text x="22.0" y="3217.8" font-size="15" fill="var(--ink)">Closes the gap: each built with Go&#x27;s validated</text>
+<text x="22.0" y="3237.8" font-size="15" fill="var(--ink)">module, as sign-in and the front door now are.</text>
+<text x="22.0" y="3292.7" font-size="14" fill="var(--quiet)">Go crypto/tls in the upstream images; Go&#x27;s FIPS mode is</text>
+<text x="22.0" y="3311.2" font-size="14" fill="var(--quiet)">not set</text>
+<rect x="22.0" y="3253.7" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="60.4" y="3267.7" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="108.8" y="3268.2" font-size="14" fill="var(--quiet)">decided, being built</text>
+<rect x="8.0" y="3347.7" width="448.0" height="279.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 3588.2 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="3373.7" font-size="16" font-weight="700" fill="var(--ink)">Programs, tools and the mesh relay (goat&#x27;s own</text>
+<text x="22.0" y="3394.6" font-size="16" font-weight="700" fill="var(--ink)">software)</text>
+<text x="22.0" y="3419.6" font-size="15" fill="var(--ink)">Protects each program&#x27;s end of its link to the data</text>
+<text x="22.0" y="3439.5" font-size="15" fill="var(--ink)">router, and relayed mesh traffic.</text>
+<text x="22.0" y="3464.5" font-size="15" fill="var(--ink)">They use ordinary encryption libraries, so their</text>
+<text x="22.0" y="3484.4" font-size="15" fill="var(--ink)">end of each session is not validated.</text>
+<text x="22.0" y="3509.4" font-size="15" fill="var(--ink)">Closes the gap: goat&#x27;s own programs move to the</text>
+<text x="22.0" y="3529.3" font-size="15" fill="var(--ink)">validated mode of their library, so both ends of a</text>
+<text x="22.0" y="3549.3" font-size="15" fill="var(--ink)">session are validated.</text>
+<text x="22.0" y="3604.2" font-size="14" fill="var(--quiet)">aws-lc-rs without its FIPS feature, or ring</text>
+<rect x="22.0" y="3565.2" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="60.4" y="3579.2" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="108.8" y="3579.7" font-size="14" fill="var(--quiet)">decided, being built</text>
+<rect x="8.0" y="3640.7" width="448.0" height="279.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 3881.3 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="3666.7" font-size="16" font-weight="700" fill="var(--ink)">Front door to web services (Traefik to each</text>
+<text x="22.0" y="3687.7" font-size="16" font-weight="700" fill="var(--ink)">service)</text>
+<text x="22.0" y="3712.6" font-size="15" fill="var(--ink)">Carries every request the front door passes on,</text>
+<text x="22.0" y="3732.6" font-size="15" fill="var(--ink)">sign-in included.</text>
+<text x="22.0" y="3757.5" font-size="15" fill="var(--ink)">Plain HTTP on one machine&#x27;s container network: no</text>
+<text x="22.0" y="3777.5" font-size="15" fill="var(--ink)">encryption on this hop.</text>
+<text x="22.0" y="3802.4" font-size="15" fill="var(--ink)">Closes the gap: TLS from Traefik to each service</text>
+<text x="22.0" y="3822.4" font-size="15" fill="var(--ink)">with a certificate Traefik verifies, mutual where</text>
+<text x="22.0" y="3842.3" font-size="15" fill="var(--ink)">the service acts on identity.</text>
+<text x="22.0" y="3897.3" font-size="14" fill="var(--quiet)">plain HTTP or h2c today</text>
+<rect x="22.0" y="3858.3" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="60.4" y="3872.3" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="108.8" y="3872.8" font-size="14" fill="var(--quiet)">decided, being built</text>
+<rect x="8.0" y="3933.8" width="448.0" height="295.0" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<path d="M22 4153.4 H442" fill="none" stroke="var(--rule)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="22.0" y="3959.8" font-size="16" font-weight="700" fill="var(--ink)">Web services to database (PostgreSQL)</text>
+<text x="22.0" y="3984.7" font-size="15" fill="var(--ink)">Carries what the web services store and read,</text>
+<text x="22.0" y="4004.7" font-size="15" fill="var(--ink)">sign-in records included.</text>
+<text x="22.0" y="4029.6" font-size="15" fill="var(--ink)">No encryption on this hop; the database checks a</text>
+<text x="22.0" y="4049.6" font-size="15" fill="var(--ink)">password only.</text>
+<text x="22.0" y="4074.5" font-size="15" fill="var(--ink)">Closes the gap: TLS on every database connection,</text>
+<text x="22.0" y="4094.5" font-size="15" fill="var(--ink)">checking the server&#x27;s name, with a client</text>
+<text x="22.0" y="4114.4" font-size="15" fill="var(--ink)">certificate.</text>
+<text x="22.0" y="4169.4" font-size="14" fill="var(--quiet)">today sslmode=disable and a scram-sha-256 password;</text>
+<text x="22.0" y="4187.8" font-size="14" fill="var(--quiet)">designed: sslmode=verify-full. Between two machines the</text>
+<text x="22.0" y="4206.3" font-size="14" fill="var(--quiet)">connection rides the mesh tunnel.</text>
+<rect x="22.0" y="4130.4" width="76.8" height="19.0" rx="3" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<text x="60.4" y="4144.4" font-size="11.5" font-weight="700" fill="var(--ink)" text-anchor="middle" font-family="var(--mono)" letter-spacing="0.6">DESIGNED</text>
+<text x="108.8" y="4144.9" font-size="14" fill="var(--quiet)">decided, being built</text>
+<text x="8.0" y="4276.8" font-size="16.5" font-weight="700" fill="var(--ink)">Designed, being built</text>
+<rect x="8.0" y="4290.8" width="448.0" height="79.8" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="22.0" y="4314.8" font-size="15" fill="var(--ink)">Every connection between two services encrypted, and</text>
+<text x="22.0" y="4334.7" font-size="15" fill="var(--ink)">both ends authenticated, on a validated module, on</text>
+<text x="22.0" y="4354.7" font-size="15" fill="var(--ink)">one machine or between machines.</text>
+<rect x="8.0" y="4380.6" width="448.0" height="99.8" rx="8" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="6 5"/>
+<text x="22.0" y="4404.6" font-size="15" fill="var(--ink)">The boundary host on OpenSSL with a validated FIPS</text>
+<text x="22.0" y="4424.6" font-size="15" fill="var(--ink)">provider, loaded and enforced: real data may cross</text>
+<text x="22.0" y="4444.5" font-size="15" fill="var(--ink)">to another organization only over IPsec on a</text>
+<text x="22.0" y="4464.5" font-size="15" fill="var(--ink)">validated module.</text>
 </svg></div></figure>
     <p class="more"><a href="notes/#mtls">Every hop with its configuration file, every certificate with its lifetime, and the FIPS detail.</a></p>
   </div>
@@ -3746,6 +3784,7 @@ environments:
       <div class="sr" role="listitem"><span class="sw">Decoy names, web paths and credentials</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Sign-in (Ory) images built with Go&#x27;s FIPS 140-3 validated module, with a check that the module is in use; not yet deployed</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Grant encryption (grant-crypto) built to run envelope suite v1 entirely in a FIPS 140-3 validated module (AWS-LC); suite v2 not validated; not yet deployed</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
+      <div class="sr" role="listitem"><span class="sw">Front door (Traefik) image built with Go&#x27;s FIPS 140-3 validated module, with a check that the module is in use; not yet deployed</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Administration changes at a site that is cut off, merged when the link returns, tested with the link cut</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">One bundle, signed by the operator who builds it, that carries a release to a site that is cut off</span><span class="sc"></span><span class="sc"></span><span class="sc on s-built" data-s="built" role="img" aria-label="built"></span><span class="sc"></span></div>
       <div class="sr" role="listitem"><span class="sw">Decoys on the data fabric, and decoy credentials that a provider issues</span><span class="sc"></span><span class="sc"></span><span class="sc"></span><span class="sc on s-designed" data-s="designed" role="img" aria-label="designed"></span></div>

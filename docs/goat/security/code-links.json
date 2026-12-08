@@ -1020,6 +1020,39 @@
    "note": "",
    "commit": "0dc32fae0a2a04c3a2ba1034114002d1167dd5d9"
   },
+ {
+  "claim": "Front door (Traefik) image built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed",
+  "code": [
+   [
+    "the image: Traefik on the Go Cryptographic Module (CMVP 5247), GOFIPS140 and fips140=only",
+    "ops/traefik-fips/Dockerfile",
+    1,
+    16
+   ],
+   [
+    "row 8 of the build: Traefik and the other Go components on the Go module",
+    "docs/design/validated-encryption-every-hop.md",
+    20,
+    20
+   ]
+  ],
+  "test": [
+   [
+    "the probe: the module in the binary and the process, approved handshake accepted, ChaCha20 and X25519 alone refused",
+    "ops/traefik-fips/tests/probe.sh",
+    1,
+    40
+   ],
+   [
+    "the probe passing on amd64 and arm64 on the pull request's head",
+    "https://github.com/USAREUR-AF/goatcore/actions/runs/48143321887",
+    0,
+    0
+   ]
+  ],
+  "note": "",
+  "commit": "543cec78cc462f0ce403605c2a919059d1ebee8b"
+ },
   {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
