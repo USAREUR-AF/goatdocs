@@ -1198,6 +1198,66 @@
    "commit": "c89182b72f278b0505df6fd33c2a768ec51379e7"
   },
   {
+   "claim": "Front door can hold mutual TLS on SPIFFE certificates to the account console's onboarding route and the relay metrics ingest; built, off by default",
+   "code": [
+    [
+     "one row per backend, on only when traefik_backend_mtls and the backend's switch are both on",
+     "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2",
+     133,
+     150
+    ],
+    [
+     "the console's front-door listener switch, off by default",
+     "ops/ansible/roles/id-admin-console/defaults/main.yml",
+     306,
+     306
+    ],
+    [
+     "the ingest's front-door listener switch, off by default",
+     "ops/ansible/roles/relay-health/defaults/main.yml",
+     245,
+     245
+    ]
+   ],
+   "test": [
+    [
+     "the console route's probe",
+     "ops/ansible/roles/traefik/tests/backend-mtls-probe.sh",
+     1,
+     20
+    ],
+    [
+     "the ingest's probe",
+     "ops/ansible/roles/relay-health/tests/ingest-frontdoor-probe.sh",
+     1,
+     20
+    ]
+   ],
+   "note": "",
+   "commit": "453ccd6bafbd5bd534738042cf3af30b20f20b09"
+  },
+  {
+   "claim": "Sign-in services (Kratos, Hydra) can require a client certificate with a listed SPIFFE ID on every TLS listener; built, off by default",
+   "code": [
+    [
+     "the two settings and the check",
+     "ops/ory-fips/client_auth.go",
+     1,
+     100
+    ]
+   ],
+   "test": [
+    [
+     "the image probe, section 7: refusals, the listed ID accepted, the admin port, a replaced bundle",
+     "ops/ory-fips/tests/probe.sh",
+     1,
+     20
+    ]
+   ],
+   "note": "",
+   "commit": "453ccd6bafbd5bd534738042cf3af30b20f20b09"
+  },
+  {
    "claim": "Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate; built, off by default; the database does not offer TLS yet",
    "code": [
     [
