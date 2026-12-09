@@ -1279,6 +1279,45 @@
    "commit": "e5db551a5ff3a9fd417aab913700d695ca8e3e67"
   },
   {
+   "claim": "Vendor portal (goat-zenoh-portal) built with Go's FIPS 140-3 validated module under fips140=only, server and storage migration, refusing to start outside FIPS mode; not yet deployed",
+   "code": [
+    [
+     "fips140=only for the server",
+     "ops/goat-zenoh-portal/cmd/portal/fips.go",
+     1,
+     1
+    ],
+    [
+     "fips140=only for store-migrate",
+     "ops/goat-zenoh-portal/cmd/store-migrate/fips.go",
+     1,
+     1
+    ],
+    [
+     "the start check both commands run: an error unless the module is in FIPS mode",
+     "ops/goat-zenoh-portal/internal/fipsmode/fipsmode.go",
+     18,
+     24
+    ]
+   ],
+   "test": [
+    [
+     "the probe: the module, the approved handshake and the refusals on the portal's client hops",
+     "ops/goat-zenoh-portal/tests/fips-probe.sh",
+     1,
+     47
+    ],
+    [
+     "the probe passing on main",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48199221821",
+     0,
+     0
+    ]
+   ],
+   "note": "",
+   "commit": "d8ddfde7673961f0dde2f5bbf1c6a61e5e09c7d2"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
