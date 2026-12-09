@@ -1405,6 +1405,33 @@
    "commit": "e5db551a5ff3a9fd417aab913700d695ca8e3e67"
   },
   {
+   "claim": "NetBird relay image built with Go's FIPS 140-3 validated module under fips140=on, its listeners accepting only SecP256r1MLKEM768, P-256 and P-384, with a check; not yet deployed",
+   "code": [
+    [
+     "the build on the module snapshot, run with fips140=on",
+     "ops/netbird-relay-fips/Dockerfile",
+     1,
+     30
+    ],
+    [
+     "the listeners' key-exchange list",
+     "ops/netbird-relay-fips/listener-tls-groups.patch",
+     15,
+     20
+    ]
+   ],
+   "test": [
+    [
+     "the probe: the module, an approved handshake, ChaCha20 and X25519 refused, the groups on TCP and QUIC",
+     "ops/netbird-relay-fips/tests/probe.sh",
+     11,
+     30
+    ]
+   ],
+   "note": "The relay hosts run the upstream image.",
+   "commit": "11b00c57f6bcaf73f0f29f34ea8f2182b92e3663"
+  },
+  {
    "claim": "Vendor portal (goat-zenoh-portal) built with Go's FIPS 140-3 validated module under fips140=only, server and storage migration, refusing to start outside FIPS mode; not yet deployed",
    "code": [
     [
