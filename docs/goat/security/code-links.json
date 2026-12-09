@@ -1531,6 +1531,33 @@
    "commit": "d1dccfaea0ff2c776cf777cde33181ede35669ab"
   },
   {
+   "claim": "Mesh health collector and peer probe (snitch) built with Go's FIPS 140-3 validated module under fips140=only, refusing to run outside FIPS mode; not yet deployed",
+   "code": [
+    [
+     "the module setting and the start check",
+     "ops/snitch/cmd/snitch/fips.go",
+     1,
+     38
+    ],
+    [
+     "the image build on the module snapshot, collector and probe binaries",
+     "ops/snitch/Dockerfile",
+     1,
+     30
+    ]
+   ],
+   "test": [
+    [
+     "the probe",
+     "ops/snitch/tests/probe.sh",
+     1,
+     30
+    ]
+   ],
+   "note": "The collector moves when its image is next built from this source; a peer when it next downloads the probe.",
+   "commit": "b137a3ca83f97a43b62bba3809e4bc95892981ff"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
