@@ -73,6 +73,7 @@ STATUS = [
     ("Console sign-in proxy (oauth2-proxy) can hold mutual TLS on SPIFFE certificates to the service it fronts; built, off by default", "built"),
     ("Front door can hold mutual TLS on SPIFFE certificates to the account console's onboarding route and the relay metrics ingest; built, off by default", "built"),
     ("Sign-in services (Kratos, Hydra) can require a client certificate with a listed SPIFFE ID on every TLS listener; built, off by default", "built"),
+    ("Console sign-in proxy's validated image can require a SPIFFE client certificate on its HTTPS listener; built in the image, no role turns it on yet", "built"),
     ("Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate; built, off by default; the database does not offer TLS yet", "built"),
     ("goat's own authority issues certificates inside Go's FIPS 140-3 validated module under fips140=only, key identifiers on SHA-256 (RFC 7093), checked in CI; the issuing programs are not yet built with the module", "built"),
     ("NetBird management image built with Go's FIPS 140-3 validated module, with a check that the module is in use on its TLS; stored-field AES-GCM nonces and NaCl box to peers stay outside approved mode; not yet deployed", "built"),

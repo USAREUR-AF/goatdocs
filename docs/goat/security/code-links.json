@@ -1258,6 +1258,27 @@
    "commit": "453ccd6bafbd5bd534738042cf3af30b20f20b09"
   },
   {
+   "claim": "Console sign-in proxy's validated image can require a SPIFFE client certificate on its HTTPS listener; built in the image, no role turns it on yet",
+   "code": [
+    [
+     "the listener patch: two options, TLS 1.3, the key exchanges, a listed SPIFFE ID required",
+     "ops/oauth2-proxy-fips/listener-mtls.patch",
+     1,
+     60
+    ]
+   ],
+   "test": [
+    [
+     "the image probe's listener checks, with a test client",
+     "ops/oauth2-proxy-fips/tests/probe.sh",
+     13,
+     13
+    ]
+   ],
+   "note": "No role sets the two options yet.",
+   "commit": "181b71dedd59939047eb87e04b20ef5e843e84af"
+  },
+  {
    "claim": "Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate; built, off by default; the database does not offer TLS yet",
    "code": [
     [
