@@ -1114,6 +1114,12 @@
      25
     ],
     [
+     "the patch: SecP256r1MLKEM768, P-256 and P-384 on the agent port, the bundle endpoint and the agent's two dials",
+     "ops/spire-fips/tls-groups.patch",
+     1,
+     101
+    ],
+    [
      "row 8 of the build: SPIRE's images and their modes",
      "docs/design/validated-encryption-every-hop.md",
      20,
@@ -1122,20 +1128,20 @@
    ],
    "test": [
     [
-     "the probe: the module read from each running process, approved handshake accepted, ChaCha20 and X25519 alone refused",
+     "the probe: the module read from each running process, approved handshake accepted, ChaCha20 and X25519 alone refused, P-521 and SecP384r1MLKEM1024 alone refused, the agent offering exactly SecP256r1MLKEM768, P-256 and P-384",
      "ops/spire-fips/tests/probe.sh",
      1,
-     40
+     63
     ],
     [
      "the probe passing on the pull request's head",
-     "https://github.com/USAREUR-AF/goatcore/actions/runs/48132806053",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48244895731",
      0,
      0
     ]
    ],
    "note": "",
-   "commit": "41c5131af59372e9628c164c5c37f11ebdfabe63"
+   "commit": "3e74b180ce4eff057659c57e8d2eb362d15dcff6"
   },
   {
    "claim": "Console sign-in proxy (oauth2-proxy) image built with Go's FIPS 140-3 validated module in its strict mode (fips140=only, AES-GCM cookies), with a check that the module is in use; not yet deployed",
