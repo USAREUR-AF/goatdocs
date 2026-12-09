@@ -1165,6 +1165,39 @@
    "commit": "c89182b72f278b0505df6fd33c2a768ec51379e7"
   },
   {
+   "claim": "NetBird management image built with Go's FIPS 140-3 validated module, with a check that the module is in use on its TLS; stored-field AES-GCM nonces and NaCl box to peers stay outside approved mode; not yet deployed",
+   "code": [
+    [
+     "the fips target: the same patched v0.85.0 tree on the Go Cryptographic Module (CMVP 5247)",
+     "ops/netbird/Dockerfile",
+     23,
+     28
+    ],
+    [
+     "why fips140=on, not only, and what stays outside approved mode",
+     "ops/netbird/Dockerfile",
+     112,
+     124
+    ]
+   ],
+   "test": [
+    [
+     "the probe: the module in the binary and PID 1, approved handshake accepted, ChaCha20 and X25519 alone refused, key-exchange groups",
+     "ops/netbird/tests/fips-probe.sh",
+     1,
+     35
+    ],
+    [
+     "the probe and the end-to-end test passing on the pull request's head",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48184346982",
+     0,
+     0
+    ]
+   ],
+   "note": "",
+   "commit": "5fe1ac5dca1eee0cd72a7f2459ba17f9260e0efb"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
