@@ -1300,13 +1300,19 @@
    "commit": "e0a392df2b892e4a60bd5acec073c90e37f040de"
   },
   {
-   "claim": "goat's own authority issues certificates inside Go's FIPS 140-3 validated module under fips140=only, key identifiers on SHA-256 (RFC 7093), checked in CI; the issuing programs are not yet built with the module",
+   "claim": "goat's own authority issues certificates inside Go's FIPS 140-3 validated module under fips140=only, key identifiers on SHA-256 (RFC 7093), checked in CI; all eight enrollment programs are built with the module; not yet deployed",
    "code": [
     [
      "the key identifier: the leftmost 160 bits of SHA-256 of the public key (RFC 7093 section 2, method 1)",
      "ops/enrollment/x509ca/skid.go",
      14,
      33
+    ],
+    [
+     "the start check every enrollment program runs first",
+     "ops/enrollment/internal/fipsmode/fipsmode.go",
+     22,
+     30
     ]
    ],
    "test": [
@@ -1321,10 +1327,16 @@
      "https://github.com/USAREUR-AF/goatcore/actions/runs/48189960859",
      0,
      0
+    ],
+    [
+     "the probe over the eight programs",
+     "ops/enrollment/tests/probe.sh",
+     1,
+     22
     ]
    ],
    "note": "",
-   "commit": "7c491bd5609a04d8a65033ddfce3389336122a60"
+   "commit": "e9cd148da4b8fcda5d064960d14aeb997757e948"
   },
   {
    "claim": "NetBird management image built with Go's FIPS 140-3 validated module, with a check that the module is in use on its TLS; stored-field AES-GCM nonces and NaCl box to peers stay outside approved mode; not yet deployed",
