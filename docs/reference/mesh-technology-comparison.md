@@ -287,7 +287,7 @@ Not a mesh technology — included because IPsec is the incumbent VPN standard t
 ### Where IPsec beats the WireGuard approach
 
 - **FIPS validation exists today.** strongSwan can be built against a FIPS 140-3 validated crypto module, and commercial IPsec gateways carry validations. WireGuard's ciphers (ChaCha20-Poly1305, BLAKE2s) are outside the validated set, hence the ADR 0854 waiver. For any flow where FIPS validation is mandatory rather than waivable, IPsec is the answer — which is exactly the boundary-node role.
-- **PQC path is ahead.** IKEv2 supports hybrid post-quantum key exchange via multiple key exchanges (RFC 9370); strongSwan 6.x ships ML-KEM (`ke1_mlkem768`). This is the FIPS-track PQC mechanism in `fips-pqc-path.md`. WireGuard's PQ posture is the Rosenpass pre-shared-key wrap (ADR 0602) — commercial-grade, not a FIPS claim.
+- **PQC path is ahead.** IKEv2 supports hybrid post-quantum key exchange via multiple key exchanges (RFC 9370); strongSwan 6.x ships ML-KEM (`ke1_mlkem768`). This is the FIPS-track PQC mechanism in `fips-pqc-path.md`. goat's WireGuard runs an X25519 key exchange only: the Rosenpass pre-shared-key wrap (ADR 0602) is built and off on every goatnet, and NetBird's hybrid ML-KEM pre-shared key in its place is designed, not built (ADR 1303); neither is a FIPS claim.
 - **Universal interop.** Every partner, coalition, and government gateway speaks IKEv2. Peering with an external organization's existing infrastructure requires no agent install and no shared mesh stack — the boundary node speaks the protocol they already run.
 
 ### Why it is not the mesh data plane
