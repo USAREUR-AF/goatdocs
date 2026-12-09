@@ -633,9 +633,15 @@ def _fips_block(f, x, y, w, b, chars, size, dsize, dchars):
             yy += lead
         yy += 5
     badge_y = None
+    arows = []
+    alead = (size - 1) * 1.32
     if word or after:
         badge_y = yy + 4
-        yy += 26
+        if after:
+            # The note beside the badge wraps within the space the badge leaves, so a long note stays in the box.
+            room = w - 28 - ((Fig(w, 0, "").badge(0, 0, word) + 10) if word else 0)
+            arows = _wrap(after, max(12, int(chars * room / (w - 28) * size / (size - 1))))
+        yy += 26 + max(0, len(arows) - 1) * alead
     drows = _wrap(det, dchars)
     yy += 4
     for r in drows:
@@ -652,8 +658,8 @@ def _fips_block(f, x, y, w, b, chars, size, dsize, dchars):
         bx = x + 14
         if word:
             bx += f.badge(bx, badge_y, word) + 10
-        if after:
-            f.t(bx, badge_y + 1.5, after, size - 1, 400, QUIET, italic=not word)
+        for i, r in enumerate(arows):
+            f.t(bx, badge_y + 1.5 + i * alead, r, size - 1, 400, QUIET, italic=not word)
     return y + h
 
 
