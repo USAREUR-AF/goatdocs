@@ -1198,6 +1198,39 @@
    "commit": "5fe1ac5dca1eee0cd72a7f2459ba17f9260e0efb"
   },
   {
+   "claim": "admit-audit (NetBird admit audit sidecar) built with Go's FIPS 140-3 validated module under fips140=only, refusing to start outside FIPS mode; not yet deployed",
+   "code": [
+    [
+     "fips140=only, and the refusal to start outside FIPS mode",
+     "ops/admit-audit/fips.go",
+     1,
+     24
+    ],
+    [
+     "the image build sets GOFIPS140",
+     "ops/admit-audit/Dockerfile",
+     13,
+     13
+    ]
+   ],
+   "test": [
+    [
+     "the probe runs the binary against a throwaway PostgreSQL (SCRAM-SHA-256) and a stand-in collector",
+     "ops/admit-audit/tests/probe.sh",
+     1,
+     35
+    ],
+    [
+     "the probe passing on main",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48183295749",
+     0,
+     0
+    ]
+   ],
+   "note": "",
+   "commit": "e5db551a5ff3a9fd417aab913700d695ca8e3e67"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
