@@ -78,6 +78,7 @@ STATUS = [
     ("goat's own authority issues certificates inside Go's FIPS 140-3 validated module under fips140=only, key identifiers on SHA-256 (RFC 7093), checked in CI; all eight enrollment programs are built with the module; not yet deployed", "built"),
     ("NetBird management image built with Go's FIPS 140-3 validated module, with a check that the module is in use on its TLS; stored-field AES-GCM nonces and NaCl box to peers stay outside approved mode; not yet deployed", "built"),
     ("admit-audit (NetBird admit audit sidecar) built with Go's FIPS 140-3 validated module under fips140=only, refusing to start outside FIPS mode; not yet deployed", "built"),
+    ("NetBird relay image built with Go's FIPS 140-3 validated module under fips140=on, its listeners accepting only SecP256r1MLKEM768, P-256 and P-384, with a check; not yet deployed", "built"),
     ("Vendor portal (goat-zenoh-portal) built with Go's FIPS 140-3 validated module under fips140=only, server and storage migration, refusing to start outside FIPS mode; not yet deployed", "built"),
     ("Mesh account tool (mgmt-host-bootstrap) built with Go's FIPS 140-3 validated module under fips140=only, refusing to run outside FIPS mode; not yet deployed", "built"),
     ("Administration changes at a site that is cut off, merged when the link returns, tested with the link cut", "built"),
