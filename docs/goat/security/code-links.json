@@ -459,6 +459,39 @@
    "note": ""
   },
   {
+   "claim": "The boundary host's TLS endpoints and strongSwan on the OpenSSL FIPS Provider 3.1.2, enforced, with a probe; not yet deployed",
+   "code": [
+    [
+     "the build row: the boundary host on the OpenSSL FIPS provider",
+     "docs/design/validated-encryption-every-hop.md",
+     14,
+     14
+    ],
+    [
+     "two switches, both off by default",
+     "ops/ansible/roles/simple-bn/defaults/main.yml",
+     36,
+     49
+    ]
+   ],
+   "test": [
+    [
+     "the probe that proves the module in the running processes",
+     "ops/simple-bn/fips-probe/probe.sh",
+     1,
+     20
+    ],
+    [
+     "its CI job",
+     ".github/workflows/boundary-and-door.yml",
+     85,
+     90
+    ]
+   ],
+   "note": "Built; not deployed until a goatnet turns both switches on.",
+   "commit": "688df1633700220efbdde8325b09f20ecde28802"
+  },
+  {
    "claim": "Security records normalized to OCSF, and forwarded to your collector as CEF over syslog",
    "code": [
     [

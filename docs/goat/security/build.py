@@ -57,6 +57,7 @@ STATUS = [
     ("The hub's sever directive: nothing a severed site writes reaches another site", "built"),
     ("Federation between two environments, set up and backed out by one command", "built"),
     ("A simple boundary node: one stream, one way, to one destination", "built"),
+    ("The boundary host's TLS endpoints and strongSwan on the OpenSSL FIPS Provider 3.1.2, enforced, with a probe; not yet deployed", "built"),
     ("Security records normalized to OCSF, and forwarded to your collector as CEF over syslog", "built"),
     ("A partner is verified without being granted anything", "built"),
     ("An identity can be revoked, a machine held for review", "built"),
