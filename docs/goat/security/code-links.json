@@ -1318,6 +1318,39 @@
    "commit": "d8ddfde7673961f0dde2f5bbf1c6a61e5e09c7d2"
   },
   {
+   "claim": "Mesh account tool (mgmt-host-bootstrap) built with Go's FIPS 140-3 validated module under fips140=only, refusing to run outside FIPS mode; not yet deployed",
+   "code": [
+    [
+     "fips140=only, and the refusal to run outside FIPS mode",
+     "ops/mgmt-host-bootstrap/fips.go",
+     1,
+     27
+    ],
+    [
+     "the image build sets GOFIPS140",
+     "ops/mgmt-host-bootstrap/Dockerfile",
+     22,
+     22
+    ]
+   ],
+   "test": [
+    [
+     "the probe: the module, and the client hops' approved handshake and refusals",
+     "ops/mgmt-host-bootstrap/tests/probe.sh",
+     1,
+     43
+    ],
+    [
+     "the probe passing on the pull request's head",
+     "https://github.com/USAREUR-AF/goatcore/actions/runs/48199254120",
+     0,
+     0
+    ]
+   ],
+   "note": "",
+   "commit": "57166d874e2e96c4b2dbb13a7c7b81dad0832c52"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [
