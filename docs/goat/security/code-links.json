@@ -1504,6 +1504,33 @@
    "commit": "57166d874e2e96c4b2dbb13a7c7b81dad0832c52"
   },
   {
+   "claim": "Clock-health agent (ntp-health-agent) built with Go's FIPS 140-3 validated module under fips140=only, signing each verdict with Ed25519 and refusing to start outside FIPS mode; not yet deployed",
+   "code": [
+    [
+     "the module setting and the start check",
+     "ops/time-hygiene/cmd/ntp-health-agent/fips.go",
+     1,
+     37
+    ],
+    [
+     "the build on the module snapshot, used by the role and CI",
+     "ops/time-hygiene/Makefile",
+     14,
+     30
+    ]
+   ],
+   "test": [
+    [
+     "the probe",
+     "ops/time-hygiene/tests/probe.sh",
+     1,
+     30
+    ]
+   ],
+   "note": "A host moves when the ntp-health-agent role next installs a build.",
+   "commit": "d1dccfaea0ff2c776cf777cde33181ede35669ab"
+  },
+  {
    "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
    "code": [
     [

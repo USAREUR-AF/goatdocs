@@ -81,6 +81,7 @@ STATUS = [
     ("NetBird relay image built with Go's FIPS 140-3 validated module under fips140=on, its listeners accepting only SecP256r1MLKEM768, P-256 and P-384, with a check; not yet deployed", "built"),
     ("Vendor portal (goat-zenoh-portal) built with Go's FIPS 140-3 validated module under fips140=only, server and storage migration, refusing to start outside FIPS mode; not yet deployed", "built"),
     ("Mesh account tool (mgmt-host-bootstrap) built with Go's FIPS 140-3 validated module under fips140=only, refusing to run outside FIPS mode; not yet deployed", "built"),
+    ("Clock-health agent (ntp-health-agent) built with Go's FIPS 140-3 validated module under fips140=only, signing each verdict with Ed25519 and refusing to start outside FIPS mode; not yet deployed", "built"),
     ("Administration changes at a site that is cut off, merged when the link returns, tested with the link cut", "built"),
     ("One bundle, signed by the operator who builds it, that carries a release to a site that is cut off", "built"),
     ("Decoys on the data fabric, and decoy credentials that a provider issues", "designed"),
