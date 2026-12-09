@@ -70,6 +70,7 @@ STATUS = [
     ("SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed", "built"),
     ("Console sign-in proxy (oauth2-proxy) image built with Go's FIPS 140-3 validated module in its strict mode (fips140=only, AES-GCM cookies), with a check that the module is in use; not yet deployed", "built"),
     ("Console sign-in proxy (oauth2-proxy) can hold mutual TLS on SPIFFE certificates to the service it fronts; built, off by default", "built"),
+    ("Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate; built, off by default; the database does not offer TLS yet", "built"),
     ("NetBird management image built with Go's FIPS 140-3 validated module, with a check that the module is in use on its TLS; stored-field AES-GCM nonces and NaCl box to peers stay outside approved mode; not yet deployed", "built"),
     ("admit-audit (NetBird admit audit sidecar) built with Go's FIPS 140-3 validated module under fips140=only, refusing to start outside FIPS mode; not yet deployed", "built"),
     ("Administration changes at a site that is cut off, merged when the link returns, tested with the link cut", "built"),
