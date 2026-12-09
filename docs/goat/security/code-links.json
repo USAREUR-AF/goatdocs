@@ -1165,6 +1165,27 @@
    "commit": "c89182b72f278b0505df6fd33c2a768ec51379e7"
   },
   {
+   "claim": "Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate; built, off by default; the database does not offer TLS yet",
+   "code": [
+    [
+     "id_admin_console_db_tls and the connection string it renders: verify-full, the SVID files, the SPIRE bundle",
+     "ops/ansible/roles/id-admin-console-store/defaults/main.yml",
+     108,
+     126
+    ]
+   ],
+   "test": [
+    [
+     "the role's render test: off renders byte for byte as before; on sets verify-full and the SVID files",
+     "ops/ansible/roles/id-admin-console-store/tests/render-test.yml",
+     100,
+     162
+    ]
+   ],
+   "note": "",
+   "commit": "e0a392df2b892e4a60bd5acec073c90e37f040de"
+  },
+  {
    "claim": "NetBird management image built with Go's FIPS 140-3 validated module, with a check that the module is in use on its TLS; stored-field AES-GCM nonces and NaCl box to peers stay outside approved mode; not yet deployed",
    "code": [
     [
