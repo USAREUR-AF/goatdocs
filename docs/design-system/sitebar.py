@@ -42,6 +42,7 @@ PAGES = {
     "goat/diffie-hellman/": ("Diffie-Hellman", [("exchange", "The exchange"), ("eve", "What Eve sees"), ("forward", "Forward secrecy"), ("mitm", "Authentication"), ("hybrid", "In hybrid encryption")]),
     "goat/elliptic-curves/": ("Elliptic curves", [("curve", "The curve"), ("name", "The name"), ("add", "Adding points"), ("sizes", "Key sizes"), ("ecdh", "ECDH"), ("quantum", "Quantum")]),
     "goat/quantum-and-llms/": ("Quantum and AI threats", [("jobs", "Two jobs"), ("shor", "Shor"), ("qec", "Error correction"), ("week", "The week"), ("hybrid", "Hybrid"), ("estimates", "Estimates"), ("hndl", "Harvest now"), ("sources", "Sources")]),
+    "goat/security/phoenix/": ("Phoenix site rebuild", [("why", "Why"), ("carried", "What returns"), ("modes", "Two modes"), ("steps", "Seven steps"), ("passkeys", "Passkeys"), ("drift", "Drift"), ("endpoints", "Devices"), ("root", "Root of trust"), ("review", "Review page"), ("status", "Status")]),
     "goat/security/notes/": ("Security notes and sources", [("layers", "Layers"), ("mtls", "Mutual TLS"), ("boundary", "Boundary"), ("clocks", "Clocks"), ("zero-trust", "Four checks"), ("quantum", "Quantum"), ("code", "In the code")]),
     "goat/goatbuilder/": ("goatbuilder", [("roles", "Roles"), ("billie", "Billie kids"), ("services", "Services"), ("path", "One path"), ("metal", "From the metal"), ("try", "Try it")]),
     # The machine roles goatbuilder builds that have no landing page of their own (docs/goat/goatbuilder/roles.py).
@@ -69,7 +70,7 @@ PAGES = {
 # (label, home, [paths]) and opens as a menu. A group's pages are its previous/next order.
 GROUPS = [
     ("Overview", "goat/"),
-    ("Security", "goat/security/", ["goat/security/", "goat/sec4laymen/", "goat/hybrid-encryption/", "goat/diffie-hellman/",
+    ("Security", "goat/security/", ["goat/security/", "goat/security/phoenix/", "goat/sec4laymen/", "goat/hybrid-encryption/", "goat/diffie-hellman/",
                                     "goat/elliptic-curves/", "goat/quantum-and-llms/", "goat/security/notes/"]),
     ("Components", "goat/#parts", ["goat/goatbuilder/", "goat/goat-cli/", "goat/panoscope/", "goat/fieldkit-feeds/", "goat/industry/"]),
     ("Guides", "goat/pages/", ["hello-galaxy/", "goat/cost-calculator/", "goat/splash-page/"]),

@@ -1,0 +1,1127 @@
+<!-- Written by docs/goat/security/build.py from phoenix-page.html and phoenix-figs/; edit those, then run the script. -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phoenix, the goat site rebuild: bring back proof of who belongs, never the old disks</title>
+<meta name="description" content="Phoenix is how a goat site is rebuilt after doubt or compromise: one signed list of who belongs comes back, every entry is checked again before it can act, and the old disks, configuration and keys never return. The design in full, with the status of each part.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22 fill=%22none%22 stroke=%22%231b5e7a%22 stroke-width=%224%22 stroke-linecap=%22round%22%3E%3Ccircle cx=%2232%22 cy=%2236%22 r=%2222%22/%3E%3Cpath d=%22M32 36V22M32 36l9 6M26 6h12M32 6v8%22/%3E%3C/svg%3E">
+<style>
+/* Layout: the goat pages' field-map sheet. A squared sheet in field olive; what is in use is
+   drawn in solid line and map green, what is designed is drawn dashed. State is shown by line
+   pattern and by weight, never by a warning color. System fonts only. */
+:root {
+  --paper: #f1f2e8; --panel: #fafbf3; --ink: #1b2118; --quiet: #525a4a; --rule: #d3d6c4; --grid: #e4e6d6; --line: #7f8770;
+  --accent: #1c6a3d; --accent-soft: #d9e8d3; --on-accent: #ffffff; --track: #1c6a3d; --track-2: #525a4a;
+  --good: #1c6a3d; --bad: #525a4a; --code-bg: #e8eadb; --hatch: #7f8770;
+  --info: #2b5a78; --info-bg: #dbe6ea; --wire-white: #ffffff;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12160f; --panel: #1a2016; --ink: #e6e9da; --quiet: #a7ae98; --rule: #2f3728; --grid: #1a1f16; --line: #7d866e;
+    --accent: #74cf93; --accent-soft: #1a3223; --on-accent: #0e140c; --track: #74cf93; --track-2: #a7ae98;
+    --good: #74cf93; --bad: #a7ae98; --code-bg: #0d110b; --hatch: #7d866e;
+    --info: #8dbbd6; --info-bg: #162a35;
+  }
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.6 var(--sans); }
+a { color: var(--track); }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+code, pre { font-family: var(--mono); }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+@media (max-width: 600px) { .wrap { padding: 0 16px; } }
+
+/* hero: fills the first screen; the numbers strip sits at its bottom edge */
+.hero { position: relative; overflow: hidden; min-height: calc(100svh - 64px); display: flex; flex-direction: column;
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px; background-position: -1px -1px; }
+.bgcode { position: absolute; inset: 0 0 auto auto; width: 62%; margin: 0; padding: 40px 0 0; color: var(--ink); opacity: .07;
+  font: 15px/1.7 var(--mono); white-space: pre; pointer-events: none; user-select: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
+.hero-grid { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 24px; padding-bottom: 28px; }
+.prompt { font: 600 16px var(--mono); color: var(--track); margin: 0 0 6px; }
+.prompt .cur { display: inline-block; width: .6em; height: 1.05em; vertical-align: -.15em; background: var(--accent); margin-left: 4px; animation: blink 1.1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.wordmark { font: 900 clamp(30px, 5.1vw, 80px)/1.02 var(--mono); letter-spacing: -0.04em; margin: 0; white-space: nowrap; }
+.page-title { font: 900 clamp(28px, 4.2vw, 56px)/1.08 var(--mono); letter-spacing: -0.03em; margin: 0; }
+.card h3 a { color: inherit; }
+.tagline { font-weight: 700; font-size: clamp(19px, 1.9vw, 25px); line-height: 1.3; color: var(--accent); margin: 14px 0 10px; }
+.lede { color: var(--quiet); margin: 0 0 24px; max-width: 38em; }
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: 1px solid var(--rule); background: var(--panel);
+  color: var(--ink); font: 700 16px var(--sans); text-decoration: none; border-radius: 3px; }
+.btn svg { width: 18px; height: 18px; }
+.btn.star { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn:hover { border-color: var(--ink); }
+.cmd { display: flex; align-items: stretch; border: 1px solid var(--rule); background: var(--panel); border-radius: 3px; max-width: 640px; }
+.cmd pre { flex: 1; margin: 0; padding: 12px 14px; font-size: 14px; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.cmd .dollar { color: var(--good); user-select: none; }
+.copy { border: 0; border-left: 1px solid var(--rule); background: none; color: var(--accent); font: 700 14px var(--mono); padding: 0 16px; cursor: pointer; }
+
+
+/* numbers strip */
+.numbers { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--rule); background: var(--panel); margin-bottom: 14px; }
+.numbers > div { padding: 16px 20px; border-left: 1px solid var(--rule); min-width: 0; }
+.numbers > div:first-child { border-left: 0; }
+.numbers .n { display: block; font: 800 34px/1.1 var(--mono); color: var(--accent); }
+.numbers .l { display: block; font-weight: 700; }
+.numbers code { display: block; font-size: 11.5px; color: var(--quiet); overflow-wrap: anywhere; margin-top: 4px; }
+
+@media (max-width: 960px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .bgcode { width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .numbers { grid-template-columns: repeat(2, 1fr); }
+  .numbers > div:nth-child(3) { border-left: 0; }
+  .numbers > div:nth-child(n+3) { border-top: 1px solid var(--rule); }
+}
+@media (max-width: 600px) {
+  .hero-grid { padding-top: 8px; }
+  .prompt { font-size: 14px; }
+  .bgcode { opacity: .045; }
+  .lede { font-size: 16px; margin-bottom: 18px; }
+  .btn { padding: 10px 14px; font-size: 15px; }
+  .cmd pre { font-size: 12.5px; }
+  .numbers .n { font-size: 26px; }
+  .numbers > div { padding: 12px 14px; }
+}
+
+/* sections */
+section.band { padding: 72px 0; border-top: 1px solid var(--rule); }
+h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em; }
+h3 { font-size: 19px; margin: 0 0 6px; }
+.sub { color: var(--quiet); max-width: 46em; margin: 0 0 32px; }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.card { background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--accent); padding: 22px; border-radius: 3px; }
+.card p { margin: 0; color: var(--quiet); }
+.cards.four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 1100px) { .cards.four { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 860px) { .cards, .cards.four { grid-template-columns: 1fr; } }
+.status { display: inline-block; font: 700 12px var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--quiet); border-radius: 2px; padding: 2px 7px; margin-bottom: 10px; }
+.after .status, .card p .status { margin: 0; vertical-align: 1px; }
+.after { margin: 28px 0 0; max-width: 46em; }
+.feature { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px; align-items: start; }
+@media (max-width: 860px) { .feature { grid-template-columns: minmax(0, 1fr); } }
+figure { margin: 0; }
+figure img { width: 100%; height: auto; display: block; background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; }
+figcaption { font-size: 14px; color: var(--quiet); margin-top: 8px; }
+.json { background: var(--code-bg); border: 1px solid var(--rule); padding: 12px 14px; font-size: 13px; overflow-x: auto; border-radius: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--quiet); }
+td code { font-size: 13px; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; }
+.num { font-family: var(--mono); color: var(--accent); font-weight: 700; }
+pre.block { background: var(--code-bg); border: 1px solid var(--rule); padding: 14px; overflow-x: auto; font-size: 14px; border-radius: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* a command shows whole: it wraps at spaces, continuation lines hang two characters in (more for an indented line) */
+.cmd pre .ln, pre.block .ln { display: block; padding-left: 2ch; text-indent: -2ch; }
+/* output wraps too, its continuation lines hang by --hang */
+.json .ln { display: block; padding-left: var(--hang, 2ch); text-indent: calc(-1 * var(--hang, 2ch)); }
+/* a word with a hyphen or slash moves to the next line whole, and breaks only if it alone is wider than the box */
+pre .ln .w { display: inline-block; max-width: 100%; text-indent: 0; }
+footer { border-top: 1px solid var(--rule); padding: 32px 0 48px; color: var(--quiet); font-size: 15px; }
+footer a { margin-right: 18px; }
+
+/* the first screen's stage: the real artifact, replayed */
+.stage { background: var(--panel); border: 1px solid var(--rule); border-radius: 4px; box-shadow: 0 1px 0 var(--rule); min-width: 0; }
+.stage-head { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--rule); font: 13px var(--mono); color: var(--quiet); }
+.stage-head b { color: var(--ink); }
+.stage-head span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.stage-lines { margin: 0; padding: 10px 12px; min-height: calc(8 * 1.65em + 20px); background: var(--code-bg); font: 12.5px/1.65 var(--mono); color: var(--quiet); white-space: pre-wrap; overflow-wrap: anywhere; }
+.stage-lines .ev { color: var(--accent); font-weight: 700; }
+.stage-lines .in { color: var(--ink); }
+.stage-foot { padding: 8px 12px; font-size: 13px; color: var(--quiet); border-top: 1px solid var(--rule); }
+
+/* figures: fixed-layout SVG from figures.py, colored by these classes only */
+svg.viz { display: block; width: 100%; height: auto; font-family: var(--sans); }
+svg .t { fill: var(--ink); } svg .tq { fill: var(--quiet); } svg .ta { fill: var(--accent); }
+svg .bx { fill: var(--panel); stroke: var(--line); stroke-width: 1.25; }
+svg .bxp { fill: var(--code-bg); stroke: var(--rule); stroke-width: 1.25; }
+svg .bxa { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+svg .bxk { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+svg .bxd { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .edge { fill: none; stroke: var(--ink); stroke-width: 3.5; }
+svg .edge2 { fill: none; stroke: var(--line); stroke-width: 1.5; }
+svg .ln { fill: none; stroke: var(--line); stroke-width: 1.5; }
+svg .lna { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+svg .lnd { fill: none; stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 5 5; }
+svg .lka { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+svg .stopbar { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+svg .intr { fill: var(--paper); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+svg .fl { fill: var(--line); } svg .fa { fill: var(--accent); }
+svg .halo { paint-order: stroke fill; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round; }
+svg .ton { fill: var(--on-accent); }
+
+/* the marks: one small drawing an idea, on one grid, one line weight */
+svg.mark { display: block; width: 72px; height: 72px; }
+svg.mark .mk { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+svg.mark .mka { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+svg.mark .mkf { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 5; stroke-linejoin: round; }
+svg.mark .mkfa { fill: var(--accent); stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
+svg.mark .mkfi { fill: var(--ink); }
+svg.mark .mkd { stroke-dasharray: 2 9; }
+svg.mark .mkt { stroke-width: 3.5; }
+svg .edge3 { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
+svg .lnon { fill: none; stroke: var(--on-accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+/* the first screen's site: a part is faint until its stage has run */
+svg .st { transition: opacity .35s; }
+svg .st.off { opacity: .1; }
+@media (prefers-reduced-motion: reduce) { svg .st { transition: none; } }
+svg .dot { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
+svg .knot { fill: var(--accent); stroke: var(--paper); stroke-width: 3; }
+svg .area { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 3; }
+svg .gate { fill: none; stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+svg .area2 { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 3; filter: brightness(.93); }
+svg .gap { fill: var(--paper); } svg .gap2 { fill: var(--accent-soft); }
+svg .reach { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-dasharray: 2 7; stroke-linecap: round; }
+svg .arrival { fill: var(--paper); stroke: var(--ink); stroke-width: 2.6; stroke-dasharray: 3.4 3.4; }
+svg .link { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; }
+svg .lockring { fill: var(--paper); stroke: var(--accent); stroke-width: 2; }
+svg .idring { fill: none; stroke: var(--accent); stroke-width: 2; }
+svg.viz.narrow { display: none; }
+@media (max-width: 900px) { svg.viz.wide { display: none; } svg.viz.narrow { display: block; } }
+svg .linkd { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 3 8; }
+
+/* this page only */
+.under { font-size: 14px; color: var(--quiet); margin: 8px 0 0; max-width: 40em; }
+.wordmark { text-transform: lowercase; }
+.hero .lede { font-size: 18px; }
+
+/* the build on one clock: each stage starts where the one before it ended */
+.clock { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; padding: 12px 14px 4px; font-family: var(--mono); }
+.clock .t { font-weight: 800; font-size: 38px; line-height: 1; color: var(--ink); font-variant-numeric: tabular-nums; }
+.clock .of { font-size: 13px; color: var(--quiet); }
+.wf { list-style: none; margin: 0; padding: 6px 14px 12px; }
+.wf li { display: grid; grid-template-columns: minmax(0, 15.5em) minmax(0, 1fr) 3.2em; align-items: center; gap: 10px; padding: 3px 0; }
+.wf .wn b { display: block; font: 600 13px/1.3 var(--sans); color: var(--ink); }
+.wf .wn small { display: block; font-size: 14px; line-height: 1.4; color: var(--quiet); font-weight: 400; margin-top: 2px; }
+.wf .wt { position: relative; height: 12px; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 2px; }
+.wf .wt i { position: absolute; top: 0; bottom: 0; display: block; background: var(--accent); border-radius: 1px; transition: opacity .25s; }
+.wf .wd { font: 600 12.5px var(--mono); color: var(--quiet); text-align: right; font-variant-numeric: tabular-nums; }
+.wf li.off .wt i { opacity: 0; } .wf li.off .wn b, .wf li.off .wd { color: var(--rule); }
+.wf.full { padding: 0; }
+.wf.full li { grid-template-columns: minmax(0, 24em) minmax(0, 1fr) 3.4em; gap: 18px; padding: 10px 0; border-top: 1px solid var(--rule); align-items: start; }
+.wf.full .wn b { font-size: 16px; } .wf.full .wt { height: 16px; margin-top: 4px; } .wf.full .wd { font-size: 14px; color: var(--ink); margin-top: 3px; }
+.wf.full li.wsum .wt i { background: none; border: 2px solid var(--accent); }
+.wf.full li.wsum .wd { font-weight: 800; color: var(--accent); }
+@media (max-width: 700px) {
+  .wf li, .wf.full li { grid-template-columns: minmax(0, 1fr) 3.2em; gap: 2px 8px; }
+  .wf .wn { grid-column: 1 / -1; } .wf .wt { grid-column: 1; } .wf .wd { grid-column: 2; }
+  .wf.compact .wn b { font-size: 12.5px; }
+}
+@media (prefers-reduced-motion: reduce) { .wf .wt i { transition: none; } }
+.numbers .tg { display: block; font: 700 12.5px var(--mono); color: var(--ink); margin-top: 2px; }
+
+/* a scene: one idea, one figure */
+section.scene { padding: 88px 0; border-top: 1px solid var(--rule); }
+.scene .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+.scene.flip .say { order: 2; }
+.scene .eyebrow { font: 700 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+.scene h2 { font-size: clamp(28px, 3.3vw, 42px); line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 22px; }
+.scene dl { margin: 0; }
+.scene dt { font: 700 12.5px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); margin: 16px 0 3px; }
+.scene dd { margin: 0; font-size: 18px; line-height: 1.5; max-width: 30em; }
+.scene dd.here { color: var(--ink); } .scene dd.usual { color: var(--quiet); } .scene dd.you { font-weight: 600; }
+.scene .ev { margin: 20px 0 0; font: 13.5px/1.5 var(--mono); color: var(--quiet); max-width: 38em; }
+.scene .ev .status { margin: 0 8px 0 0; vertical-align: 1px; }
+.scene figure { max-width: 560px; width: 100%; justify-self: center; }
+.scene figure .frame { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 18px; }
+@media (max-width: 900px) {
+  section.scene { padding: 56px 0; }
+  .scene .wrap { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .scene.flip .say { order: 0; }
+  .scene dd { font-size: 17px; }
+  .scene figure .frame { padding: 10px; }
+}
+.scene.center .wrap { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+.scene.center .lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+@media (max-width: 900px) { .scene.center .lead { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule); background: var(--panel); }
+.facts > div { padding: 22px 24px; border-left: 1px solid var(--rule); }
+.facts > div:first-child { border-left: 0; }
+.facts .n { display: block; font: 800 clamp(30px, 4.4vw, 54px)/1.05 var(--mono); color: var(--accent); letter-spacing: -0.02em; }
+.facts .l { display: block; font-size: 17px; margin-top: 6px; }
+@media (max-width: 640px) { .facts { grid-template-columns: minmax(0, 1fr); } .facts > div + div { border-left: 0; border-top: 1px solid var(--rule); } }
+.reqs { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 16px; }
+.reqs li .status { margin: 0 8px 0 0; vertical-align: 1px; }
+.h3 { font: 700 13px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); margin: 0 0 12px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.two ul { margin: 0; padding: 0; list-style: none; }
+.two li { padding: 10px 0; border-top: 1px solid var(--rule); font-size: 16.5px; }
+.two li b { display: block; }
+.two li span.d { color: var(--quiet); }
+.two li .status { margin: 0 0 0 6px; vertical-align: 1px; }
+
+/* status words: by fill and border pattern, not by hue */
+.status { display: inline-block; font: 700 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); border: 1px solid var(--quiet); border-radius: 2px; padding: 1px 6px; }
+.status.s-measured { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.status.s-built { background: var(--accent-soft); border-color: var(--accent); }
+.status.s-designed { border-style: dashed; }
+
+/* where each part stands: one row a part, one column a status */
+.sgrid { border: 1px solid var(--rule); background: var(--panel); }
+.sr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 7.4em); align-items: center; border-top: 1px solid var(--rule); }
+.sr:first-child { border-top: 0; }
+.sr .sw { padding: 9px 16px; font-size: 16px; }
+.sr .sh { font: 700 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); text-align: center; padding: 10px 4px; }
+.sr .sc { align-self: stretch; display: flex; align-items: center; justify-content: center; border-left: 1px solid var(--rule); }
+.sr .sc.on::before { content: ""; display: block; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); }
+.sr .sc.s-measured::before { background: var(--ink); }
+.sr .sc.s-built::before { background: var(--accent); border-color: var(--accent); }
+.sr .sc.s-built.off::before { background: none; border-color: var(--accent); }
+.sr .sc.s-designed::before { border-style: dashed; border-color: var(--line); }
+@media (max-width: 760px) {
+  .sr { grid-template-columns: minmax(0, 1fr) auto; }
+  .sr.shead { display: none; }
+  .sr .sc { display: none; border: 0; }
+  .sr .sc.on { display: flex; padding: 0 12px; }
+  .sr .sc.on::before { display: none; }
+  .sr .sc.on::after { content: attr(data-s); font: 700 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; border: 1px solid var(--quiet); border-radius: 2px; padding: 1px 6px; color: var(--ink); white-space: nowrap; }
+  .sr .sc.s-measured::after { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .sr .sc.s-built::after { background: var(--accent-soft); border-color: var(--accent); }
+  .sr .sc.s-built.off::after { background: none; }
+  .sr .sc.s-designed::after { border-style: dashed; }
+  .sr .sw { padding: 9px 12px; font-size: 15px; }
+}
+.sr .sw { padding: 7px 16px; }
+.stage-head span:last-child { flex: none; }
+h2, .scene h2 { text-wrap: balance; }
+.scene dd, .scene .ev, .sub, .lede, .under, .wf small, .two li span.d { text-wrap: pretty; }
+@media (max-width: 900px) {
+  .scene figure .frame { padding: 8px 0; border-left: 0; border-right: 0; border-radius: 0; background: none; }
+}
+@media (max-width: 600px) { .stage .site { padding: 8px 4px 0; } }
+
+/* the marks beside each idea, and as the list of ideas */
+.mk-anchor { margin: 0 0 14px; }
+.mk-anchor svg.mark { width: 76px; height: 76px; }
+.marks { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 8px; max-width: 34em; }
+.marks a { display: block; color: var(--ink); text-decoration: none; font: 600 13px/1.3 var(--sans); }
+.marks a:hover span, .marks a:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+.marks svg.mark { width: 48px; height: 48px; margin-bottom: 6px; }
+@media (max-width: 420px) { .marks { gap: 14px 6px; } .marks a { font-size: 12px; } .marks svg.mark { width: 42px; height: 42px; } }
+
+/* the first screen: the site, the clock, and the stage that is running */
+.stage .site { padding: 12px 12px 0; }
+.stage .clock { align-items: center; padding: 8px 14px 6px; }
+.stage .clock .of { display: flex; flex-direction: column; min-width: 0; }
+.stage .clock .of b { font: 700 14.5px/1.3 var(--sans); color: var(--ink); }
+.prog { padding: 0 14px 12px; }
+.prog .bar { position: relative; display: block; height: 8px; background: var(--code-bg); border: 1px solid var(--rule); border-radius: 2px; }
+.prog .bar i { position: absolute; top: 0; bottom: 0; display: block; }
+.prog .bar #pbar { left: 0; background: var(--accent); transition: width .3s linear; }
+.prog .bar i:not(#pbar) { width: 1px; background: var(--panel); opacity: .9; }
+@media (prefers-reduced-motion: reduce) { .prog .bar #pbar { transition: none; } }
+@media (max-width: 600px) { .stage .site { padding: 8px 4px 0; } }
+
+/* the position: its three answers side by side, then the figure at full width */
+.scene .say.wide { max-width: none; }
+.scene dl.cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 40px; }
+.scene dl.cols dd { max-width: none; }
+.scene dl.cols > div:only-child dd { max-width: 40em; }
+@media (max-width: 900px) { .scene dl.cols { grid-auto-flow: row; } }
+.scene figure.full { max-width: none; }
+.scene figure.full .frame { padding: 28px 32px; border: 0; }   /* the position figure draws open space: no frame around it */
+@media (max-width: 900px) { .scene figure.full .frame { padding: 8px 0; } }
+
+/* the five habits: one panel each */
+.blunders { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .blunders { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .blunders { grid-template-columns: minmax(0, 1fr); } }
+.blunder { background: var(--panel); border: 1px solid var(--rule); border-top: 3px solid var(--ink); border-radius: 3px; padding: 18px 18px 20px; display: flex; flex-direction: column; }
+.blunder svg.mark { width: 56px; height: 56px; margin-bottom: 12px; }
+.blunder h3 { font-size: 18px; line-height: 1.25; margin: 0 0 8px; }
+.blunder p { margin: 0; font-size: 15.5px; line-height: 1.45; }
+.blunder .cost { color: var(--quiet); padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px dashed var(--line); flex: 1; }
+.blunder .fix { color: var(--ink); }
+.blunder .fix .status { display: table; margin: 0 0 6px; }
+
+/* the ten ideas: a grid of tiles, each with its mark */
+.ideas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .ideas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .ideas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
+.idea { display: block; background: var(--panel); border: 1px solid var(--rule); border-radius: 3px; padding: 18px; color: var(--ink); text-decoration: none; }
+.idea:hover, .idea:focus-visible { border-color: var(--accent); }
+.idea svg.mark { width: 64px; height: 64px; margin-bottom: 12px; }
+.idea b { display: block; font-size: 17px; line-height: 1.25; margin-bottom: 4px; }
+.idea span { display: block; font-size: 14.5px; line-height: 1.4; color: var(--quiet); }
+@media (max-width: 420px) { .idea { padding: 14px; } .idea svg.mark { width: 52px; height: 52px; } .idea b { font-size: 15.5px; } .idea span { font-size: 13.5px; } }
+
+/* status lines: one status a row; a badge column of fixed width, then the text */
+ul.ev { list-style: none; margin: 22px 0 0; padding: 0; max-width: 36em; }
+ul.ev li { display: grid; grid-template-columns: 7.2em minmax(0, 1fr); gap: 0 14px; align-items: baseline; padding: 5px 0; }
+ul.ev li > .status { display: block; text-align: center; margin: 0; }
+ul.ev li > span:last-child { font: 15.5px/1.45 var(--sans); color: var(--quiet); }
+ul.ev code { font-size: 13.5px; }
+.status.s-inuse { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.sr .sc.s-inuse::before { background: var(--accent); border-color: var(--accent); }
+.sr .sc.s-built::before { background: var(--accent-soft); border-color: var(--accent); }
+@media (max-width: 760px) {
+  .sr .sc.s-inuse::after { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+}
+.blunder .fix + .fix { margin-top: 12px; border-top: 0; padding-top: 0; }
+.scene .more { margin: 22px 0 0; font-size: 16px; }
+.estimate .est-h { margin: 14px 0 0; }
+.scene .incode { margin: 10px 0 0; font-size: 14.5px; }
+.status.s-planned { background: none; border-style: dotted; color: var(--quiet); }
+.sr .sc.s-planned::before { border-style: dotted; border-color: var(--line); }
+@media (max-width: 760px) { .sr .sc.s-planned::after { border-style: dotted; } }
+
+/* the post-quantum section's table: one row per layer, in the notes page's table style; below 600 px each row stacks as a labeled card */
+.scene table.pq { border-collapse: collapse; width: 100%; margin: 22px 0 0; font-size: 14.5px; line-height: 1.45; border-top: 2px solid var(--rule); }
+.scene table.pq th, .scene table.pq td { text-align: left; vertical-align: top; padding: 8px 8px; border-bottom: 1px solid var(--rule); color: var(--quiet); }
+.scene table.pq th { font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; border-bottom: 2px solid var(--rule); }
+.scene table.pq tr:nth-child(even) td { background: var(--panel); }
+.scene table.pq td:first-child { color: var(--ink); font-weight: 600; width: 26%; }
+.scene table.pq .status { margin: 0 6px 3px 0; vertical-align: 1px; }
+.scene p.pq-hops { margin: 12px 0 0; font-size: 15.5px; color: var(--quiet); }
+@media (max-width: 600px) {
+  .scene table.pq, .scene table.pq tbody, .scene table.pq tr, .scene table.pq td { display: block; width: auto; }
+  .scene table.pq tr:first-child { display: none; }
+  .scene table.pq tr { border-bottom: 1px solid var(--rule); padding: 8px 0; }
+  .scene table.pq td { border: 0; padding: 3px 8px; }
+  .scene table.pq td:first-child { width: auto; }
+  .scene table.pq td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin-top: 4px; }
+}
+/* Additions the scene modules need. The first lane includes this file's rules in the page's css. */
+.scene .known, .band .known { margin: -12px 0 18px; font-size: 14.5px; color: var(--quiet); }
+.known i { font-style: italic; }
+.scene figure.full + figure.full { margin-top: 28px; }
+/* the invitation */
+.grade .wrap { max-width: 860px; }
+.grade h2 { margin-bottom: 14px; }
+.grade p.lead { font-size: 20px; line-height: 1.5; }
+.grade ul { padding-left: 20px; font-size: 17px; line-height: 1.55; }
+.grade .mk-anchor svg.mark { width: 76px; height: 76px; }
+/* the worked estimate under the path figure */
+.estimate .est-h { margin: 0 0 12px; font-size: 16px; }
+.estimate ul.est { margin: 18px 0 0; padding-left: 20px; font-size: 16px; line-height: 1.5; display: grid; gap: 8px; max-width: 62em; }
+.estimate .assume { margin: 16px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--quiet); max-width: 66em; }
+/* the sources under the race of clocks */
+.sources { margin-top: 18px; font-size: 14.5px; line-height: 1.5; color: var(--quiet); max-width: 70em; }
+.sources ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 5px; }
+.sources b { color: var(--ink); }
+/* the encryption map's hop table: one row per hop, three plain answers with the map's colors; below 760 px each row stacks as a card */
+.scene table.hops { border-collapse: collapse; width: 100%; margin: 0; font-size: 14.5px; line-height: 1.45; border-top: 2px solid var(--rule); }
+.scene p.hops-cap { margin: 24px 0 10px; font-size: 15px; color: var(--quiet); }
+.scene table.hops th, .scene table.hops td { text-align: left; vertical-align: top; padding: 10px 10px; border-bottom: 1px solid var(--rule); color: var(--quiet); }
+.scene table.hops th { font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; border-bottom: 2px solid var(--rule); }
+.scene table.hops tr:nth-child(even) td { background: var(--panel); }
+.scene table.hops td:first-child { color: var(--ink); width: 17%; }
+.scene table.hops td:first-child b { display: block; margin-top: 6px; }
+.scene table.hops td:last-child { width: 13%; }
+.scene table.hops .ans { display: block; }
+.scene table.hops .ans + .ans { margin-top: 6px; }
+.scene table.hops .ans b { color: var(--ink); }
+.scene table.hops .hn { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 13px/22px var(--sans); text-align: center; margin-right: 8px; vertical-align: middle; }
+/* a swatch draws the map's line: color = protection; solid = running today; outline = not yet */
+.hsw { display: inline-block; width: 26px; height: 6px; margin: 0 8px 0 0; vertical-align: 3px; box-sizing: border-box; }
+.hsw-pq { background: var(--accent); }
+.hsw-classic { background: var(--info); }
+.hsw-signin { background: var(--wire-white); border: 1.5px solid var(--ink); height: 8px; vertical-align: 2px; }
+.hsw-ssh { height: 0; border-top: 6px dotted var(--accent); vertical-align: 4px; }
+.hsw-mesh { height: 12px; border-radius: 6px; background: var(--info-bg); border: 2px solid var(--info); vertical-align: 0; }
+.hsw-later, .hsw-out { height: 10px; background: none; border: 2.5px dashed var(--accent); vertical-align: 1px; }
+.hsw-classic.hsw-out { border-color: var(--info); background: none; }
+.hsw-none { background: none; }
+.scene table.hops .today { display: inline-block; color: var(--ink); font-weight: 600; padding-left: 24px; position: relative; }
+.scene table.hops .today::before { content: ""; position: absolute; left: 0; top: 3px; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; }
+.scene table.hops .today.run::before { background: var(--accent); border: 2px solid var(--accent); }
+.scene table.hops .today.notyet::before { border: 2px dashed var(--ink); }
+@media (max-width: 760px) {
+  .scene table.hops, .scene table.hops tbody, .scene table.hops tr, .scene table.hops td { display: block; width: auto; }
+  .scene table.hops tr:first-child { display: none; }
+  .scene table.hops tr { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+  .scene table.hops td { border: 0; padding: 3px 8px; }
+  .scene table.hops td:first-child, .scene table.hops td:last-child { width: auto; }
+  .scene table.hops td:first-child b { display: inline; margin: 0; }
+  .scene table.hops td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin: 6px 0 2px; }
+}
+
+.notes { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+.notes h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.notes .sub { font-size: 19px; color: var(--quiet); margin: 0 0 22px; }
+.notes section { padding: 34px 0 10px; border-bottom: 1px solid var(--rule); }
+.notes section h2 { font-size: 24px; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+.notes section h3 { font-size: 17px; margin: 24px 0 8px; }
+.notes p, .notes li { font-size: 16.5px; line-height: 1.55; max-width: 44em; }
+.notes p.plain { font-size: 18px; line-height: 1.5; }
+.notes p, .notes li, .notes td, .notes h2, .notes h3 { text-wrap: pretty; }
+.notes ul { padding-left: 20px; }
+.notes code, .notes td code, .notes a { overflow-wrap: normal; word-break: normal; }
+.notes .tw { overflow-x: auto; }
+.notes table { border-collapse: collapse; width: 100%; margin: 14px 0 18px; font-size: 15px; line-height: 1.45; }
+.notes th, .notes td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
+.notes th { font: 700 12.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); border-bottom: 2px solid var(--rule); white-space: nowrap; }
+.notes tr:nth-child(odd) td { background: var(--panel); }
+.notes td .status, .notes li .status, .notes p .status { margin: 0 6px 0 0; vertical-align: 1px; }
+.notes .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 12px 0; margin: 0 0 6px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 15px; }
+.notes .legend span.k { display: inline-flex; align-items: center; gap: 8px; }
+.notes pre.cmd { font: 14px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px; padding: 10px 12px; overflow-x: auto; white-space: pre; }
+/* The figures: drawn 760 units wide with 13-unit text. Below 740 px the figure keeps 700 px and scrolls sideways,
+   so its smallest text stays at 12 px. */
+.notes figure.px { margin: 18px 0 8px; }
+.notes figure.px .frame { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; overflow-x: auto; }
+.notes figure.px svg.viz { font-family: Helvetica, Arial, "Liberation Sans", sans-serif; }
+@media (max-width: 740px) { .notes figure.px .frame { padding: 8px; } .notes figure.px svg.viz { min-width: 700px; } }
+.notes figure.px figcaption { font-size: 14px; color: var(--quiet); margin: 6px 0 0; }
+/* The figures' classes, mapped onto this page's tokens: map green for what returns, blue for eviction and
+   privilege, quiet olive for what is held or dropped. State is drawn by dashes, never by a warning color. */
+.px svg .bx { fill: var(--paper); stroke: var(--line); stroke-width: 1.25; }
+.px svg .bxp { fill: var(--panel); stroke: var(--rule); stroke-width: 1.25; }
+.px svg .bxa, .px svg .bxg { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.25; }
+.px svg .bxi { fill: var(--info-bg); stroke: var(--info); stroke-width: 1.25; }
+.px svg .bxm { fill: var(--code-bg); stroke: var(--quiet); stroke-width: 1.25; }
+.px svg .bxd { fill: var(--paper); stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.px svg .ln { fill: none; stroke: var(--line); stroke-width: 1.25; }
+.px svg .lna { fill: none; stroke: var(--accent); stroke-width: 2; }
+.px svg .lnx { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 6; }
+.px svg .t { fill: var(--ink); } .px svg .tq { fill: var(--quiet); } .px svg .tg { fill: var(--accent); }
+.px svg .ti { fill: var(--info); } .px svg .tm { fill: var(--quiet); } .px svg .ton { fill: var(--on-accent); }
+.px svg .fa, .px svg .fg { fill: var(--accent); } .px svg .fl { fill: var(--line); } .px svg .fm { fill: var(--quiet); }
+.px svg .fc { fill: var(--ink); }
+.px svg path, .px svg line { stroke-linejoin: round; }
+@media (max-width: 600px) {
+  .notes table, .notes tbody, .notes tr, .notes td { display: block; width: auto; }
+  .notes tr:first-child:has(th) { display: none; }
+  .notes tr { border-bottom: 1px solid var(--rule); padding: 8px 0; }
+  .notes td { border: 0; padding: 3px 10px; }
+  .notes td:empty { display: none; }
+  .notes td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin-top: 4px; }
+  .notes h1 { font-size: 28px; }
+}
+</style>
+<!-- sitebar:head --><link rel="preload" href="../../../design-system/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../../design-system/sitebar.css">
+<script src="../../../design-system/sitebar.js" defer></script>
+<noscript><style>.sitebar__group:hover>.sitebar__menu,.sitebar__group:focus-within>.sitebar__menu{display:block}.sitebar-toc:target{display:block}@media (max-width:999px){.sitebar__toggle{display:none!important}.sitebar__nav{display:block;position:static;overflow-x:auto;box-shadow:none;border:0}.sitebar__list{flex-direction:row;padding:0}.sitebar__item{border:0}.sitebar__group>.sitebar__menu{display:none!important}}</style></noscript><!-- /sitebar:head -->
+</head>
+<body>
+<!-- sitebar:top --><header class="sitebar">
+  <div class="sitebar__bar">
+    <a class="sitebar__brand" href="../../"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="square" aria-hidden="true"><path d="M24 22L12 18L6 28L10 40L18 44"/><path d="M40 22L52 18L58 28L54 40L46 44"/><path d="M24 22L26 38L32 48L38 38L40 22"/></svg><span>goat</span></a>
+    <button class="sitebar__toggle" type="button" aria-expanded="false" aria-controls="sitebar-nav"><span class="sitebar__burger" aria-hidden="true"></span>Menu</button>
+    <nav class="sitebar__nav" id="sitebar-nav" aria-label="goat pages"><ul class="sitebar__list"><li class="sitebar__item"><a class="sitebar__top" href="../../">Overview</a></li><li class="sitebar__item sitebar__group" data-current><button class="sitebar__top" type="button" aria-expanded="false" aria-controls="sitebar-m1">Security<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__menu" id="sitebar-m1"><li><a href="../">Security</a></li><li><a href="./" aria-current="page">Phoenix site rebuild</a></li><li><a href="../../sec4laymen/">Security in plain words</a></li><li><a href="../../hybrid-encryption/">Hybrid encryption</a></li><li><a href="../../diffie-hellman/">Diffie-Hellman</a></li><li><a href="../../elliptic-curves/">Elliptic curves</a></li><li><a href="../../quantum-and-llms/">Quantum and AI threats</a></li><li><a href="../notes/">Security notes and sources</a></li></ul></li><li class="sitebar__item sitebar__group"><button class="sitebar__top" type="button" aria-expanded="false" aria-controls="sitebar-m2">Components<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__menu" id="sitebar-m2"><li><a href="../../goatbuilder/">goatbuilder</a></li><li><a href="../../goat-cli/">goat command line</a></li><li><a href="../../panoscope/">panoscope</a></li><li><a href="../../fieldkit-feeds/">Fieldkit feeds</a></li><li><a href="../../industry/">For industry</a></li></ul></li><li class="sitebar__item sitebar__group"><button class="sitebar__top" type="button" aria-expanded="false" aria-controls="sitebar-m3">Guides<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></button><ul class="sitebar__menu" id="sitebar-m3"><li><a href="../../../hello-galaxy/">Hello Galaxy tutorial</a></li><li><a href="../../cost-calculator/">Cost calculator</a></li><li><a href="../../splash-page/">Landing pages</a></li></ul></li><li class="sitebar__item"><a class="sitebar__top" href="../../pages/">All pages</a></li></ul></nav>
+    <a class="sitebar__contents" href="#sitebar-contents" role="button" aria-expanded="false" aria-controls="sitebar-contents">Contents<svg class="sitebar__chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5L6 7.5L9 4.5"/></svg></a>
+    <a class="sitebar__gh" href="https://github.com/USAREUR-AF/goatcore"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0c4.42 0 8 3.58 8 8a8.01 8.01 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82a7.6 7.6 0 0 0-4 0C3.49 1.13 2.82 1.35 2.82 1.35c-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A8 8 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg><span>GitHub</span></a>
+  </div>
+</header>
+<nav class="sitebar-toc" id="sitebar-contents" aria-label="Contents" data-nosnippet><p class="sitebar-toc__title">Contents</p><ul><li><a href="#why">Why</a></li><li><a href="#carried">What returns</a></li><li><a href="#modes">Two modes</a></li><li><a href="#steps">Seven steps</a></li><li><a href="#passkeys">Passkeys</a></li><li><a href="#drift">Drift</a></li><li><a href="#endpoints">Devices</a></li><li><a href="#root">Root of trust</a></li><li><a href="#review">Review page</a></li><li><a href="#status">Status</a></li></ul></nav><!-- /sitebar:top -->
+<main class="notes">
+  <h1>Phoenix, the goat site rebuild</h1>
+  <p class="sub">Bring back proof of who belongs, never the old disks.</p>
+  <p class="plain">A goat site is built from its declaration by one command, so building it again is cheap: the time is <a href="../#rebuild">measured on the security page</a>. The hard part is bringing a site back without a squatter: an account, key or rule that an intruder left behind. Phoenix carries one signed list of who and what belongs, builds the site from nothing, and checks every entry before that entry can act.</p>
+  <p>Most of Phoenix is designed and not built. Each part below carries its status, read from goatcore's <code>main</code> branch.</p>
+  <div class="legend" aria-label="Status words">
+    <span class="k"><span class="status s-measured">measured</span>a named run on real machines</span>
+    <span class="k"><span class="status s-built">built</span>in the code on <code>main</code></span>
+    <span class="k"><span class="status s-designed">designed</span>decided, not built</span>
+  </div>
+
+<section id="why"><h2>Copying the stores back carries the squatter with everything else</h2>
+<p class="plain">Today a site that the hub has cut off returns by being seeded again from the hub's copy of its stores. That copy holds every account and every row, so an account nobody can explain comes back with the rest.</p>
+<p>Phoenix replaces the copy with an extract: one file per site that lists the people, machines and processes the site owns, and nothing else. The hub takes the extract, the old site is burnt down, the site is built again from nothing by the same commands that built it the first time, and each entry of the extract passes a check, the comb, before it exists on the new site. An entry that fails stays held and never acts.</p>
+<figure class="px"><div class="frame"><svg class="viz" viewBox="0 0 760 778" role="img" aria-label="Copying a site&#x27;s stores back brings back everything, an unexplained account included; Phoenix reads a signed list of who belongs at the hub, builds the site from nothing, and passes each entry through a check, so the unexplained account stays held.">
+<text x="20" y="26" class="t" font-size="15" font-weight="700">Copying the stores back</text>
+<text x="219" y="26" class="tq" font-size="13">how a cut-off site returns today: re-seeded from the hub</text>
+<rect x="20" y="46" width="250" height="124" rx="12" class="bxp"/>
+<text x="36" y="70.4" class="tq" font-size="13" font-weight="700">Old site</text>
+<circle cx="56" cy="103" r="6" class="fa"/><path d="M45 120q11 -16 22 0z" class="fa"/>
+<circle cx="102" cy="103" r="6" class="fa"/><path d="M91 120q11 -16 22 0z" class="fa"/>
+<rect x="140" y="101" width="16" height="19" rx="3" class="fa"/>
+<rect x="186" y="101" width="16" height="19" rx="3" class="fa"/>
+<path d="M240 96l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<circle cx="56" cy="141" r="6" class="fa"/><path d="M45 158q11 -16 22 0z" class="fa"/>
+<rect x="94" y="139" width="16" height="19" rx="3" class="fa"/>
+<circle cx="148" cy="141" r="6" class="fc"/><path d="M137 158q11 -16 22 0z" class="fc"/>
+<circle cx="148" cy="147" r="17" class="lnx" style="stroke-width:1.5"/>
+<path d="M194 134l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<rect x="490" y="46" width="250" height="124" rx="12" class="bxp"/>
+<text x="506" y="70.4" class="tq" font-size="13" font-weight="700">Site after the copy</text>
+<circle cx="526" cy="103" r="6" class="fa"/><path d="M515 120q11 -16 22 0z" class="fa"/>
+<circle cx="572" cy="103" r="6" class="fa"/><path d="M561 120q11 -16 22 0z" class="fa"/>
+<rect x="610" y="101" width="16" height="19" rx="3" class="fa"/>
+<rect x="656" y="101" width="16" height="19" rx="3" class="fa"/>
+<path d="M710 96l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<circle cx="526" cy="141" r="6" class="fa"/><path d="M515 158q11 -16 22 0z" class="fa"/>
+<rect x="564" y="139" width="16" height="19" rx="3" class="fa"/>
+<circle cx="618" cy="141" r="6" class="fc"/><path d="M607 158q11 -16 22 0z" class="fc"/>
+<circle cx="618" cy="147" r="17" class="lnx" style="stroke-width:1.5"/>
+<path d="M664 134l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<path d="M370 85v14c0 3 20 3 20 0v-14" class="fa"/><ellipse cx="380" cy="85" rx="10" ry="3.5" class="fa"/>
+<path d="M280 112L481.25 112" class="ln"/><path d="M489.25 112L480.25 116.5L480.25 107.5z" class="fl"/>
+<text x="380" y="136" text-anchor="middle" class="tq" font-size="13" font-weight="700">every table, every row</text>
+<text x="615" y="192" text-anchor="middle" class="tq" font-size="13">The squatter comes back with the rest.</text>
+<text x="20" y="216" class="t" font-size="15" font-weight="700">Phoenix</text>
+<text x="94.14" y="216" class="tq" font-size="13">extract at the hub, rebuild from nothing, comb every entry</text>
+<rect x="20" y="236" width="186" height="140" rx="12" class="bxm" stroke-dasharray="5 4"/>
+<text x="36" y="260.4" class="tm" font-size="13" font-weight="700">Old site</text>
+<circle cx="52" cy="293" r="6" class="fa"/><path d="M41 310q11 -16 22 0z" class="fa"/>
+<circle cx="102" cy="293" r="6" class="fa"/><path d="M91 310q11 -16 22 0z" class="fa"/>
+<rect x="144" y="291" width="16" height="19" rx="3" class="fa"/>
+<path d="M52 330l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<rect x="94" y="335" width="16" height="19" rx="3" class="fa"/>
+<circle cx="152" cy="337" r="6" class="fc"/><path d="M141 354q11 -16 22 0z" class="fc"/>
+<circle cx="152" cy="343" r="17" class="lnx" style="stroke-width:1.5"/>
+<text x="113" y="398" text-anchor="middle" class="tq" font-size="13">burnt down after the extract</text>
+<path d="M262 248h84l16 16v100h-100z" class="bx"/><path d="M346 248v16h16" class="ln"/>
+<rect x="274" y="266" width="56" height="4" rx="2" class="fm" opacity="0.45"/>
+<rect x="274" y="279" width="54" height="4" rx="2" class="fm" opacity="0.45"/>
+<rect x="274" y="292" width="72" height="4" rx="2" class="fm" opacity="0.45"/>
+<rect x="274" y="305" width="54" height="4" rx="2" class="fm" opacity="0.45"/>
+<rect x="274" y="318" width="72" height="4" rx="2" class="fm" opacity="0.45"/>
+<circle cx="340" cy="342" r="12" class="fa"/><path d="M335 342l4 4l7 -8" class="ln" style="stroke:var(--on-accent);stroke-width:2"/>
+<path d="M214 306L252.25 306" class="lna"/><path d="M261.25 306L251.25 311L251.25 301z" class="fa"/>
+<text x="312" y="398" text-anchor="middle" class="tq" font-size="13">signed extract</text>
+<rect x="412" y="244" width="12" height="124" rx="4" class="fa"/><rect x="422" y="252" width="16" height="4" rx="2" class="fa"/><rect x="422" y="267.43" width="16" height="4" rx="2" class="fa"/><rect x="422" y="282.86" width="16" height="4" rx="2" class="fa"/><rect x="422" y="298.29" width="16" height="4" rx="2" class="fa"/><rect x="422" y="313.71" width="16" height="4" rx="2" class="fa"/><rect x="422" y="329.14" width="16" height="4" rx="2" class="fa"/><rect x="422" y="344.57" width="16" height="4" rx="2" class="fa"/><rect x="422" y="360" width="16" height="4" rx="2" class="fa"/>
+<path d="M368 306L402.25 306" class="lna"/><path d="M411.25 306L401.25 311L401.25 301z" class="fa"/>
+<text x="436" y="398" class="tq" font-size="13" font-weight="700">comb</text>
+<rect x="490" y="236" width="250" height="140" rx="12" class="bxa"/>
+<text x="506" y="260.4" class="t" font-size="13" font-weight="700">Rebuilt site</text>
+<circle cx="526" cy="293" r="6" class="fa"/><path d="M515 310q11 -16 22 0z" class="fa"/>
+<circle cx="576" cy="293" r="6" class="fa"/><path d="M565 310q11 -16 22 0z" class="fa"/>
+<rect x="618" y="291" width="16" height="19" rx="3" class="fa"/>
+<path d="M526 330l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<rect x="568" y="335" width="16" height="19" rx="3" class="fa"/>
+<path d="M444 306L480.25 306" class="lna"/><path d="M489.25 306L479.25 311L479.25 301z" class="fa"/>
+<text x="615" y="398" text-anchor="middle" class="tq" font-size="13">built from nothing, same commands</text>
+<rect x="300" y="416" width="250" height="60" rx="8" class="bxm"/>
+<circle cx="332" cy="441" r="6" class="fc"/><path d="M321 458q11 -16 22 0z" class="fc"/>
+<circle cx="332" cy="447" r="17" class="lnx" style="stroke-width:1.5"/>
+<text x="366" y="442" class="tm" font-size="15" font-weight="700">Held</text>
+<text x="366" y="461" class="tq" font-size="13">never acts on the new site</text>
+<path d="M425 370L425 407.25" class="ln"/><path d="M425 415.25L420.5 406.25L429.5 406.25z" class="fl"/>
+<circle cx="32" cy="507" r="6" class="fa"/><path d="M21 524q11 -16 22 0z" class="fa"/>
+<text x="52" y="518" class="tq" font-size="13">person</text>
+<rect x="126.88" y="505" width="16" height="19" rx="3" class="fa"/>
+<text x="154.88" y="518" class="tq" font-size="13">machine</text>
+<path d="M247.74 500l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<text x="267.74" y="518" class="tq" font-size="13">process</text>
+<circle cx="363.25" cy="507" r="6" class="fc"/><path d="M352.25 524q11 -16 22 0z" class="fc"/>
+<circle cx="363.25" cy="513" r="17" class="lnx" style="stroke-width:1.5"/>
+<text x="387.25" y="518" class="tq" font-size="13">squatter: no one can explain it</text>
+<rect x="20" y="542" width="397.91" height="150" rx="8" class="bxg"/>
+<text x="36" y="566" class="tg" font-size="15" font-weight="700">In the extract</text>
+<circle cx="39" cy="586.32" r="2.6" class="fg"/>
+<text x="50" y="590.8" class="t" font-size="14">People: id, handle, roles, owner site, sponsor</text>
+<circle cx="39" cy="608.88" r="2.6" class="fg"/>
+<text x="50" y="613.36" class="t" font-size="14">Machines: enrollment identity, class, owner site</text>
+<circle cx="39" cy="631.44" r="2.6" class="fg"/>
+<text x="50" y="635.92" class="t" font-size="14">Processes: OAuth clients, service users</text>
+<circle cx="39" cy="654" r="2.6" class="fg"/>
+<text x="50" y="658.48" class="t" font-size="14">Public keys, by reference</text>
+<rect x="433.91" y="542" width="306.09" height="150" rx="8" class="bxm"/>
+<text x="449.91" y="566" class="tm" font-size="15" font-weight="700">Never in the extract</text>
+<circle cx="452.91" cy="586.32" r="2.6" class="fl"/>
+<text x="463.91" y="590.8" class="t" font-size="14">Passwords, hashes,</text>
+<text x="463.91" y="610.8" class="t" font-size="14">private keys, secrets</text>
+<circle cx="452.91" cy="628.88" r="2.6" class="fl"/>
+<text x="463.91" y="633.36" class="t" font-size="14">Sessions, tokens, logs, data rows</text>
+<circle cx="452.91" cy="651.44" r="2.6" class="fl"/>
+<text x="463.91" y="655.92" class="t" font-size="14">Configuration: groups,</text>
+<text x="463.91" y="675.92" class="t" font-size="14">policies, routes, DNS</text>
+<text x="20" y="718.4" class="tq" font-size="13" data-role="note">Today a site the hub has cut off is re-seeded from the hub and restored (ADR 1205</text>
+<text x="20" y="736.4" class="tq" font-size="13" data-role="note">D4). The extract is one file per site, schema goat-site-extract/v1, signed with the</text>
+<text x="20" y="754.4" class="tq" font-size="13" data-role="note">FIDO2 key of a person on goatnet_rebuild_approvers. ADR 1237 and ADR 1319.</text>
+</svg></div></figure>
+<p>The extract is schema <code>goat-site-extract/<wbr>v1</code>, written by <code>goatbuilder extract</code> and signed with the FIDO2 hardware key of a person on the goatnet's <code>goatnet_<wbr>rebuild_<wbr>approvers</code> list. For a site the hub has cut off, the extract is read from the hub's copy of the site's records, never from the site's own disks: anything the cut-off site wrote after it was cut off never reached the hub. If the site can still produce its own extract, that file is evidence only, and every difference from the hub's copy is listed as a warning sign.</p>
+</section>
+
+<section id="carried"><h2>What Phoenix restores, and what it never carries</h2>
+<p class="plain">Phoenix restores proof of who belongs: identities, their passkeys and roles, and the NetBird groups and access rules as validated configuration. It never carries the old disks, the old configuration, or anything a squatter could have touched.</p>
+<div class="tw"><table>
+<tr><th>What</th><th>How it comes back</th><th>Status</th></tr>
+<tr><td data-l="What">People: identity id, handle, roles, affiliation, owner site, sponsor</td><td data-l="How it comes back">Carried in the signed extract, then combed</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
+<tr><td data-l="What">Passkeys</td><td data-l="How it comes back">By reference only: each credential's id and public key, compared with the hub's record. No password, hash or recovery code</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
+<tr><td data-l="What">Machines: enrollment identity, class, owner site, NetBird groups</td><td data-l="How it comes back">Carried; the mesh public key, and the fabric certificate's serial, generation and expiry, by reference; never a private key</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
+<tr><td data-l="What">Processes: OAuth clients, service users</td><td data-l="How it comes back">Carried by id and name (an OAuth client also by its scope and redirect addresses); no secret and no reference to one. Workload identities (SPIFFE) are not carried: the deploy issues them again from its declared entries</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
+<tr><td data-l="What">NetBird groups, access policies, routes, DNS, posture checks, setup keys</td><td data-l="How it comes back">Never carried. Applied again from the goatnet's declared configuration by the deploy; a machine keeps only memberships of declared groups</td><td data-l="Status"><span class="status s-built">built</span>deploy<br><span class="status s-designed">designed</span>declared groups only</td></tr>
+<tr><td data-l="What">Anything the old site had that no configuration declares</td><td data-l="How it comes back">Never comes back by itself: listed in the drift report, returns only through a reviewed change to the configuration</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="What">Passwords, password hashes, recovery codes, private keys, secrets</td><td data-l="How it comes back">Never carried; each is issued again</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
+<tr><td data-l="What">Sessions, tokens, caches, logs, audit objects, counters, replication state</td><td data-l="How it comes back">Never carried</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
+<tr><td data-l="What">Disks, database dumps, volumes</td><td data-l="How it comes back">Never restored: the site is built from nothing</td><td data-l="Status"><span class="status s-measured">measured</span>build from nothing</td></tr>
+<tr><td data-l="What">Application data and audit records</td><td data-l="How it comes back">Only by their own restore designs; after a suspected compromise each restore first passes a check that it holds data only</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+</table></div>
+<p>The extract refuses to run while any live mesh peer has no record of the site it enrolled at (error GB-651), so no machine is left out of every extract unnoticed. The record of which site created each person, slot and process, and when each person was last active, is designed and not built; until it is, the extract writes those fields as <code>unrecorded</code>, never as a guessed value.</p>
+</section>
+
+<section id="modes"><h2>Hygiene keeps the keys that pass; eviction keeps only who belongs</h2>
+<p class="plain">Every rebuild says why it runs. A hygiene rebuild is routine upkeep. An eviction rebuild follows a suspected compromise, so every key and certificate inside the compromised scope is made new.</p>
+<figure class="px"><div class="frame"><svg class="viz" viewBox="0 0 760 773" role="img" aria-label="A hygiene rebuild carries people, machines and processes with the keys that pass the comb and leaves devices alone; an eviction rebuild carries only who belongs and ceremony-recorded hardware passkeys, makes every other key new and requires every device to prove it is clean; both re-apply settings from the declared configuration and list drift.">
+<rect x="20" y="20" width="110.74" height="80" rx="8" class="bxp"/>
+<text x="36" y="44" class="t" font-size="15" font-weight="700">Mode</text>
+<rect x="138.74" y="20" width="296.63" height="80" rx="8" class="bxa"/>
+<text x="154.74" y="44" class="t" font-size="15" font-weight="700">Hygiene rebuild</text>
+<text x="154.74" y="66" class="tq" font-size="13">Routine upkeep, cheap</text>
+<text x="154.74" y="84" class="tq" font-size="13">enough to run often</text>
+<rect x="443.37" y="20" width="296.63" height="80" rx="8" class="bxi"/>
+<text x="459.37" y="44" class="ti" font-size="15" font-weight="700">Eviction rebuild</text>
+<text x="459.37" y="66" class="tq" font-size="13">After a suspected</text>
+<text x="459.37" y="84" class="tq" font-size="13">compromise, or a site cut off</text>
+<rect x="20" y="108" width="110.74" height="158" rx="8" class="bxp"/>
+<text x="36" y="131" class="t" font-size="15" font-weight="700">Carried</text>
+<text x="36" y="153" class="tq" font-size="13">after the</text>
+<text x="36" y="171" class="tq" font-size="13">comb</text>
+<rect x="138.74" y="108" width="296.63" height="158" rx="8" class="bx"/>
+<circle cx="166.74" cy="124" r="6" class="fa"/><path d="M155.74 141q11 -16 22 0z" class="fa"/>
+<text x="188.74" y="131" class="t" font-size="15" font-weight="700">Everything that passes</text>
+<circle cx="157.74" cy="161.72" r="2.6" class="fl"/>
+<text x="168.74" y="166.2" class="t" font-size="14">People, with passkeys that</text>
+<text x="168.74" y="186.2" class="t" font-size="14">match the hub&#x27;s record</text>
+<circle cx="157.74" cy="204.28" r="2.6" class="fl"/>
+<text x="168.74" y="208.76" class="t" font-size="14">Machines, with the keys</text>
+<text x="168.74" y="228.76" class="t" font-size="14">the comb validates</text>
+<circle cx="157.74" cy="246.84" r="2.6" class="fl"/>
+<text x="168.74" y="251.32" class="t" font-size="14">Processes, by name</text>
+<rect x="443.37" y="108" width="296.63" height="158" rx="8" class="bx"/>
+<circle cx="471.37" cy="124" r="6" class="fa"/><path d="M460.37 141q11 -16 22 0z" class="fa"/>
+<text x="493.37" y="131" class="t" font-size="15" font-weight="700">Who belongs, nothing more</text>
+<circle cx="462.37" cy="161.72" r="2.6" class="fl"/>
+<text x="473.37" y="166.2" class="t" font-size="14">Identity, roles, owner site, sponsor</text>
+<circle cx="462.37" cy="184.28" r="2.6" class="fl"/>
+<text x="473.37" y="188.76" class="t" font-size="14">Hardware passkeys from</text>
+<text x="473.37" y="208.76" class="t" font-size="14">a recorded ceremony held</text>
+<text x="473.37" y="228.76" class="t" font-size="14">before the compromise</text>
+<rect x="20" y="274" width="110.74" height="178" rx="8" class="bxp"/>
+<text x="36" y="297" class="t" font-size="15" font-weight="700">Re-issued</text>
+<text x="36" y="319" class="tq" font-size="13">made new</text>
+<rect x="138.74" y="274" width="296.63" height="178" rx="8" class="bx"/>
+<circle cx="161.74" cy="295" r="6" class="fa"/><path d="M166.74 293.5h11v3h-3v4h-3v-4h-5z" class="fa"/>
+<text x="188.74" y="297" class="t" font-size="15" font-weight="700">Only what fails</text>
+<circle cx="157.74" cy="327.72" r="2.6" class="fl"/>
+<text x="168.74" y="332.2" class="t" font-size="14">A machine key that fails the</text>
+<text x="168.74" y="352.2" class="t" font-size="14">comb: the machine re-enrolls</text>
+<circle cx="157.74" cy="370.28" r="2.6" class="fl"/>
+<text x="168.74" y="374.76" class="t" font-size="14">Passwords: never</text>
+<text x="168.74" y="394.76" class="t" font-size="14">carried, in either mode</text>
+<rect x="443.37" y="274" width="296.63" height="178" rx="8" class="bx"/>
+<circle cx="466.37" cy="295" r="6" class="fa"/><path d="M471.37 293.5h11v3h-3v4h-3v-4h-5z" class="fa"/>
+<text x="493.37" y="297" class="t" font-size="15" font-weight="700">Every key and certificate</text>
+<circle cx="462.37" cy="327.72" r="2.6" class="fl"/>
+<text x="473.37" y="332.2" class="t" font-size="14">Every other passkey, mesh</text>
+<text x="473.37" y="352.2" class="t" font-size="14">key and fabric certificate</text>
+<circle cx="462.37" cy="370.28" r="2.6" class="fl"/>
+<text x="473.37" y="374.76" class="t" font-size="14">A new SPIFFE CA; every</text>
+<text x="473.37" y="394.76" class="t" font-size="14">site&#x27;s trust bundle replaced</text>
+<circle cx="462.37" cy="412.84" r="2.6" class="fl"/>
+<text x="473.37" y="417.32" class="t" font-size="14">Service secrets, tokens</text>
+<text x="473.37" y="437.32" class="t" font-size="14">and signing keys</text>
+<rect x="20" y="460" width="110.74" height="116" rx="8" class="bxp"/>
+<text x="36" y="483" class="t" font-size="15" font-weight="700">Devices</text>
+<text x="36" y="505" class="tq" font-size="13">endpoints,</text>
+<text x="36" y="523" class="tq" font-size="13">network</text>
+<text x="36" y="541" class="tq" font-size="13">gear</text>
+<rect x="138.74" y="460" width="296.63" height="116" rx="8" class="bx"/>
+<rect x="158.74" y="474" width="16" height="19" rx="3" class="fa"/>
+<text x="188.74" y="483" class="t" font-size="15" font-weight="700">Not touched</text>
+<circle cx="157.74" cy="513.72" r="2.6" class="fl"/>
+<text x="168.74" y="518.2" class="t" font-size="14">Devices stay enrolled as they are</text>
+<rect x="443.37" y="460" width="296.63" height="116" rx="8" class="bx"/>
+<rect x="463.37" y="474" width="16" height="19" rx="3" class="fa"/>
+<text x="493.37" y="483" class="t" font-size="15" font-weight="700">Proven clean first</text>
+<circle cx="462.37" cy="513.72" r="2.6" class="fl"/>
+<text x="473.37" y="518.2" class="t" font-size="14">Reinstalled, or TPM-attested boot</text>
+<circle cx="462.37" cy="536.28" r="2.6" class="fl"/>
+<text x="473.37" y="540.76" class="t" font-size="14">Network gear reflashed, or</text>
+<text x="473.37" y="560.76" class="t" font-size="14">named as an accepted risk</text>
+<rect x="20" y="588" width="720" height="81" rx="8" class="bxg"/>
+<text x="36" y="612.42" class="t" font-size="15" font-weight="700">Both modes</text>
+<text x="148.73" y="612.42" class="t" font-size="14" data-role="statement">Groups, policies, routes, DNS, posture checks and setup keys are applied again from</text>
+<text x="148.73" y="632.42" class="t" font-size="14" data-role="statement">the declared configuration. Anything the old site had that the configuration does not</text>
+<text x="148.73" y="652.42" class="t" font-size="14" data-role="statement">declare goes into the drift report and stays out.</text>
+<text x="20" y="695.4" class="tq" font-size="13" data-role="note">goatbuilder extract --mode hygiene or --mode eviction, designed, not built. An eviction extract also names its scope</text>
+<text x="20" y="713.4" class="tq" font-size="13" data-role="note">and compromised_since, when the compromise is presumed to have begun. The import refuses an extract with no</text>
+<text x="20" y="731.4" class="tq" font-size="13" data-role="note">mode. Eviction also re-mints OAuth client secrets, NetBird service-user tokens, Hydra signing keys and any issuing</text>
+<text x="20" y="749.4" class="tq" font-size="13" data-role="note">key that lived on a host in scope. ADR 1319 decisions 1 to 6.</text>
+</svg></div></figure>
+<div class="tw"><table>
+<tr><th></th><th>Hygiene</th><th>Eviction</th></tr>
+<tr><td data-l="">When</td><td data-l="Hygiene">Routine upkeep, cheap enough to run often. When to run it is the operator's choice, per site</td><td data-l="Eviction">A suspected compromise, and always for a site the hub has cut off</td></tr>
+<tr><td data-l="">People</td><td data-l="Hygiene">Keep passkeys whose id and public key match the hub's record</td><td data-l="Eviction">Keep only a hardware passkey from a recorded ceremony older than the compromise; everyone else re-binds through their sponsor</td></tr>
+<tr><td data-l="">Machines</td><td data-l="Hygiene">Keep the mesh key and fabric certificate the comb validates; a machine whose key fails re-enrolls</td><td data-l="Eviction">Every machine re-enrolls with a new mesh key and fabric key; the old mesh peer is revoked</td></tr>
+<tr><td data-l="">Workload identities (SPIFFE)</td><td data-l="Hygiene">Issued by the deploy, as on any build; never carried in the extract</td><td data-l="Eviction">A new certificate authority for the rebuilt site; every other site replaces its trust bundle for it in the same change</td></tr>
+<tr><td data-l="">Service secrets</td><td data-l="Hygiene">Issued by the deploy, as on any build; never carried in the extract</td><td data-l="Eviction">OAuth client secrets, NetBird service-user tokens, sign-in signing keys and any issuing key that lived on a host in scope are made new by the deploy</td></tr>
+<tr><td data-l="">Devices</td><td data-l="Hygiene">Not touched</td><td data-l="Eviction">Rejoin only after a fresh install or a hardware attestation of their boot; network gear is reflashed or named as an accepted risk</td></tr>
+<tr><td data-l="">Configuration</td><td colspan="2" data-l="Hygiene">Applied again from the declared configuration in both modes; anything undeclared goes into the drift report and stays out</td></tr>
+</table></div>
+<p>The person who takes the extract names the mode with <code>goatbuilder extract --mode hygiene</code> or <code>--mode eviction</code>, and the mode is signed into the file. An eviction extract also names its scope, the sites presumed compromised, and <code>compromised_<wbr>since</code>, the earliest time the compromise is presumed to have begun. The import refuses an extract with no mode, and refuses to run a mode other than the extract's, so a rebuild cannot quietly become the cheaper one after the extract was reviewed. <span class="status s-designed">designed</span></p>
+<p>A goatnet is rebuilt site by site. In the default, rolling order the hub stays up and rebuilds every other site first, then hands its authority to a site already rebuilt, is rebuilt itself, and takes its authority back. When the hub is inside an eviction's scope it cannot check the sites it may have helped compromise, so every site's extract is taken, every site comes down, and the hub is built first; a named person then approves every entry of the hub's own extract, since no running hub exists to check it against. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="steps"><h2>Nothing acts on the rebuilt site until the comb passes it</h2>
+<p class="plain">A rebuild is seven steps, run from the hub. Every person and machine of the site is held before the site is burnt down, and after the rebuild each one is released only when its check passes.</p>
+<figure class="px"><div class="frame"><svg class="viz" viewBox="0 0 760 779" role="img" aria-label="A rebuild runs in seven steps: extract at the hub, hold every entry, burn the site down, build it from nothing, import through the comb that releases an entry only on a pass or a signed approval, re-apply the declared configuration, and read the drift report of what stays out.">
+<text x="66" y="38" class="t" font-size="15" font-weight="700">Extract at the hub</text>
+<text x="66" y="60" class="t" font-size="14">The hub reads its own copy of what</text>
+<text x="66" y="80" class="t" font-size="14">the site owns, never the site&#x27;s disks.</text>
+<rect x="432" y="20" width="308" height="77" rx="8" class="bxd"/>
+<text x="448" y="41.2" class="t" font-size="14">goatbuilder extract &lt;env&gt; --site</text>
+<text x="448" y="61.2" class="t" font-size="14">&lt;site&gt; --signer &lt;handle&gt; --key &lt;key&gt;</text>
+<text x="448" y="82.96" class="tq" font-size="13">built; --mode designed</text>
+<text x="66" y="129" class="t" font-size="15" font-weight="700">Hold every entry</text>
+<text x="66" y="151" class="t" font-size="14">Every person and machine of the</text>
+<text x="66" y="171" class="t" font-size="14">site is shut off, at every site at once.</text>
+<rect x="432" y="111" width="308" height="77" rx="8" class="bxd"/>
+<text x="448" y="132.2" class="t" font-size="14">goatbuilder import &lt;site&gt;</text>
+<text x="448" y="152.2" class="t" font-size="14">--extract &lt;file&gt; --hold</text>
+<text x="448" y="173.96" class="tq" font-size="13">designed</text>
+<text x="66" y="220" class="t" font-size="15" font-weight="700">Burn down</text>
+<text x="66" y="242" class="t" font-size="14">The site&#x27;s machines and disks are destroyed. No</text>
+<text x="66" y="262" class="t" font-size="14">disk, dump or volume is restored.</text>
+<rect x="432" y="202" width="308" height="57" rx="8" class="bxd"/>
+<text x="448" y="223.2" class="t" font-size="14">goatbuilder teardown</text>
+<text x="448" y="244.96" class="tq" font-size="13">not built for every phase</text>
+<text x="66" y="302" class="t" font-size="15" font-weight="700">Build from nothing</text>
+<text x="66" y="324" class="t" font-size="14">The same commands that built the site the first</text>
+<text x="66" y="344" class="t" font-size="14">time, timed on real machines.</text>
+<rect x="432" y="284" width="308" height="77" rx="8" class="bxp"/>
+<text x="448" y="305.2" class="t" font-size="14">goatbuilder join-node,</text>
+<text x="448" y="325.2" class="t" font-size="14">or standup for the hub</text>
+<text x="448" y="346.96" class="tq" font-size="13">built</text>
+<text x="66" y="393" class="t" font-size="15" font-weight="700">Import with the comb</text>
+<text x="66" y="415" class="t" font-size="14">Each entry is checked before it can act, and</text>
+<text x="66" y="435" class="t" font-size="14">released only on a pass.</text>
+<rect x="432" y="375" width="308" height="57" rx="8" class="bxd"/>
+<text x="448" y="396.2" class="t" font-size="14">goatbuilder import &lt;site&gt; --extract &lt;file&gt;</text>
+<text x="448" y="417.96" class="tq" font-size="13">designed</text>
+<rect x="66" y="453" width="218" height="79" rx="8" class="bxg"/>
+<text x="82" y="475" class="tg" font-size="15" font-weight="700">Routine</text>
+<text x="82" y="497.8" class="t" font-size="14">Machine checks</text>
+<text x="82" y="517.8" class="t" font-size="14">pass: released</text>
+<rect x="294" y="453" width="218" height="79" rx="8" class="bxi"/>
+<text x="310" y="475" class="ti" font-size="15" font-weight="700">Privileged</text>
+<text x="310" y="497.8" class="t" font-size="14">Checks pass, and an</text>
+<text x="310" y="517.8" class="t" font-size="14">approver signs: released</text>
+<rect x="522" y="453" width="218" height="79" rx="8" class="bxm"/>
+<text x="538" y="475" class="tm" font-size="15" font-weight="700">Fails</text>
+<text x="538" y="497.8" class="t" font-size="14">Stays held, never deleted</text>
+<text x="66" y="564" class="t" font-size="15" font-weight="700">Re-apply configuration</text>
+<text x="66" y="586" class="t" font-size="14">Groups, policies, routes and DNS come from the</text>
+<text x="66" y="606" class="t" font-size="14">overlay, applied by the deploy.</text>
+<rect x="432" y="546" width="308" height="57" rx="8" class="bxp"/>
+<text x="448" y="567.2" class="t" font-size="14">the overlay&#x27;s group_vars and rule matrix</text>
+<text x="448" y="588.96" class="tq" font-size="13">built</text>
+<text x="66" y="646" class="t" font-size="15" font-weight="700">Read the drift report</text>
+<text x="66" y="668" class="t" font-size="14">Signed with the extract: what the old site had that</text>
+<text x="66" y="688" class="t" font-size="14">no configuration declares. None of it comes back.</text>
+<rect x="432" y="628" width="308" height="57" rx="8" class="bxd"/>
+<text x="448" y="649.2" class="t" font-size="14">&lt;site&gt;-&lt;UTC time&gt;.drift.json</text>
+<text x="448" y="670.96" class="tq" font-size="13">designed</text>
+<path d="M36 48L36 109" class="lna" data-lint="nohead"/>
+<path d="M36 139L36 200" class="lna" data-lint="nohead"/>
+<path d="M36 230L36 282" class="lna" data-lint="nohead"/>
+<path d="M36 312L36 373" class="lna" data-lint="nohead"/>
+<path d="M36 403L36 544" class="lna" data-lint="nohead"/>
+<path d="M36 574L36 626" class="lna" data-lint="nohead"/>
+<circle cx="36" cy="33" r="14" class="fa"/>
+<text x="36" y="38" text-anchor="middle" class="ton" font-size="13" font-weight="700">1</text>
+<circle cx="36" cy="124" r="14" class="fa"/>
+<text x="36" y="129" text-anchor="middle" class="ton" font-size="13" font-weight="700">2</text>
+<circle cx="36" cy="215" r="14" class="fa"/>
+<text x="36" y="220" text-anchor="middle" class="ton" font-size="13" font-weight="700">3</text>
+<circle cx="36" cy="297" r="14" class="fa"/>
+<text x="36" y="302" text-anchor="middle" class="ton" font-size="13" font-weight="700">4</text>
+<circle cx="36" cy="388" r="14" class="fa"/>
+<text x="36" y="393" text-anchor="middle" class="ton" font-size="13" font-weight="700">5</text>
+<circle cx="36" cy="559" r="14" class="fa"/>
+<text x="36" y="564" text-anchor="middle" class="ton" font-size="13" font-weight="700">6</text>
+<circle cx="36" cy="641" r="14" class="fa"/>
+<text x="36" y="646" text-anchor="middle" class="ton" font-size="13" font-weight="700">7</text>
+<text x="20" y="719.76" class="tq" font-size="13" data-role="note">Dashed: designed, not built, or built in part. Machine checks: declared or sponsored; still enrolled at the hub; not</text>
+<text x="20" y="737.76" class="tq" font-size="13" data-role="note">revoked; certificate unexpired; seen within 14 days by default; within the class&#x27;s ceiling. The hub issues restore_site</text>
+<text x="20" y="755.76" class="tq" font-size="13" data-role="note">after the import. ADR 1237 D2 to D5; ADR 1319 decision 5; phoenix-import.md.</text>
+</svg></div></figure>
+<h3>Two tiers of check</h3>
+<p>The comb matches the cost of each check to what an entry can do. Machine checks scale to every routine entry; a person's judgment is spent only where a mistake grants control.</p>
+<div class="tw"><table>
+<tr><th>Tier</th><th>Who it covers</th><th>Released when</th></tr>
+<tr><td data-l="Tier">Routine</td><td data-l="Who it covers">People, machines and processes whose roles and grants are within the least-privilege set of their class</td><td data-l="Released when">The machine checks pass: declared, or sponsored by a declared identity; still enrolled at the hub; credentials unexpired and not revoked; seen within the class's dormancy threshold, 14 days by default; grants within the class's ceiling</td></tr>
+<tr><td data-l="Tier">Privileged</td><td data-l="Who it covers">Platform and organization administrators, and anything that holds a key, a signing right or the hub's override</td><td data-l="Released when">The machine checks pass, and an approver signs the site's review page. The approver is neither the entry itself nor the person who took the extract</td></tr>
+</table></div>
+<h3>Warning signs the comb computes for every entry</h3>
+<div class="tw"><table>
+<tr><th>Warning sign</th><th>Read from</th></tr>
+<tr><td data-l="Warning sign">No declaration or sponsor explains it</td><td data-l="Read from">The configuration, the sponsor's own record</td></tr>
+<tr><td data-l="Warning sign">A privilege above its sponsor's or its class's ceiling</td><td data-l="Read from">The sponsor's tier, the class</td></tr>
+<tr><td data-l="Warning sign">Created at a cut-off site, or at a site that does not own it</td><td data-l="Read from">The site that created it, its owner site, the list of cut-off sites</td></tr>
+<tr><td data-l="Warning sign">In the site's own extract but not in the hub's copy, or different there</td><td data-l="Read from">The two extracts</td></tr>
+<tr><td data-l="Warning sign">Unused for longer than its class's dormancy threshold</td><td data-l="Read from">Last active, last seen</td></tr>
+<tr><td data-l="Warning sign">A credential, key or group changed shortly before the extract or the cut-off</td><td data-l="Read from">Last credential change, the membership transfer record</td></tr>
+<tr><td data-l="Warning sign">Revoked</td><td data-l="Read from">The revocation ledger</td></tr>
+</table></div>
+<p>A routine entry with any warning sign fails. A privileged entry's warning signs are shown to its approver. An entry that fails is held, not deleted: a passing check or a signed approval releases it later, so a person who failed is checked again rather than onboarded afresh. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="passkeys"><h2>People sign back in with a passkey; devices rejoin only when proven clean</h2>
+<p class="plain">Once a goatnet turns passkeys on as the first factor, a person signs in with a passkey alone, and no password needs to exist. After an eviction, a hardware passkey registered in a witnessed ceremony before the compromise is the one credential kept, so its holder signs straight back in.</p>
+<figure class="px"><div class="frame"><svg class="viz" viewBox="0 0 760 791" role="img" aria-label="In an eviction rebuild a person with a ceremony-recorded hardware passkey signs straight back in and everyone else re-binds through their sponsor with a recovery code; a device re-enrolls only after a fresh install or a TPM attestation; and an approver signs one review page per site for every privileged element.">
+<text x="20" y="26" class="t" font-size="15" font-weight="700">People</text>
+<text x="84.71" y="26" class="tq" font-size="13">in an eviction rebuild</text>
+<text x="388" y="26" class="t" font-size="15" font-weight="700">Devices</text>
+<text x="461.26" y="26" class="tq" font-size="13">in an eviction rebuild</text>
+<rect x="20" y="42" width="352" height="158" rx="8" class="bxg"/>
+<circle cx="43" cy="63" r="6" class="fa"/><path d="M48 61.5h11v3h-3v4h-3v-4h-5z" class="fa"/>
+<text x="70" y="65" class="tg" font-size="15" font-weight="700">Fast path</text>
+<text x="36" y="98.2" class="t" font-size="14">A hardware passkey from a witnessed</text>
+<text x="36" y="118.2" class="t" font-size="14">enrollment signs straight back in, alone.</text>
+<circle cx="39" cy="138.28" r="2.6" class="fg"/>
+<text x="50" y="142.76" class="t" font-size="14">Attested model on the</text>
+<text x="50" y="162.76" class="t" font-size="14">goatnet&#x27;s list, not synced</text>
+<circle cx="39" cy="180.84" r="2.6" class="fg"/>
+<text x="50" y="185.32" class="t" font-size="14">Registered before the compromise began</text>
+<rect x="388" y="42" width="352" height="158" rx="8" class="bx"/>
+<rect x="408" y="56" width="16" height="19" rx="3" class="fa"/>
+<text x="438" y="65" class="t" font-size="15" font-weight="700">Proven clean</text>
+<text x="404" y="98.2" class="t" font-size="14">A laptop, phone, field device or</text>
+<text x="404" y="118.2" class="t" font-size="14">server rejoins after one of these.</text>
+<circle cx="407" cy="138.28" r="2.6" class="fl"/>
+<text x="418" y="142.76" class="t" font-size="14">A fresh install from media</text>
+<text x="418" y="162.76" class="t" font-size="14">the configuration names</text>
+<circle cx="407" cy="180.84" r="2.6" class="fl"/>
+<text x="418" y="185.32" class="t" font-size="14">A TPM 2.0 quote over its measured boot</text>
+<rect x="20" y="236" width="352" height="158" rx="8" class="bx"/>
+<circle cx="48" cy="252" r="6" class="fa"/><path d="M37 269q11 -16 22 0z" class="fa"/>
+<text x="70" y="259" class="t" font-size="15" font-weight="700">Sponsor re-bind</text>
+<circle cx="39" cy="289.72" r="2.6" class="fl"/>
+<text x="50" y="294.2" class="t" font-size="14">The sponsor confirms the</text>
+<text x="50" y="314.2" class="t" font-size="14">person outside the goatnet</text>
+<circle cx="39" cy="332.28" r="2.6" class="fl"/>
+<text x="50" y="336.76" class="t" font-size="14">A recovery code: single</text>
+<text x="50" y="356.76" class="t" font-size="14">use, 24 hours, recorded</text>
+<circle cx="39" cy="374.84" r="2.6" class="fl"/>
+<text x="50" y="379.32" class="t" font-size="14">A new passkey on the same identity</text>
+<rect x="388" y="236" width="352" height="116" rx="8" class="bxg"/>
+<circle cx="411" cy="257" r="6" class="fa"/><path d="M416 255.5h11v3h-3v4h-3v-4h-5z" class="fa"/>
+<text x="438" y="259" class="tg" font-size="15" font-weight="700">Re-enrollment intent</text>
+<circle cx="407" cy="289.72" r="2.6" class="fg"/>
+<text x="418" y="294.2" class="t" font-size="14">Signed by the hub; single use; 24 hours</text>
+<circle cx="407" cy="312.28" r="2.6" class="fg"/>
+<text x="418" y="316.76" class="t" font-size="14">The device makes a new</text>
+<text x="418" y="336.76" class="t" font-size="14">mesh key and fabric key</text>
+<path d="M196 201L196 227" class="ln"/><path d="M196 235L191.5 226L200.5 226z" class="fl"/>
+<text x="206" y="223" class="tq" font-size="13" font-weight="700">everyone else</text>
+<path d="M564 201L564 226" class="lna"/><path d="M564 235L559 225L569 225z" class="fa"/>
+<rect x="20" y="404" width="352" height="81" rx="8" class="bxi"/>
+<text x="36" y="427" class="ti" font-size="15" font-weight="700">Privileged people always re-bind</text>
+<text x="36" y="449.8" class="t" font-size="14">Another approver makes the</text>
+<text x="36" y="469.8" class="t" font-size="14">check, whatever key they hold.</text>
+<rect x="388" y="404" width="352" height="81" rx="8" class="bxm"/>
+<text x="404" y="427" class="tm" font-size="15" font-weight="700">Network gear and firmware</text>
+<text x="404" y="449.8" class="t" font-size="14">Reflashed, or named on the</text>
+<text x="404" y="469.8" class="t" font-size="14">review page as an accepted risk.</text>
+<text x="20" y="513" class="t" font-size="15" font-weight="700">One review page per site</text>
+<text x="222.23" y="513" class="tq" font-size="13">for every privileged element</text>
+<path d="M20 529h282l18 18v158h-300z" class="bx"/><path d="M302 529v18h18" class="ln"/>
+<text x="36" y="557" class="tq" font-size="13" font-weight="700">&lt;site&gt;-&lt;UTC time&gt;.review.json</text>
+<circle cx="46" cy="578" r="7" class="fa"/>
+<text x="64" y="583" class="t" font-size="14">Platform admin</text>
+<path d="M42.5 578l2.5 2.5l4.5 -5" class="ln" style="stroke:var(--on-accent);stroke-width:1.8"/>
+<circle cx="46" cy="603" r="7" class="fa"/>
+<text x="64" y="608" class="t" font-size="14">Infrastructure machine</text>
+<path d="M42.5 603l2.5 2.5l4.5 -5" class="ln" style="stroke:var(--on-accent);stroke-width:1.8"/>
+<circle cx="46" cy="628" r="7" class="fa"/>
+<text x="64" y="633" class="t" font-size="14">Switch, accepted risk</text>
+<path d="M42.5 628l2.5 2.5l4.5 -5" class="ln" style="stroke:var(--on-accent);stroke-width:1.8"/>
+<circle cx="46" cy="653" r="7" class="fm"/>
+<text x="64" y="658" class="tm" font-size="14">Admin</text>
+<path d="M62 653L108.9 653" class="ln" data-lint="strike"/>
+<text x="118.9" y="658" class="tq" font-size="13">struck: stays held</text>
+<path d="M36 671L170 671" class="ln" data-lint="nohead"/>
+<text x="36" y="692" class="tq" font-size="13">one signature, FIDO2 key</text>
+<rect x="336" y="529" width="404" height="176" rx="8" class="bx"/>
+<text x="352" y="553" class="t" font-size="15" font-weight="700">One approver signs the whole page</text>
+<circle cx="355" cy="573.32" r="2.6" class="fl"/>
+<text x="366" y="577.8" class="t" font-size="14">Every privileged element, with its warning signs</text>
+<circle cx="355" cy="595.88" r="2.6" class="fl"/>
+<text x="366" y="600.36" class="t" font-size="14">A struck element stays held</text>
+<circle cx="355" cy="618.44" r="2.6" class="fl"/>
+<text x="366" y="622.92" class="t" font-size="14">Never the extract&#x27;s signer or anyone listed</text>
+<text x="20" y="731.4" class="tq" font-size="13" data-role="note">Passkeys are the first factor once a goatnet sets ory_kratos_passwordless; no password needs to exist. A device</text>
+<text x="20" y="749.4" class="tq" font-size="13" data-role="note">with neither proof stays in the hold group with no certificate. In a hygiene rebuild, passkeys that match the hub&#x27;s</text>
+<text x="20" y="767.4" class="tq" font-size="13" data-role="note">record are kept and devices are not touched. ADR 1319 decisions 4, 6, 7, 10, 11; designed, not built.</text>
+</svg></div></figure>
+<h3>Passkeys as the first factor</h3>
+<p>Sign-in runs Ory Kratos's WebAuthn method in passwordless mode (<code>selfservice.<wbr>methods.<wbr>webauthn.<wbr>config.<wbr>passwordless: true</code>), set per goatnet by the <code>ory</code> role variable <code>ory_<wbr>kratos_<wbr>passwordless</code>, default false. Kratos marks each passkey as passwordless or not when it is registered, and only a passwordless one signs in alone, so each person registers a passkey after the switch. Each goatnet turns this on in its own configuration, climbing from the development goatnet upward. <span class="status s-designed">designed</span></p>
+<p>Today the role renders <code>passwordless: false</code>: a person signs in with a password, and a passkey is a second factor. <span class="status s-built">built</span></p>
+<h3>The hardware-passkey fast path</h3>
+<p>In an eviction rebuild a passkey is kept only when every one of these holds. <span class="status s-designed">designed</span></p>
+<ul>
+<li>A ceremony record exists for it, written by goat's enrollment step when the passkey was registered: the credential id, the WebAuthn attestation and the authenticator's model id (AAGUID) as checked against the FIDO Metadata Service, the backup-eligible flag, the witness, and the time.</li>
+<li>The attestation chains to a hardware authenticator model on the goatnet's declared list, and the backup-eligible flag was clear, so a synced passkey never qualifies.</li>
+<li>The ceremony is older than <code>compromised_<wbr>since</code>.</li>
+<li>Kratos registered it as a passwordless credential.</li>
+<li>Its credential id and public key match the hub's record.</li>
+</ul>
+<p>A passkey added after the ceremony could have been added by an intruder through a session they held, and a synced passkey's private key lives in an account outside the goatnet; both are dropped. Privileged people always re-bind, whatever key they hold, because one wrong administrator costs the whole goatnet.</p>
+<h3>Everyone else re-binds through their sponsor</h3>
+<p>The sponsor confirms the person by a channel outside the goatnet, in person or by a call to a number the sponsor holds outside it, records that check, and hands over a recovery code. The code is single use, lasts 24 hours, and signs the person in once, for long enough to register a new passkey on their existing identity, so their history, ownership and grants are kept. <span class="status s-designed">designed</span></p>
+<ul>
+<li>Every code minted is recorded (who minted it, for whom, when, why, who approved it), and the person it is for is told at their address of record. The notice carries no code.</li>
+<li>A code for anyone who has signed in before, and any code for an administrator, needs a second person's approval: never the minter or the subject.</li>
+<li>The goatnet never sends a code by email, and self-service recovery by email is off whenever passkeys are the first factor.</li>
+</ul>
+<h3>Passwords are turned off site by site, and only when nobody would be locked out</h3>
+<p>Once passkeys are the first factor, a goatnet turns passwords off with <code>ory_<wbr>kratos_<wbr>password_<wbr>enabled: false</code>. The role refuses the change at each site unless a read of that site's own sign-in database finds no active person without a passwordless passkey, and lists by id anyone who would be locked out. Each site reads its own database because it holds every person who signs in there, including one created there and not yet copied to the hub; so neither replication lag nor the order in which a deploy reaches the sites skips anyone. A site that runs no sign-in service yet is refused, since its first administrators have only passwords. <span class="status s-designed">designed</span></p>
+<p>Once passwords are off, the stored password hashes are deleted at each person's owner site, and replication carries the delete to every other site. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="drift"><h2>Configuration is never carried; the drift report lists what stays out</h2>
+<p class="plain">Settings are not identities. In both modes every setting is applied again from the goatnet's written configuration, and anything the old site had that the configuration does not declare is listed in a report and stays out.</p>
+<p>Beside the extract, <code>goatbuilder extract</code> writes <code>&lt;site&gt;-&lt;UTC time&gt;.<wbr>drift.<wbr>json</code>, signed with the extract. It lists every item present in the site's stores and absent from the declared configuration at the commit the rebuild runs from. <span class="status s-designed">designed</span></p>
+<div class="tw"><table>
+<tr><th>Kind</th><th>Declared in</th></tr>
+<tr><td data-l="Kind">NetBird groups</td><td data-l="Declared in"><code>ops/<wbr>ansible/<wbr>netbird_<wbr>acl_<wbr>taxonomy.<wbr>yml</code>, or the overlay's equivalent</td></tr>
+<tr><td data-l="Kind">NetBird access policies and rules</td><td data-l="Declared in">The overlay's rule matrix, applied by <code>ops/<wbr>ansible/<wbr>netbird-acl-cutover.<wbr>yml</code></td></tr>
+<tr><td data-l="Kind">Routes and networks</td><td data-l="Declared in">The overlay's <code>group_<wbr>vars</code></td></tr>
+<tr><td data-l="Kind">Name servers and DNS</td><td data-l="Declared in">The overlay's <code>group_<wbr>vars</code>, <code>ops/<wbr>ansible/<wbr>goat-coredns.<wbr>yml</code></td></tr>
+<tr><td data-l="Kind">Posture checks, setup keys (names and groups, never the key)</td><td data-l="Declared in">The overlay's <code>group_<wbr>vars</code></td></tr>
+<tr><td data-l="Kind">Any other setting in a replicated store</td><td data-l="Declared in">Its role's defaults and the overlay</td></tr>
+</table></div>
+<p>Nothing in the drift report is applied by the import or by any later step. An item returns only when a reviewed pull request adds it to the configuration and the next deploy applies it. The number of lines in the report is the site's drift count: a site with a drift count of zero rebuilds to exactly its declared state.</p>
+<p>So the habit that matters now is to declare configuration instead of editing NetBird or a dashboard by hand. A hand-made group, policy or route disappears at the next rebuild of either mode unless it is in the configuration.</p>
+</section>
+
+<section id="endpoints"><h2>In an eviction, a device rejoins only after it proves it is clean</h2>
+<p class="plain">Rebuilding a site's servers does not remove an implant in a laptop that later rejoins, or in a switch the rebuilt servers sit behind. In an eviction rebuild each device must show it is clean before it rejoins.</p>
+<div class="tw"><table>
+<tr><th>Device</th><th>Rejoins when</th><th>Otherwise</th></tr>
+<tr><td data-l="Device">Laptop, phone, field device, server</td><td data-l="Rejoins when">It was freshly installed from media whose digest is in the configuration, recorded by its custodian; or it presents a TPM 2.0 quote over its measured boot, signed by an attestation key registered at its first enrollment and matching a reference value in the configuration</td><td data-l="Otherwise">Held: its mesh peer stays in the hold group, and no fabric certificate is issued</td></tr>
+<tr><td data-l="Device">Network gear (switches, routers, firewalls), BMCs and other firmware</td><td data-l="Rejoins when">Reflashed from an image whose digest or vendor signature is in the configuration</td><td data-l="Otherwise">Named on the site's review page as an accepted risk, with device, model, owner and reason</td></tr>
+</table></div>
+<p>A device that passes gets a re-enrollment intent: an instruction signed by the hub's enrollment authority, single use, valid for 24 hours, bound to the device's validation record. The device makes its own new mesh key and fabric key and presents them with the intent; the hub admits the new peer into its declared groups only. A device class with no attestation built re-enrolls by fresh install only. In a hygiene rebuild devices are not touched. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="root"><h2>The root of trust is checked before an eviction starts</h2>
+<p class="plain">An eviction rebuild is only as trustworthy as the software, configuration and keys it is rebuilt from, and the computer it is run from. Each is checked before the first site is burnt down, and the results go on the review page.</p>
+<p><code>goatbuilder extract --mode eviction</code> and <code>goatbuilder import --mode eviction</code> refuse to run until every check below passes.</p>
+<div class="tw"><table>
+<tr><th>What</th><th>Checked how</th><th>Status</th></tr>
+<tr><td data-l="What">The goat release the rebuild runs</td><td data-l="Checked how">The release's signatures against the declared release signers, each binary's signature and provenance, from the release's offline bundle</td><td data-l="Status"><span class="status s-built">built</span>for <code>goat</code> and <code>goatbuilder</code><br><span class="status s-designed">designed</span>as a preflight</td></tr>
+<tr><td data-l="What">Every image the deploy runs</td><td data-l="Checked how">Pinned by digest, with provenance and software bill of materials checked before use</td><td data-l="Status"><span class="status s-built">built</span>digests pinned<br><span class="status s-designed">designed</span>check before use</td></tr>
+<tr><td data-l="What">The configuration commit</td><td data-l="Checked how">Every commit since the last reviewed baseline signed by a key on the overlay's allowed-signers list</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="What">The extract's signer and every approver</td><td data-l="Checked how">Each key on <code>goatnet_<wbr>rebuild_<wbr>approvers</code> is a FIDO2 hardware key; the list is read at a signed commit older than the compromise, and a later change to it needs a second approver</td><td data-l="Status"><span class="status s-built">built</span>the extract's signer on the list, with a FIDO2 key<br><span class="status s-designed">designed</span>every key on the list checked, and the rest</td></tr>
+<tr><td data-l="What">The goatnet's offline certificate authority</td><td data-l="Checked how">Its custody record shows it was never on a host in scope; otherwise it is rotated first</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="What">The administrative workstation</td><td data-l="Checked how">Installed from known-good media for this rebuild, never joined to the goatnet's mesh before it, running the verified <code>goatbuilder</code></td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+</table></div>
+<p>A restore is the other path by which material from a compromised site could reach the rebuilt one. In an eviction, <code>goatbuilder restore-check &lt;dataset&gt;</code> passes a dataset only when it holds data: no database functions, triggers, roles or grants, no rows of an identity table, no executables, scripts, private keys, certificates, container images, service units or scheduled jobs. Identity returns only through the comb, and code only through the release path. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="review"><h2>One review page per site, signed once</h2>
+<p class="plain">Every privileged entry of a site is listed on one page with its warning signs, and one named approver reviews and signs the whole page in one sitting.</p>
+<p>The import writes <code>&lt;site&gt;-&lt;UTC time&gt;.<wbr>review.<wbr>json</code> and renders it for reading. It lists each privileged entry with the reason for its tier, every check result and every warning sign; in an eviction also each sponsor's out-of-band check, each device outcome and accepted risk, the root-of-trust results and the drift count. The approver may strike any entry, which then stays held, and signs the page with a FIDO2 key: <span class="status s-designed">designed</span></p>
+<pre class="cmd">ssh-keygen -Y sign -f &lt;approver's FIDO2 key&gt; -n goat-rebuild-review &lt;site&gt;-&lt;time&gt;.review.json</pre>
+<p>The page names the extract's SHA-256, so the signature cannot be moved to another extract. The import refuses a signature by the extract's signer or by anyone listed on the page; an approver who is a privileged entry of the site goes on a second page that another approver signs. An eviction therefore needs at least two people on <code>goatnet_<wbr>rebuild_<wbr>approvers</code>. One page shows a pattern a row-by-row approval would hide, such as five administrators created the same week by the same sponsor.</p>
+</section>
+
+<section id="status"><h2>What is built, and what is designed</h2>
+<p class="plain">The extract, and the record of the site each mesh peer enrolled at, are built. Every other part of the rebuild is designed and not built.</p>
+<figure class="px"><div class="frame"><svg class="viz" viewBox="0 0 760 804" role="img" aria-label="Three parts are built: the extract, the record of where each mesh peer enrolled, and the extract of mesh peers; every other part of the rebuild is designed and not built; and configuration made by hand shows up as drift and does not come back, so it is declared instead.">
+<text x="20" y="26" class="t" font-size="15" font-weight="700">Built</text>
+<text x="67.63" y="26" class="tq" font-size="13">on main today</text>
+<rect x="20" y="40" width="232" height="78" rx="8" class="bxg"/>
+<text x="36" y="63" class="tg" font-size="15" font-weight="700">The extract</text>
+<text x="36" y="85" class="tq" font-size="13">goatbuilder extract,</text>
+<text x="36" y="103" class="tq" font-size="13">signed; goatcore #3066</text>
+<rect x="264" y="40" width="232" height="78" rx="8" class="bxg"/>
+<text x="280" y="63" class="tg" font-size="15" font-weight="700">Peer provenance</text>
+<text x="280" y="85" class="tq" font-size="13">the site each mesh</text>
+<text x="280" y="103" class="tq" font-size="13">peer enrolled at; #3068</text>
+<rect x="508" y="40" width="232" height="78" rx="8" class="bxg"/>
+<text x="524" y="63" class="tg" font-size="15" font-weight="700">Extract of mesh peers</text>
+<text x="524" y="85" class="tq" font-size="13">refuses while any peer</text>
+<text x="524" y="103" class="tq" font-size="13">is unplaced; #3069</text>
+<text x="20" y="152" class="t" font-size="15" font-weight="700">Designed, not built</text>
+<text x="176.59" y="152" class="tq" font-size="13">every other part of the rebuild</text>
+<rect x="20" y="166" width="354" height="78" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="36" y="189" class="t" font-size="15" font-weight="700">Extract modes and drift report</text>
+<text x="36" y="211" class="tq" font-size="13">--mode, scope and compromised_since</text>
+<text x="36" y="229" class="tq" font-size="13">in the extract; the drift report beside it</text>
+<rect x="386" y="166" width="354" height="78" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="402" y="189" class="t" font-size="15" font-weight="700">Import and the comb</text>
+<text x="402" y="211" class="tq" font-size="13">hold, tiers, machine checks, warning</text>
+<text x="402" y="229" class="tq" font-size="13">signs, review page, validation record</text>
+<rect x="20" y="252" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="36" y="275" class="t" font-size="15" font-weight="700">Eviction re-issue</text>
+<text x="36" y="297" class="tq" font-size="13">new mesh and fabric keys, a new</text>
+<text x="36" y="315" class="tq" font-size="13">SPIFFE CA, re-enrollment intents</text>
+<rect x="386" y="252" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="402" y="275" class="t" font-size="15" font-weight="700">Passwordless sign-in</text>
+<text x="402" y="295" class="t" font-size="15" font-weight="700">and password purge</text>
+<text x="402" y="317" class="tq" font-size="13">passkeys first, recovery codes with a</text>
+<text x="402" y="335" class="tq" font-size="13">record, then stored hashes deleted</text>
+<rect x="20" y="358" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="36" y="381" class="t" font-size="15" font-weight="700">Endpoint attestation</text>
+<text x="36" y="403" class="tq" font-size="13">a TPM 2.0 quote over measured</text>
+<text x="36" y="421" class="tq" font-size="13">boot, or a recorded fresh install</text>
+<rect x="386" y="358" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="402" y="381" class="t" font-size="15" font-weight="700">Root-of-trust preflight and</text>
+<text x="402" y="401" class="t" font-size="15" font-weight="700">data-only restore check</text>
+<text x="402" y="423" class="tq" font-size="13">release, images, config commits,</text>
+<text x="402" y="441" class="tq" font-size="13">approver keys; goatbuilder restore-check</text>
+<rect x="20" y="464" width="354" height="78" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="36" y="487" class="t" font-size="15" font-weight="700">The cut-off-and-rebuild drill</text>
+<text x="36" y="509" class="tq" font-size="13">two sites, planted bad entries,</text>
+<text x="36" y="527" class="tq" font-size="13">pass when both sites agree</text>
+<text x="20" y="576" class="t" font-size="15" font-weight="700">What you do differently now</text>
+<text x="246.94" y="576" class="tq" font-size="13">configuration is declared, never hand-edited</text>
+<rect x="20" y="592" width="330" height="58" rx="8" class="bxm"/>
+<text x="36" y="614.7" class="t" font-size="14">Hand-edit a NetBird group, a</text>
+<text x="36" y="634.7" class="t" font-size="14">policy or a dashboard setting</text>
+<rect x="410" y="592" width="330" height="58" rx="8" class="bxm"/>
+<text x="426" y="614.7" class="t" font-size="14">Next rebuild: a line in the drift</text>
+<text x="426" y="634.7" class="t" font-size="14">report. It does not come back.</text>
+<path d="M350 621L401.25 621" class="ln"/><path d="M409.25 621L400.25 625.5L400.25 616.5z" class="fl"/>
+<rect x="20" y="660" width="330" height="58" rx="8" class="bxg"/>
+<text x="36" y="682.7" class="t" font-size="14">Declare it in the overlay,</text>
+<text x="36" y="702.7" class="t" font-size="14">by a reviewed pull request</text>
+<rect x="410" y="660" width="330" height="58" rx="8" class="bxg"/>
+<text x="426" y="682.7" class="t" font-size="14">Applied by every deploy,</text>
+<text x="426" y="702.7" class="t" font-size="14">and again by every rebuild.</text>
+<path d="M350 689L400.25 689" class="lna"/><path d="M409.25 689L399.25 694L399.25 684z" class="fa"/>
+<text x="20" y="744.4" class="tq" font-size="13" data-role="note">Where it is declared: NetBird groups in ops/ansible/netbird_acl_taxonomy.yml or the overlay&#x27;s equivalent; policies</text>
+<text x="20" y="762.4" class="tq" font-size="13" data-role="note">in the overlay&#x27;s rule matrix, applied by ops/ansible/netbird-acl-cutover.yml; routes, DNS, posture checks and setup</text>
+<text x="20" y="780.4" class="tq" font-size="13" data-role="note">keys in the overlay&#x27;s group_vars. A drift count of zero means the site rebuilds to exactly its declared state.</text>
+</svg></div></figure>
+<div class="tw"><table>
+<tr><th>Part</th><th>Status</th></tr>
+<tr><td data-l="Part">A whole site built from its declaration by one command, and taken down by one command</td><td data-l="Status"><span class="status s-measured">measured</span><a href="../#rebuild">security page</a></td></tr>
+<tr><td data-l="Part"><code>goatbuilder extract</code>: people, machines, mesh peers and processes, signed, with <code>--at-site</code> as evidence (goatcore pull requests 3066 and 3069)</td><td data-l="Status"><span class="status s-built">built</span></td></tr>
+<tr><td data-l="Part">The site each mesh peer enrolled at, recorded for every peer (pull request 3068)</td><td data-l="Status"><span class="status s-built">built</span></td></tr>
+<tr><td data-l="Part">The extract is signed only by a person on <code>goatnet_<wbr>rebuild_<wbr>approvers</code>, with a FIDO2 hardware key that the list holds for them (GB-652)</td><td data-l="Status"><span class="status s-built">built</span></td></tr>
+<tr><td data-l="Part">Extract modes and drift report</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Import and the comb: hold, tiers, machine checks, warning signs, review page, validation record</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Eviction re-issue: new mesh and fabric keys, a new SPIFFE certificate authority, re-enrollment intents</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Passwordless sign-in and password purge: passkeys first, recorded recovery codes, then stored hashes deleted</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Endpoint attestation: a TPM 2.0 quote over measured boot, or a recorded fresh install</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Root-of-trust preflight and data-only restore check</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">The cut-off-and-rebuild drill: two sites, planted bad entries, passed when both sites agree</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+</table></div>
+</section>
+
+<section id="sources"><h2>Decisions and sources</h2>
+<p class="plain">Phoenix is decided in two goatcore decision records and designed in four design documents.</p>
+<ul>
+<li><a href="https://github.com/usareur-af/goatcore/blob/main/docs/adr/1237-a-site-is-rebuilt-from-nothing-and-a-combed-extract-of-its-identities.md">ADR 1237</a>: a site is rebuilt from nothing and a combed extract of its identities.</li>
+<li><a href="https://github.com/usareur-af/goatcore/pull/3145">ADR 1319</a>: a rebuild is hygiene or eviction, eviction carries identities and recorded hardware passkeys only, configuration is never carried, and passkeys are the first factor. It amends ADR 1237.</li>
+<li>Design: <a href="https://github.com/usareur-af/goatcore/blob/main/docs/design/phoenix-site-extract.md">the extract</a>, <a href="https://github.com/usareur-af/goatcore/blob/main/docs/design/phoenix-provenance.md">provenance</a>, <a href="https://github.com/usareur-af/goatcore/blob/main/docs/design/phoenix-import.md">the import and the comb</a>, <a href="https://github.com/usareur-af/goatcore/blob/main/docs/design/phoenix-drill.md">the drill</a>.</li>
+<li><a href="https://github.com/usareur-af/goatcore/blob/main/docs/adr/0208-phoenix-native-peer-discipline.md">ADR 0208</a>: every component can be torn down and rebuilt. <a href="https://github.com/usareur-af/goatcore/blob/main/docs/adr/1205-the-highest-echelon-site-overrides-and-can-sever-every-other-site.md">ADR 1205</a>: the hub, and how it cuts off a site.</li>
+</ul>
+<p>Eviction follows established practice for recovering from an identity compromise: make the administrative path trustworthy first, replace credentials inside the scope rather than compare them, and check restored material before it is used.</p>
+<ul>
+<li>CISA, <a href="https://www.cisa.gov/news-events/analysis-reports/ar21-134a">AR21-134A</a>, eviction guidance for networks affected by the SolarWinds and Active Directory/M365 compromise, 2021.</li>
+<li>Microsoft Learn, <i>Recover from systemic identity compromise</i>, security operations guidance.</li>
+<li>NIST <a href="https://doi.org/10.6028/NIST.SP.800-61r3">SP 800-61 Rev. 3</a>, incident response recommendations, 2025; NIST <a href="https://doi.org/10.6028/NIST.SP.800-184">SP 800-184</a>, guide for cybersecurity event recovery, 2016.</li>
+<li><a href="../notes/#rebuild-peers">Who else rebuilds to defend</a>, from phoenix servers to immutable infrastructure.</li>
+</ul>
+</section>
+</main>
+<!-- sitebar:pager --><nav class="sitebar-pager" aria-label="Security pages"><a class="sitebar-pager__prev" href="../" rel="prev"><span>Previous</span><strong>Security</strong></a><a class="sitebar-pager__group" href="../">Security <span>2 of 8</span></a><a class="sitebar-pager__next" href="../../sec4laymen/" rel="next"><span>Next</span><strong>Security in plain words</strong></a></nav><!-- /sitebar:pager -->
+</body>
+</html>

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write docs/goat/security/index.html from page.html, figures.py and run.json, and check it.
+"""Write docs/goat/security/index.html from page.html, figures.py and run.json, its notes page and its
+Phoenix page (phoenix-page.html, phoenix-figs/), and check them.
 Standard library only.
 
   python3 -I docs/goat/security/build.py           write index.html
@@ -336,15 +337,29 @@ def render():
     for key, value in {"ICON": icon, "CSS": fill["CSS"], "TOC": toc, "NOTES": body}.items():
         note = note.replace("{{" + key + "}}", value)
     note = re.sub(measure, put, note)
-    return HEAD + page, HEAD.replace("page.html, figures.py and run.json", "notes-page.html, notes-own.html and the scenes") + note
+    return (HEAD + page, HEAD.replace("page.html, figures.py and run.json", "notes-page.html, notes-own.html and the scenes") + note,
+            HEAD.replace("page.html, figures.py and run.json", "phoenix-page.html and phoenix-figs/") + phoenix(icon, fill["CSS"]))
+
+
+def phoenix(icon, css):
+    """The Phoenix page: the site rebuild as a security design. Its five figures are fixed-layout SVG files in
+    phoenix-figs/, colored by classes the page maps onto this page's tokens."""
+    page = read(HERE, "phoenix-page.html")
+    fill = {"ICON": icon, "CSS": css}
+    for n in range(1, 6):
+        fill[f"FIG_P{n}"] = read(HERE, "phoenix-figs", f"p{n}.svg").strip()
+    for key, value in fill.items():
+        page = page.replace("{{" + key + "}}", value)
+    return breakable(labeled(page))
 
 
 def main():
     check = "--check" in sys.argv[1:]
-    page, note = render()
+    page, note, phx = render()
     page, note = sitebar.apply(page, "goat/security/"), sitebar.apply(note, "goat/security/notes/")
+    phx = sitebar.apply(phx, "goat/security/phoenix/")
     bad = 0
-    for out, text in ((OUT, page), (os.path.join(HERE, "notes", "index.html"), note)):
+    for out, text in ((OUT, page), (os.path.join(HERE, "notes", "index.html"), note), (os.path.join(HERE, "phoenix", "index.html"), phx)):
         if check:
             if not os.path.exists(out) or read(out) != text:
                 print(f"{os.path.relpath(out, ROOT)} is not current: run python3 -I docs/goat/security/build.py")

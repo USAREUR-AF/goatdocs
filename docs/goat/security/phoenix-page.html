@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phoenix, the goat site rebuild: bring back proof of who belongs, never the old disks</title>
+<meta name="description" content="Phoenix is how a goat site is rebuilt after doubt or compromise: one signed list of who belongs comes back, every entry is checked again before it can act, and the old disks, configuration and keys never return. The design in full, with the status of each part.">
+<link rel="icon" href="{{ICON}}">
+<style>
+{{CSS}}
+.notes { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+.notes h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.notes .sub { font-size: 19px; color: var(--quiet); margin: 0 0 22px; }
+.notes section { padding: 34px 0 10px; border-bottom: 1px solid var(--rule); }
+.notes section h2 { font-size: 24px; line-height: 1.2; margin: 0 0 12px; text-wrap: balance; }
+.notes section h3 { font-size: 17px; margin: 24px 0 8px; }
+.notes p, .notes li { font-size: 16.5px; line-height: 1.55; max-width: 44em; }
+.notes p.plain { font-size: 18px; line-height: 1.5; }
+.notes p, .notes li, .notes td, .notes h2, .notes h3 { text-wrap: pretty; }
+.notes ul { padding-left: 20px; }
+.notes code, .notes td code, .notes a { overflow-wrap: normal; word-break: normal; }
+.notes .tw { overflow-x: auto; }
+.notes table { border-collapse: collapse; width: 100%; margin: 14px 0 18px; font-size: 15px; line-height: 1.45; }
+.notes th, .notes td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--rule); }
+.notes th { font: 700 12.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); border-bottom: 2px solid var(--rule); white-space: nowrap; }
+.notes tr:nth-child(odd) td { background: var(--panel); }
+.notes td .status, .notes li .status, .notes p .status { margin: 0 6px 0 0; vertical-align: 1px; }
+.notes .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; padding: 12px 0; margin: 0 0 6px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-size: 15px; }
+.notes .legend span.k { display: inline-flex; align-items: center; gap: 8px; }
+.notes pre.cmd { font: 14px/1.5 var(--mono); background: var(--code-bg); border: 1px solid var(--rule); border-radius: 4px; padding: 10px 12px; overflow-x: auto; white-space: pre; }
+/* The figures: drawn 760 units wide with 13-unit text. Below 740 px the figure keeps 700 px and scrolls sideways,
+   so its smallest text stays at 12 px. */
+.notes figure.px { margin: 18px 0 8px; }
+.notes figure.px .frame { background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; overflow-x: auto; }
+.notes figure.px svg.viz { font-family: Helvetica, Arial, "Liberation Sans", sans-serif; }
+@media (max-width: 740px) { .notes figure.px .frame { padding: 8px; } .notes figure.px svg.viz { min-width: 700px; } }
+.notes figure.px figcaption { font-size: 14px; color: var(--quiet); margin: 6px 0 0; }
+/* The figures' classes, mapped onto this page's tokens: map green for what returns, blue for eviction and
+   privilege, quiet olive for what is held or dropped. State is drawn by dashes, never by a warning color. */
+.px svg .bx { fill: var(--paper); stroke: var(--line); stroke-width: 1.25; }
+.px svg .bxp { fill: var(--panel); stroke: var(--rule); stroke-width: 1.25; }
+.px svg .bxa, .px svg .bxg { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.25; }
+.px svg .bxi { fill: var(--info-bg); stroke: var(--info); stroke-width: 1.25; }
+.px svg .bxm { fill: var(--code-bg); stroke: var(--quiet); stroke-width: 1.25; }
+.px svg .bxd { fill: var(--paper); stroke: var(--line); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.px svg .ln { fill: none; stroke: var(--line); stroke-width: 1.25; }
+.px svg .lna { fill: none; stroke: var(--accent); stroke-width: 2; }
+.px svg .lnx { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 3 6; }
+.px svg .t { fill: var(--ink); } .px svg .tq { fill: var(--quiet); } .px svg .tg { fill: var(--accent); }
+.px svg .ti { fill: var(--info); } .px svg .tm { fill: var(--quiet); } .px svg .ton { fill: var(--on-accent); }
+.px svg .fa, .px svg .fg { fill: var(--accent); } .px svg .fl { fill: var(--line); } .px svg .fm { fill: var(--quiet); }
+.px svg .fc { fill: var(--ink); }
+.px svg path, .px svg line { stroke-linejoin: round; }
+@media (max-width: 600px) {
+  .notes table, .notes tbody, .notes tr, .notes td { display: block; width: auto; }
+  .notes tr:first-child:has(th) { display: none; }
+  .notes tr { border-bottom: 1px solid var(--rule); padding: 8px 0; }
+  .notes td { border: 0; padding: 3px 10px; }
+  .notes td:empty { display: none; }
+  .notes td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 11.5px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin-top: 4px; }
+  .notes h1 { font-size: 28px; }
+}
+</style>
+<!-- sitebar:head --><!-- /sitebar:head -->
+</head>
+<body>
+<!-- sitebar:top --><!-- /sitebar:top -->
+<main class="notes">
+  <h1>Phoenix, the goat site rebuild</h1>
+  <p class="sub">Bring back proof of who belongs, never the old disks.</p>
+  <p class="plain">A goat site is built from its declaration by one command, so building it again is cheap: the time is <a href="../#rebuild">measured on the security page</a>. The hard part is bringing a site back without a squatter: an account, key or rule that an intruder left behind. Phoenix carries one signed list of who and what belongs, builds the site from nothing, and checks every entry before that entry can act.</p>
+  <p>Most of Phoenix is designed and not built. Each part below carries its status, read from goatcore's <code>main</code> branch.</p>
+  <div class="legend" aria-label="Status words">
+    <span class="k"><span class="status s-measured">measured</span>a named run on real machines</span>
+    <span class="k"><span class="status s-built">built</span>in the code on <code>main</code></span>
+    <span class="k"><span class="status s-designed">designed</span>decided, not built</span>
+  </div>
+
+<section id="why"><h2>Copying the stores back carries the squatter with everything else</h2>
+<p class="plain">Today a site that the hub has cut off returns by being seeded again from the hub's copy of its stores. That copy holds every account and every row, so an account nobody can explain comes back with the rest.</p>
+<p>Phoenix replaces the copy with an extract: one file per site that lists the people, machines and processes the site owns, and nothing else. The hub takes the extract, the old site is burnt down, the site is built again from nothing by the same commands that built it the first time, and each entry of the extract passes a check, the comb, before it exists on the new site. An entry that fails stays held and never acts.</p>
+<figure class="px"><div class="frame">{{FIG_P1}}</div></figure>
+<p>The extract is schema <code>goat-site-extract/v1</code>, written by <code>goatbuilder extract</code> and signed with the FIDO2 hardware key of a person on the goatnet's <code>goatnet_rebuild_approvers</code> list. For a site the hub has cut off, the extract is read from the hub's copy of the site's records, never from the site's own disks: anything the cut-off site wrote after it was cut off never reached the hub. If the site can still produce its own extract, that file is evidence only, and every difference from the hub's copy is listed as a warning sign.</p>
+</section>
+
+<section id="carried"><h2>What Phoenix restores, and what it never carries</h2>
+<p class="plain">Phoenix restores proof of who belongs: identities, their passkeys and roles, and the NetBird groups and access rules as validated configuration. It never carries the old disks, the old configuration, or anything a squatter could have touched.</p>
+<div class="tw"><table>
+<tr><th>What</th><th>How it comes back</th><th>Status</th></tr>
+<tr><td>People: identity id, handle, roles, affiliation, owner site, sponsor</td><td>Carried in the signed extract, then combed</td><td><span class="status s-built">built</span>extract</td></tr>
+<tr><td>Passkeys</td><td>By reference only: each credential's id and public key, compared with the hub's record. No password, hash or recovery code</td><td><span class="status s-built">built</span>extract</td></tr>
+<tr><td>Machines: enrollment identity, class, owner site, NetBird groups</td><td>Carried; the mesh public key, and the fabric certificate's serial, generation and expiry, by reference; never a private key</td><td><span class="status s-built">built</span>extract</td></tr>
+<tr><td>Processes: OAuth clients, service users</td><td>Carried by id and name (an OAuth client also by its scope and redirect addresses); no secret and no reference to one. Workload identities (SPIFFE) are not carried: the deploy issues them again from its declared entries</td><td><span class="status s-built">built</span>extract</td></tr>
+<tr><td>NetBird groups, access policies, routes, DNS, posture checks, setup keys</td><td>Never carried. Applied again from the goatnet's declared configuration by the deploy; a machine keeps only memberships of declared groups</td><td><span class="status s-built">built</span>deploy<br><span class="status s-designed">designed</span>declared groups only</td></tr>
+<tr><td>Anything the old site had that no configuration declares</td><td>Never comes back by itself: listed in the drift report, returns only through a reviewed change to the configuration</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Passwords, password hashes, recovery codes, private keys, secrets</td><td>Never carried; each is issued again</td><td><span class="status s-built">built</span>extract</td></tr>
+<tr><td>Sessions, tokens, caches, logs, audit objects, counters, replication state</td><td>Never carried</td><td><span class="status s-built">built</span>extract</td></tr>
+<tr><td>Disks, database dumps, volumes</td><td>Never restored: the site is built from nothing</td><td><span class="status s-measured">measured</span>build from nothing</td></tr>
+<tr><td>Application data and audit records</td><td>Only by their own restore designs; after a suspected compromise each restore first passes a check that it holds data only</td><td><span class="status s-designed">designed</span></td></tr>
+</table></div>
+<p>The extract refuses to run while any live mesh peer has no record of the site it enrolled at (error GB-651), so no machine is left out of every extract unnoticed. The record of which site created each person, slot and process, and when each person was last active, is designed and not built; until it is, the extract writes those fields as <code>unrecorded</code>, never as a guessed value.</p>
+</section>
+
+<section id="modes"><h2>Hygiene keeps the keys that pass; eviction keeps only who belongs</h2>
+<p class="plain">Every rebuild says why it runs. A hygiene rebuild is routine upkeep. An eviction rebuild follows a suspected compromise, so every key and certificate inside the compromised scope is made new.</p>
+<figure class="px"><div class="frame">{{FIG_P2}}</div></figure>
+<div class="tw"><table>
+<tr><th></th><th>Hygiene</th><th>Eviction</th></tr>
+<tr><td>When</td><td>Routine upkeep, cheap enough to run often. When to run it is the operator's choice, per site</td><td>A suspected compromise, and always for a site the hub has cut off</td></tr>
+<tr><td>People</td><td>Keep passkeys whose id and public key match the hub's record</td><td>Keep only a hardware passkey from a recorded ceremony older than the compromise; everyone else re-binds through their sponsor</td></tr>
+<tr><td>Machines</td><td>Keep the mesh key and fabric certificate the comb validates; a machine whose key fails re-enrolls</td><td>Every machine re-enrolls with a new mesh key and fabric key; the old mesh peer is revoked</td></tr>
+<tr><td>Workload identities (SPIFFE)</td><td>Issued by the deploy, as on any build; never carried in the extract</td><td>A new certificate authority for the rebuilt site; every other site replaces its trust bundle for it in the same change</td></tr>
+<tr><td>Service secrets</td><td>Issued by the deploy, as on any build; never carried in the extract</td><td>OAuth client secrets, NetBird service-user tokens, sign-in signing keys and any issuing key that lived on a host in scope are made new by the deploy</td></tr>
+<tr><td>Devices</td><td>Not touched</td><td>Rejoin only after a fresh install or a hardware attestation of their boot; network gear is reflashed or named as an accepted risk</td></tr>
+<tr><td>Configuration</td><td colspan="2">Applied again from the declared configuration in both modes; anything undeclared goes into the drift report and stays out</td></tr>
+</table></div>
+<p>The person who takes the extract names the mode with <code>goatbuilder extract --mode hygiene</code> or <code>--mode eviction</code>, and the mode is signed into the file. An eviction extract also names its scope, the sites presumed compromised, and <code>compromised_since</code>, the earliest time the compromise is presumed to have begun. The import refuses an extract with no mode, and refuses to run a mode other than the extract's, so a rebuild cannot quietly become the cheaper one after the extract was reviewed. <span class="status s-designed">designed</span></p>
+<p>A goatnet is rebuilt site by site. In the default, rolling order the hub stays up and rebuilds every other site first, then hands its authority to a site already rebuilt, is rebuilt itself, and takes its authority back. When the hub is inside an eviction's scope it cannot check the sites it may have helped compromise, so every site's extract is taken, every site comes down, and the hub is built first; a named person then approves every entry of the hub's own extract, since no running hub exists to check it against. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="steps"><h2>Nothing acts on the rebuilt site until the comb passes it</h2>
+<p class="plain">A rebuild is seven steps, run from the hub. Every person and machine of the site is held before the site is burnt down, and after the rebuild each one is released only when its check passes.</p>
+<figure class="px"><div class="frame">{{FIG_P3}}</div></figure>
+<h3>Two tiers of check</h3>
+<p>The comb matches the cost of each check to what an entry can do. Machine checks scale to every routine entry; a person's judgment is spent only where a mistake grants control.</p>
+<div class="tw"><table>
+<tr><th>Tier</th><th>Who it covers</th><th>Released when</th></tr>
+<tr><td>Routine</td><td>People, machines and processes whose roles and grants are within the least-privilege set of their class</td><td>The machine checks pass: declared, or sponsored by a declared identity; still enrolled at the hub; credentials unexpired and not revoked; seen within the class's dormancy threshold, 14 days by default; grants within the class's ceiling</td></tr>
+<tr><td>Privileged</td><td>Platform and organization administrators, and anything that holds a key, a signing right or the hub's override</td><td>The machine checks pass, and an approver signs the site's review page. The approver is neither the entry itself nor the person who took the extract</td></tr>
+</table></div>
+<h3>Warning signs the comb computes for every entry</h3>
+<div class="tw"><table>
+<tr><th>Warning sign</th><th>Read from</th></tr>
+<tr><td>No declaration or sponsor explains it</td><td>The configuration, the sponsor's own record</td></tr>
+<tr><td>A privilege above its sponsor's or its class's ceiling</td><td>The sponsor's tier, the class</td></tr>
+<tr><td>Created at a cut-off site, or at a site that does not own it</td><td>The site that created it, its owner site, the list of cut-off sites</td></tr>
+<tr><td>In the site's own extract but not in the hub's copy, or different there</td><td>The two extracts</td></tr>
+<tr><td>Unused for longer than its class's dormancy threshold</td><td>Last active, last seen</td></tr>
+<tr><td>A credential, key or group changed shortly before the extract or the cut-off</td><td>Last credential change, the membership transfer record</td></tr>
+<tr><td>Revoked</td><td>The revocation ledger</td></tr>
+</table></div>
+<p>A routine entry with any warning sign fails. A privileged entry's warning signs are shown to its approver. An entry that fails is held, not deleted: a passing check or a signed approval releases it later, so a person who failed is checked again rather than onboarded afresh. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="passkeys"><h2>People sign back in with a passkey; devices rejoin only when proven clean</h2>
+<p class="plain">Once a goatnet turns passkeys on as the first factor, a person signs in with a passkey alone, and no password needs to exist. After an eviction, a hardware passkey registered in a witnessed ceremony before the compromise is the one credential kept, so its holder signs straight back in.</p>
+<figure class="px"><div class="frame">{{FIG_P4}}</div></figure>
+<h3>Passkeys as the first factor</h3>
+<p>Sign-in runs Ory Kratos's WebAuthn method in passwordless mode (<code>selfservice.methods.webauthn.config.passwordless: true</code>), set per goatnet by the <code>ory</code> role variable <code>ory_kratos_passwordless</code>, default false. Kratos marks each passkey as passwordless or not when it is registered, and only a passwordless one signs in alone, so each person registers a passkey after the switch. Each goatnet turns this on in its own configuration, climbing from the development goatnet upward. <span class="status s-designed">designed</span></p>
+<p>Today the role renders <code>passwordless: false</code>: a person signs in with a password, and a passkey is a second factor. <span class="status s-built">built</span></p>
+<h3>The hardware-passkey fast path</h3>
+<p>In an eviction rebuild a passkey is kept only when every one of these holds. <span class="status s-designed">designed</span></p>
+<ul>
+<li>A ceremony record exists for it, written by goat's enrollment step when the passkey was registered: the credential id, the WebAuthn attestation and the authenticator's model id (AAGUID) as checked against the FIDO Metadata Service, the backup-eligible flag, the witness, and the time.</li>
+<li>The attestation chains to a hardware authenticator model on the goatnet's declared list, and the backup-eligible flag was clear, so a synced passkey never qualifies.</li>
+<li>The ceremony is older than <code>compromised_since</code>.</li>
+<li>Kratos registered it as a passwordless credential.</li>
+<li>Its credential id and public key match the hub's record.</li>
+</ul>
+<p>A passkey added after the ceremony could have been added by an intruder through a session they held, and a synced passkey's private key lives in an account outside the goatnet; both are dropped. Privileged people always re-bind, whatever key they hold, because one wrong administrator costs the whole goatnet.</p>
+<h3>Everyone else re-binds through their sponsor</h3>
+<p>The sponsor confirms the person by a channel outside the goatnet, in person or by a call to a number the sponsor holds outside it, records that check, and hands over a recovery code. The code is single use, lasts 24 hours, and signs the person in once, for long enough to register a new passkey on their existing identity, so their history, ownership and grants are kept. <span class="status s-designed">designed</span></p>
+<ul>
+<li>Every code minted is recorded (who minted it, for whom, when, why, who approved it), and the person it is for is told at their address of record. The notice carries no code.</li>
+<li>A code for anyone who has signed in before, and any code for an administrator, needs a second person's approval: never the minter or the subject.</li>
+<li>The goatnet never sends a code by email, and self-service recovery by email is off whenever passkeys are the first factor.</li>
+</ul>
+<h3>Passwords are turned off site by site, and only when nobody would be locked out</h3>
+<p>Once passkeys are the first factor, a goatnet turns passwords off with <code>ory_kratos_password_enabled: false</code>. The role refuses the change at each site unless a read of that site's own sign-in database finds no active person without a passwordless passkey, and lists by id anyone who would be locked out. Each site reads its own database because it holds every person who signs in there, including one created there and not yet copied to the hub; so neither replication lag nor the order in which a deploy reaches the sites skips anyone. A site that runs no sign-in service yet is refused, since its first administrators have only passwords. <span class="status s-designed">designed</span></p>
+<p>Once passwords are off, the stored password hashes are deleted at each person's owner site, and replication carries the delete to every other site. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="drift"><h2>Configuration is never carried; the drift report lists what stays out</h2>
+<p class="plain">Settings are not identities. In both modes every setting is applied again from the goatnet's written configuration, and anything the old site had that the configuration does not declare is listed in a report and stays out.</p>
+<p>Beside the extract, <code>goatbuilder extract</code> writes <code>&lt;site&gt;-&lt;UTC time&gt;.drift.json</code>, signed with the extract. It lists every item present in the site's stores and absent from the declared configuration at the commit the rebuild runs from. <span class="status s-designed">designed</span></p>
+<div class="tw"><table>
+<tr><th>Kind</th><th>Declared in</th></tr>
+<tr><td>NetBird groups</td><td><code>ops/ansible/netbird_acl_taxonomy.yml</code>, or the overlay's equivalent</td></tr>
+<tr><td>NetBird access policies and rules</td><td>The overlay's rule matrix, applied by <code>ops/ansible/netbird-acl-cutover.yml</code></td></tr>
+<tr><td>Routes and networks</td><td>The overlay's <code>group_vars</code></td></tr>
+<tr><td>Name servers and DNS</td><td>The overlay's <code>group_vars</code>, <code>ops/ansible/goat-coredns.yml</code></td></tr>
+<tr><td>Posture checks, setup keys (names and groups, never the key)</td><td>The overlay's <code>group_vars</code></td></tr>
+<tr><td>Any other setting in a replicated store</td><td>Its role's defaults and the overlay</td></tr>
+</table></div>
+<p>Nothing in the drift report is applied by the import or by any later step. An item returns only when a reviewed pull request adds it to the configuration and the next deploy applies it. The number of lines in the report is the site's drift count: a site with a drift count of zero rebuilds to exactly its declared state.</p>
+<p>So the habit that matters now is to declare configuration instead of editing NetBird or a dashboard by hand. A hand-made group, policy or route disappears at the next rebuild of either mode unless it is in the configuration.</p>
+</section>
+
+<section id="endpoints"><h2>In an eviction, a device rejoins only after it proves it is clean</h2>
+<p class="plain">Rebuilding a site's servers does not remove an implant in a laptop that later rejoins, or in a switch the rebuilt servers sit behind. In an eviction rebuild each device must show it is clean before it rejoins.</p>
+<div class="tw"><table>
+<tr><th>Device</th><th>Rejoins when</th><th>Otherwise</th></tr>
+<tr><td>Laptop, phone, field device, server</td><td>It was freshly installed from media whose digest is in the configuration, recorded by its custodian; or it presents a TPM 2.0 quote over its measured boot, signed by an attestation key registered at its first enrollment and matching a reference value in the configuration</td><td>Held: its mesh peer stays in the hold group, and no fabric certificate is issued</td></tr>
+<tr><td>Network gear (switches, routers, firewalls), BMCs and other firmware</td><td>Reflashed from an image whose digest or vendor signature is in the configuration</td><td>Named on the site's review page as an accepted risk, with device, model, owner and reason</td></tr>
+</table></div>
+<p>A device that passes gets a re-enrollment intent: an instruction signed by the hub's enrollment authority, single use, valid for 24 hours, bound to the device's validation record. The device makes its own new mesh key and fabric key and presents them with the intent; the hub admits the new peer into its declared groups only. A device class with no attestation built re-enrolls by fresh install only. In a hygiene rebuild devices are not touched. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="root"><h2>The root of trust is checked before an eviction starts</h2>
+<p class="plain">An eviction rebuild is only as trustworthy as the software, configuration and keys it is rebuilt from, and the computer it is run from. Each is checked before the first site is burnt down, and the results go on the review page.</p>
+<p><code>goatbuilder extract --mode eviction</code> and <code>goatbuilder import --mode eviction</code> refuse to run until every check below passes.</p>
+<div class="tw"><table>
+<tr><th>What</th><th>Checked how</th><th>Status</th></tr>
+<tr><td>The goat release the rebuild runs</td><td>The release's signatures against the declared release signers, each binary's signature and provenance, from the release's offline bundle</td><td><span class="status s-built">built</span>for <code>goat</code> and <code>goatbuilder</code><br><span class="status s-designed">designed</span>as a preflight</td></tr>
+<tr><td>Every image the deploy runs</td><td>Pinned by digest, with provenance and software bill of materials checked before use</td><td><span class="status s-built">built</span>digests pinned<br><span class="status s-designed">designed</span>check before use</td></tr>
+<tr><td>The configuration commit</td><td>Every commit since the last reviewed baseline signed by a key on the overlay's allowed-signers list</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>The extract's signer and every approver</td><td>Each key on <code>goatnet_rebuild_approvers</code> is a FIDO2 hardware key; the list is read at a signed commit older than the compromise, and a later change to it needs a second approver</td><td><span class="status s-built">built</span>the extract's signer on the list, with a FIDO2 key<br><span class="status s-designed">designed</span>every key on the list checked, and the rest</td></tr>
+<tr><td>The goatnet's offline certificate authority</td><td>Its custody record shows it was never on a host in scope; otherwise it is rotated first</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>The administrative workstation</td><td>Installed from known-good media for this rebuild, never joined to the goatnet's mesh before it, running the verified <code>goatbuilder</code></td><td><span class="status s-designed">designed</span></td></tr>
+</table></div>
+<p>A restore is the other path by which material from a compromised site could reach the rebuilt one. In an eviction, <code>goatbuilder restore-check &lt;dataset&gt;</code> passes a dataset only when it holds data: no database functions, triggers, roles or grants, no rows of an identity table, no executables, scripts, private keys, certificates, container images, service units or scheduled jobs. Identity returns only through the comb, and code only through the release path. <span class="status s-designed">designed</span></p>
+</section>
+
+<section id="review"><h2>One review page per site, signed once</h2>
+<p class="plain">Every privileged entry of a site is listed on one page with its warning signs, and one named approver reviews and signs the whole page in one sitting.</p>
+<p>The import writes <code>&lt;site&gt;-&lt;UTC time&gt;.review.json</code> and renders it for reading. It lists each privileged entry with the reason for its tier, every check result and every warning sign; in an eviction also each sponsor's out-of-band check, each device outcome and accepted risk, the root-of-trust results and the drift count. The approver may strike any entry, which then stays held, and signs the page with a FIDO2 key: <span class="status s-designed">designed</span></p>
+<pre class="cmd">ssh-keygen -Y sign -f &lt;approver's FIDO2 key&gt; -n goat-rebuild-review &lt;site&gt;-&lt;time&gt;.review.json</pre>
+<p>The page names the extract's SHA-256, so the signature cannot be moved to another extract. The import refuses a signature by the extract's signer or by anyone listed on the page; an approver who is a privileged entry of the site goes on a second page that another approver signs. An eviction therefore needs at least two people on <code>goatnet_rebuild_approvers</code>. One page shows a pattern a row-by-row approval would hide, such as five administrators created the same week by the same sponsor.</p>
+</section>
+
+<section id="status"><h2>What is built, and what is designed</h2>
+<p class="plain">The extract, and the record of the site each mesh peer enrolled at, are built. Every other part of the rebuild is designed and not built.</p>
+<figure class="px"><div class="frame">{{FIG_P5}}</div></figure>
+<div class="tw"><table>
+<tr><th>Part</th><th>Status</th></tr>
+<tr><td>A whole site built from its declaration by one command, and taken down by one command</td><td><span class="status s-measured">measured</span><a href="../#rebuild">security page</a></td></tr>
+<tr><td><code>goatbuilder extract</code>: people, machines, mesh peers and processes, signed, with <code>--at-site</code> as evidence (goatcore pull requests 3066 and 3069)</td><td><span class="status s-built">built</span></td></tr>
+<tr><td>The site each mesh peer enrolled at, recorded for every peer (pull request 3068)</td><td><span class="status s-built">built</span></td></tr>
+<tr><td>The extract is signed only by a person on <code>goatnet_rebuild_approvers</code>, with a FIDO2 hardware key that the list holds for them (GB-652)</td><td><span class="status s-built">built</span></td></tr>
+<tr><td>Extract modes and drift report</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Import and the comb: hold, tiers, machine checks, warning signs, review page, validation record</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Eviction re-issue: new mesh and fabric keys, a new SPIFFE certificate authority, re-enrollment intents</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Passwordless sign-in and password purge: passkeys first, recorded recovery codes, then stored hashes deleted</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Endpoint attestation: a TPM 2.0 quote over measured boot, or a recorded fresh install</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Root-of-trust preflight and data-only restore check</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>The cut-off-and-rebuild drill: two sites, planted bad entries, passed when both sites agree</td><td><span class="status s-designed">designed</span></td></tr>
+</table></div>
+</section>
+
+<section id="sources"><h2>Decisions and sources</h2>
+<p class="plain">Phoenix is decided in two goatcore decision records and designed in four design documents.</p>
+<ul>
+<li><a href="https://github.com/usareur-af/goatcore/blob/main/docs/adr/1237-a-site-is-rebuilt-from-nothing-and-a-combed-extract-of-its-identities.md">ADR 1237</a>: a site is rebuilt from nothing and a combed extract of its identities.</li>
+<li><a href="https://github.com/usareur-af/goatcore/pull/3145">ADR 1319</a>: a rebuild is hygiene or eviction, eviction carries identities and recorded hardware passkeys only, configuration is never carried, and passkeys are the first factor. It amends ADR 1237.</li>
+<li>Design: <a href="https://github.com/usareur-af/goatcore/blob/main/docs/design/phoenix-site-extract.md">the extract</a>, <a href="https://github.com/usareur-af/goatcore/blob/main/docs/design/phoenix-provenance.md">provenance</a>, <a href="https://github.com/usareur-af/goatcore/blob/main/docs/design/phoenix-import.md">the import and the comb</a>, <a href="https://github.com/usareur-af/goatcore/blob/main/docs/design/phoenix-drill.md">the drill</a>.</li>
+<li><a href="https://github.com/usareur-af/goatcore/blob/main/docs/adr/0208-phoenix-native-peer-discipline.md">ADR 0208</a>: every component can be torn down and rebuilt. <a href="https://github.com/usareur-af/goatcore/blob/main/docs/adr/1205-the-highest-echelon-site-overrides-and-can-sever-every-other-site.md">ADR 1205</a>: the hub, and how it cuts off a site.</li>
+</ul>
+<p>Eviction follows established practice for recovering from an identity compromise: make the administrative path trustworthy first, replace credentials inside the scope rather than compare them, and check restored material before it is used.</p>
+<ul>
+<li>CISA, <a href="https://www.cisa.gov/news-events/analysis-reports/ar21-134a">AR21-134A</a>, eviction guidance for networks affected by the SolarWinds and Active Directory/M365 compromise, 2021.</li>
+<li>Microsoft Learn, <i>Recover from systemic identity compromise</i>, security operations guidance.</li>
+<li>NIST <a href="https://doi.org/10.6028/NIST.SP.800-61r3">SP 800-61 Rev. 3</a>, incident response recommendations, 2025; NIST <a href="https://doi.org/10.6028/NIST.SP.800-184">SP 800-184</a>, guide for cybersecurity event recovery, 2016.</li>
+<li><a href="../notes/#rebuild-peers">Who else rebuilds to defend</a>, from phoenix servers to immutable infrastructure.</li>
+</ul>
+</section>
+</main>
+<!-- sitebar:pager --><!-- /sitebar:pager -->
+</body>
+</html>

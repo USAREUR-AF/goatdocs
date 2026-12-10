@@ -160,3 +160,39 @@ TLS is built and off by default (`postgres_tls`), so the notes no longer say it 
 adds NetBird's ML-KEM-1024 key as accepted and designed, not built (ADR 1303). Rendered with Playwright at 1440 and
 390 px, light and dark, with the notes rows opened. figlint: no new errors and no new warning kinds; the changed
 labels carry the same `small-authored` warning as every label of this 1120-unit figure. check-page: unchanged.
+
+## The Phoenix page: the site rebuild as a security design
+
+`phoenix/index.html`, written by `build.py` from `phoenix-page.html` and the five figures in `phoenix-figs/`. Each
+figure is fixed-layout SVG, 760 units wide with text of 13 units and up; the page maps the figures' classes onto this
+page's tokens (map green, the info blue, quiet olive and ink; no warning color). Rendered with Playwright at 1440 and
+390 px, light and dark.
+
+| Round | Item | Defect | Fix |
+|---|---|---|---|
+| 1 | figures, phone | at 390 px the 760-unit figures scaled their smallest text to 6 px | below 740 px a figure keeps 700 px and scrolls sideways, so its smallest text stays at 12 px |
+| 1 | step 4 of the seven steps | said a host builds in about an hour, against the 38 min 12 s measured on the security page | the step says the time is measured on real machines; the page links the measurement |
+| 1 | status figure | carried a start date for the work items | removed; the items carry their status only |
+| 1 | the two modes, hygiene column | said workload identities and service secrets are kept, which no decision states | issued by the deploy, as on any build, and never carried in the extract |
+| 2 | tables and lists | one word alone on a cell's last line at several widths (figlint `orphan`) | `text-wrap: pretty` on paragraphs, cells and headings; 11 remain, in table cells |
+
+figlint at 1440, 900, 680 and 390, both schemes and print: no error in the page's own content or figures. The errors it
+reports are the site bar's: `html-overflow` on a 1px span, and `low-contrast` 4.43:1 on each label of the margin
+contents, which the security page reports for its own labels; the counts differ only by the labels' text. Accepted
+warnings: 11 `orphan` in table cells and list items, whose wrap depends on the column width; `var-fallback` on
+`--hang`, from the shared stylesheet, as on the security page.
+
+The security page's rebuild section links the new page first among its three links. The page joins the Security menu of
+the site bar, after the security page, so every page's bar was written again by `sitebar.py --write` and each page's own
+build.
+
+### Claims checked against goatcore main
+
+| Item | Defect | Fix |
+|---|---|---|
+| machines row | the fabric certificate was said to be carried by serial and fingerprint | serial, generation and expiry, as the extract writes them |
+| processes row | listed SPIFFE workload ids and secrets by name as carried | id and name only, with no secret and no reference to one; workload identities are issued again by the deploy |
+| step 1 of the figure | the extract command's built form was shortened | `goatbuilder extract <env> --site <site> --signer <handle> --key <key>`; `--mode` designed |
+| passkeys section | said in the present tense that a person signs in with a passkey alone | said for a goatnet that has turned passkeys on as the first factor |
+| status | work items numbered P1 to P7, which no decision record defines; "everything else is designed" | items named without numbers; every other part of the rebuild is designed |
+| root of trust, approver keys | said every key on the approver list is checked as FIDO2 | the extract's signer must be on the list with a FIDO2 key; checking every key on the list is designed |
