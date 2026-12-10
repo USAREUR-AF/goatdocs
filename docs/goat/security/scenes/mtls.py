@@ -171,8 +171,8 @@ HOPS = [
       ("later", "Next step, designed:", "the router listens on its mesh address only; a device on the site's network that "
        "cannot join the mesh reaches the fabric through an octopod or a tactical pod (decision record 1326).")],
      [("pq", "Mutual TLS:", "the router requires the program's certificate and shows its own.")],
-     [("pq", "Yes, when the program offers a hybrid key:", "goat's client library offers SecP256r1MLKEM768 first. goat's programs "
-       "built on the ring library offer only classical keys; moving them is designed.")],
+     [("pq", "Yes, when the program offers a hybrid key:", "goat's client library offers SecP256r1MLKEM768 first, and so do "
+       "goat's other programs that dial the router; grant-keyd's FIPS build offers it alone (goatcore #3332).")],
      "In use"),
     ("5", "Data router to data router", "leaves", "pq", True,
      [("mesh", "Yes:", "between two sites, and from the federation boundary node's router to the site's own router.")],
@@ -253,7 +253,7 @@ PQ_AT_COMMIT = {
     "1": "post-quantum today: X25519MLKEM768 with current browsers, which Traefik negotiates by default; it also negotiates SecP256r1MLKEM768 with a client in FIPS mode (a probe in CI). No FIPS claim on this hop.",
     "2": "none needed: same machine, the traffic never leaves it. Next step, designed: one network per service, kernel-isolated, the caller identity checked. Sign-in, the identity console and the admit door keep mutual TLS from the front door, built and off by default.",
     "3": "none needed: same machine, the traffic never leaves it. Next step, in review: the database's Unix socket only (goatcore #3297).",
-    "4": "X25519MLKEM768 when the program offers it. Built, not deployed: the routers accept SecP256r1MLKEM768, and goat's client library and the federation republisher offer it first. Designed: the program's end on a validated module, and goat's other programs offering it first.",
+    "4": "X25519MLKEM768 when the program offers it. Built, not deployed: the routers accept SecP256r1MLKEM768, and every goat program that dials the router offers it first: goat's client library, the federation republisher, the ingress gateways and the consistency console and health meter (goatcore #3332); grant-keyd's FIPS build offers it alone. Designed: the program's end on a validated module.",
     "5": "X25519MLKEM768. Built, not deployed: the FIPS router offers SecP256r1MLKEM768 first when it dials another router. Built, off by default: SecP256r1MLKEM768 as the only group, behind the switch goat_zenoh_kx_pq_only. Designed: turning it on.",
     "6": "X25519MLKEM768 when the partner offers it. Built, not deployed: the router end accepts SecP256r1MLKEM768. Built, off by default: the federation boundary node's router keeps it as its only group, behind the switch goat_zenoh_edge_kx_pq_only. Designed: the partner end offering it first, then turning the switch on.",
     "7": "none: WireGuard's X25519 is not post-quantum. NetBird's hybrid ML-KEM-1024 key (ADR 1303): built, with goat's NetBird fork and goat-client on v0.85.0; not built: goat-clientd's states, and the host agents on v0.85.0 (pinned on the development goatnet only, not yet deployed there); the key set to permissive for the development goatnet only, not yet deployed there.",
