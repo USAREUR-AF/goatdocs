@@ -91,7 +91,7 @@ STATUS = [
     ("Decoys on the data fabric, and decoy credentials that a provider issues", "designed"),
     ("Secrets replaced as part of a rebuild", "designed"),
     ("Every connection that leaves a machine mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one; between services on one machine, kernel isolation and a check of the calling service's identity (goatcore decision records 1302, 1305 and 1323)", "designed"),
-    ("A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built except goat-clientd's states and the host agents on v0.85.0, switched on on no goatnet, the development goatnet first; 50-peer load tests measured", "built"),
+    ("A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built except goat-clientd's states and the host agents on v0.85.0, set to permissive for the development goatnet only, not yet deployed there; 50-peer load tests measured", "built"),
     ("A severed site rejoins after it is built again and loaded from the hub", "designed"),
     ("A site built again from a checked export", "designed"),
 ]
