@@ -125,3 +125,28 @@ Rendered at 1120 and 464 wide, light and dark, two rounds.
 | hop list | `goat-zenoh-router` split at its hyphen | wrapped without breaking on hyphens |
 | narrow | the status line ended in an orphan word | rewrapped |
 | map, legend | one key exchange claimed for every hop | each kind of connection labelled with its key exchange from goatcore ADR 1305 and validated-encryption-every-hop.md section 7.2: service hops, database hops, the browser hop, SSH, and the mesh band |
+
+## Mutual TLS map: where each hop travels, who is identified, whether it is post-quantum, whether it runs today
+
+Rendered with Playwright at 1440 and 390 px, light and dark, four rounds. Facts per hop from goatcore main:
+`docs/design/validated-encryption-every-hop.md` sections 1, 4.1, 6.1 and 7; ADR 1302, 1303 (accepted), 1305, 1157, 1219.
+
+| Round | Part | Defect seen | Change |
+|---|---|---|---|
+| 1 | map | the mesh was a band under the router-to-router link only | the mesh is one band across the map; every hop from another machine to the core machine crosses it; the hops inside the core machine, the browser on the site network and the partner link do not |
+| 1 | map | one color for every connection; hops 2 and 3 drawn as if encrypted | color = protection (green post-quantum mutual TLS, blue classical, white server certificate and sign-in, dotted SSH); an outline in the target color = not running yet |
+| 1 | hop list | prose per hop, no status per hop | a table, one row per hop: inside the mesh, both ends identified, post-quantum key, today; each answer in words with the map's swatch |
+| 1 | map, wide | the white browser line crossed the core machine's label | label moved to the box's foot |
+| 2 | table | the "Today" column wrapped to four lines; a blank swatch indented "No" | shorter words, wider column; no swatch where there is no line |
+| 2 | table, phone | the caption squeezed to one word per line | caption is a paragraph above the table |
+| 2 | table | hops 2 and 3 "not yet" answers had no color | outline swatch in the target color |
+| 3 | map | hop numbers sat on their lines (figlint `line-through-text`) | numbers beside the lines |
+| 3 | table | the swatch class `sw` restyled the status grid's own `sw` (figlint `html-overflow`, 46 errors) | swatches renamed `hsw` |
+| 3 | map, phone | box sub-labels at 10.4 px (`small-text`) | 15-unit sub-labels, shorter words, a wider left column |
+| 4 | table, phone | the stacked labels at 11.5 px (check-page `tiny-text`); the SSH swatch a gradient | 12 px; a dotted border |
+
+figlint at 1440, 900, 680 and 390, both schemes and print: no errors in this figure or its table; the page's other
+53 errors are unchanged from before this change. Accepted warnings: `small-authored` on the wide map's labels at the
+760 px reference width, as on every 1120-unit figure on this page (at 1440 they render at 15 px and above); `label-words`
+on the title and the subtitle, which are sentences. unschmuckify check-page: the same six FAIL rules as before, all in
+other parts of the page. Writing check: pass; ML-KEM, FIPS and NTRU are kept as names.
