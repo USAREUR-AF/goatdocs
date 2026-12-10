@@ -124,7 +124,8 @@ def html():
         [("in use", "Mesh tunnel: WireGuard between two machines; its post-quantum key exchange is under <a href=\"#quantum\">Post-quantum</a>"),
          ("in use", "Data fabric link: TLS 1.3 with a hybrid post-quantum key exchange"),
          ("in use", "Grant encryption: a data set sealed for named readers, turned on per data set")],
-        figure_wide() + "\n" + figure_narrow(), mark())
+        figure_wide() + "\n" + figure_narrow(), mark(),
+        more=("../hybrid-encryption/#goat", "How each reader's key is sealed: hybrid encryption."))
 
 
 def notes():

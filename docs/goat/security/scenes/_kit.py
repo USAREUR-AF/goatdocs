@@ -96,9 +96,10 @@ def mark(name, label, body):
     return f'<svg class="mark mark-{name}" viewBox="0 0 96 96" role="img" aria-label="{esc(label)}">{body}</svg>'
 
 
-def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, mark_html, full=True):
+def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, mark_html, full=True, more=None):
     """One scene's section, in the page's own classes. status: [(word, text)]. usually and you are optional:
-    a scene gives a contrast or a consequence only when the "Here" block does not already carry it."""
+    a scene gives a contrast or a consequence only when the "Here" block does not already carry it.
+    more: (href, text), one link to the page that explains the scene further."""
     def blocks(wrap):
         out = [(t, c, v) for t, c, v in (("Usually", "usual", usually), ("Here", "here", here), ("For you", "you", you)) if v]
         if wrap:
@@ -107,6 +108,8 @@ def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, m
     cls = {"in use": "s-inuse", "built": "s-built", "designed": "s-designed", "measured": "s-measured", "planned": "s-planned"}
     rows = "\n".join(f'        <li><span class="status {cls[w]}">{w}</span><span>{t}</span></li>' for w, t in status)
     ev = f'      <ul class="ev">\n{rows}\n      </ul>\n' if status else ""
+    if more:
+        ev += f'      <p class="more"><a href="{more[0]}">{more[1]}</a></p>\n'
     say = f'''      <div class="mk-anchor" aria-hidden="true">{mark_html}</div>
       <p class="eyebrow">{eyebrow}</p>
       <h2>{title}</h2>
