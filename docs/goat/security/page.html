@@ -97,7 +97,7 @@ environments:
       <p class="known"><i>Known as: zero trust, microsegmentation, deperimeterization</i></p>
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">Most defenses draw a few boundaries that rarely move, and trust whatever gets inside.</dd></div>
-        <div><dt>Here</dt><dd class="here">goat draws no boundary. Every connection, between people, machines or programs, has its own rule, set by who the two parties are and what they are doing; the rule changes when either changes. Every connection between the goatnet's machines travels inside a NetBird tunnel and carries its own keys; data leaves the goatnet only through a federation boundary node or a simple boundary node. Two services on one machine, front door to web services and web services to database, are kernel-isolated and the caller is checked, best practice for one host (designed; <a href="#mtls">the connection diagram</a>).</dd></div>
+        <div><dt>Here</dt><dd class="here">goat draws no boundary. Every connection, between people, machines or programs, has its own rule, set by who the two parties are and what they are doing; the rule changes when either changes. Every connection between the goatnet's machines travels inside a NetBird tunnel and carries its own keys; data leaves the goatnet only through a federation boundary node or a simple boundary node. Two services on one machine, front door to web services and web services to database, talk without leaving it; isolating each pair by the kernel and checking the caller, best practice for one host, is the designed next step (<a href="#mtls">the connection diagram</a>).</dd></div>
       </dl>
     </div>
     <figure class="full"><div class="frame">{{FIG_BOUNDARIES}}</div></figure>
