@@ -125,27 +125,3 @@ Rendered at 1120 and 464 wide, light and dark, two rounds.
 | hop list | `goat-zenoh-router` split at its hyphen | wrapped without breaking on hyphens |
 | narrow | the status line ended in an orphan word | rewrapped |
 | map, legend | one key exchange claimed for every hop | each kind of connection labelled with its key exchange from goatcore ADR 1305 and validated-encryption-every-hop.md section 7.2: service hops, database hops, the browser hop, SSH, and the mesh band |
-
-## Mutual TLS map: two layers on each hop
-
-The map now gives each of the eight hops six badges: the outer layer (the NetBird WireGuard mesh: present, mutual
-authentication, post-quantum) and the inner layer (the connection's TLS or SSH session: present, mutual TLS,
-post-quantum). Each badge is yes, partly, designed, no or n/a, with the word written in it; the shape repeats the word
-(solid, soft fill, dashed outline, thin outline, no box). Algorithm names moved from the figure into one note per hop
-under it, each opening with why the hop is still protected or what closes its gap. Values from goatcore ADR 1302,
-1303 and 1305 and `docs/design/validated-encryption-every-hop.md` sections 1, 4, 6.1 and 7.2. Rendered with
-`preview.py mtls` at 1120 and 464 wide and on the page at 1440 and 390 px, light and dark; two rounds.
-
-| Part | Defect seen | Change |
-|---|---|---|
-| title, dek | "Every connection is encrypted, and both ends are identified" while hops 2 and 3 are plain | title and dek state what runs today and what is designed |
-| map | nothing showed which hops never leave one machine | an outline around the front door, web services and database, labelled one machine |
-| badge key, wide | three columns: the third ran off the canvas | two columns |
-| badges | text 5.9 units from the box edge (figlint `text-clearance`) | badges 30 units tall |
-| badge key, narrow | two-line meanings crowded, one ended in an orphan word | rows grow with their lines; wrapped at 36 characters |
-| narrow map | hop 1's number sat on the site outline | moved inside, above the one-machine outline |
-
-figlint at 1440 and 390, both schemes: no errors. Accepted warnings: `small-authored` at the 760 px reference width
-(every badge and label is 14 units, the page's minimum); `small-text` and `text-clearance` on the map's hop numbers,
-whose size and places are unchanged; `arrow-no-head` on the hop lines, which join two boxes and have no direction;
-`label-words` on the dek.
