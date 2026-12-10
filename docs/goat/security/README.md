@@ -20,10 +20,12 @@ once on the page, and detail goes to the notes page.
 | `replay.js` | copy buttons and the first screen's replay of the build |
 | `icon.svg` | the page icon, inlined as a data URL |
 | `build.py` | writes `index.html`; `--check` fails when it is not current |
+| `phoenix-page.html` | the Phoenix page, `phoenix/`: the site rebuild as a security design, with the status of each part read from goatcore `main` |
+| `phoenix-figs/` | its five figures, fixed-layout SVG colored by classes the page maps onto this page's tokens |
 | `critique-log.md` | the rounds of looking at the rendered page, and what each changed |
 
 ```sh
-python3 -I docs/goat/security/build.py           # write index.html
+python3 -I docs/goat/security/build.py           # write index.html, notes/ and phoenix/
 python3 -I docs/goat/security/build.py --check   # what CI runs
 ```
 

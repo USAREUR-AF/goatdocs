@@ -1,0 +1,67 @@
+<svg class="viz" viewBox="0 0 760 804" role="img" aria-label="Three parts are built: the extract, the record of where each mesh peer enrolled, and the extract of mesh peers; seven work items, P1 to P7, are designed and not built; and configuration made by hand shows up as drift and does not come back, so it is declared instead.">
+<text x="20" y="26" class="t" font-size="15" font-weight="700">Built</text>
+<text x="67.63" y="26" class="tq" font-size="13">on main today</text>
+<rect x="20" y="40" width="232" height="78" rx="8" class="bxg"/>
+<text x="36" y="63" class="tg" font-size="15" font-weight="700">The extract</text>
+<text x="36" y="85" class="tq" font-size="13">goatbuilder extract,</text>
+<text x="36" y="103" class="tq" font-size="13">signed; goatcore #3066</text>
+<rect x="264" y="40" width="232" height="78" rx="8" class="bxg"/>
+<text x="280" y="63" class="tg" font-size="15" font-weight="700">Peer provenance</text>
+<text x="280" y="85" class="tq" font-size="13">the site each mesh</text>
+<text x="280" y="103" class="tq" font-size="13">peer enrolled at; #3068</text>
+<rect x="508" y="40" width="232" height="78" rx="8" class="bxg"/>
+<text x="524" y="63" class="tg" font-size="15" font-weight="700">Extract of mesh peers</text>
+<text x="524" y="85" class="tq" font-size="13">refuses while any peer</text>
+<text x="524" y="103" class="tq" font-size="13">is unplaced; #3069</text>
+<text x="20" y="152" class="t" font-size="15" font-weight="700">Designed, not built</text>
+<text x="176.59" y="152" class="tq" font-size="13">seven work items</text>
+<rect x="20" y="166" width="354" height="78" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="36" y="189" class="t" font-size="15" font-weight="700">P1 Extract modes and drift report</text>
+<text x="36" y="211" class="tq" font-size="13">--mode, scope and compromised_since</text>
+<text x="36" y="229" class="tq" font-size="13">in the extract; the drift report beside it</text>
+<rect x="386" y="166" width="354" height="78" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="402" y="189" class="t" font-size="15" font-weight="700">P2 Import and the comb</text>
+<text x="402" y="211" class="tq" font-size="13">hold, tiers, machine checks, warning</text>
+<text x="402" y="229" class="tq" font-size="13">signs, review page, validation record</text>
+<rect x="20" y="252" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="36" y="275" class="t" font-size="15" font-weight="700">P3 Eviction re-issue</text>
+<text x="36" y="297" class="tq" font-size="13">new mesh and fabric keys, a new</text>
+<text x="36" y="315" class="tq" font-size="13">SPIFFE CA, re-enrollment intents</text>
+<rect x="386" y="252" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="402" y="275" class="t" font-size="15" font-weight="700">P4 Passwordless sign-in</text>
+<text x="402" y="295" class="t" font-size="15" font-weight="700">and password purge</text>
+<text x="402" y="317" class="tq" font-size="13">passkeys first, recovery codes with a</text>
+<text x="402" y="335" class="tq" font-size="13">record, then stored hashes deleted</text>
+<rect x="20" y="358" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="36" y="381" class="t" font-size="15" font-weight="700">P5 Endpoint attestation</text>
+<text x="36" y="403" class="tq" font-size="13">a TPM 2.0 quote over measured</text>
+<text x="36" y="421" class="tq" font-size="13">boot, or a recorded fresh install</text>
+<rect x="386" y="358" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="402" y="381" class="t" font-size="15" font-weight="700">P6 Root-of-trust preflight</text>
+<text x="402" y="401" class="t" font-size="15" font-weight="700">and data-only restore check</text>
+<text x="402" y="423" class="tq" font-size="13">release, images, config commits,</text>
+<text x="402" y="441" class="tq" font-size="13">approver keys; goatbuilder restore-check</text>
+<rect x="20" y="464" width="354" height="78" rx="8" class="bxd" stroke-dasharray="5 4"/>
+<text x="36" y="487" class="t" font-size="15" font-weight="700">P7 The sever-and-rebuild drill</text>
+<text x="36" y="509" class="tq" font-size="13">two sites, planted bad entries,</text>
+<text x="36" y="527" class="tq" font-size="13">pass when both sites agree</text>
+<text x="20" y="576" class="t" font-size="15" font-weight="700">What you do differently now</text>
+<text x="246.94" y="576" class="tq" font-size="13">configuration is declared, never hand-edited</text>
+<rect x="20" y="592" width="330" height="58" rx="8" class="bxm"/>
+<text x="36" y="614.7" class="t" font-size="14">Hand-edit a NetBird group, a</text>
+<text x="36" y="634.7" class="t" font-size="14">policy or a dashboard setting</text>
+<rect x="410" y="592" width="330" height="58" rx="8" class="bxm"/>
+<text x="426" y="614.7" class="t" font-size="14">Next rebuild: a line in the drift</text>
+<text x="426" y="634.7" class="t" font-size="14">report. It does not come back.</text>
+<path d="M350 621L401.25 621" class="ln"/><path d="M409.25 621L400.25 625.5L400.25 616.5z" class="fl"/>
+<rect x="20" y="660" width="330" height="58" rx="8" class="bxg"/>
+<text x="36" y="682.7" class="t" font-size="14">Declare it in the overlay,</text>
+<text x="36" y="702.7" class="t" font-size="14">by a reviewed pull request</text>
+<rect x="410" y="660" width="330" height="58" rx="8" class="bxg"/>
+<text x="426" y="682.7" class="t" font-size="14">Applied by every deploy,</text>
+<text x="426" y="702.7" class="t" font-size="14">and again by every rebuild.</text>
+<path d="M350 689L400.25 689" class="lna"/><path d="M409.25 689L399.25 694L399.25 684z" class="fa"/>
+<text x="20" y="744.4" class="tq" font-size="13" data-role="note">Where it is declared: NetBird groups in ops/ansible/netbird_acl_taxonomy.yml or the overlay&#x27;s equivalent; policies</text>
+<text x="20" y="762.4" class="tq" font-size="13" data-role="note">in the overlay&#x27;s rule matrix, applied by ops/ansible/netbird-acl-cutover.yml; routes, DNS, posture checks and setup</text>
+<text x="20" y="780.4" class="tq" font-size="13" data-role="note">keys in the overlay&#x27;s group_vars. A drift count of zero means the site rebuilds to exactly its declared state.</text>
+</svg>

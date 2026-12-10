@@ -1,0 +1,103 @@
+<svg class="viz" viewBox="0 0 760 778" role="img" aria-label="Copying a site&#x27;s stores back brings back everything, an unexplained account included; Phoenix reads a signed list of who belongs at the hub, builds the site from nothing, and passes each entry through a check, so the unexplained account stays held.">
+<text x="20" y="26" class="t" font-size="15" font-weight="700">Copying the stores back</text>
+<text x="219" y="26" class="tq" font-size="13">how a cut-off site returns today: re-seeded from the hub</text>
+<rect x="20" y="46" width="250" height="124" rx="12" class="bxp"/>
+<text x="36" y="70.4" class="tq" font-size="13" font-weight="700">Old site</text>
+<circle cx="56" cy="103" r="6" class="fa"/><path d="M45 120q11 -16 22 0z" class="fa"/>
+<circle cx="102" cy="103" r="6" class="fa"/><path d="M91 120q11 -16 22 0z" class="fa"/>
+<rect x="140" y="101" width="16" height="19" rx="3" class="fa"/>
+<rect x="186" y="101" width="16" height="19" rx="3" class="fa"/>
+<path d="M240 96l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<circle cx="56" cy="141" r="6" class="fa"/><path d="M45 158q11 -16 22 0z" class="fa"/>
+<rect x="94" y="139" width="16" height="19" rx="3" class="fa"/>
+<circle cx="148" cy="141" r="6" class="fc"/><path d="M137 158q11 -16 22 0z" class="fc"/>
+<circle cx="148" cy="147" r="17" class="lnx" style="stroke-width:1.5"/>
+<path d="M194 134l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<rect x="490" y="46" width="250" height="124" rx="12" class="bxp"/>
+<text x="506" y="70.4" class="tq" font-size="13" font-weight="700">Site after the copy</text>
+<circle cx="526" cy="103" r="6" class="fa"/><path d="M515 120q11 -16 22 0z" class="fa"/>
+<circle cx="572" cy="103" r="6" class="fa"/><path d="M561 120q11 -16 22 0z" class="fa"/>
+<rect x="610" y="101" width="16" height="19" rx="3" class="fa"/>
+<rect x="656" y="101" width="16" height="19" rx="3" class="fa"/>
+<path d="M710 96l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<circle cx="526" cy="141" r="6" class="fa"/><path d="M515 158q11 -16 22 0z" class="fa"/>
+<rect x="564" y="139" width="16" height="19" rx="3" class="fa"/>
+<circle cx="618" cy="141" r="6" class="fc"/><path d="M607 158q11 -16 22 0z" class="fc"/>
+<circle cx="618" cy="147" r="17" class="lnx" style="stroke-width:1.5"/>
+<path d="M664 134l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<path d="M370 85v14c0 3 20 3 20 0v-14" class="fa"/><ellipse cx="380" cy="85" rx="10" ry="3.5" class="fa"/>
+<path d="M280 112L481.25 112" class="ln"/><path d="M489.25 112L480.25 116.5L480.25 107.5z" class="fl"/>
+<text x="380" y="136" text-anchor="middle" class="tq" font-size="13" font-weight="700">every table, every row</text>
+<text x="615" y="192" text-anchor="middle" class="tq" font-size="13">The squatter comes back with the rest.</text>
+<text x="20" y="216" class="t" font-size="15" font-weight="700">Phoenix</text>
+<text x="94.14" y="216" class="tq" font-size="13">extract at the hub, rebuild from nothing, comb every entry</text>
+<rect x="20" y="236" width="186" height="140" rx="12" class="bxm" stroke-dasharray="5 4"/>
+<text x="36" y="260.4" class="tm" font-size="13" font-weight="700">Old site</text>
+<circle cx="52" cy="293" r="6" class="fa"/><path d="M41 310q11 -16 22 0z" class="fa"/>
+<circle cx="102" cy="293" r="6" class="fa"/><path d="M91 310q11 -16 22 0z" class="fa"/>
+<rect x="144" y="291" width="16" height="19" rx="3" class="fa"/>
+<path d="M52 330l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<rect x="94" y="335" width="16" height="19" rx="3" class="fa"/>
+<circle cx="152" cy="337" r="6" class="fc"/><path d="M141 354q11 -16 22 0z" class="fc"/>
+<circle cx="152" cy="343" r="17" class="lnx" style="stroke-width:1.5"/>
+<text x="113" y="398" text-anchor="middle" class="tq" font-size="13">burnt down after the extract</text>
+<path d="M262 248h84l16 16v100h-100z" class="bx"/><path d="M346 248v16h16" class="ln"/>
+<rect x="274" y="266" width="56" height="4" rx="2" class="fm" opacity="0.45"/>
+<rect x="274" y="279" width="54" height="4" rx="2" class="fm" opacity="0.45"/>
+<rect x="274" y="292" width="72" height="4" rx="2" class="fm" opacity="0.45"/>
+<rect x="274" y="305" width="54" height="4" rx="2" class="fm" opacity="0.45"/>
+<rect x="274" y="318" width="72" height="4" rx="2" class="fm" opacity="0.45"/>
+<circle cx="340" cy="342" r="12" class="fa"/><path d="M335 342l4 4l7 -8" class="ln" style="stroke:var(--on-accent);stroke-width:2"/>
+<path d="M214 306L252.25 306" class="lna"/><path d="M261.25 306L251.25 311L251.25 301z" class="fa"/>
+<text x="312" y="398" text-anchor="middle" class="tq" font-size="13">signed extract</text>
+<rect x="412" y="244" width="12" height="124" rx="4" class="fa"/><rect x="422" y="252" width="16" height="4" rx="2" class="fa"/><rect x="422" y="267.43" width="16" height="4" rx="2" class="fa"/><rect x="422" y="282.86" width="16" height="4" rx="2" class="fa"/><rect x="422" y="298.29" width="16" height="4" rx="2" class="fa"/><rect x="422" y="313.71" width="16" height="4" rx="2" class="fa"/><rect x="422" y="329.14" width="16" height="4" rx="2" class="fa"/><rect x="422" y="344.57" width="16" height="4" rx="2" class="fa"/><rect x="422" y="360" width="16" height="4" rx="2" class="fa"/>
+<path d="M368 306L402.25 306" class="lna"/><path d="M411.25 306L401.25 311L401.25 301z" class="fa"/>
+<text x="436" y="398" class="tq" font-size="13" font-weight="700">comb</text>
+<rect x="490" y="236" width="250" height="140" rx="12" class="bxa"/>
+<text x="506" y="260.4" class="t" font-size="13" font-weight="700">Rebuilt site</text>
+<circle cx="526" cy="293" r="6" class="fa"/><path d="M515 310q11 -16 22 0z" class="fa"/>
+<circle cx="576" cy="293" r="6" class="fa"/><path d="M565 310q11 -16 22 0z" class="fa"/>
+<rect x="618" y="291" width="16" height="19" rx="3" class="fa"/>
+<path d="M526 330l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<rect x="568" y="335" width="16" height="19" rx="3" class="fa"/>
+<path d="M444 306L480.25 306" class="lna"/><path d="M489.25 306L479.25 311L479.25 301z" class="fa"/>
+<text x="615" y="398" text-anchor="middle" class="tq" font-size="13">built from nothing, same commands</text>
+<rect x="300" y="416" width="250" height="60" rx="8" class="bxm"/>
+<circle cx="332" cy="441" r="6" class="fc"/><path d="M321 458q11 -16 22 0z" class="fc"/>
+<circle cx="332" cy="447" r="17" class="lnx" style="stroke-width:1.5"/>
+<text x="366" y="442" class="tm" font-size="15" font-weight="700">Held</text>
+<text x="366" y="461" class="tq" font-size="13">never acts on the new site</text>
+<path d="M425 370L425 407.25" class="ln"/><path d="M425 415.25L420.5 406.25L429.5 406.25z" class="fl"/>
+<circle cx="32" cy="507" r="6" class="fa"/><path d="M21 524q11 -16 22 0z" class="fa"/>
+<text x="52" y="518" class="tq" font-size="13">person</text>
+<rect x="126.88" y="505" width="16" height="19" rx="3" class="fa"/>
+<text x="154.88" y="518" class="tq" font-size="13">machine</text>
+<path d="M247.74 500l11 6.3v12.7l-11 6.3l-11 -6.3v-12.7z" class="fa"/>
+<text x="267.74" y="518" class="tq" font-size="13">process</text>
+<circle cx="363.25" cy="507" r="6" class="fc"/><path d="M352.25 524q11 -16 22 0z" class="fc"/>
+<circle cx="363.25" cy="513" r="17" class="lnx" style="stroke-width:1.5"/>
+<text x="387.25" y="518" class="tq" font-size="13">squatter: no one can explain it</text>
+<rect x="20" y="542" width="397.91" height="150" rx="8" class="bxg"/>
+<text x="36" y="566" class="tg" font-size="15" font-weight="700">In the extract</text>
+<circle cx="39" cy="586.32" r="2.6" class="fg"/>
+<text x="50" y="590.8" class="t" font-size="14">People: id, handle, roles, owner site, sponsor</text>
+<circle cx="39" cy="608.88" r="2.6" class="fg"/>
+<text x="50" y="613.36" class="t" font-size="14">Machines: enrollment identity, class, owner site</text>
+<circle cx="39" cy="631.44" r="2.6" class="fg"/>
+<text x="50" y="635.92" class="t" font-size="14">Processes: OAuth clients, service users</text>
+<circle cx="39" cy="654" r="2.6" class="fg"/>
+<text x="50" y="658.48" class="t" font-size="14">Public keys, by reference</text>
+<rect x="433.91" y="542" width="306.09" height="150" rx="8" class="bxm"/>
+<text x="449.91" y="566" class="tm" font-size="15" font-weight="700">Never in the extract</text>
+<circle cx="452.91" cy="586.32" r="2.6" class="fl"/>
+<text x="463.91" y="590.8" class="t" font-size="14">Passwords, hashes,</text>
+<text x="463.91" y="610.8" class="t" font-size="14">private keys, secrets</text>
+<circle cx="452.91" cy="628.88" r="2.6" class="fl"/>
+<text x="463.91" y="633.36" class="t" font-size="14">Sessions, tokens, logs, data rows</text>
+<circle cx="452.91" cy="651.44" r="2.6" class="fl"/>
+<text x="463.91" y="655.92" class="t" font-size="14">Configuration: groups,</text>
+<text x="463.91" y="675.92" class="t" font-size="14">policies, routes, DNS</text>
+<text x="20" y="718.4" class="tq" font-size="13" data-role="note">Today a site the hub has cut off is re-seeded from the hub and restored (ADR 1205</text>
+<text x="20" y="736.4" class="tq" font-size="13" data-role="note">D4). The extract is one file per site, schema goat-site-extract/v1, signed with the</text>
+<text x="20" y="754.4" class="tq" font-size="13" data-role="note">FIDO2 key of a person on goatnet_rebuild_approvers. ADR 1237 and ADR 1319.</text>
+</svg>

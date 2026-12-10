@@ -1,0 +1,87 @@
+<svg class="viz" viewBox="0 0 760 773" role="img" aria-label="A hygiene rebuild carries people, machines and processes with the keys that pass the comb and leaves devices alone; an eviction rebuild carries only who belongs and ceremony-recorded hardware passkeys, makes every other key new and requires every device to prove it is clean; both re-apply settings from the declared configuration and list drift.">
+<rect x="20" y="20" width="110.74" height="80" rx="8" class="bxp"/>
+<text x="36" y="44" class="t" font-size="15" font-weight="700">Mode</text>
+<rect x="138.74" y="20" width="296.63" height="80" rx="8" class="bxa"/>
+<text x="154.74" y="44" class="t" font-size="15" font-weight="700">Hygiene rebuild</text>
+<text x="154.74" y="66" class="tq" font-size="13">Routine upkeep, cheap</text>
+<text x="154.74" y="84" class="tq" font-size="13">enough to run often</text>
+<rect x="443.37" y="20" width="296.63" height="80" rx="8" class="bxi"/>
+<text x="459.37" y="44" class="ti" font-size="15" font-weight="700">Eviction rebuild</text>
+<text x="459.37" y="66" class="tq" font-size="13">After a suspected</text>
+<text x="459.37" y="84" class="tq" font-size="13">compromise, or a site cut off</text>
+<rect x="20" y="108" width="110.74" height="158" rx="8" class="bxp"/>
+<text x="36" y="131" class="t" font-size="15" font-weight="700">Carried</text>
+<text x="36" y="153" class="tq" font-size="13">after the</text>
+<text x="36" y="171" class="tq" font-size="13">comb</text>
+<rect x="138.74" y="108" width="296.63" height="158" rx="8" class="bx"/>
+<circle cx="166.74" cy="124" r="6" class="fa"/><path d="M155.74 141q11 -16 22 0z" class="fa"/>
+<text x="188.74" y="131" class="t" font-size="15" font-weight="700">Everything that passes</text>
+<circle cx="157.74" cy="161.72" r="2.6" class="fl"/>
+<text x="168.74" y="166.2" class="t" font-size="14">People, with passkeys that</text>
+<text x="168.74" y="186.2" class="t" font-size="14">match the hub&#x27;s record</text>
+<circle cx="157.74" cy="204.28" r="2.6" class="fl"/>
+<text x="168.74" y="208.76" class="t" font-size="14">Machines, with the keys</text>
+<text x="168.74" y="228.76" class="t" font-size="14">the comb validates</text>
+<circle cx="157.74" cy="246.84" r="2.6" class="fl"/>
+<text x="168.74" y="251.32" class="t" font-size="14">Processes, by name</text>
+<rect x="443.37" y="108" width="296.63" height="158" rx="8" class="bx"/>
+<circle cx="471.37" cy="124" r="6" class="fa"/><path d="M460.37 141q11 -16 22 0z" class="fa"/>
+<text x="493.37" y="131" class="t" font-size="15" font-weight="700">Who belongs, nothing more</text>
+<circle cx="462.37" cy="161.72" r="2.6" class="fl"/>
+<text x="473.37" y="166.2" class="t" font-size="14">Identity, roles, owner site, sponsor</text>
+<circle cx="462.37" cy="184.28" r="2.6" class="fl"/>
+<text x="473.37" y="188.76" class="t" font-size="14">Hardware passkeys from</text>
+<text x="473.37" y="208.76" class="t" font-size="14">a recorded ceremony held</text>
+<text x="473.37" y="228.76" class="t" font-size="14">before the compromise</text>
+<rect x="20" y="274" width="110.74" height="178" rx="8" class="bxp"/>
+<text x="36" y="297" class="t" font-size="15" font-weight="700">Re-issued</text>
+<text x="36" y="319" class="tq" font-size="13">made new</text>
+<rect x="138.74" y="274" width="296.63" height="178" rx="8" class="bx"/>
+<circle cx="161.74" cy="295" r="6" class="fa"/><path d="M166.74 293.5h11v3h-3v4h-3v-4h-5z" class="fa"/>
+<text x="188.74" y="297" class="t" font-size="15" font-weight="700">Only what fails</text>
+<circle cx="157.74" cy="327.72" r="2.6" class="fl"/>
+<text x="168.74" y="332.2" class="t" font-size="14">A machine key that fails the</text>
+<text x="168.74" y="352.2" class="t" font-size="14">comb: the machine re-enrolls</text>
+<circle cx="157.74" cy="370.28" r="2.6" class="fl"/>
+<text x="168.74" y="374.76" class="t" font-size="14">Passwords: never</text>
+<text x="168.74" y="394.76" class="t" font-size="14">carried, in either mode</text>
+<rect x="443.37" y="274" width="296.63" height="178" rx="8" class="bx"/>
+<circle cx="466.37" cy="295" r="6" class="fa"/><path d="M471.37 293.5h11v3h-3v4h-3v-4h-5z" class="fa"/>
+<text x="493.37" y="297" class="t" font-size="15" font-weight="700">Every key and certificate</text>
+<circle cx="462.37" cy="327.72" r="2.6" class="fl"/>
+<text x="473.37" y="332.2" class="t" font-size="14">Every other passkey, mesh</text>
+<text x="473.37" y="352.2" class="t" font-size="14">key and fabric certificate</text>
+<circle cx="462.37" cy="370.28" r="2.6" class="fl"/>
+<text x="473.37" y="374.76" class="t" font-size="14">A new SPIFFE CA; every</text>
+<text x="473.37" y="394.76" class="t" font-size="14">site&#x27;s trust bundle replaced</text>
+<circle cx="462.37" cy="412.84" r="2.6" class="fl"/>
+<text x="473.37" y="417.32" class="t" font-size="14">Service secrets, tokens</text>
+<text x="473.37" y="437.32" class="t" font-size="14">and signing keys</text>
+<rect x="20" y="460" width="110.74" height="116" rx="8" class="bxp"/>
+<text x="36" y="483" class="t" font-size="15" font-weight="700">Devices</text>
+<text x="36" y="505" class="tq" font-size="13">endpoints,</text>
+<text x="36" y="523" class="tq" font-size="13">network</text>
+<text x="36" y="541" class="tq" font-size="13">gear</text>
+<rect x="138.74" y="460" width="296.63" height="116" rx="8" class="bx"/>
+<rect x="158.74" y="474" width="16" height="19" rx="3" class="fa"/>
+<text x="188.74" y="483" class="t" font-size="15" font-weight="700">Not touched</text>
+<circle cx="157.74" cy="513.72" r="2.6" class="fl"/>
+<text x="168.74" y="518.2" class="t" font-size="14">Devices stay enrolled as they are</text>
+<rect x="443.37" y="460" width="296.63" height="116" rx="8" class="bx"/>
+<rect x="463.37" y="474" width="16" height="19" rx="3" class="fa"/>
+<text x="493.37" y="483" class="t" font-size="15" font-weight="700">Proven clean first</text>
+<circle cx="462.37" cy="513.72" r="2.6" class="fl"/>
+<text x="473.37" y="518.2" class="t" font-size="14">Reinstalled, or TPM-attested boot</text>
+<circle cx="462.37" cy="536.28" r="2.6" class="fl"/>
+<text x="473.37" y="540.76" class="t" font-size="14">Network gear reflashed, or</text>
+<text x="473.37" y="560.76" class="t" font-size="14">named as an accepted risk</text>
+<rect x="20" y="588" width="720" height="81" rx="8" class="bxg"/>
+<text x="36" y="612.42" class="t" font-size="15" font-weight="700">Both modes</text>
+<text x="148.73" y="612.42" class="t" font-size="14" data-role="statement">Groups, policies, routes, DNS, posture checks and setup keys are applied again from</text>
+<text x="148.73" y="632.42" class="t" font-size="14" data-role="statement">the declared configuration. Anything the old site had that the configuration does not</text>
+<text x="148.73" y="652.42" class="t" font-size="14" data-role="statement">declare goes into the drift report and stays out.</text>
+<text x="20" y="695.4" class="tq" font-size="13" data-role="note">goatbuilder extract --mode hygiene or --mode eviction, designed, not built. An eviction extract also names its scope</text>
+<text x="20" y="713.4" class="tq" font-size="13" data-role="note">and compromised_since, when the compromise is presumed to have begun. The import refuses an extract with no</text>
+<text x="20" y="731.4" class="tq" font-size="13" data-role="note">mode. Eviction also re-mints OAuth client secrets, NetBird service-user tokens, Hydra signing keys and any issuing</text>
+<text x="20" y="749.4" class="tq" font-size="13" data-role="note">key that lived on a host in scope. ADR 1319 decisions 1 to 6.</text>
+</svg>

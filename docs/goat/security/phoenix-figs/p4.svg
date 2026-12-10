@@ -1,0 +1,86 @@
+<svg class="viz" viewBox="0 0 760 791" role="img" aria-label="In an eviction rebuild a person with a ceremony-recorded hardware passkey signs straight back in and everyone else re-binds through their sponsor with a recovery code; a device re-enrolls only after a fresh install or a TPM attestation; and an approver signs one review page per site for every privileged element.">
+<text x="20" y="26" class="t" font-size="15" font-weight="700">People</text>
+<text x="84.71" y="26" class="tq" font-size="13">in an eviction rebuild</text>
+<text x="388" y="26" class="t" font-size="15" font-weight="700">Devices</text>
+<text x="461.26" y="26" class="tq" font-size="13">in an eviction rebuild</text>
+<rect x="20" y="42" width="352" height="158" rx="8" class="bxg"/>
+<circle cx="43" cy="63" r="6" class="fa"/><path d="M48 61.5h11v3h-3v4h-3v-4h-5z" class="fa"/>
+<text x="70" y="65" class="tg" font-size="15" font-weight="700">Fast path</text>
+<text x="36" y="98.2" class="t" font-size="14">A hardware passkey from a witnessed</text>
+<text x="36" y="118.2" class="t" font-size="14">enrollment signs straight back in, alone.</text>
+<circle cx="39" cy="138.28" r="2.6" class="fg"/>
+<text x="50" y="142.76" class="t" font-size="14">Attested model on the</text>
+<text x="50" y="162.76" class="t" font-size="14">goatnet&#x27;s list, not synced</text>
+<circle cx="39" cy="180.84" r="2.6" class="fg"/>
+<text x="50" y="185.32" class="t" font-size="14">Registered before the compromise began</text>
+<rect x="388" y="42" width="352" height="158" rx="8" class="bx"/>
+<rect x="408" y="56" width="16" height="19" rx="3" class="fa"/>
+<text x="438" y="65" class="t" font-size="15" font-weight="700">Proven clean</text>
+<text x="404" y="98.2" class="t" font-size="14">A laptop, phone, field device or</text>
+<text x="404" y="118.2" class="t" font-size="14">server rejoins after one of these.</text>
+<circle cx="407" cy="138.28" r="2.6" class="fl"/>
+<text x="418" y="142.76" class="t" font-size="14">A fresh install from media</text>
+<text x="418" y="162.76" class="t" font-size="14">the configuration names</text>
+<circle cx="407" cy="180.84" r="2.6" class="fl"/>
+<text x="418" y="185.32" class="t" font-size="14">A TPM 2.0 quote over its measured boot</text>
+<rect x="20" y="236" width="352" height="158" rx="8" class="bx"/>
+<circle cx="48" cy="252" r="6" class="fa"/><path d="M37 269q11 -16 22 0z" class="fa"/>
+<text x="70" y="259" class="t" font-size="15" font-weight="700">Sponsor re-bind</text>
+<circle cx="39" cy="289.72" r="2.6" class="fl"/>
+<text x="50" y="294.2" class="t" font-size="14">The sponsor confirms the</text>
+<text x="50" y="314.2" class="t" font-size="14">person outside the goatnet</text>
+<circle cx="39" cy="332.28" r="2.6" class="fl"/>
+<text x="50" y="336.76" class="t" font-size="14">A recovery code: single</text>
+<text x="50" y="356.76" class="t" font-size="14">use, 24 hours, recorded</text>
+<circle cx="39" cy="374.84" r="2.6" class="fl"/>
+<text x="50" y="379.32" class="t" font-size="14">A new passkey on the same identity</text>
+<rect x="388" y="236" width="352" height="116" rx="8" class="bxg"/>
+<circle cx="411" cy="257" r="6" class="fa"/><path d="M416 255.5h11v3h-3v4h-3v-4h-5z" class="fa"/>
+<text x="438" y="259" class="tg" font-size="15" font-weight="700">Re-enrollment intent</text>
+<circle cx="407" cy="289.72" r="2.6" class="fg"/>
+<text x="418" y="294.2" class="t" font-size="14">Signed by the hub; single use; 24 hours</text>
+<circle cx="407" cy="312.28" r="2.6" class="fg"/>
+<text x="418" y="316.76" class="t" font-size="14">The device makes a new</text>
+<text x="418" y="336.76" class="t" font-size="14">mesh key and fabric key</text>
+<path d="M196 201L196 227" class="ln"/><path d="M196 235L191.5 226L200.5 226z" class="fl"/>
+<text x="206" y="223" class="tq" font-size="13" font-weight="700">everyone else</text>
+<path d="M564 201L564 226" class="lna"/><path d="M564 235L559 225L569 225z" class="fa"/>
+<rect x="20" y="404" width="352" height="81" rx="8" class="bxi"/>
+<text x="36" y="427" class="ti" font-size="15" font-weight="700">Privileged people always re-bind</text>
+<text x="36" y="449.8" class="t" font-size="14">Another approver makes the</text>
+<text x="36" y="469.8" class="t" font-size="14">check, whatever key they hold.</text>
+<rect x="388" y="404" width="352" height="81" rx="8" class="bxm"/>
+<text x="404" y="427" class="tm" font-size="15" font-weight="700">Network gear and firmware</text>
+<text x="404" y="449.8" class="t" font-size="14">Reflashed, or named on the</text>
+<text x="404" y="469.8" class="t" font-size="14">review page as an accepted risk.</text>
+<text x="20" y="513" class="t" font-size="15" font-weight="700">One review page per site</text>
+<text x="222.23" y="513" class="tq" font-size="13">for every privileged element</text>
+<path d="M20 529h282l18 18v158h-300z" class="bx"/><path d="M302 529v18h18" class="ln"/>
+<text x="36" y="557" class="tq" font-size="13" font-weight="700">&lt;site&gt;-&lt;UTC time&gt;.review.json</text>
+<circle cx="46" cy="578" r="7" class="fa"/>
+<text x="64" y="583" class="t" font-size="14">Platform admin</text>
+<path d="M42.5 578l2.5 2.5l4.5 -5" class="ln" style="stroke:var(--on-accent);stroke-width:1.8"/>
+<circle cx="46" cy="603" r="7" class="fa"/>
+<text x="64" y="608" class="t" font-size="14">Infrastructure machine</text>
+<path d="M42.5 603l2.5 2.5l4.5 -5" class="ln" style="stroke:var(--on-accent);stroke-width:1.8"/>
+<circle cx="46" cy="628" r="7" class="fa"/>
+<text x="64" y="633" class="t" font-size="14">Switch, accepted risk</text>
+<path d="M42.5 628l2.5 2.5l4.5 -5" class="ln" style="stroke:var(--on-accent);stroke-width:1.8"/>
+<circle cx="46" cy="653" r="7" class="fm"/>
+<text x="64" y="658" class="tm" font-size="14">Admin</text>
+<path d="M62 653L108.9 653" class="ln" data-lint="strike"/>
+<text x="118.9" y="658" class="tq" font-size="13">struck: stays held</text>
+<path d="M36 671L170 671" class="ln" data-lint="nohead"/>
+<text x="36" y="692" class="tq" font-size="13">one signature, FIDO2 key</text>
+<rect x="336" y="529" width="404" height="176" rx="8" class="bx"/>
+<text x="352" y="553" class="t" font-size="15" font-weight="700">One approver signs the whole page</text>
+<circle cx="355" cy="573.32" r="2.6" class="fl"/>
+<text x="366" y="577.8" class="t" font-size="14">Every privileged element, with its warning signs</text>
+<circle cx="355" cy="595.88" r="2.6" class="fl"/>
+<text x="366" y="600.36" class="t" font-size="14">A struck element stays held</text>
+<circle cx="355" cy="618.44" r="2.6" class="fl"/>
+<text x="366" y="622.92" class="t" font-size="14">Never the extract&#x27;s signer or anyone listed</text>
+<text x="20" y="731.4" class="tq" font-size="13" data-role="note">Passkeys are the first factor once a goatnet sets ory_kratos_passwordless; no password needs to exist. A device</text>
+<text x="20" y="749.4" class="tq" font-size="13" data-role="note">with neither proof stays in the hold group with no certificate. In a hygiene rebuild, passkeys that match the hub&#x27;s</text>
+<text x="20" y="767.4" class="tq" font-size="13" data-role="note">record are kept and devices are not touched. ADR 1319 decisions 4, 6, 7, 10, 11; designed, not built.</text>
+</svg>
