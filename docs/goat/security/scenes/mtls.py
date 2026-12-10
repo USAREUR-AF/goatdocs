@@ -168,7 +168,8 @@ HOPS = [
      "In use. Next step: in review (goatcore #3297)"),
     ("4", "Data publisher to data router", "leaves", "pq", True,
      [("mesh", "Yes,", "from a data publisher joined to the mesh, over the LAN or the internet."),
-      ("later", "Next step, designed:", "every data publisher on the site's network reaches the router only through the mesh.")],
+      ("later", "Next step, designed:", "the router listens on its mesh address only; a device on the site's network that "
+       "cannot join the mesh reaches the fabric through an octopod or a tactical pod (decision record 1326).")],
      [("pq", "Mutual TLS:", "the router requires the program's certificate and shows its own.")],
      [("pq", "Yes, when the program offers a hybrid key:", "goat's client library offers SecP256r1MLKEM768 first. goat's programs "
        "built on the ring library offer only classical keys; moving them is designed.")],
@@ -263,8 +264,8 @@ PQ_AT_COMMIT = {
 TITLE = "Connection diagram: every connection between the goatnet's machines travels inside a NetBird tunnel"
 SUBTITLE = ("Data crosses the goatnet's edge only through a federation boundary node or a simple boundary node, in its own tunnel.")
 RULE = ("Every connection between the goatnet's machines travels inside a NetBird tunnel, over the LAN or the internet; "
-        "the site's management links between its core hosts and to its monitoring hosts run on the site's network "
-        "(decision record 1326). "
+        "three site management links run on the site's own network: replication and failover between its core hosts, "
+        "collection by its monitoring hosts, and SSH from its break-glass node (decision record 1326). "
         "Data crosses the goatnet's edge only through a federation boundary node or a simple boundary node, in its own "
         "tunnel; a simple boundary node carries outbound, inbound or both, as each link declares.")
 
@@ -291,7 +292,7 @@ def _answers(cells):
 MAP_ALT = (f"{TITLE}. {SUBTITLE} A connection diagram drawn as four nested boundaries. Outermost, outside the goatnet: a "
            "partner's goatnet and a system that is not goat. Inside it, the sovereign environment, the goatnet: users, "
            "administrators away from the site, another site of this goatnet and data publishers. Inside that, the site's "
-           "network (LAN): an administrator on the site's network, Core B, the site's second core host, and two "
+           "network (LAN): the break-glass node, an administrator's way in on a bad day, Core B, the site's second core host, and two "
            "monitoring hosts, Obs A and Obs B. Inside that, one machine, Core A, the site's core host: the front door "
            "(Traefik), the sign-in services, the other web services, the database (PostgreSQL) and the data router "
            "(zenohd). On the goatnet's edge sit the federation boundary node, toward a partner's goatnet, and the simple "
@@ -357,7 +358,7 @@ def map_wide():
     node(f, 470, S0, 120, S1 - S0, "Database", ["PostgreSQL"])
     node(f, 624, S0, 98, S1 - S0, "Data router", ["zenohd"], fill=SOFT)
     B0 = 790
-    node(f, 44, B0, 180, 80, "Administrator", ["on the site's network"])
+    node(f, 44, B0, 180, 80, "Break-glass node", ["an administrator's way", "in on a bad day"])
     node(f, 430, B0, 150, 80, "Core B", ["the site's second", "core host"])
     node(f, 590, B0, 72, 80, "Obs A", ["monitoring"])
     node(f, 668, B0, 72, 80, "Obs B", ["monitoring"])
@@ -427,7 +428,7 @@ def map_narrow():
     node(f, 200, OW, 120, 66, "Other web|services", [], **n)
     node(f, 30, DR, 290, 80, "Data router", ["zenohd"], fill=SOFT, **n)
     # the site's other machines
-    for x, w, t, sub in ((20, 92, "Admin", "on the LAN"), (118, 82, "Obs A", "monitoring"), (206, 82, "Obs B", "monitoring"),
+    for x, w, t, sub in ((20, 92, "Break-glass", "bad day"), (118, 82, "Obs A", "monitoring"), (206, 82, "Obs B", "monitoring"),
                          (350, 94, "Core B", "second core")):
         node(f, x, B0, w, 64, t, [sub], **n)
     # the boundary nodes on the goatnet's bottom edge, and beyond them
