@@ -84,7 +84,7 @@
 </section>
 
 <section id="carried"><h2>What Phoenix restores, and what it never carries</h2>
-<p class="plain">Phoenix restores proof of who belongs: identities, their passkeys and roles, and the NetBird groups and access rules as validated configuration. It never carries the old disks, the old configuration, or anything a squatter could have touched.</p>
+<p class="plain">Phoenix restores proof of who belongs: identities, their passkeys and roles. NetBird groups and access rules are re-applied from the goatnet's declared configuration. It never carries the old disks, the old configuration, or anything a squatter could have touched.</p>
 <div class="tw"><table>
 <tr><th>What</th><th>How it comes back</th><th>Status</th></tr>
 <tr><td>People: identity id, handle, roles, affiliation, owner site, sponsor</td><td>Carried in the signed extract, then combed</td><td><span class="status s-built">built</span>extract</td></tr>
@@ -230,9 +230,9 @@
 <tr><td>Extract modes and drift report</td><td><span class="status s-designed">designed</span></td></tr>
 <tr><td>Import and the comb: hold, tiers, machine checks, warning signs, review page, validation record</td><td><span class="status s-designed">designed</span></td></tr>
 <tr><td>Eviction re-issue: new mesh and fabric keys, a new SPIFFE certificate authority, re-enrollment intents</td><td><span class="status s-designed">designed</span></td></tr>
-<tr><td>Passwordless sign-in and password purge: passkeys first, recorded recovery codes, then stored hashes deleted</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Passwordless sign-in and password purge: passkeys first, recorded recovery codes, then stored hashes deleted</td><td><span class="status s-built">built</span>passkeys first, off by default; the recovery-code record<br><span class="status s-measured">measured</span>hash deletion, on one database<br><span class="status s-designed">designed</span>the per-goatnet switch; the rest of the recovery-code rules: notices, second approval, the passkey hook, the session sweeper</td></tr>
 <tr><td>Endpoint attestation: a TPM 2.0 quote over measured boot, or a recorded fresh install</td><td><span class="status s-designed">designed</span></td></tr>
-<tr><td>Root-of-trust preflight and data-only restore check</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Root-of-trust preflight and data-only restore check</td><td><span class="status s-built">built</span>in part: the root-of-trust check, <code>goatbuilder rebuild-check</code><br><span class="status s-designed">designed</span>its remaining rows, the data-only restore check</td></tr>
 <tr><td>The cut-off-and-rebuild drill: two sites, planted bad entries, passed when both sites agree</td><td><span class="status s-designed">designed</span></td></tr>
 </table></div>
 </section>
