@@ -629,7 +629,7 @@
    "commit": "c264907a097a1e777c92d238b96ae71625395307"
   },
   {
-   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off; decision accepted, NetBird 0.85.0 builds and a 50-peer load test done, rollout not started",
+   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off; decision accepted, the management build at NetBird 0.85.0 built, 50-peer load tests measured, clients, tooling and rollout not built",
    "code": [
     [
      "the exchange built and switched off fleet-wide",
@@ -644,7 +644,7 @@
      5
     ],
     [
-     "the five steps and each step's state: load test measured, NetBird 0.85.0 management built, settings built, rollout not built",
+     "the five steps and each step's state: load tests measured, the management build at 0.85.0 built, the fork sync, host agents, goat-client, tooling and rollout not built",
      "docs/design/netbird-upgrade-and-mlkem.md",
      26,
      29
@@ -657,7 +657,7 @@
     ]
    ],
    "test": [],
-   "note": "Decision record accepted; the rollout has not started.",
+   "note": "Decision record accepted; the rollout is not built.",
    "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
@@ -1018,7 +1018,7 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; running on the development goatnet",
+   "claim": "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select, running on the development goatnet",
    "code": [
     [
      "the images: Kratos and Hydra on the Go Cryptographic Module, CMVP 5247",
@@ -1059,7 +1059,7 @@
      0
     ]
    ],
-   "note": "Running on the development goatnet.",
+   "note": "The fleet pins select these images; running on the development goatnet.",
    "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
@@ -1153,7 +1153,7 @@
    "commit": "543cec78cc462f0ce403605c2a919059d1ebee8b"
   },
   {
-   "claim": "SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use; running on the development goatnet",
+   "claim": "SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select, running on the development goatnet",
    "code": [
     [
      "the images: SPIRE server and agent on the Go Cryptographic Module (CMVP 5247); the server under fips140=on, the agent under fips140=only",
@@ -1194,7 +1194,7 @@
      0
     ]
    ],
-   "note": "Running on the development goatnet.",
+   "note": "The fleet pins select these images; running on the development goatnet.",
    "commit": "3e74b180ce4eff057659c57e8d2eb362d15dcff6"
   },
   {
