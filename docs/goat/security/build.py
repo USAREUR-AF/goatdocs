@@ -53,6 +53,8 @@ STATUS = [
     ("A deploy refuses what it cannot verify", "in use"),
     ("Post-quantum key exchange preferred on the data fabric", "in use"),
     ("Machines that have joined keep talking with no link to any other site", "in use"),
+    ("Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select, running on the development goatnet", "in use"),
+    ("SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select, running on the development goatnet", "in use"),
     ("A declared table of roles, enforced", "built"),
     ("Each site runs its own sign-in and mesh control, tested with the link cut", "built"),
     ("The hub's sever directive: nothing a severed site writes reaches another site", "built"),
@@ -66,16 +68,14 @@ STATUS = [
     ("Post-quantum key exchange on a partner's data-fabric link, at its edge router", "built"),
     ("A client-certificate check at the front door, off by default", "built"),
     ("Decoy names, web paths and credentials", "built"),
-    ("Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed", "built"),
     ("Grant encryption (grant-crypto) built to run envelope suite v1 entirely in a FIPS 140-3 validated module (AWS-LC for the Rust core, the Go Cryptographic Module for the Go reference); suite v2 not validated; not yet deployed", "built"),
     ("Front door (Traefik) image built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed", "built"),
-    ("SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed", "built"),
     ("Console sign-in proxy (oauth2-proxy) image built with Go's FIPS 140-3 validated module in its strict mode (fips140=only, AES-GCM cookies), with a check that the module is in use; not yet deployed", "built"),
     ("Console sign-in proxy (oauth2-proxy) can hold mutual TLS on SPIFFE certificates to the service it fronts; built, off by default", "built"),
-    ("Front door can hold mutual TLS on SPIFFE certificates to the account console's onboarding route and the relay metrics ingest; built, off by default", "built"),
+    ("Front door can hold mutual TLS on SPIFFE certificates to the sign-in services (Kratos, Hydra), the account console's onboarding route, an admit door's sign-in and the relay metrics ingest; built, off by default", "built"),
     ("Sign-in services (Kratos, Hydra) can require a client certificate with a listed SPIFFE ID on every TLS listener; built, off by default", "built"),
-    ("Console sign-in proxy's validated image can require a SPIFFE client certificate on its HTTPS listener; built in the image, no role turns it on yet", "built"),
-    ("Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate; built, off by default; the database does not offer TLS yet", "built"),
+    ("Console sign-in proxy's validated image can require a SPIFFE client certificate on its HTTPS listener; built, off by default", "built"),
+    ("Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate, and the database can serve TLS on a SPIFFE certificate; both built, off by default", "built"),
     ("goat's own authority issues certificates inside Go's FIPS 140-3 validated module under fips140=only, key identifiers on SHA-256 (RFC 7093), checked in CI; all eight enrollment programs are built with the module; not yet deployed", "built"),
     ("NetBird management image built with Go's FIPS 140-3 validated module, with a check that the module is in use on its TLS; stored-field AES-GCM nonces and NaCl box to peers stay outside approved mode; not yet deployed", "built"),
     ("admit-audit (NetBird admit audit sidecar) built with Go's FIPS 140-3 validated module under fips140=only, refusing to start outside FIPS mode; not yet deployed", "built"),
@@ -86,14 +86,24 @@ STATUS = [
     ("Mesh health collector and peer probe (snitch) built with Go's FIPS 140-3 validated module under fips140=only, refusing to run outside FIPS mode; not yet deployed", "built"),
     ("Administration changes at a site that is cut off, merged when the link returns, tested with the link cut", "built"),
     ("One bundle, signed by the operator who builds it, that carries a release to a site that is cut off", "built"),
+    ("A site's people, machines, processes and mesh peers written to one signed file by one command, for a rebuild (goatbuilder extract)", "built"),
     ("Decoys on the data fabric, and decoy credentials that a provider issues", "designed"),
     ("Secrets replaced as part of a rebuild", "designed"),
-    ("Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)", "designed"),
-    ("A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off, after a NetBird upgrade and a 50-peer load test", "designed"),
+    ("Every connection that leaves a machine mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one; between services on one machine, kernel isolation and a check of the calling service's identity (goatcore decision records 1302, 1305 and 1323)", "designed"),
+    ("A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off; decision accepted, the management build at NetBird 0.85.0 built, 50-peer load tests measured, clients, tooling and rollout not built", "designed"),
     ("A severed site rejoins after it is built again and loaded from the hub", "designed"),
     ("A site built again from a checked export", "designed"),
 ]
 ORDER = ["measured", "in use", "built", "designed"]
+
+# A row whose detail is on another page links to it from the grid.
+STATUS_LINKS = {
+    "Every connection that leaves a machine mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one; between services on one machine, kernel isolation and a check of the calling service's identity (goatcore decision records 1302, 1305 and 1323)": "https://github.com/USAREUR-AF/goatcore/pull/3230",
+    "A site's people, machines, processes and mesh peers written to one signed file by one command, for a rebuild (goatbuilder extract)": "phoenix/",
+    "Secrets replaced as part of a rebuild": "phoenix/",
+    "A severed site rejoins after it is built again and loaded from the hub": "phoenix/",
+    "A site built again from a checked export": "phoenix/",
+}
 
 # Scenes written as one module each in scenes/: the module returns its whole section and its mark.
 SCENES = ["layers", "path", "mtls", "custody", "self_documenting", "boundary", "air_gap", "grade", "timing"]
@@ -177,7 +187,10 @@ def status_grid():
         kind = "s-" + st.replace(" ", "")
         cells = "".join(f'<span class="sc on {kind}" data-s="{o}" role="img" aria-label="{o}"></span>' if st == o
                         else '<span class="sc"></span>' for o in ORDER)
-        rows.append(f'<div class="sr" role="listitem"><span class="sw">{html.escape(what)}</span>{cells}</div>')
+        text = html.escape(what)
+        if what in STATUS_LINKS:
+            text = f'<a href="{STATUS_LINKS[what]}">{text}</a>'
+        rows.append(f'<div class="sr" role="listitem"><span class="sw">{text}</span>{cells}</div>')
     return (f'<div class="sgrid" role="list" aria-label="The status of each part of the design">'
             f'<div class="sr shead" aria-hidden="true"><span class="sw"></span>{head}</div>\n      ' + "\n      ".join(rows) + "</div>")
 
@@ -211,7 +224,8 @@ def code_table():
     """The section "Where each claim is shown in the code": one row for each row of the status figure."""
     d = json.loads(read(HERE, "code-links.json"))
     by = {c["claim"]: c for c in d["claims"]}
-    missing = [w for w, _ in STATUS if w not in by] + [c for c in by if c not in dict(STATUS)]
+    missing = ([w for w, _ in STATUS if w not in by] + [c for c in by if c not in dict(STATUS)]
+               + [w for w in STATUS_LINKS if w not in dict(STATUS)])
     if missing:
         sys.exit("code-links.json and STATUS in build.py do not list the same claims: " + "; ".join(missing))
     def links(items, commit):
