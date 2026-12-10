@@ -38,6 +38,10 @@
 .hsw-mesh { height: 12px; border-radius: 6px; background: var(--info-bg); border: 2px solid var(--info); vertical-align: 0; }
 .hsw-later, .hsw-out { height: 10px; background: none; border: 2.5px dashed var(--accent); vertical-align: 1px; }
 .hsw-classic.hsw-out { border-color: var(--info); background: none; }
+.hsw-host { background: var(--line); }
+.hsw-host.hsw-out { border-color: var(--line); background: none; }
+/* the hop's category, under its name: it leaves the machine, or it stays on one machine */
+.scene table.hops .cat { display: block; margin-top: 4px; font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); }
 .hsw-none { background: none; }
 .scene table.hops .today { display: inline-block; color: var(--ink); font-weight: 600; padding-left: 24px; position: relative; }
 .scene table.hops .today::before { content: ""; position: absolute; left: 0; top: 3px; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; }
@@ -50,5 +54,6 @@
   .scene table.hops td { border: 0; padding: 3px 8px; }
   .scene table.hops td:first-child, .scene table.hops td:last-child { width: auto; }
   .scene table.hops td:first-child b { display: inline; margin: 0; }
+  .scene table.hops .cat { margin-left: 24px; }
   .scene table.hops td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin: 6px 0 2px; }
 }

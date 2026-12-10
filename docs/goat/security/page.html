@@ -97,7 +97,7 @@ environments:
       <p class="known"><i>Known as: zero trust, microsegmentation, deperimeterization</i></p>
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">Most defenses draw a few boundaries that rarely move, and trust whatever gets inside.</dd></div>
-        <div><dt>Here</dt><dd class="here">goat draws no boundary. Every connection, between people, machines or programs, has its own rule, set by who the two parties are and what they are doing; the rule changes when either changes. Every link between machines has its own keys. Two hops inside one machine, front door to web services and web services to database, are not yet encrypted; that fix is designed (<a href="#mtls">map of every hop</a>).</dd></div>
+        <div><dt>Here</dt><dd class="here">goat draws no boundary. Every connection, between people, machines or programs, has its own rule, set by who the two parties are and what they are doing; the rule changes when either changes. Every link between machines has its own keys. Two hops inside one machine, front door to web services and web services to database, are not encrypted; the design keeps each to its two ends by the kernel and checks which service is calling, and it is not built yet (<a href="#mtls">map of every hop</a>).</dd></div>
       </dl>
     </div>
     <figure class="full"><div class="frame">{{FIG_BOUNDARIES}}</div></figure>
