@@ -642,12 +642,12 @@
    "commit": "c264907a097a1e777c92d238b96ae71625395307"
   },
   {
-   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built except on goat-clientd, switched on on no goatnet, the development goatnet first; 50-peer load tests measured",
+   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built except goat-clientd's states and the host agents on v0.85.0, switched on on no goatnet, the development goatnet first; 50-peer load tests measured",
    "code": [
     [
      "the per-goatnet settings pq_mlkem_enabled and pq_mlkem_strict, off by default",
      "ops/ansible/group_vars/all.yml",
-     41,
+     42,
      53
     ],
     [
@@ -657,10 +657,10 @@
      5
     ],
     [
-     "the five steps and each step's state: load tests measured; the settings, the management floor, goat admin pqc, goat client pqc and the per-peer probe built; goat-clientd's states and the rollout not built",
+     "steps 2 to 4 and their states: load tests measured; the settings, the management floor, goat admin pqc, goat client pqc and the per-peer probe built; goat-clientd's states not built. Step 3's row predates the fork and goat-client merges below; goatcore #3357 brings it current",
      "docs/design/netbird-upgrade-and-mlkem.md",
-     23,
-     29
+     25,
+     28
     ],
     [
      "the management's ML-KEM floor, which stops on a management or, in strict, a client older than v0.85.0",
@@ -673,6 +673,24 @@
      "crates/goat-cli/src/cmd/admin.rs",
      465,
      475
+    ],
+    [
+     "goat's NetBird fork synced to v0.85.0, keeping goat's changes",
+     "https://github.com/USAREUR-AF/netbird/pull/16",
+     0,
+     0
+    ],
+    [
+     "goat-client embeds NetBird v0.85.0 from the fork and takes ML-KEM from the bundle",
+     "https://github.com/USAREUR-AF/goat-client/pull/23",
+     0,
+     0
+    ],
+    [
+     "goat-client: ML-KEM off restores the daemon's value",
+     "https://github.com/USAREUR-AF/goat-client/pull/25",
+     0,
+     0
     ],
     [
      "goatcore #2699: every pull request of the effort",
@@ -695,7 +713,7 @@
      110
     ]
    ],
-   "note": "Built except goat-clientd's states; switched on on no goatnet; the development goatnet goes first.",
+   "note": "Built except goat-clientd's states and the host agents on v0.85.0 (pinned on the development goatnet only, not yet deployed there); switched on on no goatnet; the development goatnet goes first.",
    "commit": "4e8cfa4d9577f4bcc7756f6e4b34f0e71353c6de"
   },
   {
