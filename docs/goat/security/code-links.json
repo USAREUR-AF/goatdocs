@@ -713,7 +713,7 @@
      110
     ]
    ],
-   "note": "Built except goat-clientd's states and the host agents on v0.85.0 (pinned on the development goatnet only, not yet deployed there); the key set to permissive for the development goatnet only, not yet deployed there.",
+   "note": "Built except goat-clientd's states and the host agents on v0.85.0 (pinned on every development-goatnet site with hosts of its own (one site whose hosts serve another goatnet's bench keeps its earlier pin), not yet deployed there); the key set to permissive for the development goatnet only, not yet deployed there.",
    "commit": "4e8cfa4d9577f4bcc7756f6e4b34f0e71353c6de"
   },
   {
