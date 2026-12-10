@@ -196,3 +196,7 @@ build.
 | passkeys section | said in the present tense that a person signs in with a passkey alone | said for a goatnet that has turned passkeys on as the first factor |
 | status | work items numbered P1 to P7, which no decision record defines; "everything else is designed" | items named without numbers; every other part of the rebuild is designed |
 | root of trust, approver keys | said every key on the approver list is checked as FIDO2 | the extract's signer must be on the list with a FIDO2 key; checking every key on the list is designed |
+
+## Round 12
+
+Round 12: whole-page consistency pass; claim table kept with the maintainers.
