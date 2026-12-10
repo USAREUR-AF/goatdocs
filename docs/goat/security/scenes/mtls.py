@@ -1187,7 +1187,7 @@ def _protects():
          "designed: the machine, through the database's Unix socket",
          "designed: the service's own database password, and a place inside a container the socket is mounted into",
          "designed: each service as its own database user with its own password; only PostgreSQL's own operating-system user signs in without one (goatcore #3297, in review)",
-         f"no decision record gives a reason for plain PostgreSQL. Designed: the hop is in the same-machine category ({ADR1323}): "
+         f"Designed: the hop is in the same-machine category ({ADR1323}): "
          f"each service reaches the database through its Unix socket, mounted into the service, as its own database user that "
          f"holds only its own tables; <code>pg_hba.conf</code> gives each service a <code>local</code> line and no <code>host</code> line, "
          f"so no service reaches the database over a network, and the traffic never leaves the machine"),
@@ -1235,7 +1235,7 @@ def _protects():
          f"to use the relay: a token signed with the relay's secret, issued by the management service, valid 24 hours ({L('CredentialsTTL', mj, 86, 91)}). "
          f"To read what it carries: the two machines' WireGuard keys",
          f"TLS 1.3, no client certificate; an HMAC-SHA256 token with an expiry ({L('auth.rs', 'goat-relay/src/auth.rs', 15, 26)}). Tokens bound to "
-         f"one peer are built and not required: the relay accepts both ({L('goat_relay_require_peer_bound', 'ops/ansible/roles/goat-relay/defaults/main.yml', 101, 106)})",
+         f"one peer: built, off by default ({L('goat_relay_require_peer_bound', 'ops/ansible/roles/goat-relay/defaults/main.yml', 101, 106)})",
          f"\"relayed payloads ... stay end-to-end WireGuard-encrypted regardless\" ({L('security scope', 'goat-relay/src/auth.rs', 40, 47)})"),
         ("8 Administrator to machine",
          "administrators reach sshd through the mesh; on a bad day through the break-glass node and SSH on the site's network, designed (proposed decision record 1326, goatcore #3313)",
@@ -1354,11 +1354,7 @@ def notes():
 <p>Each hop opens to its whole record: where TLS is opened, the client certificate, its issuer and the crypto; then the network its traffic is confined to, what an attacker would already need to see or change it, the check that identifies the other end, the reason on record, and the configuration that sets it. The principle the security page gives each hop rests on this record.</p>
 {glance(["Hop", "Who checks whom", "Authority", "Status"], hop_rows, "hop")}<h3>The certificates</h3>
 {glance(["Certificate", "Key and lifetime", "Names", "Issued by"], cert_rows, "cert")}<h3>What the data router's rules read</h3>
-<p>zenohd 1.9.0 matches a subject by <code>cert_common_names</code>, <code>link_protocols</code>, <code>interfaces</code>, <code>usernames</code> or <code>zids</code>; it has no matcher for a URI SAN ({L("MATCHER-SYNTAX", z, 614, 623)}). The default permission is deny. Who may read depends on the identity model:</p>
-<ul>
-<li><b>On the lite preset (goatlite)</b> (<code>zenoh_identity_model: per-uuid-slot-pool</code>, {L("goatlite-render.py", "ops/scripts/goatlite-render.py", 778, 787)}): read and write go to named certificates only. Each slot's subject names its current certificate, and the fabric-wide readers are listed by name in <code>zenoh_universal_read_cns</code>. A certificate that chains to the bundle and has no grant of its own reads nothing, and an earlier certificate of a reassigned slot is refused ({L("trial-peer-read, slot pool", z, 1606, 1634)}; test {L("rr3p-check.py", "ops/ansible/roles/goat-zenoh/tests/rr3p-check.py", 1, 15)}).</li>
-<li><b>The role's default, for every other site</b> (<code>zenoh_identity_model: "per-vendor"</code>, {L("defaults", "ops/ansible/roles/goat-zenoh/defaults/main.yml", 331)}): the subject <code>trial-peer-read</code> is any peer on a TLS link, so every certificate that chains to the bundle may read the whole fabric ({L("trial-peer-read, per-vendor", z, 1653, 1657)}); writes are granted to one CN at a time.</li>
-</ul>
+<p>zenohd 1.9.0 matches a subject by <code>cert_common_names</code>, <code>link_protocols</code>, <code>interfaces</code>, <code>usernames</code> or <code>zids</code>; it has no matcher for a URI SAN ({L("MATCHER-SYNTAX", z, 614, 623)}). The default permission is deny. On the lite preset (goatlite) (<code>zenoh_identity_model: per-uuid-slot-pool</code>, {L("goatlite-render.py", "ops/scripts/goatlite-render.py", 778, 787)}), read and write go to named certificates only: each slot's subject names its current certificate, and the fabric-wide readers are listed by name in <code>zenoh_universal_read_cns</code>. A certificate that chains to the bundle and has no grant of its own reads nothing, and an earlier certificate of a reassigned slot is refused ({L("trial-peer-read, slot pool", z, 1606, 1634)}; test {L("rr3p-check.py", "ops/ansible/roles/goat-zenoh/tests/rr3p-check.py", 1, 15)}). Writes are granted to one certificate name at a time.</p>
 <p>The rules cannot see who issued a certificate, so any root in a router's bundle can issue any name the rules allow ({L("F-424", "ops/ci/check-per-partner-trust-isolation.sh", 4, 8)}). A partner's root is therefore kept off the core routers and goes on the federation boundary node for that partner, and a check in CI fails when an edge trust file holds more than one partner's authority ({L("check-per-partner-trust-isolation.sh", "ops/ci/check-per-partner-trust-isolation.sh", 1, 14)}).</p>
 <h3>Where no client certificate is checked</h3>
 <ul>
