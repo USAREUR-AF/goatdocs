@@ -26,11 +26,12 @@ INFO, INFOBG, WHITE, GRID = "var(--info)", "var(--info-bg)", "var(--wire-white)"
 HOST = LINE     # the same-machine category's color
 
 # ---- the color language, used by the map, its legend and the hop table ------------------------------
-# kind -> (color, dash). "signin" is drawn white with an ink edge; "ssh" dotted.
+# kind -> (color, dash). "signin" (HTTPS) is drawn as two green rails, the post-quantum color, with an open core:
+# only the server shows a certificate; "ssh" dotted.
 KIND = {
     "pq": (ACC, None),
     "classic": (INFO, None),
-    "signin": (WHITE, None),
+    "signin": (ACC, None),
     "ssh": (ACC, "0.5 9"),
     "host": (HOST, None),
 }
@@ -51,8 +52,8 @@ def _wire(f, d, kind, on, bg, color, dash):
         f.path(d, stroke=color, sw=SW + 5, dash="8 5", cap="butt")
         f.path(d, stroke=bg, sw=SW - 1.5, cap="butt")
     elif kind == "signin":
-        f.path(d, stroke=INK, sw=SW + 2.5, cap="butt")
-        f.path(d, stroke=WHITE, sw=SW - 1.5, cap="butt")
+        f.path(d, stroke=ACC, sw=SW + 2.5, cap="butt")
+        f.path(d, stroke=bg, sw=SW - 2.5, cap="butt")
     else:
         f.path(d, stroke=color, sw=SW, dash=dash, cap="round" if dash else "butt")
 
@@ -100,8 +101,7 @@ def tag(f, x, y, s, size=14):
 # for the post-quantum column. later, laterc, laterh: an outline, green, blue or gray, for protection not running yet.
 HOPS = [
     ("1", "Browser to front door", "leaves", "signin", True,
-     [("mesh", "Yes,", "from a computer joined to the mesh."),
-      ("none", "No,", "from a computer on the site's own network: it reaches the front door directly.")],
+     [("mesh", "Yes:", "every person reaches the front door through the mesh, from a computer joined to it.")],
      [("signin", "Server certificate, then sign-in:", "the front door shows its certificate and the browser checks it; the person then signs in.")],
      [("pq", "Yes:", "X25519MLKEM768, the hybrid key current browsers offer.")],
      "Running today"),
@@ -111,14 +111,13 @@ HOPS = [
        "publishes no port; being on that network identifies the caller. Plain HTTP on a shared network today."),
       ("later", "Sign-in keeps mutual TLS:", "Kratos, Hydra, the identity console and the admit door take a person's identity "
        "from the front door, so their hop stays mutual TLS; built, and off until a goatnet turns it on.")],
-     [("laterh", "No key exchange on the hop:", "its traffic never leaves the machine, so nothing is recorded now to break later."),
-      ("later", "Sign-in:", "SecP256r1MLKEM768 with its mutual TLS. The built hop to sign-in ends on it in its probe.")],
+     [],
      "Not yet: designed; sign-in's mutual TLS built and off"),
     ("3", "Web services to database", "host", "host", False,
      [("none", "No:", "both run on the site's core machine.")],
      [("laterh", "Same machine, designed:", "each service reaches the database through its Unix socket, as its own database "
        "user that holds only its own tables; no service reaches it over a network. A shared network and a password today.")],
-     [("laterh", "No key exchange on the hop:", "the socket never leaves the machine.")],
+     [],
      "Not yet: designed"),
     ("4", "Program to data router", "leaves", "pq", True,
      [("mesh", "Yes:", "a program on any other machine, on the site's network too, joins the mesh to reach the router. "
@@ -142,8 +141,8 @@ HOPS = [
     ("7", "Machine to machine: the mesh", "leaves", "classic", True,
      [("mesh", "This is the mesh:", "a WireGuard tunnel between each pair of a goatnet's machines, under every hop drawn through it.")],
      [("classic", "Yes, by key:", "each machine has its own WireGuard key, registered when it joined.")],
-     [("later", "Not yet:", "X25519 today. NetBird's hybrid ML-KEM-1024 key is accepted (ADR 1303) and designed, not built; "
-       "it goes up the ladder, the development goatnet first.")],
+     [("later", "Not yet:", "X25519 today. NetBird's hybrid ML-KEM-1024 key (ADR 1303): built in part, not yet switched on "
+       "on any goatnet; the development goatnet goes first.")],
      "Running today"),
     ("8", "Administrator to machine", "leaves", "ssh", True,
      [("mesh", "Yes:", "SSH runs over the mesh, a separate session to each machine.")],
@@ -155,21 +154,41 @@ HOPS = [
      [("mesh", "Yes:", "replication between two databases on different machines runs inside the mesh, today.")],
      [("classic", "By password today:", "each server signs in with a password, inside the WireGuard tunnel. Designed: "
        "mutual TLS with the server's name checked, each end showing its SPIFFE certificate.")],
-     [("laterc", "Not post-quantum when built:", "the database's validated module, the OpenSSL FIPS Provider 3.1.2, has no ML-KEM. "
-       "The hop waits for a certified module that has it.")],
+     [("later", "Post-quantum through the mesh: designed (ADR 1303);", "the TLS layer inside it stays classical until a "
+       "validated module has ML-KEM. The database's module, the OpenSSL FIPS Provider 3.1.2, has none; the mesh tunnel takes "
+       "NetBird's hybrid ML-KEM-1024 key.")],
      "Running today inside the mesh; its mutual TLS is designed"),
 ]
 CATEGORY = {"leaves": "Leaves the machine", "host": "Same machine"}
 
+# The connections inside one machine (ADR 1323): how each is isolated, how its caller is identified, and what the
+# caller can reach. No post-quantum column: the traffic never leaves the machine. Answers as in HOPS.
+HOST_ROWS = {
+    "2": ([("laterh", "Designed:", "each web service joins a network that only it and the front door join, and "
+            "publishes no port. Plain HTTP on the shared network today.")],
+          [("laterh", "Designed:", "being one of that network's two members identifies the front door."),
+           ("later", "Sign-in, the identity console and the admit door:", "they trust the front door's identity headers, "
+            "so their hop is mutual TLS, each end showing its SPIFFE certificate; built, and off until a goatnet turns it on.")],
+          [("laterh", "Designed:", "the front door reaches each service on that service's own network; a service reaches "
+            "no other service's network, and one that needs to reach out gets a network of its own for that alone.")]),
+    "3": ([("laterh", "Designed:", "the database's Unix socket, mounted into each service that uses it; no service reaches "
+            "the database over a network. A shared network and a password today.")],
+          [("laterh", "Designed:", "each service signs in over the socket as its own database user, with its own password. "
+            "Only PostgreSQL's own operating-system user signs in without a password; every other caller is refused, "
+            "root included.")],
+          [("laterh", "Designed:", "each database user holds only its own database or schema.")]),
+}
+HOST_HEADS = ["Hop", "How it is isolated", "How the caller is identified", "What it can reach", "Today"]
+
 # Each hop's key exchange as read in goatcore at COMMIT, for the notes page's record of that commit.
 PQ_AT_COMMIT = {
     "1": "post-quantum today: X25519MLKEM768 with current browsers, which Traefik negotiates by default; it also negotiates SecP256r1MLKEM768 with a client in FIPS mode (a probe in CI). No FIPS claim on this hop.",
-    "2": "none today (plain HTTP). Designed: same machine, kernel-isolated, caller identity checked, with no key exchange on the hop; the services that take identity from the front door keep mutual TLS with SecP256r1MLKEM768.",
-    "3": "none today (no TLS). Designed: same machine, through the database's Unix socket, with no key exchange on the hop.",
+    "2": "none today (plain HTTP). Designed: same machine, kernel-isolated, caller identity checked; the traffic never leaves the machine. The services that take identity from the front door keep mutual TLS, with SecP256r1MLKEM768 in its probe.",
+    "3": "none today (no TLS). Designed: same machine, through the database's Unix socket; the traffic never leaves the machine.",
     "4": "X25519MLKEM768 when the program offers it. Built, not deployed: the routers accept SecP256r1MLKEM768, and goat's client library and the federation republisher offer it first. Designed: the program's end on a validated module, and goat's other programs offering it first.",
     "5": "X25519MLKEM768. Built, not deployed: the FIPS router offers SecP256r1MLKEM768 first when it dials another router. Built, off by default: SecP256r1MLKEM768 as the only group, behind the switch goat_zenoh_kx_pq_only. Designed: turning it on.",
     "6": "X25519MLKEM768 when the partner offers it. Built, not deployed: the router end accepts SecP256r1MLKEM768. Built, off by default: the edge router keeps it as its only group, behind the switch goat_zenoh_edge_kx_pq_only. Designed: the partner end offering it first, then turning the switch on.",
-    "7": "none: WireGuard's X25519 is not post-quantum. Designed: NetBird's ML-KEM key.",
+    "7": "none: WireGuard's X25519 is not post-quantum. NetBird's hybrid ML-KEM-1024 key (ADR 1303): built in part, not yet switched on on any goatnet; the development goatnet goes first.",
     "8": "a post-quantum hybrid by default (Ubuntu 24.04: sntrup761x25519; 26.04: mlkem768x25519), not an approved (FIPS) key exchange. The small-computer image allows only approved, classical exchanges.",
     "9": "none today (no TLS on the database connection; the WireGuard tunnel underneath). Designed: TLS on the validated OpenSSL module; that module has no ML-KEM yet, so the hop is not post-quantum until a certified module with ML-KEM is available.",
 }
@@ -182,7 +201,8 @@ LEGEND = [
     (("Leaves the machine", "mutual TLS, post-quantum key exchange"), [
         ("pq", True, "Green: mutual TLS, both ends show a certificate; the key is a post-quantum hybrid with ML-KEM"),
         ("classic", True, "Blue: both ends identified by key or certificate; the key is classical, not post-quantum"),
-        ("signin", True, "White: the server shows a certificate, then the person signs in"),
+        ("signin", True, "HTTPS: the browser checks the server's certificate; the key exchange is post-quantum hybrid "
+                         "(X25519MLKEM768 in current browsers); the person then signs in"),
         ("ssh", True, "Dotted: SSH, a key at each end; green, as its default key is a post-quantum hybrid")]),
     (("Same machine", "kernel-isolated, caller identity checked"), [
         ("host", False, "Gray: a Unix socket, or a network only the two ends join; the server checks which service is "
@@ -199,13 +219,16 @@ def _answers(cells):
 
 MAP_ALT = (f"{TITLE}. {SUBTITLE} A map of one site drawn as three enclosures: the site's core machine, which runs the front "
            "door, the sign-in services, the other web services, the database and the data router; around it the site's "
-           "network (LAN), which also holds a program's machine, the edge router and a browser on the site network; and "
+           "network (LAN), which also holds a program's machine and the edge router; and "
            "outside the site (WAN), the administrator, a browser away from the site, another site's data router and "
            "database, and a partner's router. A band across both is the NetBird mesh; every hop from another machine to "
            "the core machine crosses it. Line colors: " +
            "; ".join(t for _, items in LEGEND for _, _, t in items) + ". " +
            " ".join(f"Hop {n}, {t.lower()}, {CATEGORY[c].lower()}: inside the mesh: {_answers(m)} Both ends identified: "
-                    f"{_answers(i)} Post-quantum: {_answers(q)} {s}." for n, t, c, _, _, m, i, q, s in HOPS))
+                    f"{_answers(i)} Post-quantum: {_answers(q)} {s}." for n, t, c, _, _, m, i, q, s in HOPS if c == "leaves") +
+           " " + " ".join(f"Hop {n}, {t.lower()}, same machine: isolated: {_answers(HOST_ROWS[n][0])} Caller identified: "
+                          f"{_answers(HOST_ROWS[n][1])} Reaches: {_answers(HOST_ROWS[n][2])} {s}."
+                          for n, t, c, _, _, _, _, _, s in HOPS if c == "host"))
 
 
 def _legend(f, x, y, narrow=False):
@@ -276,11 +299,9 @@ def map_wide():
     # the machines on the site's network
     node(f, 790, LT, 130, LB - LT, "a program", ["another machine"])
     node(f, 935, LT, 140, LB - LT, "edge router", ["one per partner"], fill=SOFT)
-    node(f, 36, 566, 124, 60, "a browser", ["on the LAN"])
     # hops: what is drawn under is drawn first
     wire(f, f"M95 {B} V470 H180", "ssh")
     wire(f, f"M265 {B} V{SY0}", "signin")
-    wire(f, "M160 596 H196", "signin")
     wire(f, f"M660 {B} V{SY0}", "classic")
     wire(f, f"M740 {B} V418 H810 V{SY0}", "pq")
     wire(f, f"M870 {LB} V{SY0}", "pq")
@@ -294,7 +315,6 @@ def map_wide():
     for x, n in ((95, "8"), (265, "1"), (660, "9"), (740, "5"), (870, "4"), (1000, "5")):
         f.num(x + 24, 322, n, 12)
     f.num(1034, 192, "6", 12)
-    f.num(148, 552, "1", 11)
     for x, n in ((326, "2"), (566, "3")):
         f.num(x, up - 18, n, 11)
         f.num(x, lo - 18, n, 11)
@@ -335,7 +355,6 @@ def map_narrow():
     node(f, SX0, DB, SX1 - SX0, BH, "database", ["PostgreSQL"], **n)
     node(f, SX0, OW, SX1 - SX0, BH, "other web services", ["portal, consoles"], **n)
     node(f, SX0, DR, CX1 - 12 - SX0, 200, "data router", ["zenohd"], fill=SOFT, **n)
-    node(f, 250, o + 14, 200, BH, "a browser", ["on the LAN"], **n)
     # the left column: outside the site above the network's edge, on the site's network below it
     L = dict(admin=o + 92, person=FD, db=DB, other=DR, program=o + 624, edge=o + 688)
     for key, title, sub, fill in (("admin", "administrator", ["in the mesh"], PANEL), ("person", "a browser", ["in the mesh"], PANEL),
@@ -346,7 +365,6 @@ def map_narrow():
     mid = lambda key: L[key] + BH / 2
     wire(f, f"M{LX1} {mid('admin')} H{CX0}", "ssh")
     wire(f, f"M{LX1} {mid('person')} H{SX0}", "signin")
-    wire(f, f"M380 {o + 14 + BH} V{FD}", "signin")
     wire(f, f"M{LX1} {mid('db')} H{SX0}", "classic")
     for key in ("other", "program", "edge"):
         wire(f, f"M{LX1} {mid(key)} H{SX0}", "pq")
@@ -358,7 +376,6 @@ def map_narrow():
     for key, num in (("admin", "8"), ("person", "1"), ("db", "9"), ("other", "5"), ("program", "4"), ("edge", "5")):
         f.num((BX0 + BX1) / 2, mid(key) - 21, num, 14.5)
     f.num(108, o + 756, "6", 14.5)
-    f.num(406, o + 112, "1", 14.5)
     f.num(326, FD + BH + 20, "2", 14.5)
     f.num(392, OW - 20, "2", 14.5)
     f.num(326, SI + 72 + 20, "3", 14.5)
@@ -380,21 +397,38 @@ def _cell(cells):
     return "".join(f'<span class="ans">{sw(t)}<b>{esc(lead)}</b> {esc(rest)}</span>' for t, lead, rest in cells)
 
 
+def _hop_head(n, title, cat, kind, on):
+    line = f'<i class="hsw {SWATCH[kind] if on else SWATCH[kind] + " hsw-out"}" aria-hidden="true"></i>' if n != "7" else \
+           '<i class="hsw hsw-mesh" aria-hidden="true"></i>'
+    return (f'<td data-l=""><span class="hn">{n}</span>{line}<b>{esc(title)}</b>'
+            f'<span class="cat cat-{cat}">{CATEGORY[cat]}</span></td>')
+
+
 def hop_table():
-    head = "<tr>" + "".join(f"<th>{h}</th>" for h in HOP_HEADS) + "</tr>"
-    rows = []
+    """Two tables: the connections that leave a machine, then the connections inside one machine."""
+    leave, inside = [], []
     for n, title, cat, kind, on, mesh, ident, pq, today in HOPS:
-        line = f'<i class="hsw {SWATCH[kind] if on else SWATCH[kind] + " hsw-out"}" aria-hidden="true"></i>' if n != "7" else \
-               '<i class="hsw hsw-mesh" aria-hidden="true"></i>'
         mark = "run" if on else "notyet"
-        rows.append(f'<tr><td data-l=""><span class="hn">{n}</span>{line}<b>{esc(title)}</b>'
-                    f'<span class="cat cat-{cat}">{CATEGORY[cat]}</span></td>'
-                    f'<td data-l="{HOP_HEADS[1]}">{_cell(mesh)}</td><td data-l="{HOP_HEADS[2]}">{_cell(ident)}</td>'
-                    f'<td data-l="{HOP_HEADS[3]}">{_cell(pq)}</td>'
-                    f'<td data-l="{HOP_HEADS[4]}"><span class="today {mark}">{esc(today)}</span></td></tr>')
-    return ('<p class="hops-cap">Each hop on the map: whether it leaves the machine or stays on one, three plain answers, '
-            'and whether it runs on goatnets today (solid mark) or not yet (outlined mark).</p>\n'
-            '<table class="hops">\n' + head + "\n" + "\n".join(rows) + "\n</table>\n")
+        last = f'<td data-l="Today"><span class="today {mark}">{esc(today)}</span></td>'
+        if cat == "leaves":
+            leave.append(f'<tr>{_hop_head(n, title, cat, kind, on)}'
+                         f'<td data-l="{HOP_HEADS[1]}">{_cell(mesh)}</td><td data-l="{HOP_HEADS[2]}">{_cell(ident)}</td>'
+                         f'<td data-l="{HOP_HEADS[3]}">{_cell(pq)}</td>{last}</tr>')
+        else:
+            iso, who, reach = HOST_ROWS[n]
+            inside.append(f'<tr>{_hop_head(n, title, cat, kind, on)}'
+                          f'<td data-l="{HOST_HEADS[1]}">{_cell(iso)}</td><td data-l="{HOST_HEADS[2]}">{_cell(who)}</td>'
+                          f'<td data-l="{HOST_HEADS[3]}">{_cell(reach)}</td>{last}</tr>')
+    head = lambda hs: "<tr>" + "".join(f"<th>{h}</th>" for h in hs) + "</tr>"
+    return ('<p class="hops-cap"><b>Connections that leave a machine.</b> Each hop on the map that crosses a machine\'s '
+            'edge: three plain answers, and whether it runs on goatnets today (solid mark) or not yet (outlined mark).</p>\n'
+            '<table class="hops">\n' + head(HOP_HEADS) + "\n" + "\n".join(leave) + "\n</table>\n"
+            '<p class="hops-cap"><b>Connections inside one machine.</b> Their traffic never leaves the machine, so what '
+            'protects them is how each is isolated, how its caller is identified and what the caller can reach '
+            '(decision record 1323).</p>\n'
+            '<table class="hops">\n' + head(HOST_HEADS) + "\n" + "\n".join(inside) + "\n</table>\n"
+            '<p class="hops-cap">LAN-only goatlite installs also serve the front door on their own LAN; on every other site a '
+            'person reaches it through the mesh.</p>\n')
 
 
 # ---- the handshake ------------------------------------------------------------------------------
@@ -1031,7 +1065,6 @@ def _protects():
     """For each hop, keyed by its number: where the traffic is confined, what an attacker would already need, which
     identity check applies, and why the hop is built this way. Read at COMMIT."""
     acme = "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2"
-    lan = "ops/ansible/templates/lan-traefik/lan-mgmt-dynamic.yml.j2"
     mc = "ops/compose/mgmt-host/docker-compose.yml"
     ory = "ops/compose/mgmt-host/docker-compose.ory.yml"
     kr = "ops/ansible/roles/ory/templates/ory/kratos.yaml.j2"
@@ -1042,10 +1075,9 @@ def _protects():
     rows = [
         ("1 Browser to front door",
          f"Traefik on the management machine ({L('ports', mc, 529)}). Its web routers answer only "
-         f"mesh addresses and the machine's own container network ({L('mesh-source-allowlist', acme, 393, 423)}); "
-         f"a site enrolled over its LAN adds that LAN's range ({L('lan-mesh-allowlist', lan, 58, 67)}). From the internet the relay reaches "
+         f"mesh addresses and the machine's own container network ({L('mesh-source-allowlist', acme, 393, 423)}). From the internet the relay reaches "
          f"only the mesh's enrollment entry point, which serves the mesh management and signal names alone ({L('mgmt-public', acme, 732, 747)})",
-         "to reach a page: a machine enrolled in the mesh, or on a LAN site a place on that LAN; then a person's password and second factor, or a "
+         "to reach a page: a machine enrolled in the mesh; then a person's password and second factor, or a "
          "valid session cookie. To read the traffic: the session keys of the TLS connection",
          f"the sign-in service, Ory Kratos: a password of 12 characters or more ({L('min_password_length', kr, 164, 170)}); a second factor, TOTP "
          f"or a security key ({L('webauthn, totp', kr, 194, 206)}), demanded at sign-in from every identity that has enrolled one "
@@ -1084,7 +1116,7 @@ def _protects():
          f"no decision record gives a reason for plain PostgreSQL. Designed: the hop is in the same-machine category ({ADR1323}): "
          f"each service reaches the database through its Unix socket, mounted into the service, as its own database user that "
          f"holds only its own tables; <code>pg_hba.conf</code> gives each service a <code>local</code> line and no <code>host</code> line, "
-         f"so no service reaches the database over a network. A socket carries no key exchange that could be recorded and broken later"),
+         f"so no service reaches the database over a network, and the traffic never leaves the machine"),
         ("9 Database to database",
          "between machines, inside the mesh tunnel",
          "a database password and a network path to the database",
@@ -1123,7 +1155,7 @@ def _protects():
          f"decision record 0607, the WireGuard FIPS waiver: WireGuard \"is the right intra-mesh primitive on performance and simplicity grounds\"; it is not a validated "
          f"module, and the waiver lists Rosenpass as a compensating control ({L('0607', a0607, 36, 52)}). Rosenpass, the post-quantum key exchange, "
          f"is built and switched off fleet-wide ({L('0602', 'docs/adr/0602-rosenpass-hybrid-rekey.md', 3, 6)}, {L('rosenpass_enabled', 'ops/ansible/group_vars/all.yml', 39)}). "
-         f"Its replacement, NetBird's hybrid ML-KEM-1024 key, is accepted and designed, not built ({M('decision record 1303', 'docs/adr/1303-the-mesh-takes-netbirds-hybrid-ml-kem-key-after-an-upgrade-and-a-50-peer-load-test.md')}). "
+         f"Its replacement, NetBird's hybrid ML-KEM-1024 key, is built in part and not yet switched on on any goatnet; the development goatnet goes first ({M('decision record 1303', 'docs/adr/1303-the-mesh-takes-netbirds-hybrid-ml-kem-key-after-an-upgrade-and-a-50-peer-load-test.md')}). "
          f"The outer control-plane tunnel, wg-cp0, is paused; no goatnet runs it ({L('1192', 'docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md', 22, 26)})"),
         ("7a Mesh relay",
          "a relay on a cloud machine; it forwards WireGuard packets it cannot open",
