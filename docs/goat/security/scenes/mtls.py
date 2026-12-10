@@ -25,7 +25,7 @@ DEK = ("Outer: the NetBird WireGuard mesh between machines. Inner: the connectio
 VALUES = {
     "yes": ("yes", "running on goatnets today"),
     "partly": ("partly", "on some paths or programs; the note says which"),
-    "designed": ("designed", "decided; not built, or built and not yet deployed"),
+    "designed": ("designed", "decided; not built, or built and not switched on"),
     "no": ("no", "absent; the note says what protects the hop"),
     "na": ("n/a", "the hop has no such layer"),
 }
@@ -52,7 +52,8 @@ HOPS = [
     ("3", "Web services to database", "one machine: no mesh hop",
      ("na", "na", "na"), ("designed", "designed", "no"),
      "No TLS today: a password per connection, on one machine's container network. Designed: sslmode=verify-full and a "
-     "SPIFFE client certificate on every connection. Not post-quantum until a certified OpenSSL provider with ML-KEM "
+     "SPIFFE client certificate on every connection; the database's server certificate and the first client are "
+     "built, off by default. Not post-quantum until a certified OpenSSL provider with ML-KEM "
      "is available. Replication between machines rides the mesh.",
      "Today: none; SCRAM-SHA-256 passwords. Designed: ECDH on P-256 inside the OpenSSL FIPS Provider 3.1.2 (CMVP "
      "4985), which has no ML-KEM; OpenSSL 3.5's provider is in CMVP review."),
