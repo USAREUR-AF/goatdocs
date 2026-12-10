@@ -168,8 +168,9 @@ HOPS = [
      "In use. Next step: in review (goatcore #3297)"),
     ("4", "Data publisher to data router", "leaves", "pq", True,
      [("mesh", "Yes,", "from a data publisher joined to the mesh, over the LAN or the internet."),
-      ("later", "Next step, designed:", "the router listens on its mesh address only; a device on the site's network that "
-       "cannot join the mesh reaches the fabric through an octopod or a tactical pod (decision record 1326).")],
+      ("mesh", "Built, the default:", "the router listens on its mesh address and on loopback only; a device on the site's "
+       "network that cannot join the mesh reaches the fabric through an octopod or a tactical pod (decision record 1326, "
+       "goatcore #3328). A goatlite on a LAN adds a listener on its own LAN address for the goat programs on that box.")],
      [("pq", "Mutual TLS:", "the router requires the program's certificate and shows its own.")],
      [("pq", "Yes, when the program offers a hybrid key:", "goat's client library offers SecP256r1MLKEM768 first, and so do "
        "goat's other programs in a deployed image that dial the router; grant-keyd's FIPS build offers it alone (goatcore #3332).")],
@@ -1210,7 +1211,7 @@ def _protects():
          f"not a validated module ({M('decision record 1325', 'docs/adr/1325-database-tls-negotiates-secp256r1mlkem768-from-openssl-3-5-starting-with-replication.md')}, <a href=\"{REPO}/pull/3310\">goatcore #3310</a>); "
          f"the receiving database ends on it from Postgres 18, and on P-256 on Postgres 16"),
         ("4 Program to data router",
-         "the mesh: a data publisher reaches the router inside its NetBird tunnel; designed: the router listens on its mesh address only, and devices on a site's LAN reach the fabric through an octopod or a tactical pod (decision record 1326, goatcore #3313)",
+         f"the mesh: a data publisher reaches the router inside its NetBird tunnel; built, the default: the router listens on its mesh address and on loopback only, and devices on a site's LAN reach the fabric through an octopod or a tactical pod (decision record 1326, <a href=\"{REPO}/pull/3328\">goatcore #3328</a>); a goatlite on a LAN adds a listener on its own LAN address for the goat programs on that box",
          "a private key whose certificate chains to the router's bundle, and a rule granting that certificate's name",
          "mutual TLS; the access rules read the certificate's name",
          f"the router is to \"refuse handshakes that don't present a chain-verifiable client cert\" "
