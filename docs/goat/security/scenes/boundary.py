@@ -14,9 +14,10 @@ ALT_FED = ("Two owners' environments, drawn as two plates with a gap between the
            "checks, first whether it recognizes the sender and then whether the sender is authorized, before the "
            "released data arrives.")
 ALT_SIMPLE = ("One owner's environment as a plate. At its edge stands a dedicated machine, the simple boundary node. "
-              "From it one plain stream runs one way, inside an encrypted tunnel, to one known destination with a "
-              "known owner. An arrow from the destination back toward the environment ends at a bar: nothing else "
-              "is reachable through the node. If the tunnel is down, nothing is sent.")
+              "Between it and one known far end with a known owner runs one link, inside an encrypted tunnel, carrying "
+              "plain messages outbound, inbound or both, as the link declares; inbound is designed. A line from the far "
+              "end back toward the environment ends at a bar: inbound enters only when the link declares it. If the "
+              "tunnel is down, nothing crosses.")
 
 
 def _card(f, x, y, w, label, released=True):
@@ -120,7 +121,7 @@ def simple_wide():
     f.raw(f'<path d="M{tx2 - 24} {ny - 9} L{tx2 - 8} {ny} L{tx2 - 24} {ny + 9}" fill="none" stroke="{ACC}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
     f.lock((tx1 + tx2) / 2, ny - 20, 0.9)
     f.t((tx1 + tx2) / 2, ny - 46, "an encrypted tunnel to that one destination", 13.5, 400, QUIET, anchor="middle")
-    f.t((tx1 + tx2) / 2, ny + 46, "one plain UDP or TCP stream, one way", 15, 600, anchor="middle")
+    f.t((tx1 + tx2) / 2, ny + 46, "one plain UDP or TCP stream per link", 15, 600, anchor="middle")
     # the one destination
     f.rect(840, ny - 62, 250, 124, 10, PAPER, INK, 3)
     f.raw(f'<g fill="none" stroke="{INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="864" y="{ny - 40}" width="44" height="32" rx="3"/><path d="M876 {ny + 2}h20M886 {ny - 8}v10"/></g>')
@@ -130,14 +131,14 @@ def simple_wide():
     # nothing comes back through it
     f.path(f"M900 {ny + 62} V262 H548", stroke=LINE, sw=2.4, dash="3 6")
     f.path("M542 250 V274", stroke=INK, sw=3.2)
-    f.t(548, 290, "nothing else is reachable through it", 13.5, 400, QUIET, italic=True)
-    f.t(20, 330, "One stream, one destination, one direction. If the tunnel is down, nothing is sent.", 16, 400, QUIET)
+    f.t(548, 290, "inbound only when the link declares it (designed)", 13.5, 400, QUIET, italic=True)
+    f.t(20, 330, "One link, one known far end: outbound, inbound or both, as declared. If the tunnel is down, nothing crosses.", 16, 400, QUIET)
     f.t(20, 354, "For a system that cannot join a data fabric.", 16, 400, QUIET)
     return f.svg()
 
 
 def simple_narrow():
-    f = Fig(464, 660, ALT_SIMPLE, narrow=True, uid="bsn")
+    f = Fig(464, 690, ALT_SIMPLE, narrow=True, uid="bsn")
     f.rect(8, 10, 448, 232, 14, SOFT, INK, 3)
     f.t(24, 38, "YOUR ENVIRONMENT", 13, 700, ls="1.3")
     _card(f, 132, 58, 200, "released data")
@@ -153,12 +154,12 @@ def simple_narrow():
     f.raw(f'<path d="M{nx - 9} {ty2 - 24} L{nx} {ty2 - 8} L{nx + 9} {ty2 - 24}" fill="none" stroke="{ACC}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
     f.lock(nx + 20, (ty1 + ty2) / 2, 0.9)
     f.lines(nx + 46, (ty1 + ty2) / 2 - 22, ["an encrypted tunnel", "to that one destination"], 13.5, fill=QUIET)
-    f.lines(nx - 34, (ty1 + ty2) / 2 - 22, ["one plain UDP", "or TCP stream,", "one way"], 15, weight=600, anchor="end")
+    f.lines(nx - 34, (ty1 + ty2) / 2 - 22, ["one plain UDP", "or TCP stream", "per link"], 15, weight=600, anchor="end")
     f.rect(nx - 130, 430, 260, 96, 10, PAPER, INK, 3)
     f.t(nx, 462, "one known destination", 15, 700, anchor="middle")
     f.t(nx, 483, "a known owner", 14, 400, QUIET, anchor="middle")
     f.t(nx, 503, "the conventions it already uses", 13.5, 400, QUIET, anchor="middle")
-    f.lines(14, 566, ["One stream, one destination, one direction.", "Nothing else is reachable through the node.", "If the tunnel is down, nothing is sent."], 15, fill=QUIET)
+    f.lines(14, 566, ["One link, one known far end: outbound,", "inbound or both, as declared; inbound", "is designed. If the tunnel is down,", "nothing crosses."], 15, fill=QUIET)
     return f.svg()
 
 
@@ -183,11 +184,12 @@ def html():
         "boundary", "The edge", "Two ways data crosses the edge",
         "federation, gateway, controlled release",
         "Networks are joined, and what crosses is whatever a rule fails to stop.",
-        "Data crosses only through a boundary node, so you choose what leaves, to whom, and through which one machine. One kind carries released sets of data to another owner's environment; the other carries one plain stream, one way, to one known destination.",
+        "Data crosses only through a boundary node, so you choose what leaves, to whom, and through which one machine. One kind carries released sets of data to another owner's environment; the other carries one plain stream per link with one known far end: outbound, inbound or both, as each link declares.",
         None,
         [("built", "federation between two environments, set up and backed out by one command"),
          ("designed", "sealing data for named readers across a boundary between two environments"),
-         ("built", "the simple boundary node, as a machine type")],
+         ("built", "the simple boundary node, as a machine type, outbound"),
+         ("designed", "inbound through the simple boundary node, from one declared sender (decision record 1327, in review, goatcore #3330)")],
         "{F1}", mark())
     two = (fed_wide() + "\n" + fed_narrow() + '</div></figure>\n    <figure class="full"><div class="frame">' + simple_wide() + "\n" + simple_narrow())
     return s.replace("{F1}", two)
@@ -196,5 +198,5 @@ def html():
 def notes():
     return """<section id="boundary"><h2>The two boundary nodes</h2>
 <p><b>Federation.</b> <code>goatbuilder federate &lt;partner&gt;</code> sets up a peering in one run and can back it out. Each side keeps its own environment and authority. Recognizing the other side is a separate check from authorizing it.</p>
-<p><b>Simple.</b> A dedicated machine sends released data as one plain UDP or TCP stream, one way, to one known destination. It meets the other side's encrypted gateway, and it stops sending if the tunnel is down. It is for a system that cannot join a data fabric.</p>
+<p><b>Simple.</b> A dedicated machine carries plain UDP or TCP messages over one link to one known far end: outbound, inbound or both, as the link declares (decision record 1327, in review, goatcore #3330). Outbound sends released data and is built. Inbound is designed: messages enter only through the link's tunnel, from the one declared sender, format-checked and rate-limited, and are published under the outside system's own slot. The node meets the other side's encrypted gateway, and nothing crosses if the tunnel is down. It is for a system that cannot join a data fabric.</p>
 </section>"""

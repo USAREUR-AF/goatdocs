@@ -212,13 +212,16 @@ HOPS = [
      [("later", "Design:", "decision record 1326.")],
      [("later", "Design:", "decision record 1326.")],
      "In use. Design: decision record 1326"),
-    ("11", "Simple boundary node to a system that is not goat", "leaves", "out", False,
-     [("own", "No, its own tunnel:", "one stream, one way, to one receiver: WireGuard (stage 1) or IPsec (stage 2), outside "
-       "the mesh. It reads its feeds from the data router inside the mesh, with mutual TLS.")],
+    ("11", "Simple boundary node and a system that is not goat", "leaves", "out", False,
+     [("own", "No, its own tunnel:", "one link to one known far end, WireGuard (stage 1) or IPsec (stage 2), outside the "
+       "mesh; outbound, inbound or both, as declared per link (decision record 1327, in review, goatcore #3330). Outbound reads its feeds from the data router inside "
+       "the mesh, with mutual TLS."),
+      ("later", "Inbound, designed:", "messages enter only through the link's tunnel, from the one declared sender, "
+       "format-checked and rate-limited, and are published under the outside system's own slot.")],
      [("classic", "By the tunnel:", "its key or IPsec authentication at each end; the receiver sees no goat certificate "
        "or mesh address.")],
      [("laterc", "No:", "IPsec's key exchange is classical: P-384 by default (decision record 1263).")],
-     "Built; synthetic data only so far"),
+     "Outbound built, synthetic data only so far; inbound designed"),
 ]
 CATEGORY = {"leaves": "Leaves the machine", "host": "Same machine"}
 
@@ -258,11 +261,12 @@ PQ_AT_COMMIT = {
 }
 
 TITLE = "Connection diagram: every connection between the goatnet's machines travels inside a NetBird tunnel"
-SUBTITLE = ("Data leaves the goatnet only through a federation boundary node or a simple boundary node, in its own tunnel.")
+SUBTITLE = ("Data crosses the goatnet's edge only through a federation boundary node or a simple boundary node, in its own tunnel.")
 RULE = ("Every connection between the goatnet's machines travels inside a NetBird tunnel, over the LAN or the internet; "
         "the site's management links between its core hosts and to its monitoring hosts run on the site's network "
         "(decision record 1326). "
-        "Data leaves the goatnet only through a federation boundary node or a simple boundary node, in its own tunnel.")
+        "Data crosses the goatnet's edge only through a federation boundary node or a simple boundary node, in its own "
+        "tunnel; a simple boundary node carries outbound, inbound or both, as each link declares.")
 
 # The legend: what runs inside each line, then the two tunnel markers. (kind, text)
 LEGEND = [
@@ -273,7 +277,7 @@ LEGEND = [
     ("classic", "Database replication and monitoring: decision record 1326, in the table below"),
     ("host", "Same machine: a Unix socket or a network only the two ends join; the kernel isolates it and checks the "
              "caller. Best practice for services on one host, stronger than TLS on loopback"),
-    ("out", "Data leaving the goatnet to a system that is not goat: one stream, one way"),
+    ("out", "Data crossing the goatnet's edge with a system that is not goat: outbound, inbound or both, as each link declares"),
     ("enroll", "Enrollment only, before a device joins the mesh"),
     ("nb", "NB on a line: inside a NetBird WireGuard tunnel, over the LAN or the internet"),
     ("own", "own on a line: the boundary node's own tunnel to the far side (WireGuard or IPsec), outside NetBird"),
@@ -359,7 +363,7 @@ def map_wide():
     node(f, 668, B0, 72, 80, "Obs B", ["monitoring"])
     # the boundary nodes on the goatnet's edge, and what lies beyond them
     node(f, 796, 404, 170, 104, "Federation|boundary node", ["a router for one", "partner's goatnet"], stroke=ACC, sw=3)
-    node(f, 796, 566, 170, 104, "Simple|boundary node", ["one stream, one way"], stroke=ACC, sw=3)
+    node(f, 796, 566, 170, 104, "Simple|boundary node", ["outbound, inbound", "or both, per link"], stroke=ACC, sw=3)
     node(f, 1008, 404, 104, 104, "A partner's", ["goatnet, its own", "federation", "boundary node"], stroke=LINE)
     node(f, 1008, 566, 104, 104, "A system", ["that is not goat:", "a receiver"], stroke=LINE)
     # lines between machines, each inside a NetBird tunnel
@@ -428,7 +432,7 @@ def map_narrow():
         node(f, x, B0, w, 64, t, [sub], **n)
     # the boundary nodes on the goatnet's bottom edge, and beyond them
     node(f, 20, E - 44, 200, 88, "Federation|boundary node", ["for one partner"], stroke=ACC, sw=3, **n)
-    node(f, 244, E - 44, 200, 88, "Simple|boundary node", ["one stream, one way"], stroke=ACC, sw=3, **n)
+    node(f, 244, E - 44, 200, 88, "Simple|boundary node", ["in, out or both, per link"], stroke=ACC, sw=3, **n)
     node(f, 20, E + 100, 200, 66, "A partner's goatnet", ["its federation boundary node"], stroke=LINE, size=14, subsize=12.5)
     node(f, 244, E + 100, 200, 66, "A system", ["that is not goat"], stroke=LINE, **n)
     # lines from away from the site

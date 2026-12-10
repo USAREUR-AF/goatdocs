@@ -433,7 +433,7 @@
    "note": ""
   },
   {
-   "claim": "A simple boundary node: one stream, one way, to one destination",
+   "claim": "A simple boundary node: one link to one known far end, outbound",
    "code": [
     [
      "what may leave",
@@ -457,6 +457,19 @@
     ]
    ],
    "note": ""
+  },
+  {
+   "claim": "Inbound messages through a simple boundary node, from one declared sender, format-checked and rate-limited (decision record 1327, in review, goatcore #3330)",
+   "code": [
+    [
+     "decision record 1327, in review",
+     "https://github.com/USAREUR-AF/goatcore/pull/3330",
+     0,
+     0
+    ]
+   ],
+   "test": [],
+   "note": "Designed, not built."
   },
   {
    "claim": "The boundary host's TLS endpoints and strongSwan on the OpenSSL FIPS Provider 3.1.2, enforced, with a probe; not yet deployed",
