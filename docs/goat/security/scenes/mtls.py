@@ -191,8 +191,8 @@ HOPS = [
      [("mesh", "This is the tunnel:", "a NetBird WireGuard tunnel between each pair of a goatnet's machines, under every line "
        "marked NB.")],
      [("classic", "Yes, by key:", "each machine has its own WireGuard key, registered when it joined.")],
-     [("later", "Not yet:", "X25519 today. NetBird's hybrid ML-KEM-1024 key (ADR 1303): built in part, not yet switched on "
-       "on any goatnet; the development goatnet goes first.")],
+     [("later", "Not yet:", "X25519 today. NetBird's hybrid ML-KEM-1024 key (ADR 1303): built except goat-clientd's states and the "
+       "host agents on v0.85.0; set to permissive for the development goatnet only, not yet deployed there.")],
      "In use: X25519"),
     ("8", "Administrator to machine", "leaves", "ssh", True,
      [("mesh", "Yes:", "SSH runs over the mesh, a separate session to each machine."),
