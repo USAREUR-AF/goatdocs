@@ -425,13 +425,11 @@ ul.ev code { font-size: 13.5px; }
 .hsw { display: inline-block; width: 26px; height: 6px; margin: 0 8px 0 0; vertical-align: 3px; box-sizing: border-box; }
 .hsw-pq { background: var(--accent); }
 .hsw-classic { background: var(--info); }
-.hsw-signin { background: var(--wire-white); border: 1.5px solid var(--ink); height: 8px; vertical-align: 2px; }
+.hsw-signin { background: transparent; border: 2.5px solid var(--accent); border-left: 0; border-right: 0; height: 4px; vertical-align: 2px; }
 .hsw-ssh { height: 0; border-top: 6px dotted var(--accent); vertical-align: 4px; }
 .hsw-mesh { height: 12px; border-radius: 6px; background: var(--info-bg); border: 2px solid var(--info); vertical-align: 0; }
 .hsw-later, .hsw-out { height: 10px; background: none; border: 2.5px dashed var(--accent); vertical-align: 1px; }
 .hsw-classic.hsw-out { border-color: var(--info); background: none; }
-.hsw-host { background: var(--line); }
-.hsw-host.hsw-out { border-color: var(--line); background: none; }
 /* the hop's category, under its name: it leaves the machine, or it stays on one machine */
 .scene table.hops .cat { display: block; margin-top: 4px; font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); }
 .hsw-none { background: none; }
@@ -449,6 +447,11 @@ ul.ev code { font-size: 13.5px; }
   .scene table.hops .cat { margin-left: 24px; }
   .scene table.hops td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin: 6px 0 2px; }
 }
+.hsw-host { background: var(--panel); border: 2.5px solid var(--ink); border-left: 0; border-right: 0; height: 9px; vertical-align: 1px; }
+.hsw-own { width: 34px; height: 16px; border-radius: 8px; background: var(--panel); border: 2px solid var(--accent); vertical-align: -2px; }
+.hsw-leave { height: 0; border-top: 4px dashed var(--ink); vertical-align: 4px; }
+.hsw-enroll { height: 0; border-top: 3px dashed var(--quiet); vertical-align: 4px; }
+.scene table.hops .kbadge { display: inline-block; margin: 6px 0 0; padding: 3px 10px 5px; background: var(--ink); color: var(--paper); font-size: 12.5px; font-weight: 700; border-radius: 3px 3px 12px 12px; white-space: nowrap; }
 
 .notes { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
 .notes h1 { font-size: 34px; line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }

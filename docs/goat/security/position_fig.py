@@ -14,12 +14,12 @@ STYLE = """<style>
 DASH = ["2 6", "9 5", "1 5", "12 4 2 4", "5 4", "3 3", "14 5", "7 3 1 3"]
 ALT = ("Two drawings, one above the other. Above, a few fixed boundaries: one closed boundary with a single "
        "door to the public internet, and one path in through it; inside, every party is joined to every other "
-       "by the same solid grey line, and three of those lines carry a padlock added by an application. Inside "
+       "by the same solid gray line, and three of those lines carry a padlock added by an application. Inside "
        "a boundary everything is trusted, and one way in reaches all of it. Below, no inside and no outside: "
        "open space with no boundary drawn anywhere; scans from the internet come in from the top and stop in "
        "empty space with no answer, because nothing listens; small separate groups of parties spread across "
        "the space, most joined into one network by bridging links and one group standing apart; every link is "
-       "dotted or dashed in its own colour and carries its own small key, and two links are broken because no "
+       "dotted or dashed in its own color and carries its own small key, and two links are broken because no "
        "rule allows them. Each connection has its own keys and its own rule. No rule, no connection.")
 
 

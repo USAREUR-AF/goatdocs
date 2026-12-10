@@ -53,8 +53,8 @@ STATUS = [
     ("A deploy refuses what it cannot verify", "in use"),
     ("Post-quantum key exchange preferred on the data fabric", "in use"),
     ("Machines that have joined keep talking with no link to any other site", "in use"),
-    ("Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select, running on the development goatnet", "in use"),
-    ("SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select, running on the development goatnet", "in use"),
+    ("Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select", "in use"),
+    ("SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select", "in use"),
     ("A declared table of roles, enforced", "built"),
     ("Each site runs its own sign-in and mesh control, tested with the link cut", "built"),
     ("The hub's sever directive: nothing a severed site writes reaches another site", "built"),
@@ -65,7 +65,7 @@ STATUS = [
     ("A partner is verified without being granted anything", "built"),
     ("An identity can be revoked, a machine held for review", "built"),
     ("Partner links checked against that partner's certificate authority alone", "built"),
-    ("Post-quantum key exchange on a partner's data-fabric link, at its edge router", "built"),
+    ("Post-quantum key exchange on a partner's data-fabric link, at its federation boundary node", "built"),
     ("A client-certificate check at the front door, off by default", "built"),
     ("Decoy names, web paths and credentials", "built"),
     ("Grant encryption (grant-crypto) built to run envelope suite v1 entirely in a FIPS 140-3 validated module (AWS-LC for the Rust core, the Go Cryptographic Module for the Go reference); suite v2 not validated; not yet deployed", "built"),
@@ -90,7 +90,7 @@ STATUS = [
     ("Decoys on the data fabric, and decoy credentials that a provider issues", "designed"),
     ("Secrets replaced as part of a rebuild", "designed"),
     ("Every connection that leaves a machine mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one; between services on one machine, kernel isolation and a check of the calling service's identity (goatcore decision records 1302, 1305 and 1323)", "designed"),
-    ("A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off; decision accepted, the management build at NetBird 0.85.0 built, 50-peer load tests measured, clients, tooling and rollout not built", "designed"),
+    ("A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built in part and not yet switched on on any goatnet, the development goatnet first; 50-peer load tests measured", "built"),
     ("A severed site rejoins after it is built again and loaded from the hub", "designed"),
     ("A site built again from a checked export", "designed"),
 ]
@@ -98,7 +98,7 @@ ORDER = ["measured", "in use", "built", "designed"]
 
 # A row whose detail is on another page links to it from the grid.
 STATUS_LINKS = {
-    "Every connection that leaves a machine mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one; between services on one machine, kernel isolation and a check of the calling service's identity (goatcore decision records 1302, 1305 and 1323)": "https://github.com/USAREUR-AF/goatcore/pull/3230",
+    "Every connection that leaves a machine mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one; between services on one machine, kernel isolation and a check of the calling service's identity (goatcore decision records 1302, 1305 and 1323)": "https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1323-hops-on-one-machine-are-kernel-isolated-and-check-the-callers-identity.md",
     "A site's people, machines, processes and mesh peers written to one signed file by one command, for a rebuild (goatbuilder extract)": "phoenix/",
     "Secrets replaced as part of a rebuild": "phoenix/",
     "A severed site rejoins after it is built again and loaded from the hub": "phoenix/",
