@@ -629,7 +629,7 @@
    "commit": "c264907a097a1e777c92d238b96ae71625395307"
   },
   {
-   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off, after a NetBird upgrade and a 50-peer load test",
+   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off; decision accepted, NetBird 0.85.0 builds and a 50-peer load test done, rollout not started",
    "code": [
     [
      "the exchange built and switched off fleet-wide",
@@ -638,33 +638,27 @@
      40
     ],
     [
-     "why it is off",
-     "docs/adr/0602-rosenpass-hybrid-rekey.md",
-     3,
-     6
+     "decision record 1303, accepted",
+     "docs/adr/1303-the-mesh-takes-netbirds-hybrid-ml-kem-key-after-an-upgrade-and-a-50-peer-load-test.md",
+     5,
+     5
     ],
     [
-     "the watch row: the old exchange deprecated upstream, the hybrid ML-KEM exchange upstream",
-     "docs/design/upstream-netbird-wireguard-watch.md",
-     51,
-     51
+     "the five steps and each step's state: load test measured, NetBird 0.85.0 management built, settings built, rollout not built",
+     "docs/design/netbird-upgrade-and-mlkem.md",
+     26,
+     29
     ],
     [
-     "goatcore #2699: the upgrade, the load test, then ML-KEM, one step at a time",
+     "goatcore #2699: every pull request of the effort",
      "https://github.com/USAREUR-AF/goatcore/issues/2699",
-     0,
-     0
-    ],
-    [
-     "goatcore #2705: its decision record, ADR 1303, proposed",
-     "https://github.com/USAREUR-AF/goatcore/pull/2705",
      0,
      0
     ]
    ],
    "test": [],
-   "note": "Decision record proposed; no step of the build has merged.",
-   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
+   "note": "Decision record accepted; the rollout has not started.",
+   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
    "claim": "Decoys on the data fabric, and decoy credentials that a provider issues",
@@ -684,14 +678,21 @@
    "claim": "Secrets replaced as part of a rebuild",
    "code": [
     [
-     "decision record 1237: a site rebuilt from nothing and a checked extract of its identities",
-     "docs/adr/1237-a-site-is-rebuilt-from-nothing-and-a-combed-extract-of-its-identities.md",
-     74,
-     78
+     "decision record 1319, decision 3: an eviction rebuild re-issues every key",
+     "docs/adr/1319-a-site-rebuild-is-hygiene-or-eviction-and-configuration-is-never-carried-in-the-extract.md",
+     97,
+     115
+    ],
+    [
+     "Phoenix, the site rebuild",
+     "https://usareur-af.github.io/goatdocs/goat/security/phoenix/",
+     0,
+     0
     ]
    ],
    "test": [],
-   "note": "Decision record, proposed."
+   "note": "Decision record 1319, accepted.",
+   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
    "claim": "Machines that have joined keep talking with no link to any other site",
@@ -805,23 +806,37 @@
      "docs/adr/1205-the-highest-echelon-site-overrides-and-can-sever-every-other-site.md",
      95,
      105
+    ],
+    [
+     "Phoenix, the site rebuild",
+     "https://usareur-af.github.io/goatdocs/goat/security/phoenix/",
+     0,
+     0
     ]
    ],
    "test": [],
-   "note": "Decision record."
+   "note": "Decision records 1205 and 1319.",
+   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
    "claim": "A site built again from a checked export",
    "code": [
     [
-     "decision record 1237: a site rebuilt from nothing and a checked extract of its identities",
-     "docs/adr/1237-a-site-is-rebuilt-from-nothing-and-a-combed-extract-of-its-identities.md",
-     91,
-     97
+     "decision record 1319: a rebuild is hygiene or eviction, and configuration is never carried",
+     "docs/adr/1319-a-site-rebuild-is-hygiene-or-eviction-and-configuration-is-never-carried-in-the-extract.md",
+     5,
+     5
+    ],
+    [
+     "Phoenix, the site rebuild",
+     "https://usareur-af.github.io/goatdocs/goat/security/phoenix/",
+     0,
+     0
     ]
    ],
    "test": [],
-   "note": "Decision record, proposed."
+   "note": "Decision record 1319, accepted. The export it starts from is built (goatbuilder extract).",
+   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
    "claim": "One bundle, signed by the operator who builds it, that carries a release to a site that is cut off",
@@ -849,6 +864,33 @@
    ],
    "note": "",
    "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
+  },
+  {
+   "claim": "A site's people, machines, processes and mesh peers written to one signed file by one command, for a rebuild (goatbuilder extract)",
+   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94",
+   "code": [
+    [
+     "the extract verb: read at the hub, canonical bytes, signed with an approver's hardware key",
+     "crates/goatbuilder/src/extract.rs",
+     1,
+     20
+    ],
+    [
+     "the play: one read-only transaction per store, named columns only",
+     "ops/ansible/site-extract.yml",
+     23,
+     23
+    ]
+   ],
+   "test": [
+    [
+     "the reads: no password hash, secret or token leaves a store",
+     "tests/test_site_extract_reads.py",
+     1,
+     30
+    ]
+   ],
+   "note": ""
   },
   {
    "claim": "A client certificate required on every link to a data router",
@@ -976,25 +1018,31 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed",
+   "claim": "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use; running on the development goatnet",
    "code": [
     [
      "the images: Kratos and Hydra on the Go Cryptographic Module, CMVP 5247",
      "ops/ory-fips/Dockerfile",
-     39,
-     89
+     60,
+     70
     ],
     [
-     "row 1 of the build: built, not yet deployed",
+     "row 1 of the build",
      "docs/design/validated-encryption-every-hop.md",
      13,
      13
     ],
     [
-     "the running sign-in still uses the upstream images",
+     "the fleet pins name the validated images",
+     "ops/pins/fleet-pins.yaml",
+     134,
+     153
+    ],
+    [
+     "the role's defaults name the same images",
      "ops/ansible/roles/ory/defaults/main.yml",
-     2,
-     3
+     3,
+     4
     ]
    ],
    "test": [
@@ -1011,8 +1059,8 @@
      0
     ]
    ],
-   "note": "",
-   "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
+   "note": "Running on the development goatnet.",
+   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
    "claim": "Grant encryption (grant-crypto) built to run envelope suite v1 entirely in a FIPS 140-3 validated module (AWS-LC for the Rust core, the Go Cryptographic Module for the Go reference); suite v2 not validated; not yet deployed",
@@ -1105,7 +1153,7 @@
    "commit": "543cec78cc462f0ce403605c2a919059d1ebee8b"
   },
   {
-   "claim": "SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use; not yet deployed",
+   "claim": "SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use; running on the development goatnet",
    "code": [
     [
      "the images: SPIRE server and agent on the Go Cryptographic Module (CMVP 5247); the server under fips140=on, the agent under fips140=only",
@@ -1124,6 +1172,12 @@
      "docs/design/validated-encryption-every-hop.md",
      20,
      20
+    ],
+    [
+     "the fleet pins name the validated images",
+     "https://github.com/USAREUR-AF/goatcore/blob/a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94/ops/pins/fleet-pins.yaml#L156-L175",
+     0,
+     0
     ]
    ],
    "test": [
@@ -1140,7 +1194,7 @@
      0
     ]
    ],
-   "note": "",
+   "note": "Running on the development goatnet.",
    "commit": "3e74b180ce4eff057659c57e8d2eb362d15dcff6"
   },
   {
@@ -1204,13 +1258,19 @@
    "commit": "c89182b72f278b0505df6fd33c2a768ec51379e7"
   },
   {
-   "claim": "Front door can hold mutual TLS on SPIFFE certificates to the account console's onboarding route and the relay metrics ingest; built, off by default",
+   "claim": "Front door can hold mutual TLS on SPIFFE certificates to the sign-in services (Kratos, Hydra), the account console's onboarding route, an admit door's sign-in and the relay metrics ingest; built, off by default",
    "code": [
     [
      "one row per backend, on only when traefik_backend_mtls and the backend's switch are both on",
      "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2",
      133,
-     150
+     162
+    ],
+    [
+     "the sign-in services' switch on the front door, ory_backend_mtls, refused without traefik_backend_mtls",
+     "ops/ansible/traefik-acme.yml",
+     313,
+     322
     ],
     [
      "the console's front-door listener switch, off by default",
@@ -1233,6 +1293,12 @@
      20
     ],
     [
+     "the sign-in services' probe",
+     "ops/ansible/roles/traefik/tests/ory-backend-mtls-probe.sh",
+     1,
+     20
+    ],
+    [
      "the ingest's probe",
      "ops/ansible/roles/relay-health/tests/ingest-frontdoor-probe.sh",
      1,
@@ -1240,7 +1306,7 @@
     ]
    ],
    "note": "",
-   "commit": "453ccd6bafbd5bd534738042cf3af30b20f20b09"
+   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
    "claim": "Sign-in services (Kratos, Hydra) can require a client certificate with a listed SPIFFE ID on every TLS listener; built, off by default",
@@ -1264,13 +1330,19 @@
    "commit": "453ccd6bafbd5bd534738042cf3af30b20f20b09"
   },
   {
-   "claim": "Console sign-in proxy's validated image can require a SPIFFE client certificate on its HTTPS listener; built in the image, no role turns it on yet",
+   "claim": "Console sign-in proxy's validated image can require a SPIFFE client certificate on its HTTPS listener; built, off by default",
    "code": [
     [
      "the listener patch: two options, TLS 1.3, the key exchanges, a listed SPIFFE ID required",
      "ops/oauth2-proxy-fips/listener-mtls.patch",
      1,
      60
+    ],
+    [
+     "the role's switch, off by default",
+     "ops/ansible/roles/oauth2-proxy-surface/defaults/main.yml",
+     106,
+     106
     ]
    ],
    "test": [
@@ -1281,17 +1353,23 @@
      13
     ]
    ],
-   "note": "No role sets the two options yet.",
-   "commit": "181b71dedd59939047eb87e04b20ef5e843e84af"
+   "note": "",
+   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
-   "claim": "Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate; built, off by default; the database does not offer TLS yet",
+   "claim": "Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate, and the database can serve TLS on a SPIFFE certificate; both built, off by default",
    "code": [
     [
      "id_admin_console_db_tls and the connection string it renders: verify-full, the SVID files, the SPIRE bundle",
      "ops/ansible/roles/id-admin-console-store/defaults/main.yml",
-     108,
-     126
+     118,
+     120
+    ],
+    [
+     "postgres_tls: the database's server certificate from the site's SPIRE, off unless set",
+     "ops/ansible/tasks/postgres-a-tls.yml",
+     1,
+     33
     ]
    ],
    "test": [
@@ -1303,7 +1381,7 @@
     ]
    ],
    "note": "",
-   "commit": "e0a392df2b892e4a60bd5acec073c90e37f040de"
+   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
    "claim": "goat's own authority issues certificates inside Go's FIPS 140-3 validated module under fips140=only, key identifiers on SHA-256 (RFC 7093), checked in CI; all eight enrollment programs are built with the module; not yet deployed",
@@ -1564,7 +1642,7 @@
    "commit": "b137a3ca83f97a43b62bba3809e4bc95892981ff"
   },
   {
-   "claim": "Every connection between goat services mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one (goatcore decision records 1302 and 1305)",
+   "claim": "Every connection that leaves a machine mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one; between services on one machine, kernel isolation and a check of the calling service's identity (goatcore decision records 1302, 1305 and 1323)",
    "code": [
     [
      "decision record 1302: every hop on a validated module; designed and being built",
@@ -1583,10 +1661,16 @@
      "docs/adr/1305-every-mutual-tls-hop-negotiates-a-post-quantum-key-exchange-inside-its-validated-module.md",
      36,
      36
+    ],
+    [
+     "goatcore #3230: decision record 1323, hops between services on one machine kernel-isolated with the caller's identity checked",
+     "https://github.com/USAREUR-AF/goatcore/pull/3230",
+     0,
+     0
     ]
    ],
    "test": [],
-   "note": "Decision records 1302 and 1305.",
+   "note": "Decision records 1302 and 1305; decision record 1323 supersedes 1302 in part, for hops that stay on one machine.",
    "commit": "b56c6d801767e961958a76751be7e7f312000bee"
   }
  ]
