@@ -245,3 +245,8 @@ certificate figures; the FIPS figure's data router, boundary host, partner IPsec
 NetBird blocks (design §1 rows 2 to 14).
 
 figlint at 1440, 900, 680 and 390, light, dark and print: 47 errors, the same 47 as `main`; none in the connection diagram.
+
+Round 12, second commit: hops 8, 9 and 10 no longer claim that the site's management links (Core A to Core B
+replication, collection by Obs A and Obs B, SSH on the site's network) are designed inside NetBird; they are designed with
+their own mutual TLS or SSH keys on the LAN (proposed decision record 1326, goatcore #3313), and the diagram draws them
+without the NB marker. Hop 9's inner layer cites decision record 1325 in review, goatcore #3310.

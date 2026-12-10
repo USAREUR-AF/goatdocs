@@ -195,25 +195,24 @@ HOPS = [
      "In use: X25519"),
     ("8", "Administrator to machine", "leaves", "ssh", True,
      [("mesh", "Yes:", "SSH runs over the mesh, a separate session to each machine."),
-      ("later", "Designed:", "an administrator on the site's network reaches sshd only through the mesh as well.")],
+      ("later", "Designed:", "on the site's network, SSH keys at each end (proposed decision record 1326, goatcore #3313).")],
      [("ssh", "SSH keys:", "the machine proves its host key; the administrator proves a key on the administrators' list.")],
      [("pq", "Yes, by default:", "a hybrid key, NTRU Prime with X25519 on Ubuntu 24.04. The small computers' image allows "
        "only approved classical keys, to stay inside its validated module.")],
      "In use"),
     ("9", "Database to database: replication between machines", "leaves", "classic", True,
      [("mesh", "Yes, the outer layer:", "replication between sites runs inside the NetBird tunnel."),
-      ("later", "Designed:", "between the site's two core hosts, Core A and Core B, inside the tunnel as well.")],
+      ("later", "Designed:", "between the site's two core hosts, Core A and Core B: protected by their own mutual TLS (proposed decision record 1326, goatcore #3313).")],
      [("classic", "Today, by password:", "each server signs in with a password, inside the tunnel."),
       ("later", "Designed, the inner layer:", "PostgreSQL's own TLS with mutual authentication, each server checking the "
        "other's name and certificate.")],
      [("later", "Not yet, in two independent layers:", "the mesh tunnel is post-quantum once NetBird's ML-KEM key is switched on "
-       "(ADR 1303). The inner TLS is designed with the hybrid key SecP256r1MLKEM768 (decided 10 December 2026).")],
+       "(ADR 1303). The inner TLS is designed with the hybrid key SecP256r1MLKEM768 (decision record 1325 in review, goatcore #3310).")],
      "In use: inside the mesh, by password; its own TLS designed"),
     ("10", "Machine to monitoring host", "leaves", "classic", False,
-     [("later", "Designed:", "metrics and logs reach the site's monitoring hosts, Obs A and Obs B, inside the NetBird tunnel.")],
-     [("classic", "By the tunnel's keys:", "each machine's WireGuard key. Designed: mutual TLS with SPIFFE certificates on "
-       "every monitoring hop.")],
-     [("later", "Not yet:", "the tunnel's X25519, until NetBird's ML-KEM key is switched on (ADR 1303).")],
+     [("later", "Designed:", "metrics and logs reach the site's monitoring hosts, Obs A and Obs B: protected by their own mutual TLS (proposed decision record 1326, goatcore #3313).")],
+     [("later", "Designed:", "mutual TLS, each end showing its certificate.")],
+     [("later", "Designed:", "the key exchange of that mutual TLS.")],
      "Designed"),
     ("11", "Simple boundary node to a system that is not goat", "leaves", "out", False,
      [("own", "No, its own tunnel:", "one stream, one way, to one receiver: WireGuard (stage 1) or IPsec (stage 2), outside "
@@ -254,12 +253,14 @@ PQ_AT_COMMIT = {
     "6": "X25519MLKEM768 when the partner offers it. Built, not deployed: the router end accepts SecP256r1MLKEM768. Built, off by default: the federation boundary node's router keeps it as its only group, behind the switch goat_zenoh_edge_kx_pq_only. Designed: the partner end offering it first, then turning the switch on.",
     "7": "none: WireGuard's X25519 is not post-quantum. NetBird's hybrid ML-KEM-1024 key (ADR 1303): built in part, not yet switched on on any goatnet; the development goatnet goes first.",
     "8": "a post-quantum hybrid by default (Ubuntu 24.04: sntrup761x25519; 26.04: mlkem768x25519), not an approved (FIPS) key exchange. The small-computer image allows only approved, classical exchanges.",
-    "9": "two independent layers. Outer: the WireGuard mesh tunnel, X25519 today, post-quantum once NetBird's ML-KEM key is switched on (ADR 1303). Inner: no TLS today, a password inside the tunnel; designed: PostgreSQL's own TLS with mutual authentication and the hybrid key SecP256r1MLKEM768 (decided 10 December 2026).",
+    "9": "two independent layers. Outer: the WireGuard mesh tunnel, X25519 today, post-quantum once NetBird's ML-KEM key is switched on (ADR 1303). Inner: no TLS today, a password inside the tunnel; designed: PostgreSQL's own TLS with mutual authentication and the hybrid key SecP256r1MLKEM768 (decision record 1325 in review, goatcore #3310).",
 }
 
 TITLE = "Connection diagram: every connection between the goatnet's machines travels inside a NetBird tunnel"
 SUBTITLE = ("Data leaves the goatnet only through a federation boundary node or a simple boundary node, in its own tunnel.")
-RULE = ("Every connection between the goatnet's machines travels inside a NetBird tunnel, over the LAN or the internet. "
+RULE = ("Every connection between the goatnet's machines travels inside a NetBird tunnel, over the LAN or the internet; "
+        "the site's management links between its core hosts and to its monitoring hosts are designed with their own mutual TLS "
+        "on the LAN, proposed. "
         "Data leaves the goatnet only through a federation boundary node or a simple boundary node, in its own tunnel.")
 
 # The legend: what runs inside each line, then the two tunnel markers. (kind, text)
@@ -268,7 +269,7 @@ LEGEND = [
                "(X25519MLKEM768 in current browsers); the person then signs in"),
     ("pq", "Mutual TLS: both ends show a certificate; the key is a post-quantum hybrid with ML-KEM"),
     ("ssh", "SSH: a key at each end; its default key is a post-quantum hybrid"),
-    ("classic", "Database replication and monitoring: inside the tunnel; their own mutual TLS is in the table below"),
+    ("classic", "Database replication and monitoring: their own mutual TLS, in the table below"),
     ("host", "Same machine: a Unix socket or a network only the two ends join; the kernel isolates it and checks the "
              "caller. Best practice for services on one host, stronger than TLS on loopback"),
     ("out", "Data leaving the goatnet to a system that is not goat: one stream, one way"),
@@ -367,10 +368,10 @@ def map_wide():
     wire(f, f"M520 {T + 66} V{S0}", "classic"); nb(f, 520, 252); num(f, 496, 252, "9", 11)
     wire(f, f"M600 {T + 66} V250 H650 V{S0}", "pq"); nb(f, 600, 236); num(f, 624, 236, "5", 11)
     wire(f, f"M700 {T + 66} V{S0}", "pq"); nb(f, 700, 252); num(f, 724, 252, "4", 11)
-    wire(f, f"M134 {B0} V718", "ssh"); nb(f, 134, 754); num(f, 158, 754, "8", 11)
-    wire(f, f"M530 {S1} V{B0}", "classic"); nb(f, 530, 754); num(f, 506, 754, "9", 11)
-    wire(f, f"M626 718 V{B0}", "classic"); nb(f, 626, 754)
-    wire(f, f"M704 718 V{B0}", "classic"); nb(f, 704, 754); num(f, 665, 754, "10", 11)
+    wire(f, f"M134 {B0} V718", "ssh"); num(f, 158, 754, "8", 11)
+    wire(f, f"M530 {S1} V{B0}", "classic"); num(f, 506, 754, "9", 11)
+    wire(f, f"M626 718 V{B0}", "classic"); 
+    wire(f, f"M704 718 V{B0}", "classic"); num(f, 665, 754, "10", 11)
     wire(f, "M722 440 H796", "pq"); wire(f, "M722 618 H796", "pq")
     nb(f, 772, 440); nb(f, 772, 618); num(f, 772, 416, "5", 11); num(f, 772, 594, "4", 11)
     wire(f, "M966 456 H1008", "pq"); own(f, 987, 456); num(f, 987, 484, "6", 11)
@@ -443,10 +444,10 @@ def map_narrow():
     for a, b in ((SI + 66, DB), (DB + 56, OW)):
         wire(f, f"M260 {a} V{b}", "host"); shield(f, 260, (a + b) / 2 - 2, 84)
     # lines to the site's other machines
-    wire(f, f"M66 {B0} V{M1}", "ssh"); nb(f, 66, (M1 + B0) / 2)
-    wire(f, f"M159 {B0} V{M1}", "classic"); nb(f, 159, (M1 + B0) / 2)
-    wire(f, f"M247 {B0} V{M1}", "classic"); nb(f, 247, (M1 + B0) / 2); num(f, 247, (M1 + B0) / 2 - 24, "10", 12)
-    wire(f, f"M397 {B0} V{DB + 40} H320", "classic"); nb(f, 397, (M1 + B0) / 2); num(f, 397, (M1 + B0) / 2 - 24, "9", 12)
+    wire(f, f"M66 {B0} V{M1}", "ssh"); 
+    wire(f, f"M159 {B0} V{M1}", "classic"); 
+    wire(f, f"M247 {B0} V{M1}", "classic"); num(f, 247, (M1 + B0) / 2 - 24, "10", 12)
+    wire(f, f"M397 {B0} V{DB + 40} H320", "classic"); num(f, 397, (M1 + B0) / 2 - 24, "9", 12)
     # the data router to the boundary nodes, down the channel between the monitoring hosts and core B
     wire(f, f"M300 {DR + 80} V{E - 60} H120 V{E - 44}", "pq"); nb(f, 300, B0 + 32); num(f, 300, B0 + 6, "5", 12)
     wire(f, f"M330 {DR + 80} V{E - 44}", "pq"); nb(f, 330, B0 + 72); num(f, 330, B0 + 98, "4", 12)
@@ -1197,7 +1198,7 @@ def _protects():
          f"two independent layers. Outer: the WireGuard mesh tunnel, post-quantum once NetBird's ML-KEM key is switched on "
          f"({M('decision record 1303', 'docs/adr/1303-the-mesh-takes-netbirds-hybrid-ml-kem-key-after-an-upgrade-and-a-50-peer-load-test.md')}). "
          f"Inner, designed: PostgreSQL's own TLS with <code>sslmode=verify-full</code> and each server's SPIFFE certificate ({ADR1302}), "
-         f"with the hybrid key SecP256r1MLKEM768, decided 10 December 2026"),
+         f"with the hybrid key SecP256r1MLKEM768 (decision record 1325 in review, <a href=\"{REPO}/pull/3310\">goatcore #3310</a>)"),
         ("4 Program to data router",
          f"the router's TLS port, open beyond the mesh by design ({L('goat_zenoh_listen_host', zd, 180, 186)}); no network limit is relied on",
          "a private key whose certificate chains to the router's bundle, and a rule granting that certificate's name",
