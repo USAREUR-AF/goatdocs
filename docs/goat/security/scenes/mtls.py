@@ -238,7 +238,9 @@ HOST_ROWS = {
           [("host", "In use:", "each service checks the person's session, carried in the request."),
            ("later", "Next step, designed:", "being one of that network's two members identifies the front door."),
            ("later", "Sign-in, the identity console and the admit door:", "they trust the front door's identity headers, "
-            "so their hop is mutual TLS, each end showing its SPIFFE certificate; built, and off until a goatnet turns it on.")],
+            "so their hop is mutual TLS, each end showing its SPIFFE certificate; built, and off until a goatnet turns it on."),
+            ("later", "Authenticated doors:", "each door's sign-in proxy (oauth2-proxy) can serve the front door over mutual TLS "
+             "on port 4443, one switch per door; built, off by default (goatcore #3364).")],
           [("later", "Next step, designed:", "the front door reaches each service on that service's own network; a service "
             "reaches no other service's network, and one that needs to reach out gets a network of its own for that alone.")]),
     "3": ([("host", "In use:", "each service uses the database on the same machine."),
@@ -254,7 +256,7 @@ HOST_HEADS = ["Hop", "How it is isolated", "How the caller is identified", "What
 # Each hop's key exchange as read in goatcore at COMMIT, for the notes page's record of that commit.
 PQ_AT_COMMIT = {
     "1": "post-quantum today: X25519MLKEM768 with current browsers, which Traefik negotiates by default; it also negotiates SecP256r1MLKEM768 with a client in FIPS mode (a probe in CI). No FIPS claim on this hop.",
-    "2": "none needed: same machine, the traffic never leaves it. Next step, designed: one network per service, kernel-isolated, the caller identity checked. Sign-in, the identity console and the admit door keep mutual TLS from the front door, built and off by default.",
+    "2": "none needed: same machine, the traffic never leaves it. Next step, designed: one network per service, kernel-isolated, the caller identity checked. Sign-in, the identity console and the admit door keep mutual TLS from the front door, built and off by default. Built, off by default: each authenticated door's sign-in proxy (oauth2-proxy) can serve the front door over mutual TLS on port 4443, one switch per door (goatcore #3364).",
     "3": "none needed: same machine, the traffic never leaves it. Next step, in review: the database's Unix socket only (goatcore #3297).",
     "4": "X25519MLKEM768 when the program offers it. Built, not deployed: the routers accept SecP256r1MLKEM768, and every goat program in a deployed image that dials the router offers it first: goat's client library, the federation republisher, the ingress gateways and the consistency console and health meter (goatcore #3332); grant-keyd's FIPS build offers it alone. Designed: the program's end on a validated module.",
     "5": "X25519MLKEM768. Built, not deployed: the FIPS router offers SecP256r1MLKEM768 first when it dials another router. Built, off by default: SecP256r1MLKEM768 as the only group, behind the switch goat_zenoh_kx_pq_only. Designed: turning it on.",
