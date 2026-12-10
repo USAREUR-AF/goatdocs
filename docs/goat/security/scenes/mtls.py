@@ -1,24 +1,29 @@
 """Scene: how each connection in goat is protected, drawn on a map of one site; then the TLS 1.3 handshake with a client
 certificate, who issues each certificate, and which encryption runs in a FIPS 140-3 validated module. The map's hop table
-follows goatcore main: docs/design/validated-encryption-every-hop.md sections 1, 4.1, 6.1 and 7, ADR 1302, ADR 1303,
-ADR 1305, ADR 1157 and ADR 1219. The notes page records each hop as read from goatcore at commit b1746542 (7 December
-2026); every claim in notes() links to the line it rests on.
+follows goatcore main: docs/design/validated-encryption-every-hop.md sections 0, 1, 4.1, 6.1 and 7, ADR 1302, ADR 1303,
+ADR 1305, ADR 1323, ADR 1157 and ADR 1219. The notes page records each hop as read from goatcore at commit b1746542
+(7 December 2026); every claim in notes() links to the line it rests on.
 
+Hops are in two categories (ADR 1323): a hop that leaves the machine, and a hop between two services on the same machine.
 The map draws one color language:
   green        mutual TLS with a hybrid post-quantum key (ML-KEM)
   blue         both ends identified by key or certificate, key exchange classical (not post-quantum)
   white        server certificate, then the person signs in
   dotted       SSH, keys at both ends; green because its default key is a post-quantum hybrid
+  gray         same machine: kernel-isolated, caller identity checked; no TLS on the hop
   solid        running on goatnets today
   outline      not running yet; the outline's color is the protection it will have
-  blue band    the NetBird mesh: every hop between two of a goatnet's machines passes through it"""
+  blue band    the NetBird mesh: every hop between two of a goatnet's machines passes through it
+and three enclosures, each labelled on the drawing: one machine (heavy line), the site's network (LAN, tinted), and
+outside the site (WAN, the outer frame). A hop line lies inside the boundary it stays in and crosses the ones it leaves."""
 import textwrap
 from _kit import Fig, INK, QUIET, PAPER, PANEL, ACC, SOFT, ONACC, RULE, LINE, MONO, mark as _mark, scene, esc, glance, status_tag
 
 COMMIT = "b174654255451103cf4da8742589ef2b402a272a"
 REPO = "https://github.com/USAREUR-AF/goatcore"
 
-INFO, INFOBG, WHITE = "var(--info)", "var(--info-bg)", "var(--wire-white)"
+INFO, INFOBG, WHITE, GRID = "var(--info)", "var(--info-bg)", "var(--wire-white)", "var(--grid)"
+HOST = LINE     # the same-machine category's color
 
 # ---- the color language, used by the map, its legend and the hop table ------------------------------
 # kind -> (color, dash). "signin" is drawn white with an ink edge; "ssh" dotted.
@@ -27,6 +32,7 @@ KIND = {
     "classic": (INFO, None),
     "signin": (WHITE, None),
     "ssh": (ACC, "0.5 9"),
+    "host": (HOST, None),
 }
 SW = 6          # every hop line has one weight
 
@@ -63,88 +69,127 @@ def node(f, x, y, w, h, title, sub=(), size=16, fill=PANEL, stroke=INK, sw=2, su
         f.t(x + w / 2, ty + 19 + k * 17, s, subsize, 400, QUIET, "middle")
 
 
+# ---- the three enclosures: one machine inside the site's network, inside the world outside the site ---------
+WAN_LABEL = "OUTSIDE THE SITE: OTHER SITES, PARTNERS, THE INTERNET (WAN)"
+WAN_LABEL_N = ["OUTSIDE THE SITE (WAN):", "OTHER SITES, PARTNERS,", "THE INTERNET"]
+LAN_LABEL = "THE SITE'S NETWORK (LAN)"
+HOST_LABEL = "ONE MACHINE (A HOST, VM OR POD): THE SITE'S CORE MACHINE"
+
+
+def wan_frame(f, x, y, w, h):
+    f.rect(x, y, w, h, 16, "none", QUIET, 1.4)
+
+
+def lan_area(f, d):
+    f.raw(f'<path d="{d}" fill="{GRID}" stroke="{QUIET}" stroke-width="2.2" stroke-linejoin="round"/>')
+
+
+def machine(f, x, y, w, h):
+    f.rect(x, y, w, h, 14, PAPER, INK, 2.6)
+
+
+def tag(f, x, y, s, size=14):
+    f.t(x, y, s, size, 700, QUIET, mono=True, ls="0.8")
+
+
 # ---- the hops --------------------------------------------------------------------------------------
-# (number, title, line kind, running today, [inside the mesh], [both ends identified], [post-quantum], today)
+# (number, title, category, line kind, running today, [inside the mesh], [both ends identified], [post-quantum], today)
+# category: "leaves" (the hop leaves its machine) or "host" (both ends on one machine).
 # Each answer is (tone, lead, rest): the tone colors its swatch in the table, the lead is the plain answer.
-# Tones: mesh / none for the mesh column; pq, classic, signin, ssh, none for the identity column; pq, classic for the
-# post-quantum column. later and laterc: an outline, green or blue, for protection not running yet.
+# Tones: mesh / none for the mesh column; pq, classic, signin, ssh, host, none for the identity column; pq, classic, host
+# for the post-quantum column. later, laterc, laterh: an outline, green, blue or gray, for protection not running yet.
 HOPS = [
-    ("1", "Browser to front door", "signin", True,
+    ("1", "Browser to front door", "leaves", "signin", True,
      [("mesh", "Yes,", "from a computer joined to the mesh."),
       ("none", "No,", "from a computer on the site's own network: it reaches the front door directly.")],
      [("signin", "Server certificate, then sign-in:", "the front door shows its certificate and the browser checks it; the person then signs in.")],
      [("pq", "Yes:", "X25519MLKEM768, the hybrid key current browsers offer.")],
      "Running today"),
-    ("2", "Front door to web services", "pq", False,
+    ("2", "Front door to web services", "host", "host", False,
      [("none", "No:", "both run on the site's core machine.")],
-     [("later", "Not yet:", "plain HTTP inside the machine. Mutual TLS from the front door is built, and off until a goatnet turns "
-       "it on, for sign-in, the identity console, the admit door's sign-in and the relay-metrics ingest; for the other web "
-       "services it is designed.")],
-     [("later", "Designed:", "SecP256r1MLKEM768 with the mutual TLS. The built hop to sign-in ends on it in its probe.")],
-     "Not yet: built and off for some, designed for the rest"),
-    ("3", "Web services to database", "classic", False,
-     [("none", "No:", "both run on the site's core machine. Replication between two database servers crosses the mesh.")],
-     [("laterc", "Not yet:", "no TLS today; each service signs in with a password. Mutual TLS, with the database's name checked, is "
-       "built for the identity console and off until a goatnet turns it on; for the other services it is designed.")],
-     [("laterc", "Not post-quantum when built:", "the database's validated module, the OpenSSL FIPS Provider 3.1.2, has no ML-KEM. "
-       "The hop waits for a certified module that has it.")],
-     "Not yet: built and off for some, designed for the rest"),
-    ("4", "Program to data router", "pq", True,
+     [("laterh", "Same machine, designed:", "each web service joins a network that only it and the front door join, and "
+       "publishes no port; being on that network identifies the caller. Plain HTTP on a shared network today."),
+      ("later", "Sign-in keeps mutual TLS:", "Kratos, Hydra, the identity console and the admit door take a person's identity "
+       "from the front door, so their hop stays mutual TLS; built, and off until a goatnet turns it on.")],
+     [("laterh", "No key exchange on the hop:", "its traffic never leaves the machine, so nothing is recorded now to break later."),
+      ("later", "Sign-in:", "SecP256r1MLKEM768 with its mutual TLS. The built hop to sign-in ends on it in its probe.")],
+     "Not yet: designed; sign-in's mutual TLS built and off"),
+    ("3", "Web services to database", "host", "host", False,
+     [("none", "No:", "both run on the site's core machine.")],
+     [("laterh", "Same machine, designed:", "each service reaches the database through its Unix socket, as its own database "
+       "user that holds only its own tables; no service reaches it over a network. A shared network and a password today.")],
+     [("laterh", "No key exchange on the hop:", "the socket never leaves the machine.")],
+     "Not yet: designed"),
+    ("4", "Program to data router", "leaves", "pq", True,
      [("mesh", "Yes:", "a program on any other machine, on the site's network too, joins the mesh to reach the router. "
        "Where a goatnet turns on the zenoh door (built, off by default), a program off the mesh comes in through the front door.")],
      [("pq", "Mutual TLS:", "the router requires the program's certificate and shows its own.")],
      [("pq", "Yes, when the program offers a hybrid key:", "goat's client library offers SecP256r1MLKEM768 first. goat's programs "
        "built on the ring library offer only classical keys; moving them is designed.")],
      "Running today"),
-    ("5", "Data router to data router", "pq", True,
+    ("5", "Data router to data router", "leaves", "pq", True,
      [("mesh", "Yes:", "between two sites, and from the edge router to the site's own router.")],
      [("pq", "Mutual TLS:", "each router shows a certificate from goat's own authority and checks the other's.")],
      [("pq", "Yes:", "a hybrid key with ML-KEM: SecP256r1MLKEM768 when the dialing router runs the FIPS image, "
        "X25519MLKEM768 otherwise.")],
      "Running today"),
-    ("6", "Partner to edge router", "pq", False,
+    ("6", "Partner to edge router", "leaves", "pq", False,
      [("none", "No:", "the partner is another organization. The link runs in its own tunnel between the two edge machines, "
        "outside both meshes.")],
      [("pq", "Mutual TLS:", "the edge router trusts only that partner's authority and one certificate name, and shows ours.")],
      [("pq", "Yes, when the partner offers a hybrid key with ML-KEM.", "Refusing any other key is built, off by default.")],
      "Built; runs once a goatnet has a partner"),
-    ("7", "Machine to machine: the mesh", "classic", True,
+    ("7", "Machine to machine: the mesh", "leaves", "classic", True,
      [("mesh", "This is the mesh:", "a WireGuard tunnel between each pair of a goatnet's machines, under every hop drawn through it.")],
      [("classic", "Yes, by key:", "each machine has its own WireGuard key, registered when it joined.")],
      [("later", "Not yet:", "X25519 today. NetBird's hybrid ML-KEM-1024 key is accepted (ADR 1303) and designed, not built; "
        "it goes up the ladder, the development goatnet first.")],
      "Running today"),
-    ("8", "Administrator to machine", "ssh", True,
+    ("8", "Administrator to machine", "leaves", "ssh", True,
      [("mesh", "Yes:", "SSH runs over the mesh, a separate session to each machine.")],
      [("ssh", "SSH keys:", "the machine proves its host key; the administrator proves a key on the administrators' list.")],
      [("pq", "Yes, by default:", "a hybrid key, NTRU Prime with X25519 on Ubuntu 24.04. The small computers' image allows "
        "only approved classical keys, to stay inside its validated module.")],
      "Running today"),
+    ("9", "Database to database: replication between machines", "leaves", "classic", True,
+     [("mesh", "Yes:", "replication between two databases on different machines runs inside the mesh, today.")],
+     [("classic", "By password today:", "each server signs in with a password, inside the WireGuard tunnel. Designed: "
+       "mutual TLS with the server's name checked, each end showing its SPIFFE certificate.")],
+     [("laterc", "Not post-quantum when built:", "the database's validated module, the OpenSSL FIPS Provider 3.1.2, has no ML-KEM. "
+       "The hop waits for a certified module that has it.")],
+     "Running today inside the mesh; its mutual TLS is designed"),
 ]
+CATEGORY = {"leaves": "Leaves the machine", "host": "Same machine"}
 
-# Each hop's key exchange as read in goatcore at COMMIT, for the notes page's record of that commit.
 # Each hop's key exchange as read in goatcore at COMMIT, for the notes page's record of that commit.
 PQ_AT_COMMIT = {
     "1": "post-quantum today: X25519MLKEM768 with current browsers, which Traefik negotiates by default; it also negotiates SecP256r1MLKEM768 with a client in FIPS mode (a probe in CI). No FIPS claim on this hop.",
-    "2": "none today (plain HTTP). Designed: TLS with SecP256r1MLKEM768.",
-    "3": "none today (no TLS). Designed: TLS on a validated OpenSSL module; that module has no ML-KEM yet, so the hop is not post-quantum until a certified module with ML-KEM is available.",
+    "2": "none today (plain HTTP). Designed: same machine, kernel-isolated, caller identity checked, with no key exchange on the hop; the services that take identity from the front door keep mutual TLS with SecP256r1MLKEM768.",
+    "3": "none today (no TLS). Designed: same machine, through the database's Unix socket, with no key exchange on the hop.",
     "4": "X25519MLKEM768 when the program offers it. Built, not deployed: the routers accept SecP256r1MLKEM768, and goat's client library and the federation republisher offer it first. Designed: the program's end on a validated module, and goat's other programs offering it first.",
     "5": "X25519MLKEM768. Built, not deployed: the FIPS router offers SecP256r1MLKEM768 first when it dials another router. Built, off by default: SecP256r1MLKEM768 as the only group, behind the switch goat_zenoh_kx_pq_only. Designed: turning it on.",
     "6": "X25519MLKEM768 when the partner offers it. Built, not deployed: the router end accepts SecP256r1MLKEM768. Built, off by default: the edge router keeps it as its only group, behind the switch goat_zenoh_edge_kx_pq_only. Designed: the partner end offering it first, then turning the switch on.",
     "7": "none: WireGuard's X25519 is not post-quantum. Designed: NetBird's ML-KEM key.",
     "8": "a post-quantum hybrid by default (Ubuntu 24.04: sntrup761x25519; 26.04: mlkem768x25519), not an approved (FIPS) key exchange. The small-computer image allows only approved, classical exchanges.",
+    "9": "none today (no TLS on the database connection; the WireGuard tunnel underneath). Designed: TLS on the validated OpenSSL module; that module has no ML-KEM yet, so the hop is not post-quantum until a certified module with ML-KEM is available.",
 }
 
 TITLE = "Every link between a site's machines rides the NetBird mesh, with its own encryption inside"
-SUBTITLE = "Two hops inside the core machine are not encrypted yet: their mutual TLS is built and off for some services, designed for the rest."
+SUBTITLE = "Same-machine hops between services: kernel-isolated, the caller's identity checked. Designed, not built."
 
+# The legend in two groups, one per category, then what every hop shares. (kind, running, text)
 LEGEND = [
-    ("pq", True, "Green: mutual TLS, both ends show a certificate; the key is a post-quantum hybrid with ML-KEM"),
-    ("classic", True, "Blue: both ends identified by key or certificate; the key is classical, not post-quantum"),
-    ("signin", True, "White: the server shows a certificate, then the person signs in"),
-    ("ssh", True, "Dotted: SSH, a key at each end; green, as its default key is a post-quantum hybrid"),
-    ("pq", False, "Outline: not running yet; its color is the protection it will have"),
-    ("mesh", True, "The NetBird mesh: WireGuard tunnels between machines, each machine identified by its key"),
+    (("Leaves the machine", "mutual TLS, post-quantum key exchange"), [
+        ("pq", True, "Green: mutual TLS, both ends show a certificate; the key is a post-quantum hybrid with ML-KEM"),
+        ("classic", True, "Blue: both ends identified by key or certificate; the key is classical, not post-quantum"),
+        ("signin", True, "White: the server shows a certificate, then the person signs in"),
+        ("ssh", True, "Dotted: SSH, a key at each end; green, as its default key is a post-quantum hybrid")]),
+    (("Same machine", "kernel-isolated, caller identity checked"), [
+        ("host", False, "Gray: a Unix socket, or a network only the two ends join; the server checks which service is "
+                        "calling. The traffic never leaves the machine, and the hop carries no TLS of its own")]),
+    (("Every hop", ""), [
+        ("pq", False, "Outline: not running yet; its color is the protection it will have"),
+        ("mesh", True, "The NetBird mesh: WireGuard tunnels between machines, each machine identified by its key")]),
 ]
 
 
@@ -152,133 +197,181 @@ def _answers(cells):
     return " ".join(f"{lead} {rest}" for _, lead, rest in cells)
 
 
-MAP_ALT = (f"{TITLE}. {SUBTITLE} A map of one site: the site's core machine runs the front door, the web services, the database "
-           "and the data router. A band through the middle is the NetBird mesh; every hop from another machine to the core machine "
-           "crosses it. Line colors: " + "; ".join(t for _, _, t in LEGEND) + ". " +
-           " ".join(f"Hop {n}, {t.lower()}: inside the mesh: {_answers(m)} Both ends identified: {_answers(i)} "
-                    f"Post-quantum: {_answers(q)} {s}." for n, t, _, _, m, i, q, s in HOPS))
+MAP_ALT = (f"{TITLE}. {SUBTITLE} A map of one site drawn as three enclosures: the site's core machine, which runs the front "
+           "door, the sign-in services, the other web services, the database and the data router; around it the site's "
+           "network (LAN), which also holds a program's machine, the edge router and a browser on the site network; and "
+           "outside the site (WAN), the administrator, a browser away from the site, another site's data router and "
+           "database, and a partner's router. A band across both is the NetBird mesh; every hop from another machine to "
+           "the core machine crosses it. Line colors: " +
+           "; ".join(t for _, items in LEGEND for _, _, t in items) + ". " +
+           " ".join(f"Hop {n}, {t.lower()}, {CATEGORY[c].lower()}: inside the mesh: {_answers(m)} Both ends identified: "
+                    f"{_answers(i)} Post-quantum: {_answers(q)} {s}." for n, t, c, _, _, m, i, q, s in HOPS))
 
 
 def _legend(f, x, y, narrow=False):
-    """The one key, beside the map. Wide: two columns; narrow: one. Returns the y below."""
-    col, gap, chars = (0, 0, 50) if narrow else (548, 0, 58)
+    """The one key, under the map. Wide: the first group on the left, the other two on the right; narrow: one column.
+    Returns the y below."""
+    col, chars = (0, 50) if narrow else (548, 58)
     ys = [y, y]
-    for k, (kind, on, label) in enumerate(LEGEND):
-        c = 0 if narrow else k % 2
-        if not narrow and c == 0 and k:
-            ys = [max(ys)] * 2
-        lx, ly = x + c * col, ys[c]
-        if kind == "mesh":
-            mesh_band(f, lx, ly - 10, 46, 20)
+    for g, (head, items) in enumerate(LEGEND):
+        c = 0 if narrow or g == 0 else 1
+        lx = x + c * col
+        ly = ys[c]
+        if ly > y:
+            ly += 10
+        name, sub = head
+        if narrow or not sub:
+            tag(f, lx, ly, name.upper(), 14)
+            if sub:
+                ly += 19
+                f.t(lx, ly, sub[0].upper() + sub[1:], 14, 400, QUIET)
         else:
-            wire(f, f"M{lx + 4} {ly} H{lx + 42}", kind, on)
-        rows = textwrap.wrap(label, chars)
-        f.lines(lx + 58, ly + 5, rows, 14, fill=QUIET)
-        ys[c] = ly + 14 * 1.38 * (len(rows) - 1) + 30
+            tag(f, lx, ly, f"{name}: {sub}".upper(), 13.5)
+        ly += 30
+        for kind, on, label in items:
+            if kind == "mesh":
+                mesh_band(f, lx, ly - 10, 46, 20)
+            else:
+                wire(f, f"M{lx + 4} {ly} H{lx + 42}", kind, on)
+            rows = textwrap.wrap(label, chars)
+            f.lines(lx + 58, ly + 5, rows, 14, fill=QUIET)
+            ly += 14 * 1.38 * (len(rows) - 1) + 30
+        ys[c] = ly
     return max(ys) - 30 + 14
 
 
 def map_wide():
-    f = Fig(1120, 900, MAP_ALT, uid="mtm")
+    f = Fig(1120, 1200, MAP_ALT, uid="mtm")
     f.t(24, 34, TITLE, 20, 700)
     f.t(24, 60, SUBTITLE, 15, 400, QUIET)
-    T, B = 92, 162                      # the top row of machines
-    cx = dict(admin=95, person=265, program=435, other=605, edge=775, partner=1025)
-    BY0, BY1 = 202, 256                 # the mesh band
-    CY0, CY1 = 352, 508                 # the site's core machine
-    RY0, RY1 = 400, 470                 # the services on it
-    # the mesh, drawn first so every hop crossing it lies on top
-    mesh_band(f, 12, BY0, 868, BY1 - BY0)
-    f.num(906, 222, "7", 12)
-    f.t(926, 227, "the NetBird mesh", 15, 700, INFO)
-    f.t(926, 247, "WireGuard tunnels", 13.5, 400, QUIET)
-    # the site's core machine and what runs on it
-    f.rect(180, CY0, 920, CY1 - CY0, 14, PAPER, INK, 2.4)
-    f.t(198, CY1 - 14, "THE SITE'S CORE MACHINE", 13, 700, QUIET, mono=True, ls="0.8")
-    node(f, 205, RY0, 120, RY1 - RY0, "front door", ["Traefik"])
-    node(f, 375, RY0, 170, RY1 - RY0, "web services", ["portal, sign-in"])
-    node(f, 595, RY0, 150, RY1 - RY0, "database", ["PostgreSQL"])
-    node(f, 850, RY0, 230, RY1 - RY0, "data router", ["zenohd"], fill=SOFT)
-    # the machines outside it
-    for key, title, sub in (("admin", "administrator", ["laptop in the mesh"]), ("person", "a browser", ["in the mesh"]),
-                            ("program", "a program", ["another machine"]), ("other", "data router", ["at another site"]),
-                            ("edge", "edge router", ["one per partner"])):
-        node(f, cx[key] - 75, T, 150, B - T, title, sub, fill=SOFT if "router" in title else PANEL)
-    node(f, cx["partner"] - 75, T, 150, B - T, "partner's router", ["another owner"], stroke=LINE)
-    node(f, 14, 410, 140, 60, "a browser", ["on the site network"])
+    T, B = 116, 176                     # the row of machines outside the site
+    LT, LB = 246, 306                   # the row of machines on the site's network
+    BY0, BY1 = 340, 394                 # the mesh band
+    CY0, CY1 = 440, 700                 # the site's core machine
+    SY0, SY1 = 468, 640                 # the services on it
+    up, lo = 508, 610                   # the two rows of web services, and their hops
+    LAN0, LAN1 = 206, CY1 + 20
+    # the enclosures, outermost first, then the mesh across both the site's network and the world outside it
+    wan_frame(f, 6, 78, 1108, LAN1 + 16 - 78)
+    tag(f, 22, 100, WAN_LABEL)
+    lan_area(f, f"M30 {LAN0} H1090 V{LAN1} H30 Z")
+    tag(f, 290, 228, LAN_LABEL)
+    machine(f, 180, CY0, 898, CY1 - CY0)
+    tag(f, 196, CY1 - 14, HOST_LABEL)
+    mesh_band(f, 14, BY0, 1092, BY1 - BY0)
+    f.num(314, 367, "7", 12)
+    f.t(334, 362, "the NetBird mesh", 15, 700, INFO)
+    f.t(334, 382, "WireGuard tunnels, on the LAN and the WAN", 13.5, 400, QUIET)
+    # what runs on the core machine
+    node(f, 196, SY0, 100, SY1 - SY0, "front door", ["Traefik"])
+    node(f, 356, up - 40, 180, 80, "sign-in services", ["Kratos, Hydra,", "ID console, admit door"])
+    node(f, 356, lo - 30, 180, 60, "other web services", ["portal, consoles"])
+    node(f, 596, SY0, 140, SY1 - SY0, "database", ["PostgreSQL"])
+    node(f, 790, SY0, 270, SY1 - SY0, "data router", ["zenohd"], fill=SOFT)
+    # the machines outside the site
+    node(f, 20, T, 150, B - T, "administrator", ["laptop in the mesh"])
+    node(f, 190, T, 150, B - T, "a browser", ["in the mesh"])
+    node(f, 560, T, 220, B - T, "another site", ["data router, database"], fill=SOFT)
+    node(f, 920, T, 180, B - T, "partner's router", ["another owner"], stroke=LINE)
+    # the machines on the site's network
+    node(f, 790, LT, 130, LB - LT, "a program", ["another machine"])
+    node(f, 935, LT, 140, LB - LT, "edge router", ["one per partner"], fill=SOFT)
+    node(f, 36, 566, 124, 60, "a browser", ["on the LAN"])
     # hops: what is drawn under is drawn first
-    wire(f, f"M{cx['admin']} {B} V384 H180", "ssh")
-    wire(f, f"M{cx['person']} {B} V{RY0}", "signin")
-    wire(f, f"M154 440 H205", "signin")
-    wire(f, f"M{cx['program']} {B} V328 H880 V{RY0}", "pq")
-    wire(f, f"M{cx['other']} {B} V308 H950 V{RY0}", "pq")
-    wire(f, f"M{cx['edge']} {B} V288 H1020 V{RY0}", "pq")
-    wire(f, f"M{cx['edge'] + 75} 127 H{cx['partner'] - 75}", "pq", on=False)
-    wire(f, f"M325 435 H375", "pq", on=False, bg=PAPER)
-    wire(f, f"M545 435 H595", "classic", on=False, bg=PAPER)
-    # the hop numbers, above the mesh on each line that crosses it
-    for key, n in (("admin", "8"), ("person", "1"), ("program", "4"), ("other", "5"), ("edge", "5")):
-        f.num(cx[key] + 24, 182, n, 12)
-    f.num(900, 104, "6", 12)
-    f.num(166, 422, "1", 11)
-    f.num(350, 414, "2", 11)
-    f.num(570, 414, "3", 11)
-    y = _legend(f, 24, CY1 + 46)
+    wire(f, f"M95 {B} V470 H180", "ssh")
+    wire(f, f"M265 {B} V{SY0}", "signin")
+    wire(f, "M160 596 H196", "signin")
+    wire(f, f"M660 {B} V{SY0}", "classic")
+    wire(f, f"M740 {B} V418 H810 V{SY0}", "pq")
+    wire(f, f"M870 {LB} V{SY0}", "pq")
+    wire(f, f"M1000 {LB} V{SY0}", "pq")
+    wire(f, f"M1010 {B} V{LT}", "pq", on=False)
+    wire(f, f"M296 {up} H356", "pq", on=False)
+    wire(f, f"M296 {lo} H356", "host", on=False)
+    wire(f, f"M536 {up} H596", "host", on=False)
+    wire(f, f"M536 {lo} H596", "host", on=False)
+    # the hop numbers: on each line, just above the mesh; inside the core machine, above each line
+    for x, n in ((95, "8"), (265, "1"), (660, "9"), (740, "5"), (870, "4"), (1000, "5")):
+        f.num(x + 24, 322, n, 12)
+    f.num(1034, 192, "6", 12)
+    f.num(148, 552, "1", 11)
+    for x, n in ((326, "2"), (566, "3")):
+        f.num(x, up - 18, n, 11)
+        f.num(x, lo - 18, n, 11)
+    y = _legend(f, 24, LAN1 + 16 + 44)
     f.h = round(y + 16)
     return f.svg()
 
 
 def map_narrow():
-    f = Fig(464, 1200, MAP_ALT, narrow=True, uid="mtmn")
+    f = Fig(464, 1600, MAP_ALT, narrow=True, uid="mtmn")
     y = f.lines(14, 30, textwrap.wrap(TITLE, 40), 19, 1.3, weight=700)
     y = f.lines(14, y + 4, textwrap.wrap(SUBTITLE, 54), 15, fill=QUIET)
-    o = y + 14                           # the top of the drawing
-    BX0, BX1 = 168, 204                  # the mesh band, upright
-    LX0, LX1 = 8, 158                    # the machines outside the core machine, on the left
-    CX0, CX1 = 216, 456                  # the site's core machine, on the right
-    SX0, SX1 = 232, 442                  # the services on it
-    L = dict(admin=o + 76, person=o + 140, program=o + 410, other=o + 474, edge=o + 538)  # top of each box on the left
+    o = y + 120                          # the top of the site's network
+    BX0, BX1 = 160, 194                  # the mesh band, upright
+    LX0, LX1 = 8, 152                    # the machines outside the core machine, on the left
+    EDGE = 200                           # the site's network's edge, between the band and the core machine
+    CX0, CX1 = 212, 452                  # the site's core machine
+    SX0, SX1 = 228, 410                  # the services on it; hop 2 to the other web services runs down their right side
     BH = 52
-    mesh_band(f, BX0, o + 64, BX1 - BX0, 540)
-    f.rect(CX0, o + 70, CX1 - CX0, 536, 14, PAPER, INK, 2.4)
-    f.t(CX0 + 14, o + 94, "CORE MACHINE", 14.5, 700, QUIET, mono=True, ls="0.8")
+    yL, yB = o + 610, o + 772            # where the site's network takes in the left column, and its bottom
+    # the enclosures
+    wan_frame(f, 2, o - 104, 460, yB + 94 - (o - 104))
+    f.lines(14, o - 84, WAN_LABEL_N, 14, 1.35, weight=700, fill=QUIET, mono=True, ls="0.8")
+    lan_area(f, f"M6 {yL} H{EDGE} V{o - 28} H458 V{yB} H6 Z")
+    tag(f, EDGE + 12, o - 10, LAN_LABEL)
+    machine(f, CX0, o + 76, CX1 - CX0, yB - 14 - (o + 76))
+    tag(f, CX0 + 14, o + 98, "ONE MACHINE", 14)
+    mesh_band(f, BX0, o + 6, BX1 - BX0, yB - 26 - (o + 6))
+    f.num((BX0 + BX1) / 2, o + 30, "7", 14.5)
+    f.t(LX0 + 6, o + 30, "the NetBird", 16, 700, INFO)
+    f.t(LX0 + 6, o + 50, "mesh", 16, 700, INFO)
+    f.t(LX0 + 6, o + 70, "WireGuard", 15, 400, QUIET)
     n = dict(size=16, subsize=15)
-    node(f, SX0, o + 140, SX1 - SX0, BH, "front door", ["Traefik"], **n)
-    node(f, SX0, o + 232, SX1 - SX0, BH, "web services", ["portal, sign-in"], **n)
-    node(f, SX0, o + 324, SX1 - SX0, BH, "database", ["PostgreSQL"], **n)
-    node(f, SX0, o + 410, SX1 - SX0, 180, "data router", ["zenohd"], fill=SOFT, **n)
-    node(f, 266, o, 190, BH, "a browser", ["on the site network"], **n)
-    for key, title, sub in (("admin", "administrator", ["in the mesh"]), ("person", "a browser", ["in the mesh"]),
-                            ("program", "a program", ["another machine"]), ("other", "data router", ["another site"]),
-                            ("edge", "edge router", ["one per partner"])):
-        node(f, LX0, L[key], LX1 - LX0, BH, title, sub, fill=SOFT if "router" in title else PANEL, **n)
-    node(f, LX0, o + 640, LX1 - LX0, BH, "partner's router", ["another owner"], stroke=LINE, **n)
+    # the core machine, top to bottom: front door, sign-in, database, other web services, data router
+    FD, SI, DB, OW, DR = o + 158, o + 250, o + 360, o + 452, o + 544
+    node(f, SX0, FD, CX1 - 12 - SX0, BH, "front door", ["Traefik"], **n)
+    node(f, SX0, SI, SX1 - SX0, 72, "sign-in services", ["Kratos, Hydra,", "ID console, door"], **n)
+    node(f, SX0, DB, SX1 - SX0, BH, "database", ["PostgreSQL"], **n)
+    node(f, SX0, OW, SX1 - SX0, BH, "other web services", ["portal, consoles"], **n)
+    node(f, SX0, DR, CX1 - 12 - SX0, 200, "data router", ["zenohd"], fill=SOFT, **n)
+    node(f, 250, o + 14, 200, BH, "a browser", ["on the LAN"], **n)
+    # the left column: outside the site above the network's edge, on the site's network below it
+    L = dict(admin=o + 92, person=FD, db=DB, other=DR, program=o + 624, edge=o + 688)
+    for key, title, sub, fill in (("admin", "administrator", ["in the mesh"], PANEL), ("person", "a browser", ["in the mesh"], PANEL),
+                                  ("db", "database", ["another site"], SOFT), ("other", "data router", ["another site"], SOFT),
+                                  ("program", "a program", ["another machine"], PANEL), ("edge", "edge router", ["one per partner"], SOFT)):
+        node(f, LX0, L[key], LX1 - LX0, BH, title, sub, fill=fill, **n)
+    node(f, LX0, yB + 20, LX1 - LX0, BH, "partner's router", ["another owner"], stroke=LINE, **n)
     mid = lambda key: L[key] + BH / 2
     wire(f, f"M{LX1} {mid('admin')} H{CX0}", "ssh")
     wire(f, f"M{LX1} {mid('person')} H{SX0}", "signin")
-    wire(f, f"M361 {o + BH} V{o + 140}", "signin")
-    for key in ("program", "other", "edge"):
+    wire(f, f"M380 {o + 14 + BH} V{FD}", "signin")
+    wire(f, f"M{LX1} {mid('db')} H{SX0}", "classic")
+    for key in ("other", "program", "edge"):
         wire(f, f"M{LX1} {mid(key)} H{SX0}", "pq")
-    wire(f, f"M80 {o + 640} V{L['edge'] + BH}", "pq", on=False)
-    wire(f, f"M337 {o + 192} V{o + 232}", "pq", on=False)
-    wire(f, f"M337 {o + 284} V{o + 324}", "classic", on=False)
-    for key, num in (("admin", "8"), ("person", "1"), ("program", "4"), ("other", "5"), ("edge", "5")):
+    wire(f, f"M80 {yB + 20} V{L['edge'] + BH}", "pq", on=False)
+    wire(f, f"M300 {FD + BH} V{SI}", "pq", on=False)
+    wire(f, f"M426 {FD + BH} V{OW + BH / 2} H{SX1}", "host", on=False)
+    wire(f, f"M300 {SI + 72} V{DB}", "host", on=False)
+    wire(f, f"M300 {OW} V{DB + BH}", "host", on=False)
+    for key, num in (("admin", "8"), ("person", "1"), ("db", "9"), ("other", "5"), ("program", "4"), ("edge", "5")):
         f.num((BX0 + BX1) / 2, mid(key) - 21, num, 14.5)
-    f.num(108, o + 615, "6", 14.5)
-    f.num(386, o + 106, "1", 14.5)
-    f.num(362, o + 212, "2", 14.5)
-    f.num(362, o + 304, "3", 14.5)
-    f.num(BX0 + 14, o + 634, "7", 14.5)
-    f.t(BX0 + 36, o + 640, "the NetBird mesh", 16, 700, INFO)
-    f.t(BX0 + 36, o + 662, "WireGuard tunnels", 15, 400, QUIET)
-    y = _legend(f, 14, o + 730, narrow=True)
+    f.num(108, o + 756, "6", 14.5)
+    f.num(406, o + 112, "1", 14.5)
+    f.num(326, FD + BH + 20, "2", 14.5)
+    f.num(392, OW - 20, "2", 14.5)
+    f.num(326, SI + 72 + 20, "3", 14.5)
+    f.num(326, OW - 20, "3", 14.5)
+    y = _legend(f, 14, yB + 94 + 44, narrow=True)
     f.h = round(y + 12)
     return f.svg()
 
 
-# ---- the hop table, under the map: one row per hop, three plain answers and whether it runs today ----
+# ---- the hop table, under the map: one row per hop, its category, three plain answers and whether it runs today ----
 SWATCH = {"mesh": "hsw-mesh", "pq": "hsw-pq", "classic": "hsw-classic", "signin": "hsw-signin", "ssh": "hsw-ssh",
-          "later": "hsw-later", "laterc": "hsw-classic hsw-out", "none": "hsw-none"}
+          "host": "hsw-host", "later": "hsw-later", "laterc": "hsw-classic hsw-out", "laterh": "hsw-host hsw-out",
+          "none": "hsw-none"}
 HOP_HEADS = ["Hop", "Inside the NetBird mesh", "Both ends identified", "Post-quantum key", "Today"]
 
 
@@ -290,17 +383,18 @@ def _cell(cells):
 def hop_table():
     head = "<tr>" + "".join(f"<th>{h}</th>" for h in HOP_HEADS) + "</tr>"
     rows = []
-    for n, title, kind, on, mesh, ident, pq, today in HOPS:
+    for n, title, cat, kind, on, mesh, ident, pq, today in HOPS:
         line = f'<i class="hsw {SWATCH[kind] if on else SWATCH[kind] + " hsw-out"}" aria-hidden="true"></i>' if n != "7" else \
                '<i class="hsw hsw-mesh" aria-hidden="true"></i>'
         mark = "run" if on else "notyet"
-        rows.append(f'<tr><td data-l=""><span class="hn">{n}</span>{line}<b>{esc(title)}</b></td>'
+        rows.append(f'<tr><td data-l=""><span class="hn">{n}</span>{line}<b>{esc(title)}</b>'
+                    f'<span class="cat cat-{cat}">{CATEGORY[cat]}</span></td>'
                     f'<td data-l="{HOP_HEADS[1]}">{_cell(mesh)}</td><td data-l="{HOP_HEADS[2]}">{_cell(ident)}</td>'
                     f'<td data-l="{HOP_HEADS[3]}">{_cell(pq)}</td>'
                     f'<td data-l="{HOP_HEADS[4]}"><span class="today {mark}">{esc(today)}</span></td></tr>')
-    return ('<p class="hops-cap">Each hop on the map: three plain answers, and whether it runs on goatnets today '
-            '(solid mark) or not yet (outlined mark).</p>\n<table class="hops">\n' + head + "\n" + "\n".join(rows) + "\n</table>\n")
-
+    return ('<p class="hops-cap">Each hop on the map: whether it leaves the machine or stays on one, three plain answers, '
+            'and whether it runs on goatnets today (solid mark) or not yet (outlined mark).</p>\n'
+            '<table class="hops">\n' + head + "\n" + "\n".join(rows) + "\n</table>\n")
 
 
 # ---- the handshake ------------------------------------------------------------------------------
@@ -645,29 +739,34 @@ FIPS = [
       "mesh health collector are built that way, and none is deployed yet.",
       "designed", "decided, being built",
       "aws-lc-rs without its FIPS feature, or ring; goat's Go services: Go Cryptographic Module, NIST CMVP certificate 5247, fips140=only"),
-     ("Front door to web services (Traefik to each service)",
-      "Carries every request the front door passes on, sign-in included.",
-      "Plain HTTP on one machine's container network: no encryption on this hop.",
-      "Closes the gap: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service "
-      "acts on identity. Built, off by default: mutual TLS from the front door to sign-in, the identity console, the "
-      "admit door's sign-in and the relay-metrics ingest, and from the console sign-in proxy to the service it fronts. "
-      "Designed: the other web services.",
-      "built", "off by default for some services; designed for the rest",
-      "plain HTTP or h2c today"),
-     ("Web services to database (PostgreSQL)",
-      "Carries what the web services store and read, sign-in records included.",
-      "No encryption on this hop; the database checks a password only.",
-      "Closes the gap: TLS on every database connection, checking the server's name, with a client certificate. "
-      "Built, off by default: the database's own TLS, and the identity console (goat-id-console) as its first client. "
-      "Designed: the other services.",
-      "built", "off by default for some services; designed for the rest",
-      "today sslmode=disable and a scram-sha-256 password; designed: sslmode=verify-full. Between two machines the "
-      "connection rides the mesh tunnel.")],
+     ]
+]
+# Hops between two services on the same machine carry no cryptography of their own, so they are neither validated nor not
+# validated: they are their own group, in the category of goatcore ADR 1323.
+FIPS_HOST_HEAD = "Same machine"
+FIPS_HOST_DEF = "Kernel-isolated, caller identity checked: the hop has no encryption of its own, so there is nothing on it to validate."
+FIPS_HOST = [
+    ("Front door to web services (Traefik to each service)",
+     "Carries every request the front door passes on, sign-in included.",
+     "Plain HTTP today, on a container network every service on the machine shares.",
+     "Designed: each web service joins a network that only it and the front door join, and publishes no port. Sign-in, "
+     "the identity console and the admit door keep mutual TLS from the front door, on a validated module; built, off by default.",
+     "designed", "",
+     "today plain HTTP or h2c on a shared network; designed: each service on its own internal: true network"),
+    ("Web services to database (PostgreSQL)",
+     "Carries what the web services store and read, sign-in records included.",
+     "No encryption today; each service signs in with a password over the shared network.",
+     "Designed: each service reaches the database through its Unix socket, as its own database user that holds only its "
+     "own tables; no service reaches it over a network. Replication between machines leaves the machine and takes TLS "
+     "on the validated module.",
+     "designed", "",
+     "designed: a local line per database and user in pg_hba.conf, no host line for a service; replication: "
+     "verify-full, SPIFFE certificates"),
 ]
 FIPS_SESSION = ("One session, two ends: a connection is only as validated as its weaker end; today a program talking to "
                 "the data router is validated only at the router end.")
-FIPS_DESIGNED = ["Every connection between two services encrypted, and both ends authenticated, on a validated module, "
-                 "on one machine or between machines."]
+FIPS_DESIGNED = ["Every connection that leaves its machine encrypted, and both ends authenticated, on a validated module.",
+                 "Every connection between two services on the same machine kernel-isolated, with the caller's identity checked."]
 
 
 def _fips_alt():
@@ -677,6 +776,9 @@ def _fips_alt():
         for name, prot, state, closes, word, after, _det in blocks:
             status = ", ".join(s for s in ((word or ""), after) if s)
             parts.append(f"{name}. {prot} {state} {closes}" + (f" Status: {status}." if status else ""))
+    parts.append(f"{FIPS_HOST_HEAD}: {FIPS_HOST_DEF}")
+    for name, prot, state, closes, word, after, _det in FIPS_HOST:
+        parts.append(f"{name}. {prot} {state} {closes} Status: {word}.")
     parts.append(FIPS_SESSION)
     parts.append("Designed, parts built and off by default: " + " ".join(FIPS_DESIGNED))
     return " ".join(parts)
@@ -778,6 +880,16 @@ def _fips_designed(f, x, y, w, chars, size):
     return y
 
 
+def _fips_host(f, x, y, w, chars, size, dsize, dchars, head=18):
+    """The same-machine group: its bar in the category's color, its one-line definition, then its blocks."""
+    f.rect(x - 8, y, w + 16, 10, 3, HOST, "none", 0)
+    f.t(x, y + 40, FIPS_HOST_HEAD, head, 700)
+    y = f.lines(x, y + 66, _wrap(FIPS_HOST_DEF, chars), size, 1.33, fill=QUIET) + 6
+    for b in FIPS_HOST:
+        y = _fips_block(f, x, y, w, b, chars, size, dsize, dchars) + 14
+    return y
+
+
 def _fips_split(blocks, w, chars, size, dsize, dchars):
     """Where to cut a column of blocks into two, in order, so the taller half is as short as it can be."""
     hs = [_fips_block(Fig(w, 0, ""), 0, 0, w, b, chars, size, dsize, dchars) + 14 for b in blocks]
@@ -798,7 +910,8 @@ def fips_wide():
     for b in FIPS[0]:
         y = _fips_block(f, 24, y, w, b, 45, 14.5, 13.5, 47) + 14
     y = _fips_session(f, 24, y + 8, w, 46, 14.5) + 18
-    left = _fips_designed(f, 24, y + 10, w, 45, 14.5)
+    y = _fips_designed(f, 24, y + 10, w, 45, 14.5)
+    left = _fips_host(f, 24, y + 26, w, 45, 14.5, 13.5, 47)
     # Not validated: twice as wide, its blocks in two runs, in order
     f.rect(378, top, 726, 10, 3, FIPS_TONE[1], "none", 0)
     f.t(386, top + 40, FIPS_COLUMNS[1], 18, 700)
@@ -829,6 +942,7 @@ def fips_narrow():
         if k == 0:
             y = _fips_session(f, 14, y + 6, 436, 52, 15) + 6
         y += 34
+    y = _fips_host(f, 8, y - 22, 448, 51, 15, 14, 55, head=17) + 20
     y = _fips_designed(f, 8, y, 448, 52, 15)
     f.h = round(y + 6)
     return f.svg()
@@ -884,6 +998,8 @@ def M(label, path):
 
 # TLS on hops 2 and 3, and the validated builds: goatcore's decision, merged after COMMIT.
 ADR1302 = M("the decision that every hop is encrypted and authenticated on a FIPS 140-3 validated module", EVERY_HOP_ADR)
+ADR1323 = M("decision record 1323, on same-machine hops between services",
+            "docs/adr/1323-hops-on-one-machine-are-kernel-isolated-and-check-the-callers-identity.md")
 
 
 def L(label, path, a, b=None):
@@ -956,21 +1072,27 @@ def _protects():
          f"<code>NET_RAW</code>, so one cannot forge a neighbour's address on the bridge",
          "none on the hop; each service checks the person's session, carried in the request",
          f"decision record 0103, on where cryptography sits: \"Cryptography is concentrated at named, narrow boundaries\", and application components \"do not implement "
-         f"crypto themselves\". Here the boundary is the front door, where TLS ends. Staying on one machine limits "
-         f"who can reach this traffic; it is not encryption of the hop. Built and off by default for some services, designed for the rest: TLS from Traefik to each service, with a certificate the "
-         f"service presents (from the site's authority or a SPIRE workload certificate) and Traefik verifies, mutual where the service acts "
-         f"on identity, each pair of services on a network of its own, all on the validated module ({ADR1302})"),
+         f"crypto themselves\". Here the boundary is the front door, where TLS ends. Designed: the hop is in the same-machine category, "
+         f"kernel-isolated with the caller's identity checked ({ADR1323}): each web service joins a Docker network with <code>internal: true</code> "
+         f"that only it and the front door join, and publishes no port, so a neighbour on the machine has no path to the hop and membership "
+         f"of the network identifies the caller. The services that take a person's identity from the front door, Kratos, Hydra, the "
+         f"identity console and the admit door, keep the mutual TLS that is built and off by default ({ADR1302})"),
         ("3 Web services to database",
-         f"on one machine, the <code>mgmt</code> network: every service reaches the database by name. "
-         f"Peer sites also replicate the database between machines",
-         "on one machine: root on the management machine, or code running in a container attached to <code>mgmt</code>. Elsewhere: a database password and a network path to the database",
+         "designed: the machine, through the database's Unix socket",
+         "designed: root on that machine",
          "a password per connection, SCRAM-SHA-256",
-         f"no decision record gives a reason for plain PostgreSQL. "
-         f"The single machine and the mesh tunnel limit who can reach this traffic; neither encrypts the database connection. Built and off by default for some services, designed for the rest: TLS on "
-         f"every database connection, same machine or not, with <code>sslmode=verify-full</code> and a client certificate, on the validated "
-         f"module ({ADR1302}). Built, off by default: a site that pairs two management machines streams a standby copy over "
-         f"its LAN with <code>sslmode=prefer</code>, and the server offers no TLS, so the copy is unencrypted "
-         f""),
+         f"no decision record gives a reason for plain PostgreSQL. Designed: the hop is in the same-machine category ({ADR1323}): "
+         f"each service reaches the database through its Unix socket, mounted into the service, as its own database user that "
+         f"holds only its own tables; <code>pg_hba.conf</code> gives each service a <code>local</code> line and no <code>host</code> line, "
+         f"so no service reaches the database over a network. A socket carries no key exchange that could be recorded and broken later"),
+        ("9 Database to database",
+         "between machines, inside the mesh tunnel",
+         "a database password and a network path to the database",
+         "a password per connection, SCRAM-SHA-256",
+         f"designed: TLS with <code>sslmode=verify-full</code> and each server's SPIFFE certificate, inside WireGuard, on the validated "
+         f"module ({ADR1302}); that module has no ML-KEM, so the key exchange is ECDH on P-256, not post-quantum. Built, off by default: a "
+         f"site that pairs two management machines streams a standby copy over its LAN with <code>sslmode=prefer</code>, and the server "
+         f"offers no TLS, so the copy is unencrypted"),
         ("4 Program to data router",
          f"the router's TLS port, open beyond the mesh by design ({L('goat_zenoh_listen_host', zd, 180, 186)}); no network limit is relied on",
          "a private key whose certificate chains to the router's bundle, and a rule granting that certificate's name",
@@ -1046,14 +1168,18 @@ def notes():
          [("TLS opened by", f'''Traefik on its own machines'''), ("Client certificate", f'''<code>RequireAndVerifyClientCert</code>; TLS 1.3'''), ("Issuer", f'''goat's own authority'''), ("Crypto", f'''Go <code>crypto/tls</code>'''),
           ("Confined to", ex["1b"][0]), ("An attacker would need", ex["1b"][1]), ("Identity check", ex["1b"][2]),
           ("Why it is built this way", ex["1b"][3]), ("Configuration", [f'''{L("clientAuthType", "ops/ansible/roles/goat-public-mtls-crutch/templates/traefik-dynamic.yml.j2", 14, 22)}''', f'''{L("crutch_tier_enabled: false", "ops/ansible/roles/goat-public-mtls-crutch/defaults/main.yml", 13)}'''])]),
-        ("2", [f'''<b>2</b> Front door to web services''', f'''no TLS; each service checks the person's session''', f'''none''', status_tag("in use", "no encryption") + "<br>" + status_tag("designed", "TLS")],
+        ("2", [f'''<b>2</b> Front door to web services''', f'''no TLS; each service checks the person's session''', f'''none''', status_tag("in use", "no encryption") + "<br>" + status_tag("designed", "same machine: kernel-isolated, caller identity checked")],
          [("TLS opened by", f'''none: plain HTTP or h2c on the container network'''), ("Client certificate", f'''none'''), ("Issuer", f'''none'''), ("Crypto", f'''none'''),
           ("Confined to", ex["2"][0]), ("An attacker would need", ex["2"][1]), ("Identity check", ex["2"][2]),
           ("Why it is built this way", ex["2"][3]), ("Configuration", f'''Traefik's dynamic configuration''')]),
-        ("3", [f'''<b>3</b> Web services to database''', f'''no TLS; a password''', f'''none''', status_tag("in use", "no encryption") + "<br>" + status_tag("designed", "TLS")],
+        ("3", [f'''<b>3</b> Web services to database''', f'''no TLS; a password''', f'''none''', status_tag("in use", "no encryption") + "<br>" + status_tag("designed", "same machine: Unix socket, a database user per service")],
          [("TLS opened by", f'''none'''), ("Client certificate", f'''none; a password (scram-sha-256)'''), ("Issuer", f'''none'''), ("Crypto", f'''none; between machines, the WireGuard tunnel'''),
           ("Confined to", ex["3"][0]), ("An attacker would need", ex["3"][1]), ("Identity check", ex["3"][2]),
           ("Why it is built this way", ex["3"][3]), ("Configuration", f'''the sign-in services' database settings''')]),
+        ("9", [f'''<b>9</b> Database to database, between machines''', f'''no TLS; a password''', f'''none''', status_tag("in use", "inside the mesh, no TLS") + "<br>" + status_tag("designed", "TLS, SPIFFE certificates")],
+         [("TLS opened by", f'''none today; designed: <code>postgres-a</code> on the OpenSSL FIPS provider'''), ("Client certificate", f'''none; a password (scram-sha-256). Designed: each server's SPIFFE certificate'''), ("Issuer", f'''none; designed: SPIRE'''), ("Crypto", f'''none; the WireGuard tunnel underneath'''),
+          ("Confined to", ex["9"][0]), ("An attacker would need", ex["9"][1]), ("Identity check", ex["9"][2]),
+          ("Why it is built this way", ex["9"][3]), ("Configuration", f'''the replication roles' connection settings''')]),
         ("4", [f'''<b>4</b> Program to data router''', f'''mutual TLS, required''', f'''goat's own authority; on goatlite SPIRE as well''', status_tag("in use")],
          [("TLS opened by", f'''zenohd, TLS; QUIC off'''), ("Client certificate", f'''required: <code>enable_mtls: true</code>, chain to <code>ca-root-cert.pem</code>'''), ("Issuer", f'''goat's own authority; on the lite preset (goatlite) SPIRE as well, appended to the same bundle. The role's default bundle, which every other site gets unless its own settings add SPIRE, holds goat's own authority alone'''), ("Crypto", f'''rustls on aws-lc-rs; on the FIPS image, aws-lc-fips-sys (AWS-LC 3 Cryptographic Module)'''),
           ("Confined to", ex["4"][0]), ("An attacker would need", ex["4"][1]), ("Identity check", ex["4"][2]),
@@ -1094,8 +1220,8 @@ def notes():
         ("8", [f'''Partner IPsec edge''', f'''strongSwan <code>openssl</code> plugin on Ubuntu Pro <code>fips-updates</code>''', f'''no: <code>fips-updates</code> is not the certified build'''], [("Validated module", f'''no: <code>fips-updates</code> adds security fixes on top of the certified packages, so what runs is not the certified build; no certificate number is recorded. Designed, in {M("decision record 1304, proposed", "docs/adr/1304-the-partner-ipsec-edge-runs-strongswan-on-the-openssl-fips-provider-3-1-2-and-fips-updates-is-not-validated.md")}: strongSwan's key exchange and authentication on the OpenSSL FIPS Provider 3.1.2 (CMVP 4985), built from source and enforced; the per-packet encryption in the Linux kernel stays not validated until a certified kernel ships for the release the edge runs'''), ("Shown in", [f'''{L("peering_edge_cmvp_certificate", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 246, 254)}''', f'''{L("aesni, aes disabled", "ops/ansible/roles/goat-peering-edge/defaults/main.yml", 236, 240)}'''])]),
         ("9", [f'''Grant encryption, encrypting data streams for the machines granted them (<a href="../../hybrid-encryption/#goat">how it works</a>)''', f'''RustCrypto''', f'''no; validated builds are built, not yet deployed'''], [("Validated module", f'''no. Built, not yet deployed: the Rust core's <code>fips</code> feature runs envelope suite v1 entirely in the AWS-LC 3 Cryptographic Module (NIST CMVP certificates 5298 and 5314) through <code>aws-lc-rs</code> / <code>aws-lc-fips-sys</code>, and the Go reference runs suite v1 in the Go Cryptographic Module (NIST CMVP certificate 5247) under <code>fips140=only</code>, with a check that the module is enabled and enforced ({M("its check", "ops/grant-crypto/envelope/fips140_test.go")}); no goatnet runs either build yet. Suite v2 is not validated: X25519 is not an approved method, and expanding a reader\'s key seed runs outside the module'''), ("Shown in", [f'''{L("grant-crypto-sdk.md", "docs/design/grant-crypto-sdk.md", 67)}'''])]),
         ("10", [f'''Simple boundary node''', f'''strongSwan and the boundary monitors on the OpenSSL FIPS Provider 3.1.2''', f'''built, not yet deployed'''], [("Validated module", f'''built, not yet deployed. Every TLS endpoint the boundary host serves, and strongSwan, run on its OpenSSL FIPS provider (OpenSSL FIPS Provider 3.1.2, CMVP 4985), with a probe in CI. Two switches turn it on per host; both are off until deployment. Not on a validated module: the ESP data path (the kernel's encryption, until a certified kernel is offered for the release), WireGuard, and the Zenoh client in the fabric input mode. CMVP 4985 lists x86-64 and Apple M1, so an arm64 host runs the module on a platform the certificate does not list. Decision record 1263: real data across an organizational boundary needs IPsec on a validated module'''), ("Shown in", [f'''{M("the role's two switches, off by default", "ops/ansible/roles/simple-bn/defaults/main.yml")}''', f'''{M("the probe", "ops/simple-bn/fips-probe/probe.sh")}''', f'''{M("validated-encryption-every-hop.md, row 2", "docs/design/validated-encryption-every-hop.md")}'''])]),
-        ("11", [f'''Front door to web services''', f'''none: plain HTTP or h2c on one machine's container network''', f'''no encryption on this hop'''], [("Validated module", f'''no encryption on this hop. Designed for every service, built and off by default for some: TLS from Traefik to each service with a certificate Traefik verifies, mutual where the service acts on identity; {ADR1302}. Built, off by default: the console sign-in proxy (oauth2-proxy, FIPS image) holds mutual TLS to the service it fronts when <code>oauth2_proxy_surface_upstream_mtls</code> is on: TLS 1.3, its own SPIFFE certificate, and only an upstream whose certificate chains to the SPIRE bundle and names the one expected SPIFFE ID ({M("the patch", "ops/oauth2-proxy-fips/upstream-mtls.patch")}, {M("the switch", "ops/ansible/roles/oauth2-proxy-surface/defaults/main.yml")}). For the admit door, the goatnet switch <code>door_admit_mtls</code> turns on both ends together: door-admit serves mutual TLS on port 8443, admitting only the sign-in proxy's SPIFFE ID, and the proxy dials it; it is off by default ({M("the door-admit role", "ops/ansible/roles/door-admit/defaults/main.yml")}, {M("external-service.yml", "ops/ansible/external-service.yml")}). Built, off by default, behind the front door's switch <code>traefik_backend_mtls</code> and one switch per backend: Traefik presents its own SPIFFE certificate and accepts only the backend's, through one transport per backend from one map ({M("the map", "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2")}); for the account console's onboarding route (<code>id_admin_console_frontdoor_tls_enabled</code>, {M("its check", "ops/ansible/roles/traefik/tests/backend-mtls-probe.sh")}) and for the relay metrics ingest (<code>relay_metrics_ingest_frontdoor_tls_enabled</code>; its listener serves TLS 1.3 with AES-GCM; {M("its check", "ops/ansible/roles/relay-health/tests/ingest-frontdoor-probe.sh")}). Built, off by default: the sign-in services' validated images, Kratos and Hydra, require a client certificate carrying a listed SPIFFE ID on every TLS listener when two settings are set ({M("the check in the image", "ops/ory-fips/client_auth.go")}). door-admit's mutual-TLS listener accepts the key exchanges SecP256r1MLKEM768, P-256 and P-384, and neither X25519MLKEM768 nor X25519 ({M("its groups", "ops/door-admit/mtls.go")}). The account console's mutual-TLS listeners, for the onboarding route and for the front door, accept the same three and neither X25519MLKEM768 nor X25519, and the onboarding runner offers SecP256r1MLKEM768 first ({M("the console's groups", "ops/goat-id-console/internal/spiffemtls/spiffemtls.go")}, {M("the runner's", "ops/onboard-runner/mtls.go")}). Built in the image, and no role turns it on yet: the console sign-in proxy's validated image can require a client certificate carrying a listed SPIFFE ID on its HTTPS listener, serving TLS 1.3 with the key exchanges SecP256r1MLKEM768, P-256 and P-384, so the hop from the front door into each sign-in proxy can be mutual TLS ({M("the patch", "ops/oauth2-proxy-fips/listener-mtls.patch")})'''), ("Shown in", f'''Traefik's dynamic configuration''')]),
-        ("12", [f'''Web services to database (PostgreSQL)''', f'''none: <code>sslmode=disable</code>, a scram-sha-256 password; between machines, the WireGuard tunnel''', f'''no encryption on this hop'''], [("Validated module", f'''no encryption on this hop. Designed for every service, built and off by default for some: TLS on every database connection with <code>sslmode=verify-full</code> and a client certificate; {ADR1302}. Built, off by default: the first client, the account console (goat-id-console), connects to <code>postgres-a</code> with <code>sslmode=verify-full</code>, presents its SPIFFE certificate and verifies the database against the SPIRE trust bundle when <code>id_admin_console_db_tls</code> is on ({M("the switch", "ops/ansible/roles/id-admin-console-store/defaults/main.yml")}, {M("its render test", "ops/ansible/roles/id-admin-console-store/tests/render-test.yml")}); <code>postgres-a</code>'s own TLS is built and off by default: its SPIFFE server certificate, written by a helper when the host's <code>postgres_tls</code> is on or required ({M("the spire role's entry", "ops/ansible/roles/spire/tasks/postgres-entry.yml")})'''), ("Shown in", f'''the sign-in services' database settings''')]),
+        ("11", [f'''Front door to web services''', f'''none: plain HTTP or h2c on one machine's container network''', f'''same machine: no encryption on the hop; kernel isolation designed'''], [("Validated module", f'''no encryption on this hop, and none designed: it is in the same-machine category, kernel-isolated with the caller's identity checked ({ADR1323}). Designed: each web service on a network only it and the front door join, publishing no port. The services that act on identity keep mutual TLS from the front door, on a validated module; {ADR1302}. Built, off by default: the console sign-in proxy (oauth2-proxy, FIPS image) holds mutual TLS to the service it fronts when <code>oauth2_proxy_surface_upstream_mtls</code> is on: TLS 1.3, its own SPIFFE certificate, and only an upstream whose certificate chains to the SPIRE bundle and names the one expected SPIFFE ID ({M("the patch", "ops/oauth2-proxy-fips/upstream-mtls.patch")}, {M("the switch", "ops/ansible/roles/oauth2-proxy-surface/defaults/main.yml")}). For the admit door, the goatnet switch <code>door_admit_mtls</code> turns on both ends together: door-admit serves mutual TLS on port 8443, admitting only the sign-in proxy's SPIFFE ID, and the proxy dials it; it is off by default ({M("the door-admit role", "ops/ansible/roles/door-admit/defaults/main.yml")}, {M("external-service.yml", "ops/ansible/external-service.yml")}). Built, off by default, behind the front door's switch <code>traefik_backend_mtls</code> and one switch per backend: Traefik presents its own SPIFFE certificate and accepts only the backend's, through one transport per backend from one map ({M("the map", "ops/ansible/templates/traefik-acme/mgmt-dynamic.yml.j2")}); for the account console's onboarding route (<code>id_admin_console_frontdoor_tls_enabled</code>, {M("its check", "ops/ansible/roles/traefik/tests/backend-mtls-probe.sh")}) and for the relay metrics ingest (<code>relay_metrics_ingest_frontdoor_tls_enabled</code>; its listener serves TLS 1.3 with AES-GCM; {M("its check", "ops/ansible/roles/relay-health/tests/ingest-frontdoor-probe.sh")}). Built, off by default: the sign-in services' validated images, Kratos and Hydra, require a client certificate carrying a listed SPIFFE ID on every TLS listener when two settings are set ({M("the check in the image", "ops/ory-fips/client_auth.go")}). door-admit's mutual-TLS listener accepts the key exchanges SecP256r1MLKEM768, P-256 and P-384, and neither X25519MLKEM768 nor X25519 ({M("its groups", "ops/door-admit/mtls.go")}). The account console's mutual-TLS listeners, for the onboarding route and for the front door, accept the same three and neither X25519MLKEM768 nor X25519, and the onboarding runner offers SecP256r1MLKEM768 first ({M("the console's groups", "ops/goat-id-console/internal/spiffemtls/spiffemtls.go")}, {M("the runner's", "ops/onboard-runner/mtls.go")}). Built in the image, and no role turns it on yet: the console sign-in proxy's validated image can require a client certificate carrying a listed SPIFFE ID on its HTTPS listener, serving TLS 1.3 with the key exchanges SecP256r1MLKEM768, P-256 and P-384, so the hop from the front door into each sign-in proxy can be mutual TLS ({M("the patch", "ops/oauth2-proxy-fips/listener-mtls.patch")})'''), ("Shown in", f'''Traefik's dynamic configuration''')]),
+        ("12", [f'''Web services to database (PostgreSQL)''', f'''none: <code>sslmode=disable</code>, a scram-sha-256 password; between machines, the WireGuard tunnel''', f'''same machine: no encryption on the hop; the Unix socket designed'''], [("Validated module", f'''no encryption on this hop, and none designed on one machine: it is in the same-machine category ({ADR1323}), each service reaching the database through its Unix socket as its own database user. Designed for replication between machines: TLS with <code>sslmode=verify-full</code> and a client certificate; {ADR1302}. Built, off by default: the first client, the account console (goat-id-console), connects to <code>postgres-a</code> with <code>sslmode=verify-full</code>, presents its SPIFFE certificate and verifies the database against the SPIRE trust bundle when <code>id_admin_console_db_tls</code> is on ({M("the switch", "ops/ansible/roles/id-admin-console-store/defaults/main.yml")}, {M("its render test", "ops/ansible/roles/id-admin-console-store/tests/render-test.yml")}); <code>postgres-a</code>'s own TLS is built and off by default: its SPIFFE server certificate, written by a helper when the host's <code>postgres_tls</code> is on or required ({M("the spire role's entry", "ops/ansible/roles/spire/tasks/postgres-entry.yml")})'''), ("Shown in", f'''the sign-in services' database settings''')]),
     ]
     cert_rows = [
         ("authority", [f'''goat's own authority''', f'''ECDSA P-256, 10 years, path length 0: it signs leaves directly''', f'''<code>&lt;site&gt; goatlite CA</code>''', f'''<code>ca-init</code>; the key is an age-encrypted file, or on a YubiKey PIV slot'''],
@@ -1117,7 +1243,8 @@ def notes():
     ]
     return f"""<section id="mtls"><h2>Mutual TLS, hop by hop</h2>
 <p>Read from goatcore at commit <a href="{REPO}/commit/{COMMIT}"><code>{COMMIT[:8]}</code></a> of 7 December 2026. A client certificate is required on every link to the data router (zenohd), and on the router-to-router link where a goatnet has two or more sites. A partner link requires one at its edge router. No other hop checks a client certificate by default. Where the role's default and what the one-box lite preset (goatlite) sets differ, both are given; goatlite is a first goatnet on one box, never a production one ({L('decision record 1213, goatlite as the lite preset', 'docs/adr/1213-goatlite-preset-one-box-one-file.md', 5)}).</p>
-<p>Being built: every connection between two services encrypted, and both ends authenticated, on a FIPS 140-3 validated module, on one machine or between machines. That covers Traefik to each web service, every database connection with <code>sslmode=verify-full</code> and a client certificate, and validated builds of sign-in; validated builds of grant encryption, of the front door, Traefik, of SPIRE, of the console sign-in proxy, oauth2-proxy, of NetBird management and of the boundary host are built, not yet deployed. WireGuard stays as the mesh and is not counted as validated encryption. The decision is goatcore's {M("decision to encrypt and authenticate every hop on a validated module", EVERY_HOP_ADR)}, and the build, one component at a time with a runtime check for each, is in {M("its design", EVERY_HOP_DESIGN)}. Until a component's check passes, the tables below give what is in use today.</p>
+<p>Being built: every connection that leaves its machine encrypted, and both ends authenticated, on a FIPS 140-3 validated module. That covers database replication with <code>sslmode=verify-full</code> and a client certificate, and validated builds of sign-in; validated builds of grant encryption, of the front door, Traefik, of SPIRE, of the console sign-in proxy, oauth2-proxy, of NetBird management and of the boundary host are built, not yet deployed. WireGuard stays as the mesh and is not counted as validated encryption. The decision is goatcore's {M("decision to encrypt and authenticate every hop on a validated module", EVERY_HOP_ADR)}, and the build, one component at a time with a runtime check for each, is in {M("its design", EVERY_HOP_DESIGN)}. Until a component's check passes, the tables below give what is in use today.</p>
+<p>Designed, not built: a hop between two services on the same machine is its own category, kernel-isolated with the caller's identity checked ({ADR1323}). The front door reaches each web service over a network only the two join, and keeps mutual TLS to the services that take a person's identity from it; each service reaches the database through its Unix socket as its own database user. These hops carry no TLS of their own: the traffic never leaves the machine.</p>
 <p>Post-quantum key exchange: every mutual-TLS hop that claims FIPS negotiates SecP256r1MLKEM768 inside its validated module; ML-KEM-1024 where CNSA 2.0 applies; X25519MLKEM768 only where no FIPS claim is made ({M("decision record 1305, accepted 8 Dec 2026", PQ_ADR)}). It is built for the data fabric, where the routers accept SecP256r1MLKEM768 and goat's clients offer it first, the Ory sign-in images built on Go's validated module accept and prefer it, and so does the SPIRE server on the same module, whose agent ends on it with that server; none is deployed, so no goatnet in use negotiates it yet (built, off by default: the data routers keeping it as their only group; designed: every other hop, and turning that on). Each hop's key exchange today, and as designed, is in its record below. goat's own authority and SPIRE sign with ECDSA P-256, and a program's client certificate, issued by goat's authority, holds an Ed25519 key; browsers do not accept ML-DSA certificates yet.</p>
 <p>Each hop opens to its whole record: where TLS is opened, the client certificate, its issuer and the crypto; then the network its traffic is confined to, what an attacker would already need to see or change it, the check that identifies the other end, the reason on record, and the configuration that sets it. The principle the security page gives each hop rests on this record.</p>
 {glance(["Hop", "Who checks whom", "Authority", "Status"], hop_rows, "hop")}<h3>The certificates</h3>
@@ -1131,7 +1258,8 @@ def notes():
 <h3>Where no client certificate is checked</h3>
 <ul>
 <li>The front door, Traefik, by default. Sign-in with a US DoD smart card (CAC) and the public client-certificate gate are built and off by default; other national and alliance PKIs are designed.</li>
-<li>The front door to the web services, and the web services to PostgreSQL: in use, no TLS at all on these hops. Built and off by default for some services, designed for the rest: TLS on both, with the server's certificate verified (for the database, <code>sslmode=verify-full</code> and a client certificate): {ADR1302}.</li>
+<li>The front door to the web services, and the web services to PostgreSQL: in use, no TLS at all on these hops. Designed: both in the same-machine category, kernel-isolated with the caller's identity checked ({ADR1323}); mutual TLS from the front door to the services that take identity from it, built and off by default ({ADR1302}).</li>
+<li>Database replication between machines: a password, inside the mesh tunnel. Designed: <code>sslmode=verify-full</code> with SPIFFE certificates ({ADR1302}).</li>
 <li>The mesh relay: TLS without client authentication; admission by token.</li>
 <li>SSH: public keys.</li>
 </ul>
@@ -1139,5 +1267,5 @@ def notes():
 </section>
 <section id="fips"><h2>FIPS 140-3</h2>
 <p>One transport runs in a validated module: the data router on the FIPS image. That image is the fleet pin, and <code>generate-pins.py</code> writes it into every goatnet in the pin table that declares no deviation; a site outside the pin table gets the role's default image, which is not the FIPS image. Every other hop uses a library that is not a validated module, uses algorithms that are not FIPS-approved, or has no encryption at all.</p>
-{glance(["Component", "Crypto", "Validated module"], fips_rows, "fips")}<p>What stands between goat and a validated module on every hop: the WireGuard mesh, whose algorithms are not on the approved list, so no change of library fixes it; the stock Go builds; the clients and the relay on ring or non-FIPS aws-lc-rs; plain HTTP from the front door to the web services and plain PostgreSQL inside a site, which have no encryption to validate until their TLS is built.</p>
+{glance(["Component", "Crypto", "Validated module"], fips_rows, "fips")}<p>What stands between goat and a validated module on every hop: the WireGuard mesh, whose algorithms are not on the approved list, so no change of library fixes it; the stock Go builds; the clients and the relay on ring or non-FIPS aws-lc-rs; and database replication, which has no TLS until it is built. The front door to the web services and the web services to PostgreSQL stay on one machine and are designed to carry no encryption of their own ({ADR1323}).</p>
 </section>"""
