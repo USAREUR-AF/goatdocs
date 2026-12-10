@@ -15,6 +15,7 @@
   --paper: #f1f2e8; --panel: #fafbf3; --ink: #1b2118; --quiet: #525a4a; --rule: #d3d6c4; --grid: #e4e6d6; --line: #7f8770;
   --accent: #1c6a3d; --accent-soft: #d9e8d3; --on-accent: #ffffff; --track: #1c6a3d; --track-2: #525a4a;
   --good: #1c6a3d; --bad: #525a4a; --code-bg: #e8eadb; --hatch: #7f8770;
+  --info: #2b5a78; --info-bg: #dbe6ea; --wire-white: #ffffff;
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
   color-scheme: light dark;
@@ -24,6 +25,7 @@
     --paper: #12160f; --panel: #1a2016; --ink: #e6e9da; --quiet: #a7ae98; --rule: #2f3728; --grid: #1a1f16; --line: #7d866e;
     --accent: #74cf93; --accent-soft: #1a3223; --on-accent: #0e140c; --track: #74cf93; --track-2: #a7ae98;
     --good: #74cf93; --bad: #a7ae98; --code-bg: #0d110b; --hatch: #7d866e;
+    --info: #8dbbd6; --info-bg: #162a35;
   }
 }
 * { box-sizing: border-box; }
@@ -406,6 +408,42 @@ ul.ev code { font-size: 13.5px; }
 .sources { margin-top: 18px; font-size: 14.5px; line-height: 1.5; color: var(--quiet); max-width: 70em; }
 .sources ul { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 5px; }
 .sources b { color: var(--ink); }
+/* the encryption map's hop table: one row per hop, three plain answers with the map's colors; below 760 px each row stacks as a card */
+.scene table.hops { border-collapse: collapse; width: 100%; margin: 0; font-size: 14.5px; line-height: 1.45; border-top: 2px solid var(--rule); }
+.scene p.hops-cap { margin: 24px 0 10px; font-size: 15px; color: var(--quiet); }
+.scene table.hops th, .scene table.hops td { text-align: left; vertical-align: top; padding: 10px 10px; border-bottom: 1px solid var(--rule); color: var(--quiet); }
+.scene table.hops th { font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; border-bottom: 2px solid var(--rule); }
+.scene table.hops tr:nth-child(even) td { background: var(--panel); }
+.scene table.hops td:first-child { color: var(--ink); width: 17%; }
+.scene table.hops td:first-child b { display: block; margin-top: 6px; }
+.scene table.hops td:last-child { width: 13%; }
+.scene table.hops .ans { display: block; }
+.scene table.hops .ans + .ans { margin-top: 6px; }
+.scene table.hops .ans b { color: var(--ink); }
+.scene table.hops .hn { display: inline-block; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 700 13px/22px var(--sans); text-align: center; margin-right: 8px; vertical-align: middle; }
+/* a swatch draws the map's line: color = protection; solid = running today; outline = not yet */
+.hsw { display: inline-block; width: 26px; height: 6px; margin: 0 8px 0 0; vertical-align: 3px; box-sizing: border-box; }
+.hsw-pq { background: var(--accent); }
+.hsw-classic { background: var(--info); }
+.hsw-signin { background: var(--wire-white); border: 1.5px solid var(--ink); height: 8px; vertical-align: 2px; }
+.hsw-ssh { height: 0; border-top: 6px dotted var(--accent); vertical-align: 4px; }
+.hsw-mesh { height: 12px; border-radius: 6px; background: var(--info-bg); border: 2px solid var(--info); vertical-align: 0; }
+.hsw-later, .hsw-out { height: 10px; background: none; border: 2.5px dashed var(--accent); vertical-align: 1px; }
+.hsw-classic.hsw-out { border-color: var(--info); background: none; }
+.hsw-none { background: none; }
+.scene table.hops .today { display: inline-block; color: var(--ink); font-weight: 600; padding-left: 24px; position: relative; }
+.scene table.hops .today::before { content: ""; position: absolute; left: 0; top: 3px; width: 14px; height: 14px; border-radius: 50%; box-sizing: border-box; }
+.scene table.hops .today.run::before { background: var(--accent); border: 2px solid var(--accent); }
+.scene table.hops .today.notyet::before { border: 2px dashed var(--ink); }
+@media (max-width: 760px) {
+  .scene table.hops, .scene table.hops tbody, .scene table.hops tr, .scene table.hops td { display: block; width: auto; }
+  .scene table.hops tr:first-child { display: none; }
+  .scene table.hops tr { border-bottom: 1px solid var(--rule); padding: 10px 0; }
+  .scene table.hops td { border: 0; padding: 3px 8px; }
+  .scene table.hops td:first-child, .scene table.hops td:last-child { width: auto; }
+  .scene table.hops td:first-child b { display: inline; margin: 0; }
+  .scene table.hops td[data-l]:not([data-l=""])::before { content: attr(data-l); display: block; font: 700 12px var(--mono); letter-spacing: .05em; text-transform: uppercase; color: var(--quiet); margin: 6px 0 2px; }
+}
 
 .notes { max-width: 820px; margin: 0 auto; padding: 40px 20px 80px; }
 .notes h1 { font-size: 34px; margin: 0 0 8px; }
