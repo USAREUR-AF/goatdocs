@@ -76,7 +76,7 @@ STATUS = [
     ("Front door can hold mutual TLS on SPIFFE certificates to the sign-in services (Kratos, Hydra), the account console's onboarding route, an admit door's sign-in and the relay metrics ingest; built, off by default", "built"),
     ("Sign-in services (Kratos, Hydra) can require a client certificate with a listed SPIFFE ID on every TLS listener; built, off by default", "built"),
     ("Console sign-in proxy's validated image can require a SPIFFE client certificate on its HTTPS listener; built, off by default", "built"),
-    ("Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate, and the database can serve TLS on a SPIFFE certificate; both built, off by default", "built"),
+    ("Account console, data-router portal, admit-audit and database metrics exporter can connect to the database with sslmode=verify-full and their SPIFFE certificates, and the database can serve TLS on a SPIFFE certificate; built, off by default", "built"),
     ("goat's own authority issues certificates inside Go's FIPS 140-3 validated module under fips140=only, key identifiers on SHA-256 (RFC 7093), checked in CI; all eight enrollment programs are built with the module; not yet deployed", "built"),
     ("NetBird management image built with Go's FIPS 140-3 validated module, with a check that the module is in use on its TLS; stored-field AES-GCM nonces and NaCl box to peers stay outside approved mode; not yet deployed", "built"),
     ("admit-audit (NetBird admit audit sidecar) built with Go's FIPS 140-3 validated module under fips140=only, refusing to start outside FIPS mode; not yet deployed", "built"),
@@ -91,7 +91,7 @@ STATUS = [
     ("Decoys on the data fabric, and decoy credentials that a provider issues", "designed"),
     ("Secrets replaced as part of a rebuild", "designed"),
     ("Every connection that leaves a machine mutual TLS on a FIPS 140-3 validated module, with a post-quantum key exchange where the module has one; between services on one machine, kernel isolation and a check of the calling service's identity (goatcore decision records 1302, 1305 and 1323)", "designed"),
-    ("A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built in part and not yet switched on on any goatnet, the development goatnet first; 50-peer load tests measured", "built"),
+    ("A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built except goat-clientd's states and the host agents on v0.85.0, set to permissive for the development goatnet only, not yet deployed there; 50-peer load tests measured", "built"),
     ("A severed site rejoins after it is built again and loaded from the hub", "designed"),
     ("A site built again from a checked export", "designed"),
 ]

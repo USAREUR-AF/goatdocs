@@ -642,12 +642,12 @@
    "commit": "c264907a097a1e777c92d238b96ae71625395307"
   },
   {
-   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built in part and not yet switched on on any goatnet, the development goatnet first; 50-peer load tests measured",
+   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built except goat-clientd's states and the host agents on v0.85.0, set to permissive for the development goatnet only, not yet deployed there; 50-peer load tests measured",
    "code": [
     [
      "the per-goatnet settings pq_mlkem_enabled and pq_mlkem_strict, off by default",
      "ops/ansible/group_vars/all.yml",
-     44,
+     42,
      53
     ],
     [
@@ -657,10 +657,40 @@
      5
     ],
     [
-     "the five steps and each step's state: load tests measured; the management build at 0.85.0, the settings and the management floor built; goat admin pqc, goat client pqc, the probe and rollout not built",
+     "steps 1 to 4 and their states: load tests measured; the settings, the management floor, goat admin pqc, goat client pqc and the per-peer probe built; goat-clientd's states not built. Step 3's row predates the fork and goat-client merges below; goatcore #3357 brings it current",
      "docs/design/netbird-upgrade-and-mlkem.md",
-     26,
-     29
+     25,
+     28
+    ],
+    [
+     "the management's ML-KEM floor, which stops on a management or, in strict, a client older than v0.85.0",
+     "ops/ansible/netbird-pq-mlkem-floor.yml",
+     1,
+     20
+    ],
+    [
+     "goat admin pqc: on, strict and off drive NetBird's ML-KEM flags",
+     "crates/goat-cli/src/cmd/admin.rs",
+     465,
+     475
+    ],
+    [
+     "goat's NetBird fork synced to v0.85.0, keeping goat's changes",
+     "https://github.com/USAREUR-AF/netbird/pull/16",
+     0,
+     0
+    ],
+    [
+     "goat-client embeds NetBird v0.85.0 from the fork and takes ML-KEM from the bundle",
+     "https://github.com/USAREUR-AF/goat-client/pull/23",
+     0,
+     0
+    ],
+    [
+     "goat-client: ML-KEM off restores the daemon's value",
+     "https://github.com/USAREUR-AF/goat-client/pull/25",
+     0,
+     0
     ],
     [
      "goatcore #2699: every pull request of the effort",
@@ -669,9 +699,22 @@
      0
     ]
    ],
-   "test": [],
-   "note": "Built in part; switched on on no goatnet; the development goatnet goes first.",
-   "commit": "afd997e1becc4326516fa333d4c0cfbc7b628410"
+   "test": [
+    [
+     "the per-peer probes mlkem-pq-negotiated and mlkem-pq-strict",
+     "ops/validation/acceptance-tests.yaml",
+     859,
+     888
+    ],
+    [
+     "the floor's tests",
+     "ops/ansible/tests/netbird-pq-mlkem-floor/test_netbird_pq_mlkem_floor.py",
+     96,
+     110
+    ]
+   ],
+   "note": "Built except goat-clientd's states and the host agents on v0.85.0 (pinned on the development goatnet only, not yet deployed there); the key set to permissive for the development goatnet only, not yet deployed there.",
+   "commit": "4e8cfa4d9577f4bcc7756f6e4b34f0e71353c6de"
   },
   {
    "claim": "Decoys on the data fabric, and decoy credentials that a provider issues",
@@ -1370,7 +1413,7 @@
    "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
   },
   {
-   "claim": "Account console (goat-id-console) can connect to its database with sslmode=verify-full and its SPIFFE certificate, and the database can serve TLS on a SPIFFE certificate; both built, off by default",
+   "claim": "Account console, data-router portal, admit-audit and database metrics exporter can connect to the database with sslmode=verify-full and their SPIFFE certificates, and the database can serve TLS on a SPIFFE certificate; built, off by default",
    "code": [
     [
      "id_admin_console_db_tls and the connection string it renders: verify-full, the SVID files, the SPIRE bundle",
@@ -1383,6 +1426,30 @@
      "ops/ansible/tasks/postgres-a-tls.yml",
      1,
      33
+    ],
+    [
+     "portal_db_tls: the data-router portal's verify-full connection, off by default",
+     "ops/ansible/roles/goat-zenoh-portal-store/defaults/main.yml",
+     132,
+     135
+    ],
+    [
+     "admit_audit_db_tls: admit-audit's verify-full connection, off by default",
+     "ops/ansible/roles/admit-audit/defaults/main.yml",
+     45,
+     45
+    ],
+    [
+     "postgres_exporter_db_tls: the metrics exporter's verify-full connection as monitoring, off by default",
+     "ops/ansible/roles/observability/defaults/main.yml",
+     51,
+     51
+    ],
+    [
+     "spire_datastore_socket: SPIRE's datastore over postgres-a's Unix socket with peer authentication, off by default",
+     "ops/ansible/roles/spire/defaults/main.yml",
+     204,
+     212
     ]
    ],
    "test": [
@@ -1391,10 +1458,16 @@
      "ops/ansible/roles/id-admin-console-store/tests/render-test.yml",
      100,
      162
+    ],
+    [
+     "the exporter's test: off renders as before; on sets verify-full and the monitoring SVID",
+     "tests/test_monitoring_db_tls.py",
+     1,
+     40
     ]
    ],
    "note": "",
-   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
+   "commit": "4e8cfa4d9577f4bcc7756f6e4b34f0e71353c6de"
   },
   {
    "claim": "goat's own authority issues certificates inside Go's FIPS 140-3 validated module under fips140=only, key identifiers on SHA-256 (RFC 7093), checked in CI; all eight enrollment programs are built with the module; not yet deployed",

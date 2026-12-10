@@ -20,7 +20,7 @@
 <section id="quantum"><h2>Post-quantum key exchange</h2>
 <p>The routers of the data fabric offer the combined key exchange, X25519MLKEM768, first, and a partner's federation boundary node runs the same image. A client that does not support it connects the usual way. The rule for every mutual-TLS hop that claims FIPS, and each hop's key exchange today and as designed, are under <a href="#mtls">Mutual TLS, hop by hop</a>.</p>
 <p>Sealed data: envelope suite v2 wraps the data key for each reader with X-Wing (ML-KEM-768 combined with X25519) and encrypts with AES-256-GCM. The Go reference, the Rust core, the C ABI and the Go, Python and TS bindings open it, which is built; the writer for v2 is built behind one setting, with suite v1, ECDH on P-256, as the rollback. It is off by default, and the key service's deployment role can pass the setting, also off by default; switching each goatnet to v2, once its members' hybrid key packages are published, is designed.</p>
-<p>Mesh tunnels use X25519 today. NetBird's hybrid ML-KEM-1024 key (decision record 1303): built in part, not yet switched on on any goatnet; the development goatnet goes first. The 50-peer load tests are measured.</p>
+<p>Mesh tunnels use X25519 today. NetBird's hybrid ML-KEM-1024 key (decision record 1303): built except goat-clientd's states and the host agents on v0.85.0; set to permissive for the development goatnet only, not yet deployed there. The 50-peer load tests are measured.</p>
 </section>
 <section id="island"><h2>A site that is cut off</h2>
 <p>Machines that have joined keep talking to each other with no link to any other site, and a joining site runs its own mesh name service. This is in use.</p>
