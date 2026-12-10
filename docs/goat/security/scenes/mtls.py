@@ -77,9 +77,10 @@ HOPS = [
      "Running today"),
     ("2", "Front door to web services", "pq", False,
      [("none", "No:", "both run on the site's core machine.")],
-     [("later", "Not yet:", "plain HTTP inside the machine. Mutual TLS from the front door to sign-in is built and off until a goatnet "
-       "turns it on; for the other web services it is designed.")],
-     [("later", "Being built:", "SecP256r1MLKEM768, with the mutual TLS.")],
+     [("later", "Not yet:", "plain HTTP inside the machine. Mutual TLS from the front door is built, and off until a goatnet turns "
+       "it on, for sign-in, the identity console, the admit door's sign-in and the relay-metrics ingest; for the other web "
+       "services it is designed.")],
+     [("later", "Designed:", "SecP256r1MLKEM768 with the mutual TLS. The built hop to sign-in ends on it in its probe.")],
      "Not yet: being built"),
     ("3", "Web services to database", "classic", False,
      [("none", "No:", "both run on the site's core machine. Replication between two database servers crosses the mesh.")],
@@ -89,7 +90,8 @@ HOPS = [
        "The hop waits for a certified module that has it.")],
      "Not yet: being built"),
     ("4", "Program to data router", "pq", True,
-     [("mesh", "Yes:", "a program on any other machine, on the site's network too, joins the mesh to reach the router.")],
+     [("mesh", "Yes:", "a program on any other machine, on the site's network too, joins the mesh to reach the router. "
+       "Where a goatnet turns on the zenoh door (built, off by default), a program off the mesh comes in through the front door.")],
      [("pq", "Mutual TLS:", "the router requires the program's certificate and shows its own.")],
      [("pq", "Yes, when the program offers a hybrid key:", "goat's client library offers SecP256r1MLKEM768 first. goat's programs "
        "built on the ring library offer only classical keys; moving them is designed.")],
@@ -109,7 +111,8 @@ HOPS = [
     ("7", "Machine to machine: the mesh", "classic", True,
      [("mesh", "This is the mesh:", "a WireGuard tunnel between each pair of a goatnet's machines, under every hop drawn through it.")],
      [("classic", "Yes, by key:", "each machine has its own WireGuard key, registered when it joined.")],
-     [("later", "Not yet:", "NetBird's hybrid ML-KEM-1024 key is being rolled out, the development goatnet first. Today: X25519.")],
+     [("later", "Not yet:", "X25519 today. NetBird's hybrid ML-KEM-1024 key is accepted (ADR 1303) and designed, not built; "
+       "it goes up the ladder, the development goatnet first.")],
      "Running today"),
     ("8", "Administrator to machine", "ssh", True,
      [("mesh", "Yes:", "SSH runs over the mesh, a separate session to each machine.")],
