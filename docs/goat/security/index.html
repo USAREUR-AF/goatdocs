@@ -1511,6 +1511,7 @@ environments:
         <li><span class="status s-inuse">in use</span><span>Grant encryption: a data set sealed for named readers, turned on per data set</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-three-layers-of-encryption-each-with-its-own-key">in the code</a></p>
+      <p class="more"><a href="../hybrid-encryption/#goat">How each reader's key is sealed: hybrid encryption.</a></p>
     </div>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 735" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two." font-family="var(--sans)">
 <defs><marker id="ly-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
