@@ -150,3 +150,13 @@ figlint at 1440, 900, 680 and 390, both schemes and print: no errors in this fig
 760 px reference width, as on every 1120-unit figure on this page (at 1440 they render at 15 px and above); `label-words`
 on the title and the subtitle, which are sentences. unschmuckify check-page: the same six FAIL rules as before, all in
 other parts of the page. Writing check: pass; ML-KEM, FIPS and NTRU are kept as names.
+
+## The FIPS figure and the notes: the same status words as the map
+
+The front door and database blocks of the FIPS figure, the notes rows for those two hops, and the list of hops with no
+client certificate said "designed, being built". They now say what goatcore main says: built and off by default for
+some services, designed for the rest (validated-encryption-every-hop.md section 1, rows 5 and 7). The database's own
+TLS is built and off by default (`postgres_tls`), so the notes no longer say it is not offered. The mesh row of the notes
+adds NetBird's ML-KEM-1024 key as accepted and designed, not built (ADR 1303). Rendered with Playwright at 1440 and
+390 px, light and dark, with the notes rows opened. figlint: no new errors and no new warning kinds; the changed
+labels carry the same `small-authored` warning as every label of this 1120-unit figure. check-page: unchanged.
