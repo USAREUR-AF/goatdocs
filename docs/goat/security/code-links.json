@@ -602,10 +602,10 @@
    "commit": "24ec95f76658fdc76411485154372b00aae3a7ef"
   },
   {
-   "claim": "Post-quantum key exchange on a partner's data-fabric link, at its edge router",
+   "claim": "Post-quantum key exchange on a partner's data-fabric link, at its federation boundary node",
    "code": [
     [
-     "goatbuilder federate: the edge router runs the fabric image the core runs, unless the site names its own",
+     "goatbuilder federate: the federation boundary node's router runs the fabric image the core runs, unless the site names its own",
      "crates/goatbuilder/src/federate/site_values.rs",
      473,
      486
@@ -629,13 +629,13 @@
    "commit": "c264907a097a1e777c92d238b96ae71625395307"
   },
   {
-   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM exchange, in place of the one built and switched off; decision accepted, the management build at NetBird 0.85.0 built, 50-peer load tests measured, clients, tooling and rollout not built",
+   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built in part and not yet switched on on any goatnet, the development goatnet first; 50-peer load tests measured",
    "code": [
     [
-     "the exchange built and switched off fleet-wide",
+     "the per-goatnet settings pq_mlkem_enabled and pq_mlkem_strict, off by default",
      "ops/ansible/group_vars/all.yml",
-     29,
-     40
+     44,
+     53
     ],
     [
      "decision record 1303, accepted",
@@ -644,7 +644,7 @@
      5
     ],
     [
-     "the five steps and each step's state: load tests measured, the management build at 0.85.0 built, the fork sync, host agents, goat-client, tooling and rollout not built",
+     "the five steps and each step's state: load tests measured, the management build at 0.85.0 and the settings built, the management floor, tooling, probe and rollout not built",
      "docs/design/netbird-upgrade-and-mlkem.md",
      26,
      29
@@ -657,8 +657,8 @@
     ]
    ],
    "test": [],
-   "note": "Decision record accepted; the rollout is not built.",
-   "commit": "a0b35458ae15e3c5cdcb3fa66cfec183e0bf6a94"
+   "note": "Built in part; switched on on no goatnet; the development goatnet goes first.",
+   "commit": "d8d1c9c1b217688e500f775e4cbe75e07600ed6e"
   },
   {
    "claim": "Decoys on the data fabric, and decoy credentials that a provider issues",
@@ -929,7 +929,7 @@
    "claim": "Partner links checked against that partner's certificate authority alone",
    "code": [
     [
-     "the edge router: the partner's root alone, mutual TLS, session closed on expiry",
+     "the federation boundary node's router: the partner's root alone, mutual TLS, session closed on expiry",
      "ops/ansible/roles/goat-zenoh-edge/templates/config.json5.j2",
      81,
      96
@@ -1018,7 +1018,7 @@
    "commit": "b174654255451103cf4da8742589ef2b402a272a"
   },
   {
-   "claim": "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select, running on the development goatnet",
+   "claim": "Sign-in (Ory) images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select",
    "code": [
     [
      "the images: Kratos and Hydra on the Go Cryptographic Module, CMVP 5247",
@@ -1153,7 +1153,7 @@
    "commit": "543cec78cc462f0ce403605c2a919059d1ebee8b"
   },
   {
-   "claim": "SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select, running on the development goatnet",
+   "claim": "SPIRE server and agent images built with Go's FIPS 140-3 validated module, with a check that the module is in use: the images the fleet pins select",
    "code": [
     [
      "the images: SPIRE server and agent on the Go Cryptographic Module (CMVP 5247); the server under fips140=on, the agent under fips140=only",

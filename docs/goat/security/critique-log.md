@@ -196,3 +196,52 @@ build.
 | passkeys section | said in the present tense that a person signs in with a passkey alone | said for a goatnet that has turned passkeys on as the first factor |
 | status | work items numbered P1 to P7, which no decision record defines; "everything else is designed" | items named without numbers; every other part of the rebuild is designed |
 | root of trust, approver keys | said every key on the approver list is checked as FIDO2 | the extract's signer must be on the list with a FIDO2 key; checking every key on the list is designed |
+
+## Round 12: one pass over the whole page against goatcore main
+
+The connection diagram replaces the hop map. Every claim this pass touched was checked against goatcore `main` at
+`d8d1c9c1`: ADRs 1157, 1253, 1263, 1302, 1303 (with #3255), 1305, 1323 (with its amendment, #3268), the design documents
+`validated-encryption-every-hop.md`, `netbird-upgrade-and-mlkem.md` and `simple-boundary-node.md`, and
+`ops/pins/fleet-pins.yaml`. Status words throughout: measured, in use, built, designed, as the status grid defines them.
+
+| # | Where | Claim as it stood | Source on goatcore main | Fix |
+|---|---|---|---|---|
+| 1 | diagram | a browser on the site's LAN reaches the front door directly | goatnets: every person reaches the front door through NetBird; the LAN front door exists in LAN-only goatlite installs | no LAN browser; one footnote under the tables |
+| 2 | diagram | the mesh drawn as a band inside the LAN box | NetBird sets up a WireGuard tunnel between each pair of machines, over any network | no band; an NB marker on every line between two machines |
+| 3 | diagram | "a program", "edge router" undefined; the edge router on the LAN | simple-boundary-node.md §1: a boundary node is the one machine through which data leaves a goatnet; ADR 1157: one router per partner | federation boundary node and simple boundary node on the goatnet's edge; data publishers named |
+| 4 | diagram | no outer boundary for the goatnet | ADR 1157 context: each nation runs its own sovereign environment | the sovereign environment drawn as the outer boundary; partners and non-goat systems outside it |
+| 5 | diagram | the partner link "its own tunnel", unspecified | federation-plan.md: per agreement, a WireGuard peering tunnel or ipsec-fips | "own" marker: WireGuard or IPsec, outside NetBird |
+| 6 | diagram, legend | same-machine links drawn gray, "not running yet" outlines | ADR 1323 decision 1: kernel-isolated, caller identity checked, no TLS needed | own line style and the badge "best practice: kernel-isolated"; status in the tables only |
+| 7 | legend | HTTPS drawn white, "server shows a certificate" | ADR 1305; design §7.2 row 1: X25519MLKEM768 with current browsers | green rails, the post-quantum color: certificate checked, post-quantum hybrid, then sign-in |
+| 8 | hop table | one table for both categories, a post-quantum column for same-machine hops | ADR 1323 decisions 1, 6 | two tables; the inside-one-machine table has isolation, caller identity, reach and today |
+| 9 | hop 2 | "plain HTTP on a shared network today" | ADR 1323 decisions 4, 5 | design stated; sign-in, identity console, admit door keep mutual TLS (built, off by default) |
+| 10 | hop 3 | "a shared network and a password today" | ADR 1323 decision 2; goatcore #3297 | Unix socket, a database user and password per service, only Postgres's OS user without a password; #3297 cited |
+| 11 | hop 4 | a LAN program "joins the mesh" | goat-zenoh defaults: the router also listens on the LAN | as in use: through the mesh; the LAN path marked designed (through the mesh only) |
+| 12 | hop 7 | "accepted and designed, not built" | netbird-upgrade-and-mlkem.md steps 3, 4: built in part, measured in part; no goatnet switched on | "built in part, not yet switched on on any goatnet; the development goatnet goes first" |
+| 13 | hop 8 | SSH from the LAN unstated | compose comment: administration over LAN-SSH | designed: from the site's network through the mesh as well |
+| 14 | hop 9 | "not post-quantum when built: the module has no ML-KEM" | maintainer decision of 10 December 2026: hybrid SecP256r1MLKEM768 on replication | two layers: the NetBird tunnel (post-quantum once ML-KEM is on, ADR 1303); PostgreSQL's own mutual TLS with SecP256r1MLKEM768, designed; today a password inside the tunnel |
+| 15 | hop 10 (new) | monitoring hosts not shown | design row 10: monitoring hops take mutual TLS, designed | Obs A and B drawn; hop 10 designed |
+| 16 | hop 11 (new) | the simple boundary node not shown | ADR 1253, ADR 1263; design §4 stages 1, 2 | hop 11: own tunnel, built, synthetic data only so far |
+| 17 | hop 6 | "Partner to edge router" | ADR 1157 | "Federation boundary node to a partner's goatnet"; edge-router wording renamed across scene, notes, code links |
+| 18 | Today column | "Running today", "Not yet" | the page's status words | in use / built / designed |
+| 19 | FIPS figure | sign-in (Ory) "built, not yet deployed" | fleet-pins.yaml: goat-ory-kratos-fips, goat-ory-hydra-fips | in use, the images the fleet pins select; Kratos strict, Hydra approved mode |
+| 20 | FIPS figure | SPIRE "built, not yet deployed" | fleet-pins.yaml: goat-spire-server-fips, goat-spire-agent-fips | in use, the images the fleet pins select |
+| 21 | FIPS figure | same-machine blocks: plain HTTP and passwords over a shared network today | ADR 1323 | design stated; replication's own TLS with SecP256r1MLKEM768 |
+| 22 | notes | hop 2 and 3 records: what an attacker on the shared bridge needs | no unfixed exposure on the page | removed; design stated |
+| 23 | notes | hop 9: a standby copy over the LAN with sslmode=prefer, unencrypted | no unfixed exposure on the page | removed; two layers stated |
+| 24 | notes | Ory and SPIRE: none deployed, no goatnet negotiates SecP256r1MLKEM768 | fleet pins | the fleet pins' images; FIPS section names three components on a validated module |
+| 25 | notes | Rosenpass "built and switched off fleet-wide" | ADR 1303 supersedes ADR 0602; #3255 | off on every goatnet, superseded by ADR 1303 |
+| 26 | notes | "What limits exposure on each of these hops today" | no unfixed exposure on the page | removed |
+| 27 | status grid | Ory, SPIRE "running on the development goatnet" | fleet pins select them; deployment is not read from main | "the images the fleet pins select" |
+| 28 | status grid | mesh ML-KEM row "designed" | netbird-upgrade-and-mlkem.md | built (in part), load tests measured |
+| 29 | quantum table | mesh: "an earlier exchange built and switched off", ML-KEM designed | as row 12 | X25519 in use; ML-KEM built in part, not yet switched on |
+| 30 | quantum table, notes | "a partner's edge router" | ADR 1157 | federation boundary node |
+| 31 | position section | "two hops are not encrypted ... not built yet (map of every hop)" | ADR 1323 | kernel-isolated, best practice, designed; data leaves only through a boundary node; "connection diagram" |
+| 32 | notes, quantum | mesh "designed ... taken at the first stable release" | netbird-upgrade-and-mlkem.md | as row 12; load tests measured |
+| 33 | position figure text | "grey", "colour" | American spelling | gray, color |
+
+Not changed, checked: hops 1, 5, 6 key exchange (design §7.2); hop 8 SSH defaults (§7.2 row 8); the handshake and
+certificate figures; the FIPS figure's data router, boundary host, partner IPsec, grant encryption, Traefik, oauth2-proxy and
+NetBird blocks (design §1 rows 2 to 14).
+
+figlint at 1440, 900, 680 and 390, light, dark and print: 47 errors, the same 47 as `main`; none in the connection diagram.
