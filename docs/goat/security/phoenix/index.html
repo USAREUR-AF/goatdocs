@@ -640,8 +640,8 @@ ul.ev code { font-size: 13.5px; }
 <tr><th>What</th><th>How it comes back</th><th>Status</th></tr>
 <tr><td data-l="What">People: identity id, handle, roles, affiliation, owner site, sponsor</td><td data-l="How it comes back">Carried in the signed extract, then combed</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
 <tr><td data-l="What">Passkeys</td><td data-l="How it comes back">By reference only: each credential's id and public key, compared with the hub's record. No password, hash or recovery code</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
-<tr><td data-l="What">Machines: enrollment identity, class, owner site, NetBird groups</td><td data-l="How it comes back">Carried; the mesh public key and the fabric certificate's serial and fingerprint by reference, never a private key</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
-<tr><td data-l="What">Processes: SPIFFE workload ids, OAuth clients, service users</td><td data-l="How it comes back">Carried by name; each secret only by the name of the variable or file that holds it</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
+<tr><td data-l="What">Machines: enrollment identity, class, owner site, NetBird groups</td><td data-l="How it comes back">Carried; the mesh public key, and the fabric certificate's serial, generation and expiry, by reference; never a private key</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
+<tr><td data-l="What">Processes: OAuth clients, service users</td><td data-l="How it comes back">Carried by id and name (an OAuth client also by its scope and redirect addresses); no secret and no reference to one. Workload identities (SPIFFE) are not carried: the deploy issues them again from its declared entries</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
 <tr><td data-l="What">NetBird groups, access policies, routes, DNS, posture checks, setup keys</td><td data-l="How it comes back">Never carried. Applied again from the goatnet's declared configuration by the deploy; a machine keeps only memberships of declared groups</td><td data-l="Status"><span class="status s-built">built</span>deploy<br><span class="status s-designed">designed</span>declared groups only</td></tr>
 <tr><td data-l="What">Anything the old site had that no configuration declares</td><td data-l="How it comes back">Never comes back by itself: listed in the drift report, returns only through a reviewed change to the configuration</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
 <tr><td data-l="What">Passwords, password hashes, recovery codes, private keys, secrets</td><td data-l="How it comes back">Never carried; each is issued again</td><td data-l="Status"><span class="status s-built">built</span>extract</td></tr>
@@ -762,8 +762,8 @@ ul.ev code { font-size: 13.5px; }
 <text x="66" y="60" class="t" font-size="14">The hub reads its own copy of what</text>
 <text x="66" y="80" class="t" font-size="14">the site owns, never the site&#x27;s disks.</text>
 <rect x="432" y="20" width="308" height="77" rx="8" class="bxd"/>
-<text x="448" y="41.2" class="t" font-size="14">goatbuilder extract</text>
-<text x="448" y="61.2" class="t" font-size="14">&lt;site&gt; --mode &lt;mode&gt;</text>
+<text x="448" y="41.2" class="t" font-size="14">goatbuilder extract &lt;env&gt; --site</text>
+<text x="448" y="61.2" class="t" font-size="14">&lt;site&gt; --signer &lt;handle&gt; --key &lt;key&gt;</text>
 <text x="448" y="82.96" class="tq" font-size="13">built; --mode designed</text>
 <text x="66" y="129" class="t" font-size="15" font-weight="700">Hold every entry</text>
 <text x="66" y="151" class="t" font-size="14">Every person and machine of the</text>
@@ -860,7 +860,7 @@ ul.ev code { font-size: 13.5px; }
 </section>
 
 <section id="passkeys"><h2>People sign back in with a passkey; devices rejoin only when proven clean</h2>
-<p class="plain">A person signs in to a goatnet with a passkey alone, and no password needs to exist. After an eviction, a hardware passkey registered in a witnessed ceremony before the compromise is the one credential kept, so its holder signs straight back in.</p>
+<p class="plain">Once a goatnet turns passkeys on as the first factor, a person signs in with a passkey alone, and no password needs to exist. After an eviction, a hardware passkey registered in a witnessed ceremony before the compromise is the one credential kept, so its holder signs straight back in.</p>
 <figure class="px"><div class="frame"><svg class="viz" viewBox="0 0 760 791" role="img" aria-label="In an eviction rebuild a person with a ceremony-recorded hardware passkey signs straight back in and everyone else re-binds through their sponsor with a recovery code; a device re-enrolls only after a fresh install or a TPM attestation; and an approver signs one review page per site for every privileged element.">
 <text x="20" y="26" class="t" font-size="15" font-weight="700">People</text>
 <text x="84.71" y="26" class="tq" font-size="13">in an eviction rebuild</text>
@@ -1021,8 +1021,8 @@ ul.ev code { font-size: 13.5px; }
 </section>
 
 <section id="status"><h2>What is built, and what is designed</h2>
-<p class="plain">The extract, and the record of the site each mesh peer enrolled at, are built. Everything else is designed and not built, in seven work items.</p>
-<figure class="px"><div class="frame"><svg class="viz" viewBox="0 0 760 804" role="img" aria-label="Three parts are built: the extract, the record of where each mesh peer enrolled, and the extract of mesh peers; seven work items, P1 to P7, are designed and not built; and configuration made by hand shows up as drift and does not come back, so it is declared instead.">
+<p class="plain">The extract, and the record of the site each mesh peer enrolled at, are built. Every other part of the rebuild is designed and not built.</p>
+<figure class="px"><div class="frame"><svg class="viz" viewBox="0 0 760 804" role="img" aria-label="Three parts are built: the extract, the record of where each mesh peer enrolled, and the extract of mesh peers; every other part of the rebuild is designed and not built; and configuration made by hand shows up as drift and does not come back, so it is declared instead.">
 <text x="20" y="26" class="t" font-size="15" font-weight="700">Built</text>
 <text x="67.63" y="26" class="tq" font-size="13">on main today</text>
 <rect x="20" y="40" width="232" height="78" rx="8" class="bxg"/>
@@ -1038,35 +1038,35 @@ ul.ev code { font-size: 13.5px; }
 <text x="524" y="85" class="tq" font-size="13">refuses while any peer</text>
 <text x="524" y="103" class="tq" font-size="13">is unplaced; #3069</text>
 <text x="20" y="152" class="t" font-size="15" font-weight="700">Designed, not built</text>
-<text x="176.59" y="152" class="tq" font-size="13">seven work items</text>
+<text x="176.59" y="152" class="tq" font-size="13">every other part of the rebuild</text>
 <rect x="20" y="166" width="354" height="78" rx="8" class="bxd" stroke-dasharray="5 4"/>
-<text x="36" y="189" class="t" font-size="15" font-weight="700">P1 Extract modes and drift report</text>
+<text x="36" y="189" class="t" font-size="15" font-weight="700">Extract modes and drift report</text>
 <text x="36" y="211" class="tq" font-size="13">--mode, scope and compromised_since</text>
 <text x="36" y="229" class="tq" font-size="13">in the extract; the drift report beside it</text>
 <rect x="386" y="166" width="354" height="78" rx="8" class="bxd" stroke-dasharray="5 4"/>
-<text x="402" y="189" class="t" font-size="15" font-weight="700">P2 Import and the comb</text>
+<text x="402" y="189" class="t" font-size="15" font-weight="700">Import and the comb</text>
 <text x="402" y="211" class="tq" font-size="13">hold, tiers, machine checks, warning</text>
 <text x="402" y="229" class="tq" font-size="13">signs, review page, validation record</text>
 <rect x="20" y="252" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
-<text x="36" y="275" class="t" font-size="15" font-weight="700">P3 Eviction re-issue</text>
+<text x="36" y="275" class="t" font-size="15" font-weight="700">Eviction re-issue</text>
 <text x="36" y="297" class="tq" font-size="13">new mesh and fabric keys, a new</text>
 <text x="36" y="315" class="tq" font-size="13">SPIFFE CA, re-enrollment intents</text>
 <rect x="386" y="252" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
-<text x="402" y="275" class="t" font-size="15" font-weight="700">P4 Passwordless sign-in</text>
+<text x="402" y="275" class="t" font-size="15" font-weight="700">Passwordless sign-in</text>
 <text x="402" y="295" class="t" font-size="15" font-weight="700">and password purge</text>
 <text x="402" y="317" class="tq" font-size="13">passkeys first, recovery codes with a</text>
 <text x="402" y="335" class="tq" font-size="13">record, then stored hashes deleted</text>
 <rect x="20" y="358" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
-<text x="36" y="381" class="t" font-size="15" font-weight="700">P5 Endpoint attestation</text>
+<text x="36" y="381" class="t" font-size="15" font-weight="700">Endpoint attestation</text>
 <text x="36" y="403" class="tq" font-size="13">a TPM 2.0 quote over measured</text>
 <text x="36" y="421" class="tq" font-size="13">boot, or a recorded fresh install</text>
 <rect x="386" y="358" width="354" height="98" rx="8" class="bxd" stroke-dasharray="5 4"/>
-<text x="402" y="381" class="t" font-size="15" font-weight="700">P6 Root-of-trust preflight</text>
-<text x="402" y="401" class="t" font-size="15" font-weight="700">and data-only restore check</text>
+<text x="402" y="381" class="t" font-size="15" font-weight="700">Root-of-trust preflight and</text>
+<text x="402" y="401" class="t" font-size="15" font-weight="700">data-only restore check</text>
 <text x="402" y="423" class="tq" font-size="13">release, images, config commits,</text>
 <text x="402" y="441" class="tq" font-size="13">approver keys; goatbuilder restore-check</text>
 <rect x="20" y="464" width="354" height="78" rx="8" class="bxd" stroke-dasharray="5 4"/>
-<text x="36" y="487" class="t" font-size="15" font-weight="700">P7 The sever-and-rebuild drill</text>
+<text x="36" y="487" class="t" font-size="15" font-weight="700">The cut-off-and-rebuild drill</text>
 <text x="36" y="509" class="tq" font-size="13">two sites, planted bad entries,</text>
 <text x="36" y="527" class="tq" font-size="13">pass when both sites agree</text>
 <text x="20" y="576" class="t" font-size="15" font-weight="700">What you do differently now</text>
@@ -1095,13 +1095,13 @@ ul.ev code { font-size: 13.5px; }
 <tr><td data-l="Part"><code>goatbuilder extract</code>: people, machines, mesh peers and processes, signed, with <code>--at-site</code> as evidence (goatcore pull requests 3066 and 3069)</td><td data-l="Status"><span class="status s-built">built</span></td></tr>
 <tr><td data-l="Part">The site each mesh peer enrolled at, recorded for every peer (pull request 3068)</td><td data-l="Status"><span class="status s-built">built</span></td></tr>
 <tr><td data-l="Part">The extract is signed only by a person on <code>goatnet_<wbr>rebuild_<wbr>approvers</code>, with a FIDO2 hardware key that the list holds for them (GB-652)</td><td data-l="Status"><span class="status s-built">built</span></td></tr>
-<tr><td data-l="Part">P1 Extract modes and drift report</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
-<tr><td data-l="Part">P2 Import and the comb: hold, tiers, machine checks, warning signs, review page, validation record</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
-<tr><td data-l="Part">P3 Eviction re-issue: new mesh and fabric keys, a new SPIFFE certificate authority, re-enrollment intents</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
-<tr><td data-l="Part">P4 Passwordless sign-in and password purge: passkeys first, recorded recovery codes, then stored hashes deleted</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
-<tr><td data-l="Part">P5 Endpoint attestation: a TPM 2.0 quote over measured boot, or a recorded fresh install</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
-<tr><td data-l="Part">P6 Root-of-trust preflight and data-only restore check</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
-<tr><td data-l="Part">P7 The cut-off-and-rebuild drill: two sites, planted bad entries, passed when both sites agree</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Extract modes and drift report</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Import and the comb: hold, tiers, machine checks, warning signs, review page, validation record</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Eviction re-issue: new mesh and fabric keys, a new SPIFFE certificate authority, re-enrollment intents</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Passwordless sign-in and password purge: passkeys first, recorded recovery codes, then stored hashes deleted</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Endpoint attestation: a TPM 2.0 quote over measured boot, or a recorded fresh install</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">Root-of-trust preflight and data-only restore check</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
+<tr><td data-l="Part">The cut-off-and-rebuild drill: two sites, planted bad entries, passed when both sites agree</td><td data-l="Status"><span class="status s-designed">designed</span></td></tr>
 </table></div>
 </section>
 

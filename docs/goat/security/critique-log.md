@@ -185,3 +185,14 @@ warnings: 11 `orphan` in table cells and list items, whose wrap depends on the c
 The security page's rebuild section links the new page first among its three links. The page joins the Security menu of
 the site bar, after the security page, so every page's bar was written again by `sitebar.py --write` and each page's own
 build.
+
+### Claims checked against goatcore main
+
+| Item | Defect | Fix |
+|---|---|---|
+| machines row | the fabric certificate was said to be carried by serial and fingerprint | serial, generation and expiry, as the extract writes them |
+| processes row | listed SPIFFE workload ids and secrets by name as carried | id and name only, with no secret and no reference to one; workload identities are issued again by the deploy |
+| step 1 of the figure | the extract command's built form was shortened | `goatbuilder extract <env> --site <site> --signer <handle> --key <key>`; `--mode` designed |
+| passkeys section | said in the present tense that a person signs in with a passkey alone | said for a goatnet that has turned passkeys on as the first factor |
+| status | work items numbered P1 to P7, which no decision record defines; "everything else is designed" | items named without numbers; every other part of the rebuild is designed |
+| root of trust, approver keys | said every key on the approver list is checked as FIDO2 | the extract's signer must be on the list with a FIDO2 key; checking every key on the list is designed |

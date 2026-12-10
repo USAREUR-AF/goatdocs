@@ -89,8 +89,8 @@
 <tr><th>What</th><th>How it comes back</th><th>Status</th></tr>
 <tr><td>People: identity id, handle, roles, affiliation, owner site, sponsor</td><td>Carried in the signed extract, then combed</td><td><span class="status s-built">built</span>extract</td></tr>
 <tr><td>Passkeys</td><td>By reference only: each credential's id and public key, compared with the hub's record. No password, hash or recovery code</td><td><span class="status s-built">built</span>extract</td></tr>
-<tr><td>Machines: enrollment identity, class, owner site, NetBird groups</td><td>Carried; the mesh public key and the fabric certificate's serial and fingerprint by reference, never a private key</td><td><span class="status s-built">built</span>extract</td></tr>
-<tr><td>Processes: SPIFFE workload ids, OAuth clients, service users</td><td>Carried by name; each secret only by the name of the variable or file that holds it</td><td><span class="status s-built">built</span>extract</td></tr>
+<tr><td>Machines: enrollment identity, class, owner site, NetBird groups</td><td>Carried; the mesh public key, and the fabric certificate's serial, generation and expiry, by reference; never a private key</td><td><span class="status s-built">built</span>extract</td></tr>
+<tr><td>Processes: OAuth clients, service users</td><td>Carried by id and name (an OAuth client also by its scope and redirect addresses); no secret and no reference to one. Workload identities (SPIFFE) are not carried: the deploy issues them again from its declared entries</td><td><span class="status s-built">built</span>extract</td></tr>
 <tr><td>NetBird groups, access policies, routes, DNS, posture checks, setup keys</td><td>Never carried. Applied again from the goatnet's declared configuration by the deploy; a machine keeps only memberships of declared groups</td><td><span class="status s-built">built</span>deploy<br><span class="status s-designed">designed</span>declared groups only</td></tr>
 <tr><td>Anything the old site had that no configuration declares</td><td>Never comes back by itself: listed in the drift report, returns only through a reviewed change to the configuration</td><td><span class="status s-designed">designed</span></td></tr>
 <tr><td>Passwords, password hashes, recovery codes, private keys, secrets</td><td>Never carried; each is issued again</td><td><span class="status s-built">built</span>extract</td></tr>
@@ -143,7 +143,7 @@
 </section>
 
 <section id="passkeys"><h2>People sign back in with a passkey; devices rejoin only when proven clean</h2>
-<p class="plain">A person signs in to a goatnet with a passkey alone, and no password needs to exist. After an eviction, a hardware passkey registered in a witnessed ceremony before the compromise is the one credential kept, so its holder signs straight back in.</p>
+<p class="plain">Once a goatnet turns passkeys on as the first factor, a person signs in with a passkey alone, and no password needs to exist. After an eviction, a hardware passkey registered in a witnessed ceremony before the compromise is the one credential kept, so its holder signs straight back in.</p>
 <figure class="px"><div class="frame">{{FIG_P4}}</div></figure>
 <h3>Passkeys as the first factor</h3>
 <p>Sign-in runs Ory Kratos's WebAuthn method in passwordless mode (<code>selfservice.methods.webauthn.config.passwordless: true</code>), set per goatnet by the <code>ory</code> role variable <code>ory_kratos_passwordless</code>, default false. Kratos marks each passkey as passwordless or not when it is registered, and only a passwordless one signs in alone, so each person registers a passkey after the switch. Each goatnet turns this on in its own configuration, climbing from the development goatnet upward. <span class="status s-designed">designed</span></p>
@@ -219,7 +219,7 @@
 </section>
 
 <section id="status"><h2>What is built, and what is designed</h2>
-<p class="plain">The extract, and the record of the site each mesh peer enrolled at, are built. Everything else is designed and not built, in seven work items.</p>
+<p class="plain">The extract, and the record of the site each mesh peer enrolled at, are built. Every other part of the rebuild is designed and not built.</p>
 <figure class="px"><div class="frame">{{FIG_P5}}</div></figure>
 <div class="tw"><table>
 <tr><th>Part</th><th>Status</th></tr>
@@ -227,13 +227,13 @@
 <tr><td><code>goatbuilder extract</code>: people, machines, mesh peers and processes, signed, with <code>--at-site</code> as evidence (goatcore pull requests 3066 and 3069)</td><td><span class="status s-built">built</span></td></tr>
 <tr><td>The site each mesh peer enrolled at, recorded for every peer (pull request 3068)</td><td><span class="status s-built">built</span></td></tr>
 <tr><td>The extract is signed only by a person on <code>goatnet_rebuild_approvers</code>, with a FIDO2 hardware key that the list holds for them (GB-652)</td><td><span class="status s-built">built</span></td></tr>
-<tr><td>P1 Extract modes and drift report</td><td><span class="status s-designed">designed</span></td></tr>
-<tr><td>P2 Import and the comb: hold, tiers, machine checks, warning signs, review page, validation record</td><td><span class="status s-designed">designed</span></td></tr>
-<tr><td>P3 Eviction re-issue: new mesh and fabric keys, a new SPIFFE certificate authority, re-enrollment intents</td><td><span class="status s-designed">designed</span></td></tr>
-<tr><td>P4 Passwordless sign-in and password purge: passkeys first, recorded recovery codes, then stored hashes deleted</td><td><span class="status s-designed">designed</span></td></tr>
-<tr><td>P5 Endpoint attestation: a TPM 2.0 quote over measured boot, or a recorded fresh install</td><td><span class="status s-designed">designed</span></td></tr>
-<tr><td>P6 Root-of-trust preflight and data-only restore check</td><td><span class="status s-designed">designed</span></td></tr>
-<tr><td>P7 The cut-off-and-rebuild drill: two sites, planted bad entries, passed when both sites agree</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Extract modes and drift report</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Import and the comb: hold, tiers, machine checks, warning signs, review page, validation record</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Eviction re-issue: new mesh and fabric keys, a new SPIFFE certificate authority, re-enrollment intents</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Passwordless sign-in and password purge: passkeys first, recorded recovery codes, then stored hashes deleted</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Endpoint attestation: a TPM 2.0 quote over measured boot, or a recorded fresh install</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>Root-of-trust preflight and data-only restore check</td><td><span class="status s-designed">designed</span></td></tr>
+<tr><td>The cut-off-and-rebuild drill: two sites, planted bad entries, passed when both sites agree</td><td><span class="status s-designed">designed</span></td></tr>
 </table></div>
 </section>
 
