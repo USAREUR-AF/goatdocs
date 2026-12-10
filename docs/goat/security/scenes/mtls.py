@@ -81,14 +81,14 @@ HOPS = [
        "it on, for sign-in, the identity console, the admit door's sign-in and the relay-metrics ingest; for the other web "
        "services it is designed.")],
      [("later", "Designed:", "SecP256r1MLKEM768 with the mutual TLS. The built hop to sign-in ends on it in its probe.")],
-     "Not yet: being built"),
+     "Not yet: built and off for some, designed for the rest"),
     ("3", "Web services to database", "classic", False,
      [("none", "No:", "both run on the site's core machine. Replication between two database servers crosses the mesh.")],
      [("laterc", "Not yet:", "no TLS today; each service signs in with a password. Mutual TLS, with the database's name checked, is "
        "built for the identity console and off until a goatnet turns it on; for the other services it is designed.")],
      [("laterc", "Not post-quantum when built:", "the database's validated module, the OpenSSL FIPS Provider 3.1.2, has no ML-KEM. "
        "The hop waits for a certified module that has it.")],
-     "Not yet: being built"),
+     "Not yet: built and off for some, designed for the rest"),
     ("4", "Program to data router", "pq", True,
      [("mesh", "Yes:", "a program on any other machine, on the site's network too, joins the mesh to reach the router. "
        "Where a goatnet turns on the zenoh door (built, off by default), a program off the mesh comes in through the front door.")],
@@ -136,7 +136,7 @@ PQ_AT_COMMIT = {
 }
 
 TITLE = "Every link between a site's machines rides the NetBird mesh, with its own encryption inside"
-SUBTITLE = "Two hops inside the core machine are not encrypted yet; their mutual TLS is being built."
+SUBTITLE = "Two hops inside the core machine are not encrypted yet: their mutual TLS is built and off for some services, designed for the rest."
 
 LEGEND = [
     ("pq", True, "Green: mutual TLS, both ends show a certificate; the key is a post-quantum hybrid with ML-KEM"),
