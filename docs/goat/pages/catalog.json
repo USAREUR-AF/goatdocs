@@ -698,12 +698,12 @@
   {
    "name": "security",
    "url": "https://usareur-af.github.io/goatdocs/goat/security/",
-   "shows": "how goat is secured: hard to get into, easy to rebuild",
+   "shows": "how goat is secured: nothing public, nothing trusted by location, every site rebuilt in under an hour",
    "kind": "subpage",
    "repo": "https://github.com/USAREUR-AF/goatdocs",
    "slug": "security",
-   "title": "goat security: hard to get into, easy to rebuild",
-   "tagline": "Hard to get into. Easy to rebuild.",
+   "title": "goat security: nothing public, nothing trusted by location, every site rebuilt in under an hour",
+   "tagline": "Nothing public. Nothing trusted by location. Every site burned down and rebuilt in under an hour.",
    "lede": "Traffic between machines runs in encrypted, authenticated mesh tunnels, and every connection to the data fabric checks a certificate at both ends. A whole site can be taken down and built again from its declaration in minutes.",
    "numbers": [
     {

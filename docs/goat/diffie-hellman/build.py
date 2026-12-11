@@ -398,7 +398,7 @@ def build():
     <h2>Where this goes</h2>
     <p><a href="{EC}">Elliptic-curve cryptography, and why it is called that</a>: the same exchange done with points on a curve. X25519 and P-256, the two curves in wide use, work this way.</p>
     <p><a href="{HYBRID}">Hybrid encryption: one message, encrypted once, readable by many people</a>: the envelope that uses this exchange once per reader.</p>
-    <p><a href="{SECURITY}">goat security: hard to get into, easy to rebuild</a>: where goat runs this exchange, in the handshake of every mesh tunnel and every TLS connection.</p>
+    <p><a href="{SECURITY}">goat security: nothing public, nothing trusted by location, every site rebuilt in under an hour</a>: where goat runs this exchange, in the handshake of every mesh tunnel and every TLS connection.</p>
   </div>
 </section>
 """

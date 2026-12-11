@@ -409,7 +409,7 @@ def build():
     <h2>Where this goes</h2>
     <p><a href="{DH}">Diffie-Hellman: agreeing on a secret in public</a>: the exchange that ECDH runs on a curve, worked with small numbers.</p>
     <p><a href="{HYBRID}">Hybrid encryption: one message, encrypted once, readable by many people</a>: how X25519 and P-256 lock a content key for each reader.</p>
-    <p><a href="{SECURITY}">goat security: hard to get into, easy to rebuild</a>: where goat uses Curve25519: in its mesh tunnels and in the data it seals for named readers.</p>
+    <p><a href="{SECURITY}">goat security: nothing public, nothing trusted by location, every site rebuilt in under an hour</a>: where goat uses Curve25519: in its mesh tunnels and in the data it seals for named readers.</p>
   </div>
 </section>
 """
