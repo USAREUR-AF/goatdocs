@@ -89,3 +89,22 @@ page at 1440 px.
 | quick view, wide | "A partner's" touched the box edges | Wider box, hops 170 units |
 | quick view, narrow | The first tube covered the machine's label | Label moved right of the tube |
 | section | The figure sat below the status rows, off the first screen | Figure directly under the statement; status rows and links after it |
+
+## Round 9: one set of marks for both connection figures
+
+The quick view and the connection diagram are redrawn on one set of marks, each with one meaning: a box is a person, a
+program or another machine; an enclosure labeled in capitals is a boundary; a tube is an encrypted tunnel between two
+machines; a green line is an encrypted connection that proves both ends, named in words beside it; a dark line has no
+encryption of its own; dashed means built or designed, not yet in use; a numbered dot is a row in the tables. The quick
+view shows one machine drawn open with every kind of connection it has, and every box is joined to another. The
+connection diagram is the same drawing with the site's network, the three site management links and every connection
+numbered. The hop tables carry no line swatches. Rendered at 1120 and 464 wide, light and dark, and in the built pages at
+1440 px.
+
+| Figure | Defect | Fix |
+|---|---|---|
+| quick view and diagram, wide | The words under the incoming tunnels touched the boxes at each end | Narrower boxes, longer tunnels |
+| diagram, wide | "Break-glass node" touched its box edges | Wider boxes in that column |
+| diagram, narrow | The goatnet's label was cut after its first line | Label on two lines |
+| diagram, narrow | Two labels on the site management links overlapped | Set at different heights |
+| diagram, narrow | "boundary node" touched its box edges | Wider boxes in the two bottom rows |
