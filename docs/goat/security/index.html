@@ -631,7 +631,7 @@ environments:
         <div><dt>Usually</dt><dd class="usual">Most defenses draw a few boundaries that rarely move, and trust whatever gets inside.</dd></div>
         <div><dt>Here</dt><dd class="here">goat draws no boundary. Every connection, between people, machines or programs, has its own rule, set by who the two parties are and what they are doing; the rule changes when either changes. Every connection between the goatnet's machines travels inside a NetBird tunnel and carries its own keys; data leaves the goatnet only through a federation boundary node or a simple boundary node. Two services on one machine, front door to web services and web services to database, talk without leaving it; isolating each pair by the kernel and checking the caller, best practice for one host, is the designed next step (<a href="#mtls">the connection diagram</a>).</dd></div>
       </dl>
-      <p class="incode"><a href="notes/#code-no-connection-without-a-declared-rule">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-no-connection-without-a-declared-rule" aria-label="See it in the code: No connection without a declared rule">See it in the code</a></p>
     </div>
     <figure class="full"><div class="frame"><style>
 .pf{--l0:#1f8a55;--l1:#11868c;--l2:#2a6fc0;--l3:#6b8f1a;--l4:#5c7183;--l5:#0f7460;--l6:#2f8fb8;--l7:#7f8f2a;--pf-net:#e4e6da;--pf-zone:#e6ecdf;--pf-one:#4d564f;--pf-scan:#8a917f}
@@ -975,7 +975,7 @@ environments:
         <li><span class="status s-inuse">in use</span><span>nothing of a site is reachable from the public internet; every release is signed and verified</span></li>
         <li><span class="status s-built">built</span><span>one bundle, signed by the operator who builds it, that carries a release to a site that is cut off</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-machines-that-have-joined-keep-talking-with-no-l">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-machines-that-have-joined-keep-talking-with-no-l" aria-label="See it in the code: Machines that have joined keep talking with no link to any other site">See it in the code</a></p>
     </div>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 500" role="img" aria-label="Two drawings. First, an island with water all round it. Inside the island every party is joined freely to every other. Three small boats cross the water toward it: a drive, a maintenance laptop and an update. Second, an open field with no water and no shore: each party has its own identity and each connection between two parties has its own lock." font-family="var(--sans)">
 <defs><marker id="ag-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
@@ -1140,7 +1140,7 @@ environments:
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>every site on its owner's hardware; relays as the only thing in a cloud</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-every-site-runs-on-hardware-its-owner-holds">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-every-site-runs-on-hardware-its-owner-holds" aria-label="See it in the code: Every site runs on hardware its owner holds">See it in the code</a></p>
     </div>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 610" role="img" aria-label="Two sites drawn as solid plates, each holding four things: services, identity, keys and data. This is the owner&#x27;s hardware, and everything lives there. Above them a thin band is a cloud, and it holds one thing: a relay. A sealed connection between the two sites passes through the relay without being opened. Beside the relay two short lists say what it can see, which is sealed traffic, two addresses, and how much and when, and what it cannot see, which is contents, keys, identities and data. A second relay is drawn faintly: any relay can be replaced with no loss." font-family="var(--sans)">
 <defs><marker id="cu-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
@@ -1271,9 +1271,9 @@ environments:
         <dt>Here</dt><dd class="here">A goatnet (one goat environment, with its own mesh, sign-in service, certificate authority and data fabric) has one public name, used only to join. A relay behind the name passes the encrypted connection to the site.</dd>
       </dl>
       <ul class="ev">
-        <li><span class="status s-inuse">in use</span><span>"No host site has a public address." From goatcore's decision record <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md">that makes a public name on every relay the way into a goatnet</a></span></li>
+        <li><span class="status s-inuse">in use</span><span>"No host site has a public address." From goatcore's <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md">decision record 1192</a>, which makes a public name on every relay the way into a goatnet</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-no-site-has-a-public-address">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-no-site-has-a-public-address" aria-label="See it in the code: No site has a public address">See it in the code</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-join" class="viz" viewBox="8 0 464 332" role="img" aria-label="Joining, in four steps. One: a new device contacts the goatnet&#x27;s one public name. Two: a relay behind that name passes the encrypted connection through, and cannot read it. Three: the device presents a key that works once to the service that admits it, which is inside a site and has no address of its own. Four: the device gets its identity on the mesh, and the list of parties it may reach.">
 <rect x="338" y="30" width="126" height="124" rx="14" class="bxd"/>
@@ -1333,7 +1333,7 @@ environments:
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>"devices that have already joined keep talking" From goatcore's decision record <a href="https://github.com/USAREUR-AF/goatcore/blob/main/docs/adr/0201-enrollment-vs-mesh-op-separation.md">that keeps joining separate from the running mesh</a></span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-machines-connect-directly-a-relay-is-a-fallback">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-machines-connect-directly-a-relay-is-a-fallback" aria-label="See it in the code: Machines connect directly; a relay is a fallback">See it in the code</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-after" class="viz" viewBox="8 0 464 414" role="img" aria-label="After joining. Your device has direct encrypted connections to other devices, each connection with its own lock. Two devices that cannot reach each other directly are joined through a relay, which carries encrypted traffic it cannot read. Services are reached by names known only inside the mesh. The service that admitted the device is not in the path. From the internet, an observer sees encrypted packets between addresses, and nothing answers a probe.">
 <path d="M70 96L214 50" class="link" data-lint="nohead"/>
@@ -1388,7 +1388,7 @@ environments:
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>"The server does not even respond at all to an unauthorized client; it is silent and invisible." wireguard.com, Protocol</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-no-answer-to-a-packet-that-cannot-be-authenticat">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-no-answer-to-a-packet-that-cannot-be-authenticat" aria-label="See it in the code: No answer to a packet that cannot be authenticated">See it in the code</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-silent" class="viz" viewBox="8 0 464 278" role="img" aria-label="Two exchanges. A stranger sends a packet that the goat machine cannot authenticate, and gets no answer. A known machine sends a packet that the goat machine can authenticate, and the tunnel opens.">
 <rect x="16" y="16" width="150" height="62" rx="8" class="bxd"/>
@@ -1427,7 +1427,7 @@ environments:
         <li><span class="status s-inuse">in use</span><span>identities; declared rules, applied and checked by every stand-up</span></li>
         <li><span class="status s-built">built</span><span>off by default: a table of what each role may do; revoking an identity or holding a machine for review</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-no-connection-without-a-declared-rule">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-no-connection-without-a-declared-rule" aria-label="See it in the code: No connection without a declared rule">See it in the code</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-identity" class="viz" viewBox="8 0 464 538" role="img" aria-label="Four checks between a request and a service. One: who is asking; the identity is proven, each kind in its own way. Two: is there a declared rule; with no rule there is no connection, and a position on the network grants nothing. Checks one and two are in use. Three: may this role do this, by a declared table of roles. Four: is the identity still in good standing, meaning not revoked and not held for review. Checks three and four are built and off by default. A request that fails one check stops there.">
 <rect x="16" y="16" width="144" height="58" rx="8" class="bx"/>
@@ -1495,8 +1495,8 @@ environments:
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>the secret store; no central broker; sealing for named readers, in use for the data sets an owner seals</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-shared-data-sealed-for-named-readers-the-platfor">in the code</a></p>
-      <p class="more"><a href="../hybrid-encryption/">How one message is sealed once for many readers: hybrid encryption.</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-shared-data-sealed-for-named-readers-the-platfor" aria-label="See it in the code: Shared data sealed for named readers; the platform holds no key">See it in the code</a></p>
+      <p class="more">How one message is sealed once for many readers. <a class="cta" href="../hybrid-encryption/">Hybrid encryption</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-readers" class="viz" viewBox="8 0 464 312" role="img" aria-label="A secret is encrypted on your device before it reaches the secret store, which holds it and cannot read it. A shared message is sealed by the sender, carried by the data fabric, and opened only by a named reader. The fabric holds no key and has no central broker: machines pass the sealed message on.">
 <text x="16" y="24" class="t" font-size="16" font-weight="700">A secret</text>
@@ -1550,8 +1550,8 @@ environments:
         <li><span class="status s-inuse">in use</span><span>Data fabric link: TLS 1.3 with a hybrid post-quantum key exchange</span></li>
         <li><span class="status s-inuse">in use</span><span>Grant encryption: a data set sealed for named readers, turned on per data set</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-three-layers-of-encryption-each-with-its-own-key">in the code</a></p>
-      <p class="more"><a href="../hybrid-encryption/#goat">How each reader's key is sealed: hybrid encryption.</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-three-layers-of-encryption-each-with-its-own-key" aria-label="See it in the code: Three layers of encryption, each with its own keys">See it in the code</a></p>
+      <p class="more">How each reader's key is sealed. <a class="cta" href="../hybrid-encryption/#goat">Hybrid encryption in goat</a></p>
     </div>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 735" role="img" aria-label="An onion of three layers around one message. The outer layer is the mesh tunnel between two machines, a WireGuard tunnel whose keys only those two machines hold. Inside it is the data fabric link between a program and a router, which prefers a hybrid post-quantum key exchange and applies access rules by identity. Inside that is grant encryption, which the owner can turn on to seal a data set for named readers, so that routers and the platform hold no key. At the center is the message itself, a small readable record. With grant encryption turned on, opening a message takes all three keys, each held by a different party; without it, two." font-family="var(--sans)">
 <defs><marker id="ly-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
@@ -1704,7 +1704,7 @@ environments:
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>direct connections between machines; a relay only as a fallback</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-machines-connect-directly-a-relay-is-a-fallback">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-machines-connect-directly-a-relay-is-a-fallback" aria-label="See it in the code: Machines connect directly; a relay is a fallback">See it in the code</a></p>
     </div>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 500" role="img" aria-label="Two paths between the same two sites. The usual path is long: it leaves the first site, passes a gateway, an aggregation point, a distant hub and another gateway, and at each of those stops the traffic is opened and wrapped again. The path here is one direct line between the two sites with its locks closed the whole way. A relay is drawn as a second carrier for when no direct line exists, and it stays closed too." font-family="var(--sans)">
 <defs><marker id="pt-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
@@ -2082,8 +2082,9 @@ environments:
         <li><span class="status s-designed">designed</span><span>On one machine, the front door&#x27;s connections kernel-isolated with the caller&#x27;s identity checked (decision record 1323).</span></li>
         <li><span class="status s-designed">designed</span><span>Every hop on a FIPS 140-3 validated module (decision records 1302 and 1305).</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-a-client-certificate-required-on-every-link-to-a">in the code</a></p>
-      <p class="more">Site management links run on the site's own network instead of a tunnel: database replication between the two core hosts and collection by the monitoring hosts, in use; SSH from the break-glass node, designed. A goatlite on a LAN also serves its front door on that LAN. <a href="connections/">Every connection one by one: this figure with every connection numbered, the handshake, who issues each certificate, and which encryption runs in a validated module.</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-a-client-certificate-required-on-every-link-to-a" aria-label="See it in the code: A client certificate required on every link to a data router">See it in the code</a></p>
+      <p class="more">Site management links run on the site's own network instead of a tunnel: database replication between the two core hosts and collection by the monitoring hosts, in use; SSH from the break-glass node, designed. A goatlite on a LAN also serves its front door on that LAN.</p>
+      <p class="more">The connections page numbers every connection in this figure, and shows the handshake, who issues each certificate, and which encryption runs in a validated module. <a class="cta" href="connections/">Every connection, one by one</a></p>
     </div>
   </div>
 </section>
@@ -2101,7 +2102,7 @@ environments:
       <ul class="ev">
         <li><span class="status s-inuse">in use</span><span>goatbuilder 0.8.0: each refusal has an error code, and <code>goatbuilder explain &lt;code&gt;</code> gives the cause and the fix</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-a-deploy-refuses-what-it-cannot-verify">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-a-deploy-refuses-what-it-cannot-verify" aria-label="See it in the code: A deploy refuses what it cannot verify">See it in the code</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-chain" class="viz" viewBox="8 0 464 518" role="img" aria-label="The chain from a commit to a running machine. A commit is signed by its author. The release list, which says which release runs where, is signed. An image is named by its content hash. Before a deploy changes a machine it checks the signature on the release list, the content hash of every image, that the source matches the repository, and that the earlier stage runs this release. If one check fails, the deploy refuses and nothing changes.">
 <rect x="16" y="16" width="448" height="58" rx="8" class="bx"/>
@@ -2153,7 +2154,7 @@ environments:
         <li><span class="status s-built">built</span><span>the declaration, the generated rules, the records and the audit trail, for assessors working under the Risk Management Framework and for security engineers</span></li>
         <li><span class="status s-built">built</span><span>OCSF records in write-once storage; CEF over syslog to an organization's collector</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-security-records-normalized-to-ocsf-and-forwarde">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-security-records-normalized-to-ocsf-and-forwarde" aria-label="See it in the code: Security records normalized to OCSF, and forwarded to your collector as CEF over syslog">See it in the code</a></p>
     </div>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 640" role="img" aria-label="At the center, one declaration: a document listing the machines, the exact versions by content hash, the allowed connections, who may do what, and the signed, reviewed changes. An arrow from it to the left builds the running system. An arrow from it to the right goes to the assessor, who reads the same files. The running system leaves records: deploy and check records, an audit trail, security events in OCSF, and service events over OpenTelemetry. The security events are forwarded to your monitoring platform as CEF over syslog, by setting one address. Outside the system, drawn with dashed lines, are three checks that an organization still runs from outside: vulnerability scans, configuration baselines and web application testing." font-family="var(--sans)">
 <defs><marker id="sd-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
@@ -2328,9 +2329,9 @@ environments:
         <tr><td data-l="">Signatures and certificates</td><td data-l="Today"><span class="status s-inuse">in use</span> ECDSA P-256 signatures from goat's own authority and SPIRE; a program's client certificate, issued by goat's authority, holds an Ed25519 key</td><td data-l="Next step"><span class="status s-designed">designed</span> ML-DSA once the validated module, the TLS stack on both ends and the issuer support it</td></tr>
         <tr><td data-l="">Symmetric encryption</td><td data-l="Today"><span class="status s-inuse">in use</span> AES-256-GCM in sealed data; AES-GCM in TLS 1.3</td><td data-l="Next step">none</td></tr>
       </table>
-      <p class="incode"><a href="notes/#code-post-quantum-key-exchange-preferred-on-the-data">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-post-quantum-key-exchange-preferred-on-the-data" aria-label="See it in the code: Post-quantum key exchange preferred on the data fabric">See it in the code</a></p>
       <p class="pq-hops">The design every connection follows, its key exchange included, is under <a href="#mtls">Mutual TLS</a> and, connection by connection, on <a href="connections/">the connections page</a>; each hop's key exchange today is in <a href="notes/#mtls">the notes</a>.</p>
-      <p class="more"><a href="../quantum-and-llms/">Why quantum computers and AI models put today's public-key math under threat.</a></p>
+      <p class="more">Why quantum computers and AI models put today's public-key math under threat. <a class="cta" href="../quantum-and-llms/">Quantum and AI threats</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-quantum" class="viz" viewBox="8 0 464 382" role="img" aria-label="Today two machines agree on a key, and a recorder keeps the encrypted traffic. Years later, with a quantum computer, a recording protected by one key exchange of the usual kind opens. A recording protected by two key exchanges, the usual kind and one built to resist that computer, stays closed, because both must be broken to read the traffic.">
 <text x="16" y="24" class="t" font-size="16" font-weight="700">Today</text>
@@ -2381,7 +2382,7 @@ environments:
         <li><span class="status s-built">built</span><span>decoy names, web paths and credentials</span></li>
         <li><span class="status s-designed">designed</span><span>decoys on the data fabric, and decoy credentials that a provider issues</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-decoy-names-web-paths-and-credentials">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-decoy-names-web-paths-and-credentials" aria-label="See it in the code: Decoy names, web paths and credentials">See it in the code</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-decoy" class="viz" viewBox="8 0 464 276" role="img" aria-label="A site offers real names, real web paths and real services, and also a decoy that nothing has a reason to use. When an intruder uses the decoy, the first use raises an alert, and the alert reaches the operator on call.">
 <text x="16" y="24" class="t" font-size="16" font-weight="700">What a site offers</text>
@@ -2426,7 +2427,7 @@ environments:
       <ul class="ev">
         <li><span class="status s-measured">measured</span><span>a site taken down in 5 min 54 s; a whole site built in 38 min 12 s of machine time</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-a-site-taken-down-by-one-command">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-a-site-taken-down-by-one-command" aria-label="See it in the code: A site taken down by one command">See it in the code</a></p>
     </div>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 756" role="img" aria-label="A race of clocks on one logarithmic time axis, from seconds to more than a year. An attacker&#x27;s clocks, each with an earlier value and a current value: the average time to exploit a flaw, 63 days then and 5 days now; the average time from a first foothold to moving through the network, 1 hour 58 minutes then and 29 minutes now, with the fastest seen at 27 seconds; the median time inside before being noticed, 416 days then and 14 days now. A defender&#x27;s usual clocks: 55 days to fix half of the critical flaws once a fix exists; a mean of 241 days to identify and contain a data breach; more than a month to recover after ransomware for 34 organizations in 100. The clocks measured here: a site taken down in 5 minutes 54 seconds, which is faster than the average time to start moving; and a whole site built again in 38 minutes 12 seconds, which is of the same order as that time and far faster than every usual defender clock and than the time intruders usually stay." font-family="var(--sans)">
 <defs><marker id="tm-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
@@ -2609,7 +2610,7 @@ environments:
         <ul class="ev">
           <li><span class="status s-designed">designed</span><span>the site's secrets replaced as part of a rebuild</span></li>
         </ul>
-      <p class="incode"><a href="notes/#code-a-whole-site-built-by-one-command">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-a-whole-site-built-by-one-command" aria-label="See it in the code: A whole site built by one command">See it in the code</a></p>
       </div>
       <figure><div class="frame"><svg id="fig-rebuild" class="viz" viewBox="8 0 464 334" role="img" aria-label="A cycle. A declaration in a repository is built into a running site by one command; the build is 38 min 12 s of machine time. One command takes the site down again in 5 min 54 s. Every rebuild installs every machine again from the declaration.">
 <rect x="16" y="118" width="150" height="76" rx="8" class="bxa"/>
@@ -2651,9 +2652,9 @@ environments:
           <li class="wsum"><span class="wn"><b>Whole site</b><small>all stages, plus 1 min 30 s between them.</small></span><span class="wt"><i style="left:0;width:100%"></i></span><span class="wd">38:12</span></li>
       </ol>
     </div>
-    <p class="more"><a href="phoenix/">Phoenix, the site rebuild in full: what comes back, what never does, and the two modes, hygiene and eviction.</a></p>
-    <p class="more"><a href="notes/#rebuild">What a rebuild removes, and what release 1.0 requires.</a></p>
-    <p class="more"><a href="notes/#rebuild-peers">Who else rebuilds to defend, with sources.</a></p>
+    <p class="more">The site rebuild in full: what comes back, what never does, and the two modes, hygiene and eviction. <a class="cta" href="phoenix/">Phoenix, the site rebuild</a></p>
+    <p class="more">What a rebuild removes, and what release 1.0 requires. <a class="cta" href="notes/#rebuild">Rebuild in the notes</a></p>
+    <p class="more">Who else rebuilds to defend, with sources. <a class="cta" href="notes/#rebuild-peers">Others who rebuild</a></p>
   </div>
 </section>
 
@@ -2672,7 +2673,7 @@ environments:
         <li><span class="status s-built">built</span><span>each site runs its own sign-in and mesh control, both tested with the link cut</span></li>
         <li><span class="status s-built">built</span><span>changes made in the portal and the administration console at a site that is cut off, merged when the link returns, tested with the link cut</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-machines-that-have-joined-keep-talking-with-no-l">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-machines-that-have-joined-keep-talking-with-no-l" aria-label="See it in the code: Machines that have joined keep talking with no link to any other site">See it in the code</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-island" class="viz" viewBox="8 0 464 312" role="img" aria-label="A site whose link to the other sites is cut. Inside the site, sign-in, the mesh and data keep running. Access changes at a site that is cut off are designed, and drawn with a dashed outline. Nothing has to leave the site for it to keep working.">
 <rect x="16" y="16" width="150" height="56" rx="8" class="bx"/>
@@ -2715,7 +2716,7 @@ environments:
         <li><span class="status s-built">built</span><span>the hub's sever directive: nothing a severed site writes reaches another site, tested with the link cut</span></li>
         <li><span class="status s-designed">designed</span><span>a severed site rejoins after it is built again and loaded from the hub</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-the-hub-s-sever-directive-nothing-a-severed-site">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-the-hub-s-sever-directive-nothing-a-severed-site" aria-label="See it in the code: The hub&#x27;s sever directive: nothing a severed site writes reaches another site">See it in the code</a></p>
     </div>
     <figure><div class="frame"><svg id="fig-hub" class="viz" viewBox="8 0 464 330" role="img" aria-label="The hub, the site with authority, severs a site. The link between the severed site and the others is ended, and nothing the severed site writes afterward reaches another site. The severed site still works, alone, for the people there. To rejoin, it is built again and loaded from the hub.">
 <rect x="152" y="16" width="176" height="56" rx="8" class="bxa"/>
@@ -2764,7 +2765,7 @@ environments:
         <li><span class="status s-built">built</span><span>the simple boundary node, as a machine type, outbound</span></li>
         <li><span class="status s-designed">designed</span><span>inbound through the simple boundary node, from one declared sender (decision record 1327, accepted 10 Dec 2026, goatcore #3330)</span></li>
       </ul>
-      <p class="incode"><a href="notes/#code-federation-between-two-environments-set-up-and-b">in the code</a></p>
+      <p class="incode"><a class="cta" href="notes/#code-federation-between-two-environments-set-up-and-b" aria-label="See it in the code: Federation between two environments, set up and backed out by one command">See it in the code</a></p>
     </div>
     <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 470" role="img" aria-label="Two owners&#x27; environments, drawn as two plates with a gap between them. A federation boundary node stands at the edge of each. From the first owner, two sets of data that the owner released travel to the node and cross to the other side through one sealed tunnel between the two nodes. A third set, not released, stops before the node and does not cross. On the other side the receiving node makes two separate checks, first whether it recognizes the sender and then whether the sender is authorized, before the released data arrives." font-family="var(--sans)">
 <defs><marker id="bf-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>

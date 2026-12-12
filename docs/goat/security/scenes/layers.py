@@ -125,7 +125,7 @@ def html():
          ("in use", "Data fabric link: TLS 1.3 with a hybrid post-quantum key exchange"),
          ("in use", "Grant encryption: a data set sealed for named readers, turned on per data set")],
         figure_wide() + "\n" + figure_narrow(), mark(),
-        more=("../hybrid-encryption/#goat", "How each reader's key is sealed: hybrid encryption."))
+        more=("../hybrid-encryption/#goat", "How each reader's key is sealed.", "Hybrid encryption in goat"))
 
 
 def notes():

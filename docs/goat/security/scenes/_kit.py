@@ -109,7 +109,7 @@ def scene(sid, eyebrow, title, known, usually, here, you, status, figure_html, m
     rows = "\n".join(f'        <li><span class="status {cls[w]}">{w}</span><span>{t}</span></li>' for w, t in status)
     ev = f'      <ul class="ev">\n{rows}\n      </ul>\n' if status else ""
     if more:
-        ev += f'      <p class="more"><a href="{more[0]}">{more[1]}</a></p>\n'
+        ev += f'      <p class="more">{more[1]} <a class="cta" href="{more[0]}">{more[2]}</a></p>\n'
     say = f'''      <div class="mk-anchor" aria-hidden="true">{mark_html}</div>
       <p class="eyebrow">{eyebrow}</p>
       <h2>{title}</h2>
