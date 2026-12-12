@@ -321,6 +321,8 @@ def render():
         fill["SCENE_MARK_" + name.upper()] = mod.mark()
         if hasattr(mod, "notes"):
             notes.append(mod.notes())
+        if hasattr(mod, "connections"):
+            conn_body = mod.connections()
     page = read(HERE, "page.html")
     for key, value in fill.items():
         page = page.replace("{{" + key + "}}", value)
@@ -352,8 +354,12 @@ def render():
     for key, value in {"ICON": icon, "CSS": fill["CSS"], "TOC": toc, "NOTES": body}.items():
         note = note.replace("{{" + key + "}}", value)
     note = re.sub(measure, put, note)
+    conn = read(HERE, "connections-page.html")
+    for key, value in {"ICON": icon, "CSS": fill["CSS"], "BODY": conn_body}.items():
+        conn = conn.replace("{{" + key + "}}", value)
     return (HEAD + page, HEAD.replace("page.html, figures.py and run.json", "notes-page.html, notes-own.html and the scenes") + note,
-            HEAD.replace("page.html, figures.py and run.json", "phoenix-page.html and phoenix-figs/") + phoenix(icon, fill["CSS"]))
+            HEAD.replace("page.html, figures.py and run.json", "phoenix-page.html and phoenix-figs/") + phoenix(icon, fill["CSS"]),
+            HEAD.replace("page.html, figures.py and run.json", "connections-page.html and scenes/mtls.py") + breakable(labeled(conn)))
 
 
 def phoenix(icon, css):
@@ -370,11 +376,13 @@ def phoenix(icon, css):
 
 def main():
     check = "--check" in sys.argv[1:]
-    page, note, phx = render()
+    page, note, phx, conn = render()
     page, note = sitebar.apply(page, "goat/security/"), sitebar.apply(note, "goat/security/notes/")
     phx = sitebar.apply(phx, "goat/security/phoenix/")
+    conn = sitebar.apply(conn, "goat/security/connections/")
     bad = 0
-    for out, text in ((OUT, page), (os.path.join(HERE, "notes", "index.html"), note), (os.path.join(HERE, "phoenix", "index.html"), phx)):
+    for out, text in ((OUT, page), (os.path.join(HERE, "notes", "index.html"), note), (os.path.join(HERE, "phoenix", "index.html"), phx),
+                      (os.path.join(HERE, "connections", "index.html"), conn)):
         if check:
             if not os.path.exists(out) or read(out) != text:
                 print(f"{os.path.relpath(out, ROOT)} is not current: run python3 -I docs/goat/security/build.py")

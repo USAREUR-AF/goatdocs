@@ -157,7 +157,7 @@ def shield(f, cx, cy, w=84):
 # for the post-quantum column. later, laterc, laterh: an outline, green, blue or gray, for protection not running yet.
 HOPS = [
     ("1", "Browser to front door", "leaves", "signin", True,
-     [("mesh", "Yes:", "every person reaches the front door through the mesh, from a computer joined to it."),
+     [("mesh", "The mesh:", "every person reaches the front door through it, from a computer joined to it."),
       ("later", "Next step, designed:", "before a device joins the mesh, it reaches enrollment only, nothing else.")],
      [("signin", "Server certificate, then sign-in:", "the front door shows its certificate and the browser checks it; the person then signs in.")],
      [("pq", "Yes:", "X25519MLKEM768, the hybrid key current browsers offer.")],
@@ -167,8 +167,8 @@ HOPS = [
     ("3", "Web services to database", "host", "host", True, [], [], [],
      "In use. Next step: in review (goatcore #3297)"),
     ("4", "Data publisher to data router", "leaves", "pq", True,
-     [("mesh", "Yes,", "from a data publisher joined to the mesh, over the LAN or the internet."),
-      ("mesh", "Built, the default:", "the router listens on its mesh address and on loopback only; a device on the site's "
+     [("mesh", "The mesh,", "from a data publisher joined to it, over the LAN or the internet."),
+      ("mesh", "Mesh address only:", "the router listens on its mesh address and on loopback only; a device on the site's "
        "network that cannot join the mesh reaches the fabric through an octopod or a tactical pod (decision record 1326, "
        "goatcore #3328). A goatlite on a LAN adds a listener on its own LAN address for the goat programs on that box.")],
      [("pq", "Mutual TLS:", "the router requires the program's certificate and shows its own.")],
@@ -176,14 +176,14 @@ HOPS = [
        "goat's other programs in a deployed image that dial the router; grant-keyd's FIPS build offers it alone (goatcore #3332).")],
      "In use"),
     ("5", "Data router to data router", "leaves", "pq", True,
-     [("mesh", "Yes:", "between two sites, and from the federation boundary node's router to the site's own router.")],
+     [("mesh", "The mesh:", "between two sites, and from the federation boundary node's router to the site's own router.")],
      [("pq", "Mutual TLS:", "each router shows a certificate from goat's own authority and checks the other's.")],
      [("pq", "Yes:", "a hybrid key with ML-KEM: SecP256r1MLKEM768 when the dialing router runs the FIPS image, "
        "X25519MLKEM768 otherwise.")],
      "In use"),
     ("6", "Federation boundary node to a partner's goatnet", "leaves", "pq", False,
-     [("own", "No, its own tunnel:", "the partner is another sovereign. The link runs in the federation boundary node's own "
-       "tunnel to the partner's, WireGuard or IPsec as the two goatnets agree, outside both meshes.")],
+     [("own", "A tunnel of its own, by design:", "a partner is another sovereign, so neither goatnet joins the other's mesh. "
+       "The federation boundary node holds one tunnel to that partner's, WireGuard or IPsec as the two goatnets agree.")],
      [("pq", "Mutual TLS:", "the federation boundary node's router trusts only that partner's authority and one certificate "
        "name, and shows ours.")],
      [("pq", "Yes, when the partner offers a hybrid key with ML-KEM.", "Refusing any other key is built, off by default.")],
@@ -196,14 +196,14 @@ HOPS = [
        "host agents on v0.85.0; set to permissive for the development goatnet only, not yet deployed there.")],
      "In use: X25519"),
     ("8", "Administrator to machine", "leaves", "ssh", True,
-     [("mesh", "Yes:", "SSH runs over the mesh, a separate session to each machine."),
+     [("mesh", "The mesh:", "SSH runs over it, a separate session to each machine."),
       ("later", "Next step, designed:", "on the site's network, SSH from the break-glass node, keys at each end (decision record 1326, goatcore #3313).")],
      [("ssh", "SSH keys:", "the machine proves its host key; the administrator proves a key on the administrators' list.")],
      [("pq", "Yes, by default:", "a hybrid key, NTRU Prime with X25519 on Ubuntu 24.04. The small computers' image allows "
        "only approved classical keys, to stay inside its validated module.")],
      "In use"),
     ("9", "Database to database: replication between machines", "leaves", "classic", True,
-     [("mesh", "Between sites, yes:", "replication runs inside the NetBird tunnel."),
+     [("mesh", "Between sites, the mesh:", "replication runs inside the NetBird tunnel."),
       ("none", "Core A to Core B:", "on the site's network (decision record 1326, goatcore #3313).")],
      [("later", "Design:", "decision record 1326.")],
      [("later", "Between sites:", "the NetBird tunnel's key (hop 7). Design: decision record 1326."),
@@ -217,8 +217,8 @@ HOPS = [
      [("later", "Design:", "decision record 1326.")],
      "In use. Design: decision record 1326"),
     ("11", "Simple boundary node and a system that is not goat", "leaves", "out", False,
-     [("own", "No, its own tunnel:", "one link to one known far end, WireGuard (stage 1) or IPsec (stage 2), outside the "
-       "mesh; outbound, inbound or both, as declared per link (decision record 1327, in review, goatcore #3330). Outbound reads its feeds from the data router inside "
+     [("own", "A tunnel of its own, by design:", "one link to one known far end, WireGuard (stage 1) or IPsec (stage 2), so a "
+       "system that is not goat never joins the mesh; outbound, inbound or both, as declared per link (decision record 1327, in review, goatcore #3330). Outbound reads its feeds from the data router inside "
        "the mesh, with mutual TLS."),
       ("later", "Inbound, designed:", "messages enter only through the link's tunnel, from the one declared sender, "
        "format-checked and rate-limited, and are published under the outside system's own slot.")],
@@ -474,7 +474,7 @@ def map_narrow():
 SWATCH = {"mesh": "hsw-mesh", "pq": "hsw-pq", "classic": "hsw-classic", "signin": "hsw-signin", "ssh": "hsw-ssh",
           "host": "hsw-host", "later": "hsw-later", "laterc": "hsw-classic hsw-out", "laterh": "hsw-host hsw-out",
           "none": "hsw-none", "own": "hsw-own", "out": "hsw-leave", "enroll": "hsw-enroll"}
-HOP_HEADS = ["Hop", "Inside a NetBird tunnel", "Both ends identified", "Post-quantum key", "Today"]
+HOP_HEADS = ["Hop", "Tunnel", "Both ends identified", "Post-quantum key", "Today"]
 
 
 def _cell(cells):
@@ -1070,6 +1070,89 @@ def fips_narrow():
     return f.svg()
 
 
+# ---- the quick view: one chain, every hop that leaves a machine drawn the same way ------------------
+QUICK_ALT = ("Four boxes in a row joined by three identical links: a program on another machine, a data router on one "
+             "machine at a site, the site's boundary node, and a partner's goatnet. Each link is a line inside a tube: "
+             "the tube is an encrypted tunnel between the two machines, the line is mutual TLS between the two programs. "
+             "The first two links run in the goatnet's mesh tunnel; the link to the partner runs in a tunnel of its own. "
+             "Inside the site's machine, a service and its database are joined by a short link that never leaves the "
+             "machine: kernel-isolated, the caller's identity checked.")
+TUBE = 26       # the tunnel's height around the line
+
+
+def _tube(f, x1, y1, x2, y2):
+    """A hop that leaves a machine: an encrypted tunnel, and mutual TLS inside it. Every such hop is drawn this way."""
+    if y1 == y2:
+        f.rect(x1, y1 - TUBE / 2, x2 - x1, TUBE, TUBE / 2, SOFT, ACC, 1.5)
+    else:
+        f.rect(x1 - TUBE / 2, y1, TUBE, y2 - y1, TUBE / 2, SOFT, ACC, 1.5)
+    f.path(f"M{x1} {y1}L{x2} {y2}", stroke=ACC, sw=5, cap="butt")
+    f.o[-1] = f.o[-1].replace("/>", ' data-lint="nohead"/>')
+
+
+def _inside(f, x1, y1, x2, y2):
+    """A hop between two services on one machine: nothing leaves the machine, so there is no tunnel to draw."""
+    f.path(f"M{x1} {y1}L{x2} {y2}", stroke=INK, sw=5, cap="butt")
+    f.o[-1] = f.o[-1].replace("/>", ' data-lint="nohead"/>')
+
+
+def _key(f, x, y, rows_outer, rows_inner, size=14):
+    """The only key: the two layers of a hop that leaves a machine."""
+    f.rect(x, y - TUBE / 2, 56, TUBE, TUBE / 2, SOFT, ACC, 1.5)
+    y2 = f.lines(x + 70, y + 5, rows_outer, size, fill=INK) + 8
+    f.path(f"M{x} {y2 - 5}L{x + 56} {y2 - 5}", stroke=ACC, sw=5, cap="butt")
+    f.o[-1] = f.o[-1].replace("/>", ' data-lint="nohead"/>')
+    return f.lines(x + 70, y2, rows_inner, size, fill=INK)
+
+
+def quick_wide():
+    f = Fig(1120, 338, QUICK_ALT, uid="mq")
+    y = 82
+    f.rect(298, 20, 248, 232, 10, PAPER, LINE, 2)                       # one machine at a site
+    tag(f, 314, 42, "ONE MACHINE AT A SITE", 13.5)
+    _tube(f, 144, y, 314, y); _tube(f, 530, y, 700, y); _tube(f, 830, y, 980, y)
+    node(f, 24, y - 36, 120, 72, "A program", ("another machine",))
+    node(f, 314, y - 30, 216, 60, "Data router", ())
+    node(f, 700, y - 36, 130, 72, "Boundary node", ("at the same site",))
+    node(f, 980, y - 36, 116, 72, "A partner's", ("goatnet",), subsize=16)
+    for cx, second in ((229, "in the mesh tunnel"), (615, "in the mesh tunnel"), (905, "in a tunnel of its own")):
+        f.t(cx, y + 36, "mutual TLS", 14.5, 700, INK, "middle")
+        f.t(cx, y + 55, second, 14.5, 400, INK, "middle")
+    _inside(f, 410, 176, 434, 176)
+    node(f, 314, 154, 96, 44, "Service", (), size=15)
+    node(f, 434, 154, 96, 44, "Database", (), size=15)
+    f.t(422, 222, "kernel-isolated,", 14.5, 400, INK, "middle")
+    f.t(422, 241, "the caller's identity checked", 14.5, 400, INK, "middle")
+    _key(f, 24, 286, ["The tube: an encrypted tunnel between two machines, each with its own key."],
+         ["The line: mutual TLS between two programs, each showing a certificate."])
+    return f.svg()
+
+
+def quick_narrow():
+    f = Fig(464, 784, QUICK_ALT, narrow=True, uid="mqn")
+    x = 146
+    f.rect(16, 122, 432, 268, 10, PAPER, LINE, 2)
+    tag(f, 176, 146, "ONE MACHINE AT A SITE", 14)
+    _tube(f, x, 76, x, 164); _tube(f, x, 300, x, 452); _tube(f, x, 512, x, 610)
+    node(f, 46, 16, 200, 60, "A program", ("another machine",), subsize=14)
+    node(f, 46, 164, 200, 136, "Data router", ())
+    node(f, 46, 452, 200, 60, "Boundary node", ("at the same site",), subsize=14)
+    node(f, 46, 610, 200, 60, "A partner's goatnet", ())
+    for cy, second in ((96, "in the mesh tunnel"), (414, "in the mesh tunnel"), (554, "in a tunnel of its own")):
+        f.t(x + 28, cy, "mutual TLS", 14.5, 700, INK)
+        f.t(x + 28, cy + 19, second, 14.5, 400, INK)
+    _inside(f, 350, 216, 350, 248)
+    node(f, 286, 172, 128, 44, "Service", (), size=15)
+    node(f, 286, 248, 128, 44, "Database", (), size=15)
+    f.t(350, 320, "kernel-isolated,", 14, 400, INK, "middle")
+    f.t(350, 339, "the caller's", 14, 400, INK, "middle")
+    f.t(350, 358, "identity checked", 14, 400, INK, "middle")
+    _key(f, 16, 706, ["The tube: an encrypted tunnel between", "two machines, each with its own key."],
+         ["The line: mutual TLS between two", "programs, each showing a certificate."], 14)
+    return f.svg()
+
+
+
 def figure_wide():
     return [map_wide(), handshake_wide(), chain_wide(), fips_wide()]
 
@@ -1088,24 +1171,56 @@ def mark():
 
 
 def html():
+    """The section on the security page: the quick view, figure first. Everything else is on the connections page."""
     s = scene(
         "mtls", "Mutual TLS", "Every connection: both ends prove who they are",
         "mutual TLS (mTLS), client certificates, SPIFFE, post-quantum key exchange, FIPS 140-3",
         "With ordinary TLS only the server shows a certificate. The site learns who you are later, from a password.",
-        "With mutual TLS both ends show one. In goat every connection between two of a goatnet's machines travels inside a "
-        "NetBird tunnel and carries its own TLS inside it; between two services on one machine the design is kernel isolation with the "
-        "caller checked, best practice for one host. The connection diagram shows each connection; the tables give its protection, whether its "
-        "key is post-quantum, and its status.",
-        None,
-        [],
-        "{F1}", mark())
+        "Every connection that leaves a machine has two layers: an encrypted tunnel between the two machines, and inside "
+        "it mutual TLS between the two programs. On one machine, the kernel isolates the link and the service checks its "
+        "caller. To a partner, the same two layers in a tunnel of its own: a partner is another sovereign, so neither "
+        "goatnet joins the other's mesh.",
+        None, [], "{F1}", mark())
+    status = [("in use", "The mesh tunnel between every pair of a goatnet's machines, and mutual TLS with a post-quantum "
+                         "hybrid key on every link to a data router and between data routers."),
+              ("built", "The link to a partner's goatnet; it runs once a goatnet has a partner."),
+              ("built", "On one machine, the database link: a Unix socket, each service signing in as its own database "
+                        "user. The front door's links on one machine are designed (decision record 1323)."),
+              ("designed", "Every hop on a FIPS 140-3 validated module (decision records 1302 and 1305).")]
+    rows = "\n".join(f'        <li>{status_tag(w)}<span>{esc(t)}</span></li>' for w, t in status)
+    after = ('    <div class="say wide">\n      <ul class="ev">\n' + rows + '\n      </ul>\n'
+             '      <p class="more">A person\'s browser, an administrator\'s SSH session and a site\'s three management '
+             'links follow the same rule by their own means. <a href="connections/">Every connection one by one: the full '
+             'connection diagram, the handshake, who issues each certificate, and which encryption runs in a validated '
+             'module.</a></p>\n    </div>\n')
+    s = s.replace("{F1}", quick_wide() + "\n" + quick_narrow())
+    return s.replace("  </div>\n</section>", after + "  </div>\n</section>")
+
+
+def connections():
+    """The connections page: every connection one by one. Four sections in the page's own scene classes."""
     w, n = figure_wide(), figure_narrow()
-    more = ('    <figure class="full"><div class="frame">' + w[1] + "\n" + n[1] + '</div></figure>\n'
-            '    <figure class="full"><div class="frame">' + w[2] + "\n" + n[2] + '</div></figure>\n'
-            '    <figure class="full"><div class="frame">' + w[3] + "\n" + n[3] + '</div></figure>\n'
-            '    <p class="more"><a href="notes/#mtls">Every hop with its configuration file, every certificate with its lifetime, and the FIPS detail.</a></p>\n')
-    s = s.replace("{F1}", w[0] + "\n" + n[0] + "\n" + hop_table())
-    return s.replace("  </div>\n</section>", more + "  </div>\n</section>")
+
+    def sec(sid, title, lead, body):
+        return (f'<section class="scene center" id="{sid}">\n  <div class="wrap">\n    <div class="say wide">\n'
+                f'      <h2>{title}</h2>\n      <p class="lead">{lead}</p>\n    </div>\n{body}  </div>\n</section>')
+
+    def fig(k, extra=""):
+        return '    <figure class="full"><div class="frame">' + w[k] + "\n" + n[k] + extra + '</div></figure>\n'
+    return "\n".join([
+        sec("map", "Every connection at one site",
+            "One site's core host, the machines around it and the two kinds of boundary node, with every connection "
+            "numbered. The tables under the diagram give each connection's tunnel, how its two ends are identified, its "
+            "key exchange and its status.", fig(0, "\n" + hop_table())),
+        sec("handshake", "The handshake: a certificate from each end",
+            "TLS 1.3 with a client certificate, as a program and a data router run it.", fig(1)),
+        sec("authorities", "Who issues each certificate",
+            "Four authorities issue goat's certificates, each trusted for one purpose.", fig(2)),
+        sec("fips", "Which encryption runs in a FIPS 140-3 validated module",
+            "Each component, the module it runs on and its status.",
+            fig(3) + '    <p class="more"><a href="../notes/#mtls">Every hop with its configuration file, every certificate '
+                     'with its lifetime, and the FIPS detail.</a></p>\n'),
+    ])
 
 
 # ---- the notes page: the expert layer --------------------------------------------------------------

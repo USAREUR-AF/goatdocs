@@ -20,12 +20,13 @@ once on the page, and detail goes to the notes page.
 | `replay.js` | copy buttons and the first screen's replay of the build |
 | `icon.svg` | the page icon, inlined as a data URL |
 | `build.py` | writes `index.html`; `--check` fails when it is not current |
+| `connections-page.html` | the connections page, `connections/`: every connection one by one. The section "Every connection: both ends prove who they are" on the security page keeps one figure, the same drawing for every hop that leaves a machine; the connection diagram, the hop tables, the handshake, the issuing authorities and the FIPS 140-3 figure are on this page, all drawn by `scenes/mtls.py` |
 | `phoenix-page.html` | the Phoenix page, `phoenix/`: the site rebuild as a security design, with the status of each part read from goatcore `main` |
 | `phoenix-figs/` | its five figures, fixed-layout SVG colored by classes the page maps onto this page's tokens |
 | `critique-log.md` | the rounds of looking at the rendered page, and what each changed |
 
 ```sh
-python3 -I docs/goat/security/build.py           # write index.html, notes/ and phoenix/
+python3 -I docs/goat/security/build.py           # write index.html, notes/, phoenix/ and connections/
 python3 -I docs/goat/security/build.py --check   # what CI runs
 ```
 
