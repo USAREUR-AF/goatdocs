@@ -247,7 +247,7 @@ MAP_ALT = (f"{TITLE}. {SUBTITLE} The diagram is four boundaries, one inside the 
            "Connection 1, users to the front door: TLS then sign-in, inside a tunnel, in use. "
            "Connection 2, twice, the front door to the sign-in services and to the other web services: stays on the "
            "machine, in use. Connection 3, twice, those services to the database: stays on the machine, in use. "
-           "Connection 4, data publishers to the data router, and the data router to the simple boundary node: mutual "
+           "Connection 4, data publishers to the data router: mutual "
            "TLS inside a tunnel, in use. Connection 5, the data router to another site's data router and to the "
            "federation boundary node: mutual TLS inside a tunnel, in use. Connection 6, the federation boundary node to "
            "a partner's goatnet: mutual TLS in a tunnel of its own, built, not yet in use. Connection 7 is the tunnel "
@@ -255,7 +255,8 @@ MAP_ALT = (f"{TITLE}. {SUBTITLE} The diagram is four boundaries, one inside the 
            "inside a tunnel, in use; and from the break-glass node on the site's network: SSH keys, designed. "
            "Connection 9, database replication: from another site inside the tunnel only, in use; to Core B on the "
            "site's network, in use, mutual TLS designed. Connection 10, the machine to the monitoring hosts on the "
-           "site's network: in use, mutual TLS designed. Connection 11, the simple boundary node to a system that is "
+           "site's network: in use, mutual TLS designed. Connection 11, the data router to the simple boundary node: mutual TLS inside a tunnel, built; "
+           "and the simple boundary node to a system that is "
            "not goat: a tunnel of its own, the two ends identified by the tunnel's keys; outbound built, inbound designed.")
 
 
@@ -285,7 +286,7 @@ def map_wide():
     link(f, 880, 550, 930, 550, on=False)
     # onward from the data router, then out of the goatnet
     for cx in (430, 630, 830):
-        tunnel(f, cx, 680, cx, 806); link(f, cx, 656, cx, 806)
+        tunnel(f, cx, 680, cx, 806, on=cx != 830); link(f, cx, 656, cx, 806, on=cx != 830)
     tunnel(f, 630, 878, 630, 980, on=False); link(f, 630, 878, 630, 980, on=False)
     tunnel(f, 830, 878, 830, 980, on=False); link(f, 830, 878, 830, 980, enc=False, on=False)
     node(f, 24, yu - 33, 140, 66, "Users", ["people, in browsers"])
@@ -308,7 +309,7 @@ def map_wide():
     # numbers, then the words beside each connection
     for x, y, n in ((188, yu, "1"), (188, yd, "8"), (188, yr, "4"), (805, 222, "9"), (479, ya, "2"), (479, yb, "2"),
                     (709, ya, "3"), (709, yb, "3"), (893, 342, "9"), (905, 452, "10"), (905, 550, "8"),
-                    (430, 744, "5"), (630, 744, "5"), (830, 744, "4"), (630, 938, "6"), (830, 938, "11")):
+                    (430, 744, "5"), (630, 744, "5"), (830, 744, "11"), (630, 938, "6"), (830, 938, "11")):
         num(f, x, y, n)
     for y, n in ((yu, "1"), (yd, "8"), (yr, "4")):
         says(f, 228, y + 32, [SAYS[n]], "middle")
@@ -317,8 +318,7 @@ def map_wide():
         f.t(cx, yu - 3, "stays on", 13.5, 400, INK, "middle"); f.t(cx, yu + 14, "the machine", 13.5, 400, INK, "middle")
     for y, n in ((392, "9"), (498, "10"), (596, "8")):
         f.t(930, y, MGMT[n], 13.5, 400, INK)
-    for cx, n in ((430, "5"), (630, "5"), (830, "4")):
-        says(f, cx + 22, 772, [SAYS[n]])
+    says(f, 452, 772, [SAYS["5"]]); says(f, 652, 772, [SAYS["5"]]); says(f, 852, 763, ["mutual TLS", "built"])
     says(f, 652, 925, OUT_ROWS[0]); says(f, 852, 918, OUT_ROWS[1])
     ys = [key(f, 24, 1104, MAP_KEY[:3], 66), key(f, 580, 1104, MAP_KEY[3:], 66)]
     f.h = round(max(ys) + 4)
@@ -356,7 +356,7 @@ def map_narrow():
         link(f, 118, yy, 166, yy, enc=False); link(f, 294, yy, 342, yy, enc=False)
     cols = (60, 174, 288, 402)
     for cx in cols:
-        tunnel(f, cx, MB, cx, B); link(f, cx, R + 56, cx, B)
+        tunnel(f, cx, MB, cx, B, on=cx != 402); link(f, cx, R + 56, cx, B, on=cx != 402)
     tunnel(f, 288, B + 64, 288, O, on=False); link(f, 288, B + 64, 288, O, on=False)
     tunnel(f, 402, B + 64, 402, O, on=False); link(f, 402, B + 64, 402, O, enc=False, on=False)
     node(f, 14, T, 124, 60, "Users", ["in browsers"], **n)
@@ -375,7 +375,7 @@ def map_narrow():
     node(f, 347, O, 110, 60, "A system|not goat", **n)
     for x, yy, k in ((a, T + 88, "1"), (b, T + 88, "8"), (c, T + 88, "9"), (142, A + 33, "2"), (142, A + 119, "2"),
                      (318, A + 33, "3"), (318, A + 119, "3"), (60, MB + 52, "4"), (174, MB + 52, "5"), (288, MB + 52, "5"),
-                     (402, MB + 52, "4"), (288, GB + 44, "6"), (402, GB + 44, "11")):
+                     (402, MB + 52, "11"), (288, GB + 44, "6"), (402, GB + 44, "11")):
         num(f, x, yy, k, 12)
     f.t(232, A + 176, "2 and 3 stay on the machine", 14, 400, INK, "middle")
     # the site's network
@@ -997,7 +997,7 @@ QUICK_ALT = ("One machine at a site, drawn open, with every kind of connection i
              "mutual TLS. Inside the machine the front door connects to the web services and the web services to the "
              "database; these two connections stay on the machine and have no encryption of their own. The data router "
              "connects onward, each time by mutual TLS inside a tunnel, to another site's data router, to a federation "
-             "boundary node and to a simple boundary node. The federation boundary node connects to a partner's goatnet "
+             "boundary node and to a simple boundary node, the last built and not yet in use. The federation boundary node connects to a partner's goatnet "
              "by mutual TLS in a tunnel of its own: built, not yet in use. The simple boundary node connects to a system "
              "that is not goat in a tunnel of its own, the two ends identified by the tunnel's keys: outbound built, "
              "inbound designed. The partner's goatnet and the system that is not goat are outside the goatnet.")
@@ -1020,7 +1020,7 @@ def quick_wide():
     link(f, 186, r1, 356, r1); link(f, 186, r2, 330, r2); link(f, 186, r3, 356, r3)
     link(f, 486, r1, 636, r1, enc=False); link(f, 776, r1, 926, r1, enc=False)
     for cx in (450, 680, 900):                              # onward from the data router
-        tunnel(f, cx, 314, cx, 410); link(f, cx, 290, cx, 410)
+        tunnel(f, cx, 314, cx, 410, on=cx != 900); link(f, cx, 290, cx, 410, on=cx != 900)
     tunnel(f, 680, 474, 680, 614, on=False); link(f, 680, 474, 680, 614, on=False)
     tunnel(f, 900, 474, 900, 614, on=False); link(f, 900, 474, 900, 614, enc=False, on=False)
     node(f, 16, r1 - 30, 170, 60, "A person", ["in a browser"])
@@ -1039,8 +1039,7 @@ def quick_wide():
         says(f, 258, y + 32, [s], "middle")
     for cx in (561, 851):
         f.t(cx, r1 + 23, STAYS, 14, 400, INK, "middle")
-    for cx in (450, 680, 900):
-        says(f, cx + 22, 368, ["mutual TLS"])
+    says(f, 472, 368, ["mutual TLS"]); says(f, 702, 368, ["mutual TLS"]); says(f, 922, 359, ["mutual TLS", "built"])
     says(f, 702, 530, OUT_ROWS[0]); says(f, 922, 520, OUT_ROWS[1])
     key(f, 16, 408, QUICK_KEY, 34)
     return f.svg()
@@ -1059,7 +1058,7 @@ def quick_narrow():
     link(f, a, 76, a, 250); link(f, b, 76, b, 196); link(f, c, 76, c, 590)
     link(f, a, 306, a, 370, enc=False); link(f, a, 426, a, 490, enc=False)
     for cx in (a, b, c):
-        tunnel(f, cx, 676, cx, 790); link(f, cx, 646, cx, 790)
+        tunnel(f, cx, 676, cx, 790, on=cx != c); link(f, cx, 646, cx, 790, on=cx != c)
     tunnel(f, b, 854, b, 990, on=False); link(f, b, 854, b, 990, on=False)
     tunnel(f, c, 854, c, 990, on=False); link(f, c, 854, c, 990, enc=False, on=False)
     node(f, 8, 16, 140, 60, "A person", ["in a browser"], **n)
@@ -1079,7 +1078,7 @@ def quick_narrow():
     says(f, c - 20, 160, ["mutual TLS"], "end")
     for y in (343, 463):
         f.t(a + 20, y, STAYS, 14, 400, INK)
-    says(f, a + 20, 730, ["mutual TLS"]); says(f, b + 20, 730, ["mutual TLS"]); says(f, c - 20, 766, ["mutual TLS"], "end")
+    says(f, a + 20, 730, ["mutual TLS"]); says(f, b + 20, 730, ["mutual TLS"]); says(f, c - 20, 760, ["mutual TLS", "built"], "end")
     says(f, b - 20, 916, OUT_ROWS[0], "end"); says(f, b + 20, 892, OUT_ROWS[1])
     y = key(f, 8, 1128, QUICK_KEY, 46)
     f.h = round(y + 4)
@@ -1110,7 +1109,8 @@ def html():
         "mtls", "Mutual TLS", "Every connection: both ends prove who they are",
         "mutual TLS (mTLS), client certificates, SPIFFE, post-quantum key exchange, FIPS 140-3",
         "With ordinary TLS only the server shows a certificate. The site learns who you are later, from a password.",
-        "A connection between two machines travels inside an encrypted tunnel, and inside the tunnel the two ends "
+        "Between a goatnet's machines a connection travels inside an encrypted tunnel, the site management links named "
+        "below excepted, and inside the tunnel the two ends "
         "prove who they are: two programs by mutual TLS, a person by the server's certificate and then sign-in, an "
         "administrator by SSH keys. A connection between two programs on one machine stays on that machine. Data leaves "
         "the goatnet only through a boundary node, in a tunnel of its own: a partner is another sovereign, so neither "
@@ -1129,9 +1129,9 @@ def html():
               ("designed", "Every hop on a FIPS 140-3 validated module (decision records 1302 and 1305).")]
     rows = "\n".join(f'        <li>{status_tag(w)}<span>{esc(t)}</span></li>' for w, t in status)
     after = ('    <div class="say wide">\n      <ul class="ev">\n' + rows + '\n      </ul>\n'
-             '      <p class="more">Three site management links run on the site\'s own network instead of a tunnel: '
-             'database replication between the two core hosts, collection by the monitoring hosts, and SSH from the '
-             'break-glass node. <a href="connections/">Every connection one by one: this figure with every connection '
+             '      <p class="more">Site management links run on the site\'s own network instead of a tunnel: database '
+             'replication between the two core hosts and collection by the monitoring hosts, in use; SSH from the '
+             'break-glass node, designed. A goatlite on a LAN also serves its front door on that LAN. <a href="connections/">Every connection one by one: this figure with every connection '
              'numbered, the handshake, who issues each certificate, and which encryption runs in a validated '
              'module.</a></p>\n    </div>\n')
     s = s.replace("{F1}", quick_wide() + "\n" + quick_narrow())
