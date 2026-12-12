@@ -21,7 +21,8 @@ command boxes at 1440 and 390 px.
 | its own public repository | `site/` in that repository, `.github/workflows/pages.yml` | `https://<owner>.github.io/<repo>/` |
 | a component inside a larger repository (a service in goatstuff, a tool in goatcore) | goatdocs, `docs/goat/<slug>/index.html`, one self-contained file, linked from `docs/goat/index.html` | `https://usareur-af.github.io/goatdocs/goat/<slug>/` |
 | a facet of something that already has a page (a decoder, a contributor guide) | a second page in the same `site/` (`contribute.html`, `decoder/`), listed in `PAGES` in `site/build.py` | beside its parent |
-| a private repository | no public page unless the operator says the content is public; then a goatdocs sub-page that names only what is public | |
+| a private repository | `site/` in that repository, its Pages site set to private visibility (`gh api -X POST repos/<owner>/<repo>/pages -f build_type=workflow -F public=false`), so only people who can read the repository can open it; signed out, it must redirect to GitHub sign-in | a custom domain under the team's private Pages subdomain: set it on the repository's Pages first (`-f cname=<name>.<subdomain>`), then a DNS-only CNAME to `<owner>.github.io` in the team's DNS code, then `https_enforced` once the certificate is issued |
+| a private repository whose content the operator says is public | also a goatdocs sub-page that names only what is public | |
 
 ## 2. Lay down the skeleton
 
