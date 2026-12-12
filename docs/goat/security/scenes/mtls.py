@@ -198,14 +198,16 @@ HOST_ROWS = {
           [("later", "Next step, designed:", "the front door reaches each service on that service's own network; a service "
             "reaches no other service's network, and one that needs to reach out gets a network of its own for that alone.")]),
     "3": ([("host", "In use:", "each service uses the database on the same machine."),
-           ("later", "Built, a switch per service:", "the database's Unix socket only, mounted into each service that uses "
-            "it; every switch is off by default (goatcore #3440).")],
+           ("later", "Built, a switch per service:", "the database's Unix socket, mounted into each service that uses it, "
+            "carries that service's own connection; every switch is off by default (goatcore #3440)."),
+           ("later", "Next step, designed:", "each service's network sign-in line removed, so that only replication reaches "
+            "the database over a network.")],
           [("later", "Built, a switch per service:", "each service signs in over the socket as its own database user, with its "
             "own password, to its own database (goatcore #3325). Only PostgreSQL's own operating-system user, and SPIRE's "
             "server once its switch is on, sign in by their operating-system identity without a password; every other caller "
             "is refused (goatcore #3297).")],
           [("later", "Built:", "each database admits only its owner and the roles named for it, once a site applies the play "
-            "that sets it (goatcore #3440).")]),
+            "that sets it (goatcore #3409).")]),
 }
 HOST_HEADS = ["Hop", "How it is isolated", "How the caller is identified", "What it can reach", "Today"]
 
@@ -213,7 +215,7 @@ HOST_HEADS = ["Hop", "How it is isolated", "How the caller is identified", "What
 PQ_AT_COMMIT = {
     "1": "post-quantum today: X25519MLKEM768 with current browsers, which Traefik negotiates by default; it also negotiates SecP256r1MLKEM768 with a client in FIPS mode (a probe in CI). No FIPS claim on this hop.",
     "2": "none needed: same machine, the traffic never leaves it. Next step, designed: one network per service, kernel-isolated, the caller identity checked. Sign-in, the identity console and the admit door keep mutual TLS from the front door, built and off by default. Each authenticated door's sign-in proxy (oauth2-proxy) has a mutual-TLS listener on port 4443 for the front door, one switch per door: built, off by default (goatcore #3364). The front door's routes to it: designed.",
-    "3": "none needed: same machine, the traffic never leaves it. Built, a switch per service, off by default: the database's Unix socket only, each service signing in as its own database user (goatcore #3297, #3440).",
+    "3": "none needed: same machine, the traffic never leaves it. Built, a switch per service, off by default: each service's connection over the database's Unix socket, as its own database user (goatcore #3297, #3440). Designed: each service's network sign-in line removed.",
     "4": "X25519MLKEM768 when the program offers it. Built, not deployed: the routers accept SecP256r1MLKEM768, and every goat program in a deployed image that dials the router offers it first: goat's client library, the federation republisher, the ingress gateways and the consistency console and health meter (goatcore #3332); grant-keyd's FIPS build offers it alone. Designed: the program's end on a validated module.",
     "5": "X25519MLKEM768. Built, not deployed: the FIPS router offers SecP256r1MLKEM768 first when it dials another router. Built, off by default: SecP256r1MLKEM768 as the only group, behind the switch goat_zenoh_kx_pq_only. Designed: turning it on.",
     "6": "X25519MLKEM768 when the partner offers it. Built, not deployed: the router end accepts SecP256r1MLKEM768. Built, off by default: the federation boundary node's router keeps it as its only group, behind the switch goat_zenoh_edge_kx_pq_only. Designed: the partner end offering it first, then turning the switch on.",
@@ -803,7 +805,8 @@ FIPS_HOST = [
      "Carries what the web services store and read, sign-in records included.",
      "Built, a switch per service, off by default: each service reaches the database through its Unix socket, as its "
      "own database user with its own password, to its own database; only PostgreSQL's own operating-system user, and "
-     "SPIRE's server with its switch on, sign in without a password (goatcore #3440).",
+     "SPIRE's server with its switch on, sign in without a password (goatcore #3440). Designed: each service's network "
+     "sign-in line removed, so that only replication reaches the database over a network.",
      "Replication between machines leaves the machine (hop 9).",
      "built", "a switch per service, off by default",
      "built: a local line per service and database in pg_hba.conf, above the socket-identity rule"),
@@ -1257,13 +1260,14 @@ def _protects():
          f"of the network identifies the caller. The services that take a person's identity from the front door, Kratos, Hydra, the "
          f"identity console and the admit door, keep the mutual TLS that is built and off by default ({ADR1302})"),
         ("3 Web services to database",
-         "one machine; built, a switch per service, off by default: the database's Unix socket only (goatcore #3440)",
+         "one machine; built, a switch per service, off by default: each service connects over the database's Unix socket (goatcore #3440); its network sign-in line stays, and removing it is designed",
          "with the switch on: the service's own database password, and a place inside a container the socket is mounted into",
          "built, a switch per service: each service as its own database user with its own password; only PostgreSQL's own operating-system user, and SPIRE's server with its switch on, sign in without one (goatcore #3297, #3325)",
          f"Built, a switch per service: the hop is in the same-machine category ({ADR1323}): "
          f"each service reaches the database through its Unix socket, mounted into the service, as its own database user that "
-         f"reaches only its own database; <code>pg_hba.conf</code> gives each service a <code>local</code> line and no <code>host</code> line, "
-         f"so no service reaches the database over a network, and the traffic never leaves the machine"),
+         f"reaches only its own database, and <code>pg_hba.conf</code> gives each service a <code>local</code> line; the traffic of a "
+         f"service on the socket never leaves the machine. Designed: each service's <code>host</code> line removed, so that "
+         f"no service reaches the database over a network"),
         ("9 Database to database",
          f"between sites, inside the NetBird tunnel; between the site's two core hosts, on the site's network (decision record 1326, <a href=\"{REPO}/pull/3313\">goatcore #3313</a>)",
          "between sites, the two machines' WireGuard keys",
@@ -1427,7 +1431,7 @@ def notes():
     return f"""<section id="mtls"><h2>Mutual TLS, hop by hop</h2>
 <p>Read from goatcore at commit <a href="{REPO}/commit/{COMMIT}"><code>{COMMIT[:8]}</code></a> of 7 December 2026. A client certificate is required on every link to the data router (zenohd), and on the router-to-router link where a goatnet has two or more sites. A partner link requires one at its federation boundary node. No other hop checks a client certificate by default. Where the role's default and what the one-box lite preset (goatlite) sets differ, both are given; goatlite is a first goatnet on one box, never a production one ({L('decision record 1213, goatlite as the lite preset', 'docs/adr/1213-goatlite-preset-one-box-one-file.md', 5)}).</p>
 <p>Being built: every connection that leaves its machine encrypted, and both ends authenticated, on a FIPS 140-3 validated module. Validated builds of sign-in (Ory) and of SPIRE are the images the fleet pins select; validated builds of grant encryption, of the front door, Traefik, of the console sign-in proxy, oauth2-proxy, of NetBird management and of the boundary host are built, not yet deployed. WireGuard stays as the mesh and is not counted as validated encryption. The decision is goatcore's {M("decision to encrypt and authenticate every hop on a validated module", EVERY_HOP_ADR)}, and the build, one component at a time with a runtime check for each, is in {M("its design", EVERY_HOP_DESIGN)}. Until a component's check passes, the tables below give what is in use today.</p>
-<p>A hop between two services on the same machine is its own category, kernel-isolated with the caller's identity checked ({ADR1323}). Designed: the front door reaches each web service over a network only the two join, and keeps mutual TLS to the services that take a person's identity from it (built, off by default). Built, a switch per service, off by default: each service reaches the database through its Unix socket as its own database user with its own password, and only PostgreSQL's own operating-system user, and SPIRE's server with its switch on, sign in without one (goatcore <a href="{REPO}/pull/3297">#3297</a>, <a href="{REPO}/pull/3440">#3440</a>). The traffic of these hops never leaves the machine.</p>
+<p>A hop between two services on the same machine is its own category, kernel-isolated with the caller's identity checked ({ADR1323}). Designed: the front door reaches each web service over a network only the two join, and keeps mutual TLS to the services that take a person's identity from it (built, off by default). Built, a switch per service, off by default: each service reaches the database through its Unix socket as its own database user with its own password, and only PostgreSQL's own operating-system user, and SPIRE's server with its switch on, sign in without one (goatcore <a href="{REPO}/pull/3297">#3297</a>, <a href="{REPO}/pull/3440">#3440</a>); removing each service's network sign-in line is designed. The traffic of these hops never leaves the machine.</p>
 <p>Post-quantum key exchange: every mutual-TLS hop that claims FIPS negotiates SecP256r1MLKEM768 inside its validated module; ML-KEM-1024 where CNSA 2.0 applies; X25519MLKEM768 only where no FIPS claim is made ({M("decision record 1305, accepted 8 Dec 2026", PQ_ADR)}). It is built for the data fabric, where the routers accept SecP256r1MLKEM768 and goat's clients offer it first, the Ory sign-in images built on Go's validated module accept and prefer it, and so does the SPIRE server on the same module, whose agent ends on it with that server; those Ory and SPIRE images are the ones the fleet pins select. Built, off by default: the data routers keeping it as their only group. Built, off by default: database replication's client offers it first, from OpenSSL 3.5, not a validated module ({M("decision record 1325", "docs/adr/1325-database-tls-negotiates-secp256r1mlkem768-from-openssl-3-5-starting-with-replication.md")}, <a href="{REPO}/pull/3310">goatcore #3310</a>). Designed: every other hop that leaves a machine, and turning that on. Each hop's key exchange today, and as designed, is in its record below. goat's own authority and SPIRE sign with ECDSA P-256, and a program's client certificate, issued by goat's authority, holds an Ed25519 key; browsers do not accept ML-DSA certificates yet.</p>
 <p>Each hop opens to its whole record: where TLS is opened, the client certificate, its issuer and the crypto; then the network its traffic is confined to, what an attacker would already need to see or change it, the check that identifies the other end, the reason on record, and the configuration that sets it. The principle the security page gives each hop rests on this record.</p>
 {glance(["Hop", "Who checks whom", "Authority", "Status"], hop_rows, "hop")}<h3>The certificates</h3>
@@ -1437,7 +1441,8 @@ def notes():
 <h3>Where no client certificate is checked</h3>
 <ul>
 <li>The front door, Traefik, by default: the browser checks the server's certificate and the person signs in. Sign-in with a US DoD smart card (CAC) and the public client-certificate gate are built and off by default; other national and alliance PKIs are designed.</li>
-<li>The front door to the web services, and the web services to PostgreSQL: in use, on one machine; next step, the same-machine category, kernel-isolated with the caller's identity checked ({ADR1323}), designed; mutual TLS from the front door to the services that take identity from it, built and off by default ({ADR1302}).</li>
+<li>The front door to the web services: in use, on one machine; next step, the same-machine category, kernel-isolated with the caller's identity checked ({ADR1323}), designed; mutual TLS from the front door to the services that take identity from it, built and off by default ({ADR1302}).</li>
+<li>The web services to PostgreSQL: in use, on one machine; the same-machine category ({ADR1323}) built, a switch per service, off by default: each service on the database's Unix socket as its own database user with its own password (<a href="{REPO}/pull/3440">goatcore #3440</a>); each service's network sign-in line removed: designed.</li>
 <li>Database replication between machines: in use, between sites inside the NetBird tunnel. Design: decision record 1326 (<a href="{REPO}/pull/3313">goatcore #3313</a>).</li>
 <li>The mesh relay: TLS without client authentication; admission by token.</li>
 <li>SSH: public keys.</li>
