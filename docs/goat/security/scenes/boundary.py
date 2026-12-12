@@ -189,7 +189,7 @@ def html():
         [("built", "federation between two environments, set up and backed out by one command"),
          ("designed", "sealing data for named readers across a boundary between two environments"),
          ("built", "the simple boundary node, as a machine type, outbound"),
-         ("designed", "inbound through the simple boundary node, from one declared sender (decision record 1327, in review, goatcore #3330)")],
+         ("designed", "inbound through the simple boundary node, from one declared sender (decision record 1327, accepted 10 Dec 2026, goatcore #3330)")],
         "{F1}", mark())
     two = (fed_wide() + "\n" + fed_narrow() + '</div></figure>\n    <figure class="full"><div class="frame">' + simple_wide() + "\n" + simple_narrow())
     return s.replace("{F1}", two)
@@ -198,5 +198,5 @@ def html():
 def notes():
     return """<section id="boundary"><h2>The two boundary nodes</h2>
 <p><b>Federation.</b> <code>goatbuilder federate &lt;partner&gt;</code> sets up a peering in one run and can back it out. Each side keeps its own environment and authority. Recognizing the other side is a separate check from authorizing it.</p>
-<p><b>Simple.</b> A dedicated machine carries plain UDP or TCP messages over one link to one known far end: outbound, inbound or both, as the link declares (decision record 1327, in review, goatcore #3330). Outbound sends released data and is built. Inbound is designed: messages enter only through the link's tunnel, from the one declared sender, format-checked and rate-limited, and are published under the outside system's own slot. The node meets the other side's encrypted gateway, and nothing crosses if the tunnel is down. It is for a system that cannot join a data fabric.</p>
+<p><b>Simple.</b> A dedicated machine carries plain UDP or TCP messages over one link to one known far end: outbound, inbound or both, as the link declares (decision record 1327, accepted 10 Dec 2026, goatcore #3330). Outbound sends released data and is built. Inbound is designed: messages enter only through the link's tunnel, from the one declared sender, format-checked and rate-limited, and are published under the outside system's own slot. The node meets the other side's encrypted gateway, and nothing crosses if the tunnel is down. It is for a system that cannot join a data fabric.</p>
 </section>"""
