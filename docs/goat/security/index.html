@@ -1905,98 +1905,182 @@ environments:
       <p class="known"><i>Known as: mutual TLS (mTLS), client certificates, SPIFFE, post-quantum key exchange, FIPS 140-3</i></p>
       <dl class="cols">
         <div><dt>Usually</dt><dd class="usual">With ordinary TLS only the server shows a certificate. The site learns who you are later, from a password.</dd></div>
-        <div><dt>Here</dt><dd class="here">Every connection that leaves a machine has two layers: an encrypted tunnel between the two machines, and inside it mutual TLS between the two programs. On one machine, the kernel isolates the link and the service checks its caller. To a partner, the same two layers in a tunnel of its own: a partner is another sovereign, so neither goatnet joins the other's mesh.</dd></div>
+        <div><dt>Here</dt><dd class="here">A connection between two machines travels inside an encrypted tunnel, and inside the tunnel the two ends prove who they are: two programs by mutual TLS, a person by the server's certificate and then sign-in, an administrator by SSH keys. A connection between two programs on one machine stays on that machine. Data leaves the goatnet only through a boundary node, in a tunnel of its own: a partner is another sovereign, so neither goatnet joins the other's mesh.</dd></div>
       </dl>
     </div>
-    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 338" role="img" aria-label="Four boxes in a row joined by three identical links: a program on another machine, a data router on one machine at a site, the site&#x27;s boundary node, and a partner&#x27;s goatnet. Each link is a line inside a tube: the tube is an encrypted tunnel between the two machines, the line is mutual TLS between the two programs. The first two links run in the goatnet&#x27;s mesh tunnel; the link to the partner runs in a tunnel of its own. Inside the site&#x27;s machine, a service and its database are joined by a short link that never leaves the machine: kernel-isolated, the caller&#x27;s identity checked." font-family="var(--sans)">
+    <figure class="full"><div class="frame"><svg class="viz wide" viewBox="0 0 1120 726" role="img" aria-label="One machine at a site, drawn open, with every kind of connection it has. Three connections come in, each inside an encrypted tunnel between the two machines: a person&#x27;s browser to the front door, by TLS and then sign-in; an administrator to the machine, by SSH keys; a program on another machine to the data router, by mutual TLS. Inside the machine the front door connects to the web services and the web services to the database; these two connections stay on the machine and have no encryption of their own. The data router connects onward, each time by mutual TLS inside a tunnel, to another site&#x27;s data router, to a federation boundary node and to a simple boundary node. The federation boundary node connects to a partner&#x27;s goatnet by mutual TLS in a tunnel of its own: built, not yet in use. The simple boundary node connects to a system that is not goat in a tunnel of its own, the two ends identified by the tunnel&#x27;s keys: outbound built, inbound designed. The partner&#x27;s goatnet and the system that is not goat are outside the goatnet." font-family="var(--sans)">
 <defs><marker id="mq-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
-<rect x="298.0" y="20.0" width="248.0" height="232.0" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
-<text x="314.0" y="42.0" font-size="13.5" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">ONE MACHINE AT A SITE</text>
-<rect x="144.0" y="69.0" width="170.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<path d="M144 82L314 82" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<rect x="530.0" y="69.0" width="170.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<path d="M530 82L700 82" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<rect x="830.0" y="69.0" width="150.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<path d="M830 82L980 82" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<rect x="24.0" y="46.0" width="120.0" height="72.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="84.0" y="78.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">A program</text>
-<text x="84.0" y="97.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">another machine</text>
-<rect x="314.0" y="52.0" width="216.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="422.0" y="87.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Data router</text>
-<rect x="700.0" y="46.0" width="130.0" height="72.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="765.0" y="78.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Boundary node</text>
-<text x="765.0" y="97.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">at the same site</text>
-<rect x="980.0" y="46.0" width="116.0" height="72.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="1038.0" y="78.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">A partner&#x27;s</text>
-<text x="1038.0" y="97.5" font-size="16" fill="var(--quiet)" text-anchor="middle">goatnet</text>
-<text x="229.0" y="118.0" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">mutual TLS</text>
-<text x="229.0" y="137.0" font-size="14.5" fill="var(--ink)" text-anchor="middle">in the mesh tunnel</text>
-<text x="615.0" y="118.0" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">mutual TLS</text>
-<text x="615.0" y="137.0" font-size="14.5" fill="var(--ink)" text-anchor="middle">in the mesh tunnel</text>
-<text x="905.0" y="118.0" font-size="14.5" font-weight="700" fill="var(--ink)" text-anchor="middle">mutual TLS</text>
-<text x="905.0" y="137.0" font-size="14.5" fill="var(--ink)" text-anchor="middle">in a tunnel of its own</text>
-<path d="M410 176L434 176" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<rect x="314.0" y="154.0" width="96.0" height="44.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="362.0" y="181.0" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Service</text>
-<rect x="434.0" y="154.0" width="96.0" height="44.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="482.0" y="181.0" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Database</text>
-<text x="422.0" y="222.0" font-size="14.5" fill="var(--ink)" text-anchor="middle">kernel-isolated,</text>
-<text x="422.0" y="241.0" font-size="14.5" fill="var(--ink)" text-anchor="middle">the caller&#x27;s identity checked</text>
-<rect x="24.0" y="273.0" width="56.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="94.0" y="291.0" font-size="14" fill="var(--ink)">The tube: an encrypted tunnel between two machines, each with its own key.</text>
-<path d="M24 313.32L80 313.32" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<text x="94.0" y="318.3" font-size="14" fill="var(--ink)">The line: mutual TLS between two programs, each showing a certificate.</text>
+<rect x="330.0" y="24.0" width="774.0" height="290.0" rx="14" fill="var(--paper)" stroke="var(--quiet)" stroke-width="1.6"/>
+<text x="356.0" y="181.0" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">ONE MACHINE AT A SITE</text>
+<rect x="560.0" y="590.0" width="544.0" height="122.0" rx="14" fill="none" stroke="var(--quiet)" stroke-width="1.6"/>
+<text x="576.0" y="701.0" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">OUTSIDE THE GOATNET</text>
+<rect x="186.0" y="71.0" width="144.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<rect x="186.0" y="163.0" width="144.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<rect x="186.0" y="249.0" width="144.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<path d="M186 84L356 84" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<path d="M186 176L330 176" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<path d="M186 262L356 262" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<path d="M486 84L636 84" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<path d="M776 84L926 84" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<rect x="437.0" y="314.0" width="26.0" height="96.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<path d="M450 290L450 410" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<rect x="667.0" y="314.0" width="26.0" height="96.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<path d="M680 290L680 410" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<rect x="887.0" y="314.0" width="26.0" height="96.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<path d="M900 290L900 410" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<rect x="667.0" y="474.0" width="26.0" height="140.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="9 6"/>
+<path d="M680 474L680 614" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="9 6" data-lint="nohead"/>
+<rect x="887.0" y="474.0" width="26.0" height="140.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="9 6"/>
+<path d="M900 474L900 614" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="9 6" data-lint="nohead"/>
+<rect x="16.0" y="54.0" width="170.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="101.0" y="80.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">A person</text>
+<text x="101.0" y="99.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">in a browser</text>
+<rect x="16.0" y="146.0" width="170.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="101.0" y="181.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">An administrator</text>
+<rect x="16.0" y="232.0" width="170.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="101.0" y="258.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">A program</text>
+<text x="101.0" y="277.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">on another machine</text>
+<rect x="356.0" y="54.0" width="130.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="421.0" y="89.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Front door</text>
+<rect x="636.0" y="54.0" width="140.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="706.0" y="89.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Web services</text>
+<rect x="926.0" y="54.0" width="140.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="996.0" y="89.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Database</text>
+<rect x="356.0" y="234.0" width="710.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="711.0" y="267.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Data router</text>
+<rect x="355.0" y="410.0" width="190.0" height="64.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="450.0" y="438.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Another site</text>
+<text x="450.0" y="457.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">its data router</text>
+<rect x="585.0" y="410.0" width="190.0" height="64.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="680.0" y="437.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Federation</text>
+<text x="680.0" y="456.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">boundary node</text>
+<rect x="805.0" y="410.0" width="190.0" height="64.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="900.0" y="437.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Simple</text>
+<text x="900.0" y="456.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">boundary node</text>
+<rect x="585.0" y="614.0" width="190.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="680.0" y="649.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">A partner&#x27;s goatnet</text>
+<rect x="805.0" y="614.0" width="190.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="900.0" y="640.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">A system</text>
+<text x="900.0" y="659.5" font-size="13.5" fill="var(--quiet)" text-anchor="middle">that is not goat</text>
+<text x="258.0" y="116.0" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle">TLS, then sign-in</text>
+<text x="258.0" y="208.0" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle">SSH keys</text>
+<text x="258.0" y="294.0" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="middle">mutual TLS</text>
+<text x="561.0" y="107.0" font-size="14" fill="var(--ink)" text-anchor="middle">stays on the machine</text>
+<text x="851.0" y="107.0" font-size="14" fill="var(--ink)" text-anchor="middle">stays on the machine</text>
+<text x="472.0" y="368.0" font-size="14" font-weight="700" fill="var(--ink)">mutual TLS</text>
+<text x="702.0" y="368.0" font-size="14" font-weight="700" fill="var(--ink)">mutual TLS</text>
+<text x="922.0" y="368.0" font-size="14" font-weight="700" fill="var(--ink)">mutual TLS</text>
+<text x="702.0" y="530.0" font-size="14" font-weight="700" fill="var(--ink)">mutual TLS</text>
+<text x="702.0" y="548.0" font-size="14" fill="var(--ink)">built</text>
+<text x="922.0" y="520.0" font-size="14" font-weight="700" fill="var(--ink)">tunnel keys</text>
+<text x="922.0" y="538.0" font-size="14" fill="var(--ink)">outbound built,</text>
+<text x="922.0" y="556.0" font-size="14" fill="var(--ink)">inbound designed</text>
+<rect x="16.0" y="395.0" width="56.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="86.0" y="413.0" font-size="14" fill="var(--ink)">An encrypted tunnel between two</text>
+<text x="86.0" y="432.3" font-size="14" fill="var(--ink)">machines, each machine with its</text>
+<text x="86.0" y="451.6" font-size="14" fill="var(--ink)">own key.</text>
+<path d="M16 482.96L72 482.96" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<text x="86.0" y="488.0" font-size="14" fill="var(--ink)">An encrypted connection in which</text>
+<text x="86.0" y="507.3" font-size="14" fill="var(--ink)">both ends prove who they are.</text>
+<path d="M16 538.6L72 538.6" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<text x="86.0" y="543.6" font-size="14" fill="var(--ink)">A connection with no encryption of</text>
+<text x="86.0" y="562.9" font-size="14" fill="var(--ink)">its own: it stays on one machine</text>
+<text x="86.0" y="582.2" font-size="14" fill="var(--ink)">or inside a tunnel.</text>
+<path d="M16 613.5600000000001L72 613.5600000000001" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="9 6" data-lint="nohead"/>
+<text x="86.0" y="618.6" font-size="14" fill="var(--ink)">Dashed: built or designed, not yet</text>
+<text x="86.0" y="637.9" font-size="14" fill="var(--ink)">in use.</text>
 </svg>
-<svg class="viz narrow" viewBox="0 0 464 784" role="img" aria-label="Four boxes in a row joined by three identical links: a program on another machine, a data router on one machine at a site, the site&#x27;s boundary node, and a partner&#x27;s goatnet. Each link is a line inside a tube: the tube is an encrypted tunnel between the two machines, the line is mutual TLS between the two programs. The first two links run in the goatnet&#x27;s mesh tunnel; the link to the partner runs in a tunnel of its own. Inside the site&#x27;s machine, a service and its database are joined by a short link that never leaves the machine: kernel-isolated, the caller&#x27;s identity checked." font-family="var(--sans)">
+<svg class="viz narrow" viewBox="0 0 464 1335" role="img" aria-label="One machine at a site, drawn open, with every kind of connection it has. Three connections come in, each inside an encrypted tunnel between the two machines: a person&#x27;s browser to the front door, by TLS and then sign-in; an administrator to the machine, by SSH keys; a program on another machine to the data router, by mutual TLS. Inside the machine the front door connects to the web services and the web services to the database; these two connections stay on the machine and have no encryption of their own. The data router connects onward, each time by mutual TLS inside a tunnel, to another site&#x27;s data router, to a federation boundary node and to a simple boundary node. The federation boundary node connects to a partner&#x27;s goatnet by mutual TLS in a tunnel of its own: built, not yet in use. The simple boundary node connects to a system that is not goat in a tunnel of its own, the two ends identified by the tunnel&#x27;s keys: outbound built, inbound designed. The partner&#x27;s goatnet and the system that is not goat are outside the goatnet." font-family="var(--sans)">
 <defs><marker id="mqn-ah" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M1 1 L12 6 L1 11 z" fill="var(--ink)"/></marker></defs>
-<rect x="16.0" y="122.0" width="432.0" height="268.0" rx="10" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>
-<text x="176.0" y="146.0" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">ONE MACHINE AT A SITE</text>
-<rect x="133.0" y="76.0" width="26.0" height="88.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<path d="M146 76L146 164" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<rect x="133.0" y="300.0" width="26.0" height="152.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<path d="M146 300L146 452" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<rect x="133.0" y="512.0" width="26.0" height="98.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<path d="M146 512L146 610" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<rect x="46.0" y="16.0" width="200.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="146.0" y="42.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">A program</text>
-<text x="146.0" y="61.5" font-size="14" fill="var(--quiet)" text-anchor="middle">another machine</text>
-<rect x="46.0" y="164.0" width="200.0" height="136.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="146.0" y="237.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Data router</text>
-<rect x="46.0" y="452.0" width="200.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="146.0" y="478.5" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">Boundary node</text>
-<text x="146.0" y="497.5" font-size="14" fill="var(--quiet)" text-anchor="middle">at the same site</text>
-<rect x="46.0" y="610.0" width="200.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="146.0" y="645.0" font-size="16" font-weight="700" fill="var(--ink)" text-anchor="middle">A partner&#x27;s goatnet</text>
-<text x="174.0" y="96.0" font-size="14.5" font-weight="700" fill="var(--ink)">mutual TLS</text>
-<text x="174.0" y="115.0" font-size="14.5" fill="var(--ink)">in the mesh tunnel</text>
-<text x="174.0" y="414.0" font-size="14.5" font-weight="700" fill="var(--ink)">mutual TLS</text>
-<text x="174.0" y="433.0" font-size="14.5" fill="var(--ink)">in the mesh tunnel</text>
-<text x="174.0" y="554.0" font-size="14.5" font-weight="700" fill="var(--ink)">mutual TLS</text>
-<text x="174.0" y="573.0" font-size="14.5" fill="var(--ink)">in a tunnel of its own</text>
-<path d="M350 216L350 248" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<rect x="286.0" y="172.0" width="128.0" height="44.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="350.0" y="199.0" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Service</text>
-<rect x="286.0" y="248.0" width="128.0" height="44.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
-<text x="350.0" y="275.0" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Database</text>
-<text x="350.0" y="320.0" font-size="14" fill="var(--ink)" text-anchor="middle">kernel-isolated,</text>
-<text x="350.0" y="339.0" font-size="14" fill="var(--ink)" text-anchor="middle">the caller&#x27;s</text>
-<text x="350.0" y="358.0" font-size="14" fill="var(--ink)" text-anchor="middle">identity checked</text>
-<rect x="16.0" y="693.0" width="56.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="86.0" y="711.0" font-size="14" fill="var(--ink)">The tube: an encrypted tunnel between</text>
-<text x="86.0" y="730.3" font-size="14" fill="var(--ink)">two machines, each with its own key.</text>
-<path d="M16 752.64L72 752.64" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
-<text x="86.0" y="757.6" font-size="14" fill="var(--ink)">The line: mutual TLS between two</text>
-<text x="86.0" y="777.0" font-size="14" fill="var(--ink)">programs, each showing a certificate.</text>
+<rect x="8.0" y="196.0" width="448.0" height="480.0" rx="14" fill="var(--paper)" stroke="var(--quiet)" stroke-width="1.6"/>
+<text x="150.0" y="226.0" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">ONE MACHINE AT A SITE</text>
+<rect x="150.0" y="952.0" width="306.0" height="140.0" rx="14" fill="none" stroke="var(--quiet)" stroke-width="1.6"/>
+<text x="164.0" y="1080.0" font-size="14" font-weight="700" fill="var(--quiet)" font-family="var(--mono)" letter-spacing="0.8">OUTSIDE THE GOATNET</text>
+<rect x="65.0" y="76.0" width="26.0" height="120.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<rect x="219.0" y="76.0" width="26.0" height="120.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<rect x="373.0" y="76.0" width="26.0" height="120.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<path d="M78 76L78 250" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<path d="M232 76L232 196" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<path d="M386 76L386 590" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<path d="M78 306L78 370" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<path d="M78 426L78 490" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<rect x="65.0" y="676.0" width="26.0" height="114.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<path d="M78 646L78 790" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<rect x="219.0" y="676.0" width="26.0" height="114.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<path d="M232 646L232 790" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<rect x="373.0" y="676.0" width="26.0" height="114.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<path d="M386 646L386 790" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<rect x="219.0" y="854.0" width="26.0" height="136.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="9 6"/>
+<path d="M232 854L232 990" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="9 6" data-lint="nohead"/>
+<rect x="373.0" y="854.0" width="26.0" height="136.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="9 6"/>
+<path d="M386 854L386 990" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="9 6" data-lint="nohead"/>
+<rect x="8.0" y="16.0" width="140.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="78.0" y="42.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">A person</text>
+<text x="78.0" y="61.5" font-size="14" fill="var(--quiet)" text-anchor="middle">in a browser</text>
+<rect x="162.0" y="16.0" width="140.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="232.0" y="51.0" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">An administrator</text>
+<rect x="316.0" y="16.0" width="140.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="386.0" y="42.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">A program</text>
+<text x="386.0" y="61.5" font-size="14" fill="var(--quiet)" text-anchor="middle">another machine</text>
+<rect x="22.0" y="250.0" width="112.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="78.0" y="283.0" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Front door</text>
+<rect x="22.0" y="370.0" width="112.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="78.0" y="403.0" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Web services</text>
+<rect x="22.0" y="490.0" width="112.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="78.0" y="523.0" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Database</text>
+<rect x="22.0" y="590.0" width="420.0" height="56.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="232.0" y="623.0" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Data router</text>
+<rect x="8.0" y="790.0" width="140.0" height="64.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="78.0" y="818.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Another site</text>
+<text x="78.0" y="837.5" font-size="14" fill="var(--quiet)" text-anchor="middle">its data router</text>
+<rect x="162.0" y="790.0" width="140.0" height="64.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="232.0" y="817.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Federation</text>
+<text x="232.0" y="836.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">boundary node</text>
+<rect x="316.0" y="790.0" width="140.0" height="64.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="386.0" y="817.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">Simple</text>
+<text x="386.0" y="836.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">boundary node</text>
+<rect x="162.0" y="990.0" width="140.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="232.0" y="1015.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">A partner&#x27;s</text>
+<text x="232.0" y="1034.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">goatnet</text>
+<rect x="316.0" y="990.0" width="140.0" height="60.0" rx="9" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/>
+<text x="386.0" y="1015.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">A system that</text>
+<text x="386.0" y="1034.5" font-size="15" font-weight="700" fill="var(--ink)" text-anchor="middle">is not goat</text>
+<text x="98.0" y="120.0" font-size="14" font-weight="700" fill="var(--ink)">TLS, then</text>
+<text x="98.0" y="138.0" font-size="14" font-weight="700" fill="var(--ink)">sign-in</text>
+<text x="252.0" y="112.0" font-size="14" font-weight="700" fill="var(--ink)">SSH keys</text>
+<text x="366.0" y="160.0" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="end">mutual TLS</text>
+<text x="98.0" y="343.0" font-size="14" fill="var(--ink)">stays on the machine</text>
+<text x="98.0" y="463.0" font-size="14" fill="var(--ink)">stays on the machine</text>
+<text x="98.0" y="730.0" font-size="14" font-weight="700" fill="var(--ink)">mutual TLS</text>
+<text x="252.0" y="730.0" font-size="14" font-weight="700" fill="var(--ink)">mutual TLS</text>
+<text x="366.0" y="766.0" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="end">mutual TLS</text>
+<text x="212.0" y="916.0" font-size="14" font-weight="700" fill="var(--ink)" text-anchor="end">mutual TLS</text>
+<text x="212.0" y="934.0" font-size="14" fill="var(--ink)" text-anchor="end">built</text>
+<text x="252.0" y="892.0" font-size="14" font-weight="700" fill="var(--ink)">tunnel keys</text>
+<text x="252.0" y="910.0" font-size="14" fill="var(--ink)">outbound built,</text>
+<text x="252.0" y="928.0" font-size="14" fill="var(--ink)">inbound designed</text>
+<rect x="8.0" y="1115.0" width="56.0" height="26.0" rx="13.0" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6"/>
+<text x="78.0" y="1133.0" font-size="14" fill="var(--ink)">An encrypted tunnel between two machines, each</text>
+<text x="78.0" y="1152.3" font-size="14" fill="var(--ink)">machine with its own key.</text>
+<path d="M8 1183.64L64 1183.64" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<text x="78.0" y="1188.6" font-size="14" fill="var(--ink)">An encrypted connection in which both ends</text>
+<text x="78.0" y="1208.0" font-size="14" fill="var(--ink)">prove who they are.</text>
+<path d="M8 1239.2800000000002L64 1239.2800000000002" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" data-lint="nohead"/>
+<text x="78.0" y="1244.3" font-size="14" fill="var(--ink)">A connection with no encryption of its own: it</text>
+<text x="78.0" y="1263.6" font-size="14" fill="var(--ink)">stays on one machine or inside a tunnel.</text>
+<path d="M8 1294.9200000000003L64 1294.9200000000003" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="butt" stroke-linejoin="round" stroke-dasharray="9 6" data-lint="nohead"/>
+<text x="78.0" y="1299.9" font-size="14" fill="var(--ink)">Dashed: built or designed, not yet in use.</text>
 </svg></div></figure>
     <div class="say wide">
       <ul class="ev">
-        <li><span class="status s-inuse">in use</span><span>The mesh tunnel between every pair of a goatnet&#x27;s machines, and mutual TLS with a post-quantum hybrid key on every link to a data router and between data routers.</span></li>
-        <li><span class="status s-built">built</span><span>The link to a partner&#x27;s goatnet; it runs once a goatnet has a partner.</span></li>
-        <li><span class="status s-built">built</span><span>On one machine, the database link: a Unix socket, each service signing in as its own database user. The front door&#x27;s links on one machine are designed (decision record 1323).</span></li>
+        <li><span class="status s-inuse">in use</span><span>The tunnel between every two machines of a goatnet. Inside it: mutual TLS on every connection to a data router and between data routers, with a post-quantum hybrid key when both ends offer one; TLS and then sign-in for a person; SSH keys for an administrator.</span></li>
+        <li><span class="status s-inuse">in use</span><span>On one machine, the front door&#x27;s connections to the web services, and theirs to the database, stay on the machine.</span></li>
+        <li><span class="status s-built">built</span><span>The federation boundary node&#x27;s connection to a partner&#x27;s goatnet; it runs once a goatnet has a partner. The simple boundary node&#x27;s outbound connection to a system that is not goat; inbound is designed.</span></li>
+        <li><span class="status s-designed">designed</span><span>On one machine, each connection kernel-isolated with the caller&#x27;s identity checked (decision record 1323); the database&#x27;s Unix socket is in review (goatcore #3297).</span></li>
         <li><span class="status s-designed">designed</span><span>Every hop on a FIPS 140-3 validated module (decision records 1302 and 1305).</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-a-client-certificate-required-on-every-link-to-a">in the code</a></p>
-      <p class="more">A person's browser, an administrator's SSH session and a site's three management links follow the same rule by their own means. <a href="connections/">Every connection one by one: the full connection diagram, the handshake, who issues each certificate, and which encryption runs in a validated module.</a></p>
+      <p class="more">Three site management links run on the site's own network instead of a tunnel: database replication between the two core hosts, collection by the monitoring hosts, and SSH from the break-glass node. <a href="connections/">Every connection one by one: this figure with every connection numbered, the handshake, who issues each certificate, and which encryption runs in a validated module.</a></p>
     </div>
   </div>
 </section>
