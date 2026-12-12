@@ -642,7 +642,7 @@
    "commit": "c264907a097a1e777c92d238b96ae71625395307"
   },
   {
-   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, built except goat-clientd's states and the host agents on v0.85.0, set to permissive for the development goatnet only, not yet deployed there; 50-peer load tests measured",
+   "claim": "A post-quantum key exchange for mesh tunnels: NetBird's hybrid ML-KEM-1024 key, in use between servers, set to permissive, on the development goatnet and a production goatnet; not built: goat-clientd's states; strict waits for older clients; 50-peer load tests measured",
    "code": [
     [
      "the per-goatnet settings pq_mlkem_enabled and pq_mlkem_strict, off by default",
