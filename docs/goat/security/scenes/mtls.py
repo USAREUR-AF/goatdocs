@@ -1261,7 +1261,7 @@ def _protects():
          f"identity console and the admit door, keep the mutual TLS that is built and off by default ({ADR1302})"),
         ("3 Web services to database",
          "one machine; built, a switch per service, off by default: each service connects over the database's Unix socket (goatcore #3440); its network sign-in line stays, and removing it is designed",
-         "with the switch on: the service's own database password, and a place inside a container the socket is mounted into",
+         "the service's own database password, and either a place inside a container the socket is mounted into or a network path to the database's port 5432; the network path goes once removing each service's network sign-in line is built",
          "built, a switch per service: each service as its own database user with its own password; only PostgreSQL's own operating-system user, and SPIRE's server with its switch on, sign in without one (goatcore #3297, #3325)",
          f"Built, a switch per service: the hop is in the same-machine category ({ADR1323}): "
          f"each service reaches the database through its Unix socket, mounted into the service, as its own database user that "
