@@ -2078,7 +2078,8 @@ environments:
         <li><span class="status s-inuse">in use</span><span>The tunnel between every two machines of a goatnet. Inside it: mutual TLS on every connection to a data router and between data routers, with a post-quantum hybrid key when both ends offer one; TLS and then sign-in for a person; SSH keys for an administrator.</span></li>
         <li><span class="status s-inuse">in use</span><span>On one machine, the front door&#x27;s connections to the web services, and theirs to the database, stay on the machine.</span></li>
         <li><span class="status s-built">built</span><span>The federation boundary node&#x27;s connection to a partner&#x27;s goatnet; it runs once a goatnet has a partner. The simple boundary node&#x27;s outbound connection to a system that is not goat; inbound is designed.</span></li>
-        <li><span class="status s-designed">designed</span><span>On one machine, each connection kernel-isolated with the caller&#x27;s identity checked (decision record 1323); the database&#x27;s Unix socket is in review (goatcore #3297).</span></li>
+        <li><span class="status s-built">built</span><span>On one machine, each service&#x27;s connection to the database over its Unix socket, as its own database user, a switch per service, off by default (decision record 1323, goatcore #3440).</span></li>
+        <li><span class="status s-designed">designed</span><span>On one machine, the front door&#x27;s connections kernel-isolated with the caller&#x27;s identity checked (decision record 1323).</span></li>
         <li><span class="status s-designed">designed</span><span>Every hop on a FIPS 140-3 validated module (decision records 1302 and 1305).</span></li>
       </ul>
       <p class="incode"><a href="notes/#code-a-client-certificate-required-on-every-link-to-a">in the code</a></p>
