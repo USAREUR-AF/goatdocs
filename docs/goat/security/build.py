@@ -60,7 +60,7 @@ STATUS = [
     ("The hub's sever directive: nothing a severed site writes reaches another site", "built"),
     ("Federation between two environments, set up and backed out by one command", "built"),
     ("A simple boundary node: one link to one known far end, outbound", "built"),
-    ("Inbound messages through a simple boundary node, from one declared sender, format-checked and rate-limited (decision record 1327, in review, goatcore #3330)", "designed"),
+    ("Inbound messages through a simple boundary node, from one declared sender, format-checked and rate-limited (decision record 1327, accepted 10 Dec 2026, goatcore #3330)", "designed"),
     ("The boundary host's TLS endpoints and strongSwan on the OpenSSL FIPS Provider 3.1.2, enforced, with a probe; not yet deployed", "built"),
     ("Security records normalized to OCSF, and forwarded to your collector as CEF over syslog", "built"),
     ("A partner is verified without being granted anything", "built"),

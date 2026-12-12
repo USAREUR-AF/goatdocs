@@ -171,7 +171,7 @@ HOPS = [
      "In use. Design: decision record 1326"),
     ("11", "Simple boundary node and a system that is not goat", "leaves", "out", False,
      [("own", "A tunnel of its own, by design:", "one link to one known far end, WireGuard (stage 1) or IPsec (stage 2), so a "
-       "system that is not goat never joins the mesh; outbound, inbound or both, as declared per link (decision record 1327, in review, goatcore #3330). Outbound reads its feeds from the data router inside "
+       "system that is not goat never joins the mesh; outbound, inbound or both, as declared per link (decision record 1327, accepted 10 Dec 2026, goatcore #3330). Outbound reads its feeds from the data router inside "
        "the mesh, with mutual TLS."),
       ("later", "Inbound, designed:", "messages enter only through the link's tunnel, from the one declared sender, "
        "format-checked and rate-limited, and are published under the outside system's own slot.")],
