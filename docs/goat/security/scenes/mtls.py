@@ -141,13 +141,14 @@ HOPS = [
        "name, and shows ours.")],
      [("pq", "Yes, when the partner offers a hybrid key with ML-KEM.", "Refusing any other key is built, off by default.")],
      "Built; runs once a goatnet has a partner"),
-    ("7", "Machine to machine: the NetBird tunnel", "leaves", "classic", True,
+    ("7", "Machine to machine: the NetBird tunnel", "leaves", "pq", True,
      [("mesh", "This is the tunnel:", "a NetBird WireGuard tunnel between each pair of a goatnet's machines, under every line "
        "marked NB.")],
      [("classic", "Yes, by key:", "each machine has its own WireGuard key, registered when it joined.")],
-     [("later", "Not yet:", "X25519 today. NetBird's hybrid ML-KEM-1024 key (ADR 1303): built except goat-clientd's states and the "
-       "host agents on v0.85.0; set to permissive for the development goatnet only, not yet deployed there.")],
-     "In use: X25519"),
+     [("pq", "Yes, between servers:", "NetBird's hybrid ML-KEM-1024 key (ADR 1303), in use on the development goatnet and a "
+       "production goatnet, from both ends of every pair of servers. Refusing a peer without it (strict) waits for older clients."),
+      ("later", "Not yet:", "people's computers and phones use X25519 until their client takes the key; goat-clientd's states are not built.")],
+     "In use: hybrid ML-KEM-1024 between servers; strict pending older clients"),
     ("8", "Administrator to machine", "leaves", "ssh", True,
      [("mesh", "The mesh:", "SSH runs over it, a separate session to each machine."),
       ("later", "Next step, designed:", "on the site's network, SSH from the break-glass node, keys at each end (decision record 1326, goatcore #3313).")],
@@ -166,9 +167,11 @@ HOPS = [
     ("10", "Machine to monitoring host", "leaves", "classic", True,
      [("none", "On the site's network:", "metrics and logs reach the monitoring hosts, Obs A and Obs B (decision record "
        "1326, goatcore #3313).")],
+     [("later", "Design:", "decision record 1326."),
+      ("later", "Built, off by default:", "the monitoring hosts' log receiver, Vector with mutual TLS on SPIFFE certificates; "
+       "the machines' sending end is designed (goatcore #3424).")],
      [("later", "Design:", "decision record 1326.")],
-     [("later", "Design:", "decision record 1326.")],
-     "In use. Design: decision record 1326"),
+     "In use. Design: decision record 1326; log receiver built, off by default"),
     ("11", "Simple boundary node and a system that is not goat", "leaves", "out", False,
      [("own", "A tunnel of its own, by design:", "one link to one known far end, WireGuard (stage 1) or IPsec (stage 2), so a "
        "system that is not goat never joins the mesh; outbound, inbound or both, as declared per link (decision record 1327, accepted 10 Dec 2026, goatcore #3330). Outbound reads its feeds from the data router inside "
@@ -219,7 +222,7 @@ PQ_AT_COMMIT = {
     "4": "X25519MLKEM768 when the program offers it. Built, not deployed: the routers accept SecP256r1MLKEM768, and every goat program in a deployed image that dials the router offers it first: goat's client library, the federation republisher, the ingress gateways and the consistency console and health meter (goatcore #3332); grant-keyd's FIPS build offers it alone. Designed: the program's end on a validated module.",
     "5": "X25519MLKEM768. Built, not deployed: the FIPS router offers SecP256r1MLKEM768 first when it dials another router. Built, off by default: SecP256r1MLKEM768 as the only group, behind the switch goat_zenoh_kx_pq_only. Designed: turning it on.",
     "6": "X25519MLKEM768 when the partner offers it. Built, not deployed: the router end accepts SecP256r1MLKEM768. Built, off by default: the federation boundary node's router keeps it as its only group, behind the switch goat_zenoh_edge_kx_pq_only. Designed: the partner end offering it first, then turning the switch on.",
-    "7": "none: WireGuard's X25519 is not post-quantum. NetBird's hybrid ML-KEM-1024 key (ADR 1303): built, with goat's NetBird fork and goat-client on v0.85.0; not built: goat-clientd's states, and the host agents on v0.85.0 (pinned on every development-goatnet site with hosts of its own (one site whose hosts serve another goatnet's bench keeps its earlier pin), not yet deployed there); the key set to permissive for the development goatnet only, not yet deployed there.",
+    "7": "WireGuard's X25519 with NetBird's hybrid ML-KEM-1024 key (ADR 1303). In use, set to permissive, on the development goatnet and a production goatnet: every pair of servers carries the hybrid key from both ends; NetBird 0.85.0 with goat's NetBird fork and goat-client. Not built: goat-clientd's states. People's computers and phones: X25519 until their client takes the key. Designed: strict, refusing a peer without the key, once older clients are gone.",
     "8": "a post-quantum hybrid by default (Ubuntu 24.04: sntrup761x25519; 26.04: mlkem768x25519), not an approved (FIPS) key exchange. The small-computer image allows only approved, classical exchanges.",
     "9": "between sites, the NetBird tunnel's key (hop 7). Design: decision record 1326. Built, off by default: the replication client offers SecP256r1MLKEM768 first, from OpenSSL 3.5, not a validated module (decision record 1325, goatcore #3310); the receiving database ends on it from Postgres 18, and on P-256 on Postgres 16.",
 }
@@ -1310,7 +1313,7 @@ def _protects():
          f"Its replacement, NetBird's hybrid ML-KEM-1024 key, is built: the setting on every enrollment surface (<a href=\"{REPO}/pull/3156\">goatcore #3156</a>), "
          f"the management's floor (<a href=\"{REPO}/pull/3164\">#3164</a>), <code>goat admin pqc</code> and <code>goat client pqc</code> (<a href=\"{REPO}/pull/3168\">#3168</a>) "
          f"and a probe of every peer (<a href=\"{REPO}/pull/3173\">#3173</a>), and goat's NetBird fork and goat-client are on v0.85.0 (<a href=\"https://github.com/USAREUR-AF/netbird/pull/16\">netbird #16</a>, <a href=\"https://github.com/USAREUR-AF/goat-client/pull/23\">goat-client #23</a>, <a href=\"https://github.com/USAREUR-AF/goat-client/pull/25\">#25</a>). "
-         f"Not built: the same states on goat-clientd, and the host agents on v0.85.0, pinned on every development-goatnet site with hosts of its own (one site whose hosts serve another goatnet's bench keeps its earlier pin) and not yet deployed there. The key is set to permissive for the development goatnet only, not yet deployed there ({M('decision record 1303', 'docs/adr/1303-the-mesh-takes-netbirds-hybrid-ml-kem-key-after-an-upgrade-and-a-50-peer-load-test.md')}). "
+         f"In use, set to permissive, on the development goatnet and a production goatnet: the host agents run v0.85.0 and every pair of servers carries the hybrid key from both ends. Not built: the same states on goat-clientd. People's computers and phones use X25519 until their client takes the key; strict, refusing a peer without the key, waits for older clients ({M('decision record 1303', 'docs/adr/1303-the-mesh-takes-netbirds-hybrid-ml-kem-key-after-an-upgrade-and-a-50-peer-load-test.md')}). "
          f"The outer control-plane tunnel, wg-cp0, is paused; no goatnet runs it ({L('1192', 'docs/adr/1192-wg-cp0-paused-public-dns-entry-point.md', 22, 26)})"),
         ("7a Mesh relay",
          "a relay on a cloud machine; it forwards WireGuard packets it cannot open",
