@@ -5,65 +5,52 @@ ADR 1305, ADR 1323, ADR 1157 and ADR 1219. The notes page records each hop as re
 (7 December 2026); every claim in notes() links to the line it rests on.
 
 Hops are in two categories (ADR 1323): a hop that leaves the machine, and a hop between two services on the same machine.
-The connection diagram draws four nested boundaries (one machine, the site's network, the sovereign environment that is
-the goatnet, and the world outside it), the federation boundary node and the simple boundary node on the goatnet's edge,
-and one line style per protocol: green rails HTTPS and sign-in, green mutual TLS, green dots SSH, blue replication and
-monitoring, a dark double line with the badge "best practice: kernel-isolated" for a same-machine link, a dark dashed line
-for data leaving the goatnet. An NB capsule on a line marks a NetBird tunnel; an "own" capsule the boundary node's own
-tunnel. Status is in the tables, not on the drawing."""
+The quick view and the connection diagram share one set of marks, each with one meaning: a box is a person, a program or
+another machine; an enclosure with a label in capitals is a boundary (one machine drawn open, the site's network, the
+goatnet, the world outside it); a tube is an encrypted tunnel between two machines; a green line is a connection that is
+encrypted and proves both ends, with the method in words beside it; a dark line is a connection with no encryption of its
+own; dashed means built or designed, not yet in use; a numbered dot is the connection's row in the tables."""
 import textwrap
 from _kit import Fig, INK, QUIET, PAPER, PANEL, ACC, SOFT, ONACC, RULE, LINE, MONO, mark as _mark, scene, esc, glance, status_tag
 
 COMMIT = "b174654255451103cf4da8742589ef2b402a272a"
 REPO = "https://github.com/USAREUR-AF/goatcore"
 
-INFO, INFOBG, WHITE, GRID = "var(--info)", "var(--info-bg)", "var(--wire-white)", "var(--grid)"
-HOST = LINE     # the same-machine category's color
+GRID = "var(--grid)"
+HOST = LINE     # the same-machine category's color, in the validated-module figure
 
-# ---- the color language, used by the map, its legend and the hop table ------------------------------
-# kind -> (color, dash). "signin" (HTTPS) is drawn as two green rails, the post-quantum color, with an open core:
-# only the server shows a certificate; "ssh" dotted.
-KIND = {
-    "pq": (ACC, None),
-    "classic": (INFO, None),
-    "signin": (ACC, None),
-    "ssh": (ACC, "0.5 9"),
-    "host": (INK, None),
-    "out": (INK, "14 5"),
-    "enroll": (QUIET, "10 6"),
-}
-SW = 6          # every hop line has one weight
-
-
-def wire(f, d, kind, on=True, bg=PAPER):
-    """One hop. on: running today, a solid line. Not on: an outline in the color it will have."""
-    color, dash = KIND[kind]
-    n = len(f.o)
-    _wire(f, d, kind, on, bg, color, dash)
-    for k in range(n, len(f.o)):       # a hop joins two boxes; it has no arrowhead by design
-        f.o[k] = f.o[k].replace("/>", ' data-lint="nohead"/>')
+# ---- the drawing rules, the same in the quick view and in the connection diagram ---------------------
+# Each mark has one meaning, in both figures:
+#   a box                         a person, a program or another machine
+#   an enclosure, label in capitals   a boundary: one machine opened up, the site's network, the goatnet, the world outside
+#   a tube                        an encrypted tunnel between two machines
+#   a green line                  a connection that is encrypted, in which both ends prove who they are
+#   a dark line                   a connection with no encryption of its own
+#   dashed                        built or designed, not yet in use
+#   a numbered dot                the connection's row in the tables
+# A line that ends on a machine's edge is to the machine itself (SSH, metrics and logs).
+TUBE = 26       # a tunnel's width around its line
+DASH = "9 6"
 
 
-def _wire(f, d, kind, on, bg, color, dash):
-    if not on:
-        f.path(d, stroke=color, sw=SW + 5, dash="8 5", cap="butt")
-        f.path(d, stroke=bg, sw=SW - 1.5, cap="butt")
-    elif kind == "signin":
-        f.path(d, stroke=ACC, sw=SW + 2.5, cap="butt")
-        f.path(d, stroke=bg, sw=SW - 2.5, cap="butt")
-    elif kind == "host":
-        f.path(d, stroke=INK, sw=SW + 3, cap="butt")
-        f.path(d, stroke=PANEL, sw=SW - 2.5, cap="butt")
-    elif kind == "out":
-        f.path(d, stroke=INK, sw=SW - 2, dash=dash, cap="butt")
-    elif kind == "enroll":
-        f.path(d, stroke=QUIET, sw=3, dash=dash, cap="butt")
+def tunnel(f, x1, y1, x2, y2, on=True):
+    """An encrypted tunnel between two machines, along a horizontal or vertical run."""
+    dash = None if on else DASH
+    if y1 == y2:
+        f.rect(min(x1, x2), y1 - TUBE / 2, abs(x2 - x1), TUBE, TUBE / 2, SOFT, ACC, 1.6, dash=dash)
     else:
-        f.path(d, stroke=color, sw=SW, dash=dash, cap="round" if dash else "butt")
+        f.rect(x1 - TUBE / 2, min(y1, y2), TUBE, abs(y2 - y1), TUBE / 2, SOFT, ACC, 1.6, dash=dash)
 
 
-def mesh_band(f, x, y, w, h):
-    f.rect(x, y, w, h, min(w, h) / 2, INFOBG, INFO, 2.4)
+def link(f, x1, y1, x2, y2, enc=True, on=True):
+    """A connection. enc: encrypted, both ends proving who they are. A connection joins two boxes; it has no arrowhead."""
+    f.path(f"M{x1} {y1}L{x2} {y2}", stroke=ACC if enc else INK, sw=5, dash=None if on else DASH, cap="butt")
+    f.o[-1] = f.o[-1].replace("/>", ' data-lint="nohead"/>')
+
+
+def area(f, x, y, w, h, fill="none"):
+    """An enclosure: a boundary, named by its label in capitals."""
+    f.rect(x, y, w, h, 14, fill, QUIET, 1.6)
 
 
 def node(f, x, y, w, h, title, sub=(), size=16, fill=PANEL, stroke=INK, sw=2, subsize=13.5):
@@ -78,75 +65,41 @@ def node(f, x, y, w, h, title, sub=(), size=16, fill=PANEL, stroke=INK, sw=2, su
         f.t(x + w / 2, ty + 19 + k * 17, s, subsize, 400, QUIET, "middle")
 
 
-# ---- the enclosures: one machine inside the site's network, inside the goatnet, inside the world outside it ----
-SOV_LABEL = "THE SOVEREIGN ENVIRONMENT: THE GOATNET (ITS SITES, MACHINES AND PEOPLE)"
-SOV_LABEL_N = ["THE SOVEREIGN ENVIRONMENT:", "THE GOATNET (ITS SITES,", "MACHINES AND PEOPLE)"]
-OUT_LABEL = "OUTSIDE THE GOATNET"
-LAN_LABEL = "THE SITE'S NETWORK (LAN)"
-HOST_LABEL = "ONE MACHINE: CORE A, THE SITE'S CORE HOST"
-BADGE = ("best practice:", "kernel-isolated")
-
-
-def world(f, x, y, w, h):
-    f.rect(x, y, w, h, 16, "none", QUIET, 1.4)
-
-
-def sovereign(f, x, y, w, h, right=(), bottom=()):
-    """The goatnet's boundary. right, bottom: (from, to) spans left open where a boundary node sits on the edge."""
-    r, X, Y = 16, x + w, y + h
-    d = [f"M{x + r} {y} H{X - r} Q{X} {y} {X} {y + r}"]
-    for a, b in right:
-        d.append(f"V{a} M{X} {b}")
-    d.append(f"V{Y - r} Q{X} {Y} {X - r} {Y}")
-    for a, b in sorted(bottom, reverse=True):
-        d.append(f"H{b} M{a} {Y}")
-    d.append(f"H{x + r} Q{x} {Y} {x} {Y - r} V{y + r} Q{x} {y} {x + r} {y}")
-    f.path(" ".join(d), stroke=ACC, sw=3.4, cap="butt")
-
-
-def lan_area(f, x, y, w, h):
-    f.rect(x, y, w, h, 14, GRID, QUIET, 2.2)
-
-
-def machine(f, x, y, w, h):
-    f.rect(x, y, w, h, 14, PAPER, INK, 2.6)
-
-
 def tag(f, x, y, s, size=14, fill=QUIET):
     f.t(x, y, s, size, 700, fill, mono=True, ls="0.8")
 
 
-def nb(f, x, y):
-    """On a line: the connection travels inside a NetBird WireGuard tunnel. Drawn over the line, so the line passes behind."""
-    f.raw('<g data-lint="halo">')
-    f.rect(x - 18, y - 11, 36, 22, 11, INFOBG, INFO, 2)
-    f.t(x, y + 4.5, "NB", 12, 700, INFO, "middle")
-    f.raw('</g>')
-
-
-def num(f, x, y, n, r):
-    """A hop number, drawn over its line."""
+def num(f, x, y, n, r=11):
+    """A connection's number, drawn over its line."""
     f.raw('<g data-lint="halo">')
     f.num(x, y, n, r)
     f.raw('</g>')
 
 
-def own(f, x, y):
-    """On a line: the boundary node's own tunnel to the far side, outside NetBird."""
-    f.raw('<g data-lint="halo">')
-    f.rect(x - 21, y - 11, 42, 22, 11, PANEL, ACC, 2)
-    f.t(x, y + 4.5, "own", 12, 700, ACC, "middle")
-    f.raw('</g>')
+def says(f, x, y, rows, anchor="start", size=14):
+    """What a connection is, in words beside it: the first row bold."""
+    for k, s in enumerate(rows):
+        f.t(x, y + k * (size + 4), s, size, 700 if k == 0 else 400, INK, anchor)
 
 
-def shield(f, cx, cy, w=84):
-    """The badge on a same-machine link: best practice, kernel-isolated. Drawn over the link."""
-    f.raw('<g data-lint="halo">')
-    f.raw(f'<path d="M{cx - w / 2:.1f} {cy - 17:.1f} H{cx + w / 2:.1f} V{cy + 9:.1f} Q{cx + w / 2:.1f} {cy + 17:.1f} {cx:.1f} '
-          f'{cy + 22:.1f} Q{cx - w / 2:.1f} {cy + 17:.1f} {cx - w / 2:.1f} {cy + 9:.1f} Z" fill="{INK}"/>')
-    f.t(cx, cy - 4, BADGE[0], 11, 700, PAPER, "middle")
-    f.t(cx, cy + 9.5, BADGE[1], 11, 700, PAPER, "middle")
-    f.raw('</g>')
+def key(f, x, y, rows, chars, size=14):
+    """The key: one row per mark. rows: (mark, text). Returns the y below."""
+    for kind, text in rows:
+        if kind == "tunnel":
+            tunnel(f, x, y, x + 56, y)
+        elif kind == "dot":
+            num(f, x + 28, y, "1", 11)
+        elif kind != "edge":
+            link(f, x, y, x + 56, y, enc=kind != "plain", on=kind != "later")
+        y = f.lines(x + 70, y + 5, textwrap.wrap(text, chars), size) + 12
+    return y
+
+
+OUT_LABEL = "OUTSIDE THE GOATNET"
+NET_LABEL = "THE GOATNET: ITS SITES, MACHINES AND PEOPLE"
+LAN_LABEL = "THE SITE'S NETWORK (LAN)"
+HOST_LABEL = "ONE MACHINE: CORE A, THE SITE'S CORE HOST"
+STAYS = "stays on the machine"
 
 
 # ---- the hops --------------------------------------------------------------------------------------
@@ -267,227 +220,194 @@ PQ_AT_COMMIT = {
     "9": "between sites, the NetBird tunnel's key (hop 7). Design: decision record 1326. Built, off by default: the replication client offers SecP256r1MLKEM768 first, from OpenSSL 3.5, not a validated module (decision record 1325, goatcore #3310); the receiving database ends on it from Postgres 18, and on P-256 on Postgres 16.",
 }
 
-TITLE = "Connection diagram: every connection between the goatnet's machines travels inside a NetBird tunnel"
-SUBTITLE = ("Data crosses the goatnet's edge only through a federation boundary node or a simple boundary node, in its own tunnel.")
-RULE = ("Every connection between the goatnet's machines travels inside a NetBird tunnel, over the LAN or the internet; "
-        "three site management links run on the site's own network: replication and failover between its core hosts, "
-        "collection by its monitoring hosts, and SSH from its break-glass node (decision record 1326). "
-        "Data crosses the goatnet's edge only through a federation boundary node or a simple boundary node, in its own "
-        "tunnel; a simple boundary node carries outbound, inbound or both, as each link declares.")
+TITLE = "Connection diagram: one site of a goatnet, every connection numbered"
+SUBTITLE = ("Between two machines, a connection travels inside a NetBird tunnel, or it is one of three site management "
+            "links on the site's own network (decision record 1326). Data leaves the goatnet only through a boundary "
+            "node, in a tunnel of its own.")
+MAP_KEY = [("tunnel", "An encrypted tunnel between two machines, each machine with its own key (row 7). Inside the goatnet "
+                      "it is a NetBird WireGuard tunnel; a boundary node's tunnel to the outside is its own, WireGuard or IPsec."),
+           ("enc", "An encrypted connection in which both ends prove who they are. The words beside it say how."),
+           ("plain", "A connection with no encryption of its own: it stays on one machine, on the site's network or "
+                     "inside a tunnel."),
+           ("later", "Dashed: built or designed, not yet in use."),
+           ("dot", "A number: the connection's row in the tables below."),
+           ("edge", "A line that ends on a machine's edge goes to the machine itself: SSH, and its metrics and logs.")]
+# What the words beside each connection say, by number.
+SAYS = {"1": "TLS, then sign-in", "4": "mutual TLS", "5": "mutual TLS", "6": "mutual TLS", "8": "SSH keys",
+        "9": "in the tunnel only", "11": "tunnel keys"}
+MGMT = {"9": "mutual TLS: designed", "10": "mutual TLS: designed", "8": "SSH keys: designed"}
 
-# The legend: what runs inside each line, then the two tunnel markers. (kind, text)
-LEGEND = [
-    ("signin", "HTTPS and sign-in: the browser checks the server's certificate; the key exchange is a post-quantum hybrid "
-               "(X25519MLKEM768 in current browsers); the person then signs in"),
-    ("pq", "Mutual TLS: both ends show a certificate; the key is a post-quantum hybrid with ML-KEM"),
-    ("ssh", "SSH: a key at each end; its default key is a post-quantum hybrid"),
-    ("classic", "Database replication and monitoring: decision record 1326, in the table below"),
-    ("host", "Same machine: a Unix socket or a network only the two ends join; the kernel isolates it and checks the "
-             "caller. Best practice for services on one host, stronger than TLS on loopback"),
-    ("out", "Data crossing the goatnet's edge with a system that is not goat: outbound, inbound or both, as each link declares"),
-    ("enroll", "Enrollment only, before a device joins the mesh"),
-    ("nb", "NB on a line: inside a NetBird WireGuard tunnel, over the LAN or the internet"),
-    ("own", "own on a line: the boundary node's own tunnel to the far side (WireGuard or IPsec), outside NetBird"),
-]
-
-
-def _answers(cells):
-    return " ".join(f"{lead} {rest}" for _, lead, rest in cells)
-
-
-MAP_ALT = (f"{TITLE}. {SUBTITLE} A connection diagram drawn as four nested boundaries. Outermost, outside the goatnet: a "
-           "partner's goatnet and a system that is not goat. Inside it, the sovereign environment, the goatnet: users, "
-           "administrators away from the site, another site of this goatnet and data publishers. Inside that, the site's "
-           "network (LAN): the break-glass node, an administrator's way in on a bad day, Core B, the site's second core host, and two "
-           "monitoring hosts, Obs A and Obs B. Inside that, one machine, Core A, the site's core host: the front door "
-           "(Traefik), the sign-in services, the other web services, the database (PostgreSQL) and the data router "
-           "(zenohd). On the goatnet's edge sit the federation boundary node, toward a partner's goatnet, and the simple "
-           "boundary node, toward a system that is not goat. Every line between two machines is marked NB, inside a "
-           "NetBird tunnel; the two lines that leave the goatnet are marked own, the boundary node's own tunnel. Each "
-           "same-machine link carries the badge best practice: kernel-isolated. Line styles: " +
-           "; ".join(t for _, t in LEGEND) + ". " + RULE + " " +
-           " ".join(f"Hop {n}, {t.lower()}: inside the mesh: {_answers(m)} Both ends identified: "
-                    f"{_answers(i)} Post-quantum: {_answers(q)} {s}." for n, t, c, _, _, m, i, q, s in HOPS if c == "leaves") +
-           " " + " ".join(f"Hop {n}, {t.lower()}, same machine: isolated: {_answers(HOST_ROWS[n][0])} Caller identified: "
-                          f"{_answers(HOST_ROWS[n][1])} Reaches: {_answers(HOST_ROWS[n][2])} {s}."
-                          for n, t, c, _, _, _, _, _, s in HOPS if c == "host"))
-
-
-def _legend(f, x, y, narrow=False):
-    """The one key, under the drawing, then the rule. Wide: two columns; narrow: one. Returns the y below."""
-    col, chars = (0, 48) if narrow else (548, 56)
-    half = len(LEGEND) if narrow else 5
-    ys = [y, y]
-    for k, (kind, label) in enumerate(LEGEND):
-        c = 0 if k < half else 1
-        lx, ly = x + c * col, ys[c]
-        if kind == "nb":
-            nb(f, lx + 24, ly)
-        elif kind == "own":
-            own(f, lx + 24, ly)
-        else:
-            wire(f, f"M{lx + 2} {ly} H{lx + 46}", kind)
-        rows = textwrap.wrap(label, chars)
-        f.lines(lx + 58, ly + 5, rows, 14, fill=QUIET)
-        ly += 14 * 1.38 * (len(rows) - 1) + 30
-        if kind == "host":
-            shield(f, lx + 58 + 44, ly + 6)
-            ly += 44
-        ys[c] = ly
-    y = max(ys) + 6
-    return f.lines(x, y, textwrap.wrap(RULE, 54 if narrow else 130), 15, weight=700)
+MAP_ALT = (f"{TITLE}. {SUBTITLE} The diagram is four boundaries, one inside the next: the world outside the goatnet; the "
+           "goatnet, its sites, machines and people; the site's network (LAN); and one machine drawn open, Core A, the "
+           "site's core host. Inside Core A: the front door (Traefik), the sign-in services, the other web services, the "
+           "database (PostgreSQL) and the data router (zenohd). On the site's network beside it: Core B, the second core "
+           "host; the monitoring hosts Obs A and Obs B; and the break-glass node. Elsewhere in the goatnet: users, "
+           "administrators, data publishers, another site, a federation boundary node and a simple boundary node. "
+           "Outside the goatnet: a partner's goatnet and a system that is not goat. "
+           "Connection 1, users to the front door: TLS then sign-in, inside a tunnel, in use. "
+           "Connection 2, twice, the front door to the sign-in services and to the other web services: stays on the "
+           "machine, in use. Connection 3, twice, those services to the database: stays on the machine, in use. "
+           "Connection 4, data publishers to the data router: mutual "
+           "TLS inside a tunnel, in use. Connection 5, the data router to another site's data router and to the "
+           "federation boundary node: mutual TLS inside a tunnel, in use. Connection 6, the federation boundary node to "
+           "a partner's goatnet: mutual TLS in a tunnel of its own, built, not yet in use. Connection 7 is the tunnel "
+           "itself, between every two machines of the goatnet. Connection 8, administrators to the machine: SSH keys "
+           "inside a tunnel, in use; and from the break-glass node on the site's network: SSH keys, designed. "
+           "Connection 9, database replication: from another site inside the tunnel only, in use; to Core B on the "
+           "site's network, in use, mutual TLS designed. Connection 10, the machine to the monitoring hosts on the "
+           "site's network: in use, mutual TLS designed. Connection 11, the data router to the simple boundary node: mutual TLS inside a tunnel, built; "
+           "and the simple boundary node to a system that is "
+           "not goat: a tunnel of its own, the two ends identified by the tunnel's keys; outbound built, inbound designed.")
 
 
 def map_wide():
-    f = Fig(1120, 1400, MAP_ALT, uid="mtm")
+    f = Fig(1120, 1300, MAP_ALT, uid="mtm")
     f.t(24, 34, TITLE, 19, 700)
-    f.t(24, 58, SUBTITLE, 15, 400, QUIET)
-    world(f, 6, 76, 1108, 836)
-    tag(f, 930, 100, OUT_LABEL, 13)
-    sovereign(f, 16, 112, 870, 790, right=((404, 508), (566, 670)))
-    tag(f, 32, 136, SOV_LABEL, 13, ACC)
-    # the goatnet's people and machines away from the site
-    T = 152
-    node(f, 32, T, 150, 66, "Users", ["people, browsers"])
-    node(f, 196, T, 150, 66, "Administrators", ["away from the site"])
-    node(f, 380, T, 270, 66, "Another site of this goatnet", ["its data router, its database"])
-    node(f, 664, T, 200, 66, "Data publishers", ["programs on other machines"])
-    # the site's network, and on it core A
-    lan_area(f, 28, 286, 722, 604)
-    tag(f, 200, 884, LAN_LABEL, 13)
-    machine(f, 44, 326, 694, 392)
-    tag(f, 160, 712, HOST_LABEL, 13)
-    S0, S1 = 370, 700
-    node(f, 56, S0, 90, S1 - S0, "Front door", ["Traefik"])
-    node(f, 236, S0, 144, 120, "Sign-in services", ["Kratos, Hydra,", "ID console, admit door"])
-    node(f, 236, S1 - 120, 144, 120, "Other web|services", ["portal, consoles"])
-    node(f, 470, S0, 120, S1 - S0, "Database", ["PostgreSQL"])
-    node(f, 624, S0, 98, S1 - S0, "Data router", ["zenohd"], fill=SOFT)
-    B0 = 790
-    node(f, 44, B0, 180, 80, "Break-glass node", ["an administrator's way", "in on a bad day"])
-    node(f, 430, B0, 150, 80, "Core B", ["the site's second", "core host"])
-    node(f, 590, B0, 72, 80, "Obs A", ["monitoring"])
-    node(f, 668, B0, 72, 80, "Obs B", ["monitoring"])
-    # the boundary nodes on the goatnet's edge, and what lies beyond them
-    node(f, 796, 404, 170, 104, "Federation|boundary node", ["a router for one", "partner's goatnet"], stroke=ACC, sw=3)
-    node(f, 796, 566, 170, 104, "Simple|boundary node", ["outbound, inbound", "or both, per link"], stroke=ACC, sw=3)
-    node(f, 1008, 404, 104, 104, "A partner's", ["goatnet, its own", "federation", "boundary node"], stroke=LINE)
-    node(f, 1008, 566, 104, 104, "A system", ["that is not goat:", "a receiver"], stroke=LINE)
-    # lines between machines, each inside a NetBird tunnel
-    wire(f, f"M100 {T + 66} V{S0}", "signin"); nb(f, 100, 252); num(f, 76, 252, "1", 11)
-    wire(f, f"M128 {T + 66} V{S0}", "enroll")
-    wire(f, f"M270 {T + 66} V326", "ssh"); nb(f, 270, 252); num(f, 294, 252, "8", 11)
-    wire(f, f"M520 {T + 66} V{S0}", "classic"); nb(f, 520, 252); num(f, 496, 252, "9", 11)
-    wire(f, f"M600 {T + 66} V250 H650 V{S0}", "pq"); nb(f, 600, 236); num(f, 624, 236, "5", 11)
-    wire(f, f"M700 {T + 66} V{S0}", "pq"); nb(f, 700, 252); num(f, 724, 252, "4", 11)
-    wire(f, f"M134 {B0} V718", "ssh"); num(f, 158, 754, "8", 11)
-    wire(f, f"M530 {S1} V{B0}", "classic"); num(f, 506, 754, "9", 11)
-    wire(f, f"M626 718 V{B0}", "classic"); 
-    wire(f, f"M704 718 V{B0}", "classic"); num(f, 665, 754, "10", 11)
-    wire(f, "M722 440 H796", "pq"); wire(f, "M722 618 H796", "pq")
-    nb(f, 772, 440); nb(f, 772, 618); num(f, 772, 416, "5", 11); num(f, 772, 594, "4", 11)
-    wire(f, "M966 456 H1008", "pq"); own(f, 987, 456); num(f, 987, 484, "6", 11)
-    wire(f, "M966 618 H1008", "out"); own(f, 987, 618); num(f, 987, 646, "11", 11)
-    # same-machine links, each with its badge
-    wire(f, f"M146 420 H236", "pq"); num(f, 191, 404, "2", 11)
-    for a, b, yy, n in ((146, 236, 640, "2"), (380, 470, 420, "3"), (380, 470, 640, "3")):
-        wire(f, f"M{a} {yy} H{b}", "host")
-        shield(f, (a + b) / 2, yy - 2, 88)
-    f.t(136, 272, "enrollment only", 12.5, 400, QUIET)
-    y = _legend(f, 24, 952)
-    f.h = round(y + 12)
+    f.lines(24, 58, textwrap.wrap(SUBTITLE, 150), 15, fill=QUIET)
+    area(f, 6, 96, 1108, 968)                               # the world outside the goatnet
+    tag(f, 32, 1016, OUT_LABEL)
+    area(f, 16, 108, 1088, 792)                             # the goatnet
+    tag(f, 32, 134, NET_LABEL)
+    area(f, 290, 234, 804, 478, GRID)                       # the site's network
+    tag(f, 306, 257, LAN_LABEL)
+    area(f, 320, 270, 560, 410, PAPER)                      # Core A, drawn open
+    tag(f, 344, 525, HOST_LABEL)
+    ya, yb, yu, yd, yr = 324, 414, 369, 520, 628            # sign-in, other services, users, administrators, router
+    # into the machine, each inside a tunnel
+    for y in (yu, yd, yr):
+        tunnel(f, 164, y, 320, y)
+    link(f, 164, yu, 344, yu); link(f, 164, yd, 320, yd); link(f, 164, yr, 344, yr)
+    tunnel(f, 805, 200, 805, 270); link(f, 805, 200, 805, 288, enc=False)
+    # on the machine
+    for y in (ya, yb):
+        link(f, 434, y, 524, y, enc=False); link(f, 664, y, 754, y, enc=False)
+    # the three site management links, on the site's network
+    link(f, 856, 342, 930, 342, enc=False); link(f, 880, 452, 930, 452, enc=False)
+    link(f, 880, 550, 930, 550, on=False)
+    # onward from the data router, then out of the goatnet
+    for cx in (430, 630, 830):
+        tunnel(f, cx, 680, cx, 806, on=cx != 830); link(f, cx, 656, cx, 806, on=cx != 830)
+    tunnel(f, 630, 878, 630, 980, on=False); link(f, 630, 878, 630, 980, on=False)
+    tunnel(f, 830, 878, 830, 980, on=False); link(f, 830, 878, 830, 980, enc=False, on=False)
+    node(f, 24, yu - 33, 140, 66, "Users", ["people, in browsers"])
+    node(f, 24, yd - 33, 140, 66, "Administrators", ["away from the site"])
+    node(f, 24, yr - 33, 140, 66, "Data publishers", ["programs elsewhere"])
+    node(f, 730, 144, 150, 56, "Another site", ["its database"])
+    node(f, 344, 288, 90, 162, "Front door", ["Traefik"])
+    node(f, 524, 288, 140, 72, "Sign-in services", ["Kratos, Hydra,", "console, admit door"])
+    node(f, 524, 378, 140, 72, "Other web|services", ["portal, consoles"])
+    node(f, 754, 288, 102, 162, "Database", ["PostgreSQL"])
+    node(f, 344, 600, 512, 56, "Data router", ["zenohd"])
+    node(f, 930, 310, 154, 64, "Core B", ["second core host"])
+    node(f, 930, 424, 154, 56, "Obs A, Obs B", ["monitoring hosts"])
+    node(f, 930, 522, 154, 56, "Break-glass node", ["the bad-day way in"])
+    node(f, 340, 806, 180, 72, "Another site", ["its data router"])
+    node(f, 540, 806, 180, 72, "Federation|boundary node", ["for one partner"])
+    node(f, 740, 806, 180, 72, "Simple|boundary node", ["for one outside system"])
+    node(f, 540, 980, 180, 60, "A partner's goatnet", ["its own boundary node"])
+    node(f, 740, 980, 180, 60, "A system", ["that is not goat"])
+    # numbers, then the words beside each connection
+    for x, y, n in ((188, yu, "1"), (188, yd, "8"), (188, yr, "4"), (805, 222, "9"), (479, ya, "2"), (479, yb, "2"),
+                    (709, ya, "3"), (709, yb, "3"), (893, 342, "9"), (905, 452, "10"), (905, 550, "8"),
+                    (430, 744, "5"), (630, 744, "5"), (830, 744, "11"), (630, 938, "6"), (830, 938, "11")):
+        num(f, x, y, n)
+    for y, n in ((yu, "1"), (yd, "8"), (yr, "4")):
+        says(f, 228, y + 32, [SAYS[n]], "middle")
+    says(f, 827, 227, [SAYS["9"]])
+    for cx in (479, 709):
+        f.t(cx, yu - 3, "stays on", 13.5, 400, INK, "middle"); f.t(cx, yu + 14, "the machine", 13.5, 400, INK, "middle")
+    for y, n in ((392, "9"), (498, "10"), (596, "8")):
+        f.t(930, y, MGMT[n], 13.5, 400, INK)
+    says(f, 452, 772, [SAYS["5"]]); says(f, 652, 772, [SAYS["5"]]); says(f, 852, 763, ["mutual TLS", "built"])
+    says(f, 652, 925, OUT_ROWS[0]); says(f, 852, 918, OUT_ROWS[1])
+    ys = [key(f, 24, 1104, MAP_KEY[:3], 66), key(f, 580, 1104, MAP_KEY[3:], 66)]
+    f.h = round(max(ys) + 4)
     return f.svg()
 
 
 def map_narrow():
-    f = Fig(464, 2400, MAP_ALT, narrow=True, uid="mtmn")
-    y = f.lines(14, 30, textwrap.wrap(TITLE, 40), 19, 1.3, weight=700)
-    y = f.lines(14, y + 4, textwrap.wrap(SUBTITLE, 54), 15, fill=QUIET)
-    n = dict(size=14, subsize=13)
-    top = y + 20
-    sov = top + 38
-    R0 = sov + 84
-    L0 = R0 + 64 + 84                    # the site's network
-    M0 = L0 + 36                         # core A
-    SI, DB, OW = M0 + 40, M0 + 160, M0 + 270
-    DR = OW + 96
-    M1 = DR + 110
-    B0 = M1 + 70                         # the site's other machines
-    LB = B0 + 84                         # the bottom of the site's network
-    E = LB + 70                          # the goatnet's bottom edge, where the boundary nodes sit
-    world(f, 2, top, 460, E + 210 - top)
-    tag(f, 14, top + 22, OUT_LABEL, 13)
-    sovereign(f, 8, sov, 448, E - sov, bottom=((20, 220), (244, 444)))
-    f.lines(20, sov + 24, SOV_LABEL_N, 13, 1.3, weight=700, fill=ACC, mono=True, ls="0.8")
-    # the goatnet's people and machines away from the site
-    for x, t, sub in ((14, "Users", "browsers"), (124, "Administrators", "away"), (234, "Data", "publishers"),
-                      (344, "Another site", "of this goatnet")):
-        node(f, x, R0, 106, 64, t, [sub], **n)
-    lan_area(f, 14, L0, 436, LB - L0)
-    tag(f, 26, LB - 6, LAN_LABEL, 13)
-    machine(f, 20, M0, 424, M1 - M0)
-    tag(f, 30, M1 - 12, "ONE MACHINE: CORE A", 13)
-    # core A: the front door on the left, the web services and the database in a column, the data router below
-    node(f, 30, SI, 84, OW + 66 - SI, "Front|door", ["Traefik"], **n)
-    node(f, 200, SI, 120, 66, "Sign-in", ["Kratos, Hydra,", "console, door"], **n)
-    node(f, 200, DB, 120, 56, "Database", ["PostgreSQL"], **n)
-    node(f, 200, OW, 120, 66, "Other web|services", [], **n)
-    node(f, 30, DR, 290, 80, "Data router", ["zenohd"], fill=SOFT, **n)
-    # the site's other machines
-    for x, w, t, sub in ((20, 92, "Break-glass", "bad day"), (118, 82, "Obs A", "monitoring"), (206, 82, "Obs B", "monitoring"),
-                         (350, 94, "Core B", "second core")):
-        node(f, x, B0, w, 64, t, [sub], **n)
-    # the boundary nodes on the goatnet's bottom edge, and beyond them
-    node(f, 20, E - 44, 200, 88, "Federation|boundary node", ["for one partner"], stroke=ACC, sw=3, **n)
-    node(f, 244, E - 44, 200, 88, "Simple|boundary node", ["in, out or both, per link"], stroke=ACC, sw=3, **n)
-    node(f, 20, E + 100, 200, 66, "A partner's goatnet", ["its federation boundary node"], stroke=LINE, size=14, subsize=12.5)
-    node(f, 244, E + 100, 200, 66, "A system", ["that is not goat"], stroke=LINE, **n)
-    # lines from away from the site
-    K = L0 - 42
-    wire(f, f"M67 {R0 + 64} V{SI}", "signin"); nb(f, 67, K); num(f, 67, K - 26, "1", 12)
-    wire(f, f"M100 {R0 + 64} V{SI}", "enroll")
-    wire(f, f"M177 {R0 + 64} V{M0}", "ssh"); nb(f, 177, K); num(f, 177, K - 26, "8", 12)
-    wire(f, f"M300 {R0 + 64} V{L0 + 8} H340 V{DR + 22} H320", "pq"); nb(f, 300, K); num(f, 274, K, "4", 12)
-    wire(f, f"M380 {R0 + 64} V{DB + 20} H320", "classic"); nb(f, 380, K); num(f, 380, K - 26, "9", 12)
-    wire(f, f"M420 {R0 + 64} V{DR + 50} H320", "pq"); nb(f, 420, K); num(f, 420, K - 26, "5", 12)
-    # same-machine links, each with its badge
-    wire(f, f"M114 {SI + 33} H200", "pq"); num(f, 157, SI + 12, "2", 12)
-    wire(f, f"M114 {OW + 33} H200", "host"); shield(f, 157, OW + 31, 82)
-    for a, b in ((SI + 66, DB), (DB + 56, OW)):
-        wire(f, f"M260 {a} V{b}", "host"); shield(f, 260, (a + b) / 2 - 2, 84)
-    # lines to the site's other machines
-    wire(f, f"M66 {B0} V{M1}", "ssh"); 
-    wire(f, f"M159 {B0} V{M1}", "classic"); 
-    wire(f, f"M247 {B0} V{M1}", "classic"); num(f, 247, (M1 + B0) / 2 - 24, "10", 12)
-    wire(f, f"M397 {B0} V{DB + 40} H320", "classic"); num(f, 397, (M1 + B0) / 2 - 24, "9", 12)
-    # the data router to the boundary nodes, down the channel between the monitoring hosts and core B
-    wire(f, f"M300 {DR + 80} V{E - 60} H120 V{E - 44}", "pq"); nb(f, 300, B0 + 32); num(f, 300, B0 + 6, "5", 12)
-    wire(f, f"M330 {DR + 80} V{E - 44}", "pq"); nb(f, 330, B0 + 72); num(f, 330, B0 + 98, "4", 12)
-    wire(f, f"M120 {E + 44} V{E + 100}", "pq"); own(f, 150, E + 72); num(f, 90, E + 72, "6", 12)
-    wire(f, f"M344 {E + 44} V{E + 100}", "out"); own(f, 374, E + 72); num(f, 314, E + 72, "11", 12)
-    y = _legend(f, 14, E + 210 + 40, narrow=True)
-    f.h = round(y + 12)
+    """Two drawings, one above the other: the machine and every connection to it, then the site's network."""
+    f = Fig(464, 2000, MAP_ALT, narrow=True, uid="mtmn")
+    y = f.lines(12, 30, textwrap.wrap(TITLE, 40), 19, 1.3, weight=700)
+    y = f.lines(12, y + 4, textwrap.wrap(SUBTITLE, 58), 14, fill=QUIET)
+    n = dict(size=15, subsize=14)
+    W = y + 14                                              # the world's top
+    G = W + 12                                              # the goatnet's top
+    T = G + 58                                              # the top row
+    M = T + 60 + 96                                         # the machine's top
+    A = M + 50                                              # the first row inside it
+    R = A + 190                                             # the data router
+    MB = R + 56 + 22                                        # the machine's bottom
+    B = MB + 104                                            # the row below the machine
+    GB = B + 64 + 22                                        # the goatnet's bottom
+    O = GB + 84                                             # the row outside the goatnet
+    WB = O + 60 + 40
+    area(f, 2, W, 460, WB - W)
+    tag(f, 14, WB - 14, OUT_LABEL)
+    area(f, 6, G, 452, GB - G)
+    f.lines(18, G + 22, ["THE GOATNET: ITS SITES,", "MACHINES AND PEOPLE"], 14, weight=700, fill=QUIET, mono=True, ls="0.8")
+    area(f, 14, M, 436, MB - M, PAPER)
+    tag(f, 138, M + 28, "ONE MACHINE: CORE A")
+    a, b, c = 76, 228, 384
+    for cx in (a, b, c):
+        tunnel(f, cx, T + 60, cx, M)
+    link(f, a, T + 60, a, A); link(f, b, T + 60, b, M); link(f, c, T + 60, c, A, enc=False)
+    for yy in (A + 33, A + 119):
+        link(f, 118, yy, 166, yy, enc=False); link(f, 294, yy, 342, yy, enc=False)
+    cols = (60, 174, 288, 402)
+    for cx in cols:
+        tunnel(f, cx, MB, cx, B, on=cx != 402); link(f, cx, R + 56, cx, B, on=cx != 402)
+    tunnel(f, 288, B + 64, 288, O, on=False); link(f, 288, B + 64, 288, O, on=False)
+    tunnel(f, 402, B + 64, 402, O, on=False); link(f, 402, B + 64, 402, O, enc=False, on=False)
+    node(f, 14, T, 124, 60, "Users", ["in browsers"], **n)
+    node(f, 158, T, 140, 60, "Administrators", **n)
+    node(f, 320, T, 128, 60, "Another site", ["its database"], **n)
+    node(f, 26, A, 92, 152, "Front|door", ["Traefik"], **n)
+    node(f, 166, A, 128, 66, "Sign-in", ["Kratos, Hydra,", "console, door"], **n)
+    node(f, 166, A + 86, 128, 66, "Other web|services", **n)
+    node(f, 342, A, 96, 152, "Database", ["PostgreSQL"], **n)
+    node(f, 26, R, 412, 56, "Data router", ["zenohd"], **n)
+    node(f, 5, B, 110, 64, "Data|publishers", **n)
+    node(f, 119, B, 110, 64, "Another site", ["data router"], **n)
+    node(f, 233, B, 110, 64, "Federation|boundary node", size=14)
+    node(f, 347, B, 110, 64, "Simple|boundary node", size=14)
+    node(f, 233, O, 110, 60, "A partner's|goatnet", **n)
+    node(f, 347, O, 110, 60, "A system|not goat", **n)
+    for x, yy, k in ((a, T + 88, "1"), (b, T + 88, "8"), (c, T + 88, "9"), (142, A + 33, "2"), (142, A + 119, "2"),
+                     (318, A + 33, "3"), (318, A + 119, "3"), (60, MB + 52, "4"), (174, MB + 52, "5"), (288, MB + 52, "5"),
+                     (402, MB + 52, "11"), (288, GB + 44, "6"), (402, GB + 44, "11")):
+        num(f, x, yy, k, 12)
+    f.t(232, A + 176, "2 and 3 stay on the machine", 14, 400, INK, "middle")
+    # the site's network
+    y = f.lines(12, WB + 40, ["The same site's network:", "three management links"], 17, 1.3, weight=700)
+    L = y + 4
+    area(f, 2, L, 460, 320, GRID)
+    tag(f, 14, L + 24, LAN_LABEL)
+    for cx, on, enc in ((82, True, False), (232, True, False), (382, False, True)):
+        link(f, cx, L + 96, cx, L + 216, enc=enc, on=on)
+    node(f, 14, L + 40, 436, 56, "Core A", ["the machine drawn above"], **n)
+    node(f, 14, L + 216, 136, 60, "Core B", ["second core host"], **n)
+    node(f, 164, L + 216, 136, 60, "Obs A, Obs B", ["monitoring hosts"], **n)
+    node(f, 314, L + 216, 136, 60, "Break-glass|node", **n)
+    for cx, k in ((82, "9"), (232, "10"), (382, "8")):
+        num(f, cx, L + 124, k, 12)
+    says(f, 102, L + 142, ["mutual TLS:", "designed"]); says(f, 252, L + 142, ["mutual TLS:", "designed"])
+    says(f, 362, L + 186, ["SSH keys:", "designed"], "end")
+    y = key(f, 8, L + 320 + 40, MAP_KEY, 46)
+    f.h = round(y + 4)
     return f.svg()
 
 
 # ---- the hop table, under the map: one row per hop, its category, three plain answers and whether it runs today ----
-SWATCH = {"mesh": "hsw-mesh", "pq": "hsw-pq", "classic": "hsw-classic", "signin": "hsw-signin", "ssh": "hsw-ssh",
-          "host": "hsw-host", "later": "hsw-later", "laterc": "hsw-classic hsw-out", "laterh": "hsw-host hsw-out",
-          "none": "hsw-none", "own": "hsw-own", "out": "hsw-leave", "enroll": "hsw-enroll"}
 HOP_HEADS = ["Hop", "Tunnel", "Both ends identified", "Post-quantum key", "Today"]
 
 
 def _cell(cells):
-    sw = lambda t: "" if t == "none" else f'<i class="hsw {SWATCH[t]}" aria-hidden="true"></i>'
-    return "".join(f'<span class="ans">{sw(t)}<b>{esc(lead)}</b> {esc(rest)}</span>' for t, lead, rest in cells)
+    return "".join(f'<span class="ans"><b>{esc(lead)}</b> {esc(rest)}</span>' for _, lead, rest in cells)
 
 
-def _hop_head(n, title, cat, kind, on):
-    line = f'<i class="hsw {SWATCH[kind] if on or cat == "host" else SWATCH[kind] + " hsw-out"}" aria-hidden="true"></i>' if n != "7" else \
-           '<i class="hsw hsw-mesh" aria-hidden="true"></i>'
-    kb = (f'<span class="kbadge">{BADGE[0]} {BADGE[1]}</span>' if cat == "host" else "")
-    return (f'<td data-l=""><span class="hn">{n}</span>{line}<b>{esc(title)}</b>'
-            f'<span class="cat cat-{cat}">{CATEGORY[cat]}</span>{kb}</td>')
+def _hop_head(n, title, cat):
+    return f'<td data-l=""><span class="hn">{n}</span><b>{esc(title)}</b><span class="cat cat-{cat}">{CATEGORY[cat]}</span></td>'
 
 
 def hop_table():
@@ -497,12 +417,12 @@ def hop_table():
         mark = "run" if on else "notyet"
         last = f'<td data-l="Today"><span class="today {mark}">{esc(today)}</span></td>'
         if cat == "leaves":
-            leave.append(f'<tr>{_hop_head(n, title, cat, kind, on)}'
+            leave.append(f'<tr>{_hop_head(n, title, cat)}'
                          f'<td data-l="{HOP_HEADS[1]}">{_cell(mesh)}</td><td data-l="{HOP_HEADS[2]}">{_cell(ident)}</td>'
                          f'<td data-l="{HOP_HEADS[3]}">{_cell(pq)}</td>{last}</tr>')
         else:
             iso, who, reach = HOST_ROWS[n]
-            inside.append(f'<tr>{_hop_head(n, title, cat, kind, on)}'
+            inside.append(f'<tr>{_hop_head(n, title, cat)}'
                           f'<td data-l="{HOST_HEADS[1]}">{_cell(iso)}</td><td data-l="{HOST_HEADS[2]}">{_cell(who)}</td>'
                           f'<td data-l="{HOST_HEADS[3]}">{_cell(reach)}</td>{last}</tr>')
     head = lambda hs: "<tr>" + "".join(f"<th>{h}</th>" for h in hs) + "</tr>"
@@ -1070,85 +990,98 @@ def fips_narrow():
     return f.svg()
 
 
-# ---- the quick view: one chain, every hop that leaves a machine drawn the same way ------------------
-QUICK_ALT = ("Four boxes in a row joined by three identical links: a program on another machine, a data router on one "
-             "machine at a site, the site's boundary node, and a partner's goatnet. Each link is a line inside a tube: "
-             "the tube is an encrypted tunnel between the two machines, the line is mutual TLS between the two programs. "
-             "The first two links run in the goatnet's mesh tunnel; the link to the partner runs in a tunnel of its own. "
-             "Inside the site's machine, a service and its database are joined by a short link that never leaves the "
-             "machine: kernel-isolated, the caller's identity checked.")
-TUBE = 26       # the tunnel's height around the line
-
-
-def _tube(f, x1, y1, x2, y2):
-    """A hop that leaves a machine: an encrypted tunnel, and mutual TLS inside it. Every such hop is drawn this way."""
-    if y1 == y2:
-        f.rect(x1, y1 - TUBE / 2, x2 - x1, TUBE, TUBE / 2, SOFT, ACC, 1.5)
-    else:
-        f.rect(x1 - TUBE / 2, y1, TUBE, y2 - y1, TUBE / 2, SOFT, ACC, 1.5)
-    f.path(f"M{x1} {y1}L{x2} {y2}", stroke=ACC, sw=5, cap="butt")
-    f.o[-1] = f.o[-1].replace("/>", ' data-lint="nohead"/>')
-
-
-def _inside(f, x1, y1, x2, y2):
-    """A hop between two services on one machine: nothing leaves the machine, so there is no tunnel to draw."""
-    f.path(f"M{x1} {y1}L{x2} {y2}", stroke=INK, sw=5, cap="butt")
-    f.o[-1] = f.o[-1].replace("/>", ' data-lint="nohead"/>')
-
-
-def _key(f, x, y, rows_outer, rows_inner, size=14):
-    """The only key: the two layers of a hop that leaves a machine."""
-    f.rect(x, y - TUBE / 2, 56, TUBE, TUBE / 2, SOFT, ACC, 1.5)
-    y2 = f.lines(x + 70, y + 5, rows_outer, size, fill=INK) + 8
-    f.path(f"M{x} {y2 - 5}L{x + 56} {y2 - 5}", stroke=ACC, sw=5, cap="butt")
-    f.o[-1] = f.o[-1].replace("/>", ' data-lint="nohead"/>')
-    return f.lines(x + 70, y2, rows_inner, size, fill=INK)
+# ---- the quick view: one machine at a site, and every kind of connection it has ---------------------
+QUICK_ALT = ("One machine at a site, drawn open, with every kind of connection it has. Three connections come in, each "
+             "inside an encrypted tunnel between the two machines: a person's browser to the front door, by TLS and then "
+             "sign-in; an administrator to the machine, by SSH keys; a program on another machine to the data router, by "
+             "mutual TLS. Inside the machine the front door connects to the web services and the web services to the "
+             "database; these two connections stay on the machine and have no encryption of their own. The data router "
+             "connects onward, each time by mutual TLS inside a tunnel, to another site's data router, to a federation "
+             "boundary node and to a simple boundary node, the last built and not yet in use. The federation boundary node connects to a partner's goatnet "
+             "by mutual TLS in a tunnel of its own: built, not yet in use. The simple boundary node connects to a system "
+             "that is not goat in a tunnel of its own, the two ends identified by the tunnel's keys: outbound built, "
+             "inbound designed. The partner's goatnet and the system that is not goat are outside the goatnet.")
+QUICK_KEY = [("tunnel", "An encrypted tunnel between two machines, each machine with its own key."),
+             ("enc", "An encrypted connection in which both ends prove who they are."),
+             ("plain", "A connection with no encryption of its own: it stays on one machine or inside a tunnel."),
+             ("later", "Dashed: built or designed, not yet in use.")]
+OUT_ROWS = (["mutual TLS", "built"], ["tunnel keys", "outbound built,", "inbound designed"])
 
 
 def quick_wide():
-    f = Fig(1120, 338, QUICK_ALT, uid="mq")
-    y = 82
-    f.rect(298, 20, 248, 232, 10, PAPER, LINE, 2)                       # one machine at a site
-    tag(f, 314, 42, "ONE MACHINE AT A SITE", 13.5)
-    _tube(f, 144, y, 314, y); _tube(f, 530, y, 700, y); _tube(f, 830, y, 980, y)
-    node(f, 24, y - 36, 120, 72, "A program", ("another machine",))
-    node(f, 314, y - 30, 216, 60, "Data router", ())
-    node(f, 700, y - 36, 130, 72, "Boundary node", ("at the same site",))
-    node(f, 980, y - 36, 116, 72, "A partner's", ("goatnet",), subsize=16)
-    for cx, second in ((229, "in the mesh tunnel"), (615, "in the mesh tunnel"), (905, "in a tunnel of its own")):
-        f.t(cx, y + 36, "mutual TLS", 14.5, 700, INK, "middle")
-        f.t(cx, y + 55, second, 14.5, 400, INK, "middle")
-    _inside(f, 410, 176, 434, 176)
-    node(f, 314, 154, 96, 44, "Service", (), size=15)
-    node(f, 434, 154, 96, 44, "Database", (), size=15)
-    f.t(422, 222, "kernel-isolated,", 14.5, 400, INK, "middle")
-    f.t(422, 241, "the caller's identity checked", 14.5, 400, INK, "middle")
-    _key(f, 24, 286, ["The tube: an encrypted tunnel between two machines, each with its own key."],
-         ["The line: mutual TLS between two programs, each showing a certificate."])
+    f = Fig(1120, 726, QUICK_ALT, uid="mq")
+    r1, r2, r3 = 84, 176, 262
+    area(f, 330, 24, 774, 290, PAPER)                       # one machine at a site
+    tag(f, 356, r2 + 5, "ONE MACHINE AT A SITE")
+    area(f, 560, 590, 544, 122)                             # outside the goatnet
+    tag(f, 576, 701, OUT_LABEL)
+    for y in (r1, r2, r3):                                  # in: a person, an administrator, a program
+        tunnel(f, 186, y, 330, y)
+    link(f, 186, r1, 356, r1); link(f, 186, r2, 330, r2); link(f, 186, r3, 356, r3)
+    link(f, 486, r1, 636, r1, enc=False); link(f, 776, r1, 926, r1, enc=False)
+    for cx in (450, 680, 900):                              # onward from the data router
+        tunnel(f, cx, 314, cx, 410, on=cx != 900); link(f, cx, 290, cx, 410, on=cx != 900)
+    tunnel(f, 680, 474, 680, 614, on=False); link(f, 680, 474, 680, 614, on=False)
+    tunnel(f, 900, 474, 900, 614, on=False); link(f, 900, 474, 900, 614, enc=False, on=False)
+    node(f, 16, r1 - 30, 170, 60, "A person", ["in a browser"])
+    node(f, 16, r2 - 30, 170, 60, "An administrator")
+    node(f, 16, r3 - 30, 170, 60, "A program", ["on another machine"])
+    node(f, 356, r1 - 30, 130, 60, "Front door")
+    node(f, 636, r1 - 30, 140, 60, "Web services")
+    node(f, 926, r1 - 30, 140, 60, "Database")
+    node(f, 356, r3 - 28, 710, 56, "Data router")
+    node(f, 355, 410, 190, 64, "Another site", ["its data router"])
+    node(f, 585, 410, 190, 64, "Federation|boundary node")
+    node(f, 805, 410, 190, 64, "Simple|boundary node")
+    node(f, 585, 614, 190, 60, "A partner's goatnet")
+    node(f, 805, 614, 190, 60, "A system", ["that is not goat"])
+    for y, s in ((r1, "TLS, then sign-in"), (r2, "SSH keys"), (r3, "mutual TLS")):
+        says(f, 258, y + 32, [s], "middle")
+    for cx in (561, 851):
+        f.t(cx, r1 + 23, STAYS, 14, 400, INK, "middle")
+    says(f, 472, 368, ["mutual TLS"]); says(f, 702, 368, ["mutual TLS"]); says(f, 922, 359, ["mutual TLS", "built"])
+    says(f, 702, 530, OUT_ROWS[0]); says(f, 922, 520, OUT_ROWS[1])
+    key(f, 16, 408, QUICK_KEY, 34)
     return f.svg()
 
 
 def quick_narrow():
-    f = Fig(464, 784, QUICK_ALT, narrow=True, uid="mqn")
-    x = 146
-    f.rect(16, 122, 432, 268, 10, PAPER, LINE, 2)
-    tag(f, 176, 146, "ONE MACHINE AT A SITE", 14)
-    _tube(f, x, 76, x, 164); _tube(f, x, 300, x, 452); _tube(f, x, 512, x, 610)
-    node(f, 46, 16, 200, 60, "A program", ("another machine",), subsize=14)
-    node(f, 46, 164, 200, 136, "Data router", ())
-    node(f, 46, 452, 200, 60, "Boundary node", ("at the same site",), subsize=14)
-    node(f, 46, 610, 200, 60, "A partner's goatnet", ())
-    for cy, second in ((96, "in the mesh tunnel"), (414, "in the mesh tunnel"), (554, "in a tunnel of its own")):
-        f.t(x + 28, cy, "mutual TLS", 14.5, 700, INK)
-        f.t(x + 28, cy + 19, second, 14.5, 400, INK)
-    _inside(f, 350, 216, 350, 248)
-    node(f, 286, 172, 128, 44, "Service", (), size=15)
-    node(f, 286, 248, 128, 44, "Database", (), size=15)
-    f.t(350, 320, "kernel-isolated,", 14, 400, INK, "middle")
-    f.t(350, 339, "the caller's", 14, 400, INK, "middle")
-    f.t(350, 358, "identity checked", 14, 400, INK, "middle")
-    _key(f, 16, 706, ["The tube: an encrypted tunnel between", "two machines, each with its own key."],
-         ["The line: mutual TLS between two", "programs, each showing a certificate."], 14)
+    f = Fig(464, 1380, QUICK_ALT, narrow=True, uid="mqn")
+    a, b, c = 78, 232, 386
+    n = dict(size=15, subsize=14)
+    area(f, 8, 196, 448, 480, PAPER)                        # one machine at a site
+    tag(f, 150, 226, "ONE MACHINE AT A SITE")
+    area(f, 150, 952, 306, 140)                             # outside the goatnet
+    tag(f, 164, 1080, OUT_LABEL)
+    for cx in (a, b, c):
+        tunnel(f, cx, 76, cx, 196)
+    link(f, a, 76, a, 250); link(f, b, 76, b, 196); link(f, c, 76, c, 590)
+    link(f, a, 306, a, 370, enc=False); link(f, a, 426, a, 490, enc=False)
+    for cx in (a, b, c):
+        tunnel(f, cx, 676, cx, 790, on=cx != c); link(f, cx, 646, cx, 790, on=cx != c)
+    tunnel(f, b, 854, b, 990, on=False); link(f, b, 854, b, 990, on=False)
+    tunnel(f, c, 854, c, 990, on=False); link(f, c, 854, c, 990, enc=False, on=False)
+    node(f, 8, 16, 140, 60, "A person", ["in a browser"], **n)
+    node(f, 162, 16, 140, 60, "An administrator", **n)
+    node(f, 316, 16, 140, 60, "A program", ["another machine"], **n)
+    node(f, 22, 250, 112, 56, "Front door", **n)
+    node(f, 22, 370, 112, 56, "Web services", **n)
+    node(f, 22, 490, 112, 56, "Database", **n)
+    node(f, 22, 590, 420, 56, "Data router", **n)
+    node(f, 8, 790, 140, 64, "Another site", ["its data router"], **n)
+    node(f, 162, 790, 140, 64, "Federation|boundary node", **n)
+    node(f, 316, 790, 140, 64, "Simple|boundary node", **n)
+    node(f, 162, 990, 140, 60, "A partner's|goatnet", **n)
+    node(f, 316, 990, 140, 60, "A system that|is not goat", **n)
+    f.t(a + 20, 120, "TLS, then", 14, 700); f.t(a + 20, 138, "sign-in", 14, 700)
+    says(f, b + 20, 112, ["SSH keys"])
+    says(f, c - 20, 160, ["mutual TLS"], "end")
+    for y in (343, 463):
+        f.t(a + 20, y, STAYS, 14, 400, INK)
+    says(f, a + 20, 730, ["mutual TLS"]); says(f, b + 20, 730, ["mutual TLS"]); says(f, c - 20, 760, ["mutual TLS", "built"], "end")
+    says(f, b - 20, 916, OUT_ROWS[0], "end"); says(f, b + 20, 892, OUT_ROWS[1])
+    y = key(f, 8, 1128, QUICK_KEY, 46)
+    f.h = round(y + 4)
     return f.svg()
 
 
@@ -1176,22 +1109,30 @@ def html():
         "mtls", "Mutual TLS", "Every connection: both ends prove who they are",
         "mutual TLS (mTLS), client certificates, SPIFFE, post-quantum key exchange, FIPS 140-3",
         "With ordinary TLS only the server shows a certificate. The site learns who you are later, from a password.",
-        "Every connection that leaves a machine has two layers: an encrypted tunnel between the two machines, and inside "
-        "it mutual TLS between the two programs. On one machine, the kernel isolates the link and the service checks its "
-        "caller. To a partner, the same two layers in a tunnel of its own: a partner is another sovereign, so neither "
+        "Between a goatnet's machines a connection travels inside an encrypted tunnel, the site management links named "
+        "below excepted, and inside the tunnel the two ends "
+        "prove who they are: two programs by mutual TLS, a person by the server's certificate and then sign-in, an "
+        "administrator by SSH keys. A connection between two programs on one machine stays on that machine. Data leaves "
+        "the goatnet only through a boundary node, in a tunnel of its own: a partner is another sovereign, so neither "
         "goatnet joins the other's mesh.",
         None, [], "{F1}", mark())
-    status = [("in use", "The mesh tunnel between every pair of a goatnet's machines, and mutual TLS with a post-quantum "
-                         "hybrid key on every link to a data router and between data routers."),
-              ("built", "The link to a partner's goatnet; it runs once a goatnet has a partner."),
-              ("built", "On one machine, the database link: a Unix socket, each service signing in as its own database "
-                        "user. The front door's links on one machine are designed (decision record 1323)."),
+    status = [("in use", "The tunnel between every two machines of a goatnet. Inside it: mutual TLS on every connection "
+                         "to a data router and between data routers, with a post-quantum hybrid key when both ends offer "
+                         "one; TLS and then sign-in for a person; SSH keys for an administrator."),
+              ("in use", "On one machine, the front door's connections to the web services, and theirs to the database, "
+                         "stay on the machine."),
+              ("built", "The federation boundary node's connection to a partner's goatnet; it runs once a goatnet has a "
+                        "partner. The simple boundary node's outbound connection to a system that is not goat; inbound "
+                        "is designed."),
+              ("designed", "On one machine, each connection kernel-isolated with the caller's identity checked (decision "
+                           "record 1323); the database's Unix socket is in review (goatcore #3297)."),
               ("designed", "Every hop on a FIPS 140-3 validated module (decision records 1302 and 1305).")]
     rows = "\n".join(f'        <li>{status_tag(w)}<span>{esc(t)}</span></li>' for w, t in status)
     after = ('    <div class="say wide">\n      <ul class="ev">\n' + rows + '\n      </ul>\n'
-             '      <p class="more">A person\'s browser, an administrator\'s SSH session and a site\'s three management '
-             'links follow the same rule by their own means. <a href="connections/">Every connection one by one: the full '
-             'connection diagram, the handshake, who issues each certificate, and which encryption runs in a validated '
+             '      <p class="more">Site management links run on the site\'s own network instead of a tunnel: database '
+             'replication between the two core hosts and collection by the monitoring hosts, in use; SSH from the '
+             'break-glass node, designed. A goatlite on a LAN also serves its front door on that LAN. <a href="connections/">Every connection one by one: this figure with every connection '
+             'numbered, the handshake, who issues each certificate, and which encryption runs in a validated '
              'module.</a></p>\n    </div>\n')
     s = s.replace("{F1}", quick_wide() + "\n" + quick_narrow())
     return s.replace("  </div>\n</section>", after + "  </div>\n</section>")
@@ -1209,8 +1150,8 @@ def connections():
         return '    <figure class="full"><div class="frame">' + w[k] + "\n" + n[k] + extra + '</div></figure>\n'
     return "\n".join([
         sec("map", "Every connection at one site",
-            "One site's core host, the machines around it and the two kinds of boundary node, with every connection "
-            "numbered. The tables under the diagram give each connection's tunnel, how its two ends are identified, its "
+            "The security page's figure with every connection added and numbered: one site's core host drawn open, the "
+            "machines around it and the two kinds of boundary node. The tables under the diagram give each connection's tunnel, how its two ends are identified, its "
             "key exchange and its status.", fig(0, "\n" + hop_table())),
         sec("handshake", "The handshake: a certificate from each end",
             "TLS 1.3 with a client certificate, as a program and a data router run it.", fig(1)),
@@ -1218,7 +1159,7 @@ def connections():
             "Four authorities issue goat's certificates, each trusted for one purpose.", fig(2)),
         sec("fips", "Which encryption runs in a FIPS 140-3 validated module",
             "Each component, the module it runs on and its status.",
-            fig(3) + '    <p class="more"><a href="../notes/#mtls">Every hop with its configuration file, every certificate '
+            fig(3) + '    <p class="more"><a href="../notes/#mtls">The configuration file behind each of hops 1 to 9, every certificate '
                      'with its lifetime, and the FIPS detail.</a></p>\n'),
     ])
 
