@@ -6,7 +6,7 @@ Rendered with `preview.py` at 1120 and 464 wide, light and dark, and read at rea
 | Figure | Defect | Fix |
 |---|---|---|
 | layers, wide | The last status line left one word alone on its second line | Wider wrap for the text beside a badge |
-| layers | Grant encryption graded "built" | "in use, where an owner turns it on for a data set" (operator, 28 Nov) |
+| layers | Grant encryption graded "built" | Graded in use, where an owner turns it on for a data set (decided 28 Nov 2026) |
 | path, wide | The title sat on the open-lock marks of the top stops | Title moved up, stops moved down |
 | path, narrow | The "Here" heading was cut after its first line | Two lines above the direct line |
 | custody, wide | The heading "YOUR HARDWARE..." was crossed by the sealed connection | Heading moved under the two sites, centered |
