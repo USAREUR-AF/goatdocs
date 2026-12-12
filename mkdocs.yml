@@ -58,6 +58,7 @@ exclude_docs: |
   goat/security/critique-log.md
   goat/security/run.json
   goat/security/notes-page.html
+  goat/security/connections-page.html
   goat/security/notes-own.html
   goat/security/code-links.json
   goat/security/scenes/*.py

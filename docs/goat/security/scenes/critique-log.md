@@ -75,3 +75,17 @@ hop, what an attacker would need, the identity check and the reason on record. R
 | Figure | Defect | Fix |
 |---|---|---|
 | FIPS, wide | The third line of each "Designed, not built" box ran over its dashed edge | One box height for the row, from its longest text |
+
+## Round 8: one figure in the section, the rest on the connections page
+The section keeps one figure: a chain of four boxes in which every hop that leaves a machine is the same drawing, a line
+(mutual TLS) inside a tube (the tunnel), in one color, with no dashed or dotted line and a two-row key. The hop on one
+machine is a short line inside the machine box. The connection diagram, the hop tables, the handshake, the issuing
+authorities and the FIPS 140-3 figure are on `connections/`. In the hop table the tunnel column names the tunnel, so the
+link to a partner reads as a tunnel of its own by design. Rendered at 1120 and 464 wide, light and dark, and in the built
+page at 1440 px.
+
+| Figure | Defect | Fix |
+|---|---|---|
+| quick view, wide | "A partner's" touched the box edges | Wider box, hops 170 units |
+| quick view, narrow | The first tube covered the machine's label | Label moved right of the tube |
+| section | The figure sat below the status rows, off the first screen | Figure directly under the statement; status rows and links after it |

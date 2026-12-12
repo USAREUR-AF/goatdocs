@@ -43,6 +43,7 @@ PAGES = {
     "goat/elliptic-curves/": ("Elliptic curves", [("curve", "The curve"), ("name", "The name"), ("add", "Adding points"), ("sizes", "Key sizes"), ("ecdh", "ECDH"), ("quantum", "Quantum")]),
     "goat/quantum-and-llms/": ("Quantum and AI threats", [("jobs", "Two jobs"), ("shor", "Shor"), ("qec", "Error correction"), ("week", "The week"), ("hybrid", "Hybrid"), ("estimates", "Estimates"), ("hndl", "Harvest now"), ("sources", "Sources")]),
     "goat/security/phoenix/": ("Phoenix site rebuild", [("why", "Why"), ("carried", "What returns"), ("modes", "Two modes"), ("steps", "Seven steps"), ("passkeys", "Passkeys"), ("drift", "Drift"), ("endpoints", "Devices"), ("root", "Root of trust"), ("review", "Review page"), ("status", "Status")]),
+    "goat/security/connections/": ("Every connection", [("map", "One site"), ("handshake", "Handshake"), ("authorities", "Certificates"), ("fips", "Validated")]),
     "goat/security/notes/": ("Security notes and sources", [("layers", "Layers"), ("mtls", "Mutual TLS"), ("boundary", "Boundary"), ("clocks", "Clocks"), ("zero-trust", "Four checks"), ("quantum", "Quantum"), ("code", "In the code")]),
     "goat/goatbuilder/": ("goatbuilder", [("roles", "Roles"), ("billie", "Billie kids"), ("services", "Services"), ("path", "One path"), ("metal", "From the metal"), ("try", "Try it")]),
     # The machine roles goatbuilder builds that have no landing page of their own (docs/goat/goatbuilder/roles.py).
