@@ -174,15 +174,18 @@ HOPS = [
        "the machines' sending end is designed (goatcore #3424).")],
      [("later", "Design:", "decision record 1326.")],
      "In use. Design: decision record 1326; log receiver built, off by default"),
-    ("11", "Simple boundary node and a system that is not goat", "leaves", "out", False,
+    ("11", "Data router to simple boundary node, and on to a system that is not goat", "leaves", "out", False,
      [("own", "A tunnel of its own, by design:", "one link to one known far end, WireGuard (stage 1) or IPsec (stage 2), so a "
        "system that is not goat never joins the mesh; outbound, inbound or both, as declared per link (decision record 1327, accepted 10 Dec 2026, goatcore #3330). Outbound reads its feeds from the data router inside "
        "the mesh, with mutual TLS."),
       ("later", "Inbound, built:", "messages enter only through the link's tunnel, from the one declared sender, "
        "format-checked and rate-limited, and are published under the outside system's own slot.")],
-     [("classic", "By the tunnel:", "its key or IPsec authentication at each end; the receiver sees no goat certificate "
-       "or mesh address.")],
-     [("laterc", "No:", "IPsec's key exchange is classical: P-384 by default (decision record 1263).")],
+     [("pq", "To the data router, mutual TLS:", "the node shows its certificate and checks the router's, as in hop 4."),
+      ("classic", "To the outside system, by the tunnel:", "its key or IPsec authentication at each end; the receiver "
+       "sees no goat certificate or mesh address.")],
+     [("pq", "To the data router:", "as hop 4."),
+      ("laterc", "To the outside system, no:", "IPsec's key exchange is classical: P-384 by default (decision record 1263)."),
+      ("later", "Built, off by default:", "IPsec's hybrid ML-KEM key exchange, on Ubuntu 26.04.")],
      "Built, both directions; synthetic data only so far"),
 ]
 CATEGORY = {"leaves": "Leaves the machine", "host": "Same machine"}
