@@ -85,8 +85,10 @@ def says(f, x, y, rows, anchor="start", size=14):
 def key(f, x, y, rows, chars, size=14):
     """The key: one row per mark. rows: (mark, text). Returns the y below."""
     for kind, text in rows:
-        if kind == "tunnel":
+        if kind in ("tunnel", "tunnel7"):
             tunnel(f, x, y, x + 56, y)
+            if kind == "tunnel7":
+                num(f, x + 28, y, "7", 11)
         elif kind == "dot":
             num(f, x + 28, y, "1", 11)
         elif kind != "edge":
@@ -176,12 +178,12 @@ HOPS = [
      [("own", "A tunnel of its own, by design:", "one link to one known far end, WireGuard (stage 1) or IPsec (stage 2), so a "
        "system that is not goat never joins the mesh; outbound, inbound or both, as declared per link (decision record 1327, accepted 10 Dec 2026, goatcore #3330). Outbound reads its feeds from the data router inside "
        "the mesh, with mutual TLS."),
-      ("later", "Inbound, designed:", "messages enter only through the link's tunnel, from the one declared sender, "
+      ("later", "Inbound, built:", "messages enter only through the link's tunnel, from the one declared sender, "
        "format-checked and rate-limited, and are published under the outside system's own slot.")],
      [("classic", "By the tunnel:", "its key or IPsec authentication at each end; the receiver sees no goat certificate "
        "or mesh address.")],
      [("laterc", "No:", "IPsec's key exchange is classical: P-384 by default (decision record 1263).")],
-     "Outbound built, synthetic data only so far; inbound designed"),
+     "Built, both directions; synthetic data only so far"),
 ]
 CATEGORY = {"leaves": "Leaves the machine", "host": "Same machine"}
 
@@ -231,7 +233,7 @@ TITLE = "Connection diagram: one site of a goatnet, every connection numbered"
 SUBTITLE = ("Between two machines, a connection travels inside a NetBird tunnel, or it is one of three site management "
             "links on the site's own network (decision record 1326). Data leaves the goatnet only through a boundary "
             "node, in a tunnel of its own.")
-MAP_KEY = [("tunnel", "An encrypted tunnel between two machines, each machine with its own key (row 7). Inside the goatnet "
+MAP_KEY = [("tunnel7", "Number 7: an encrypted tunnel between two machines, each machine with its own key. Inside the goatnet "
                       "it is a NetBird WireGuard tunnel; a boundary node's tunnel to the outside is its own, WireGuard or IPsec."),
            ("enc", "An encrypted connection in which both ends prove who they are. The words beside it say how."),
            ("plain", "A connection with no encryption of its own: it stays on one machine, on the site's network or "
@@ -264,7 +266,7 @@ MAP_ALT = (f"{TITLE}. {SUBTITLE} The diagram is four boundaries, one inside the 
            "site's network, in use, mutual TLS designed. Connection 10, the machine to the monitoring hosts on the "
            "site's network: in use, mutual TLS designed. Connection 11, the data router to the simple boundary node: mutual TLS inside a tunnel, built; "
            "and the simple boundary node to a system that is "
-           "not goat: a tunnel of its own, the two ends identified by the tunnel's keys; outbound built, inbound designed.")
+           "not goat: a tunnel of its own, the two ends identified by the tunnel's keys; built, not yet in use.")
 
 
 def map_wide():
@@ -1008,13 +1010,13 @@ QUICK_ALT = ("One machine at a site, drawn open, with every kind of connection i
              "connects onward, each time by mutual TLS inside a tunnel, to another site's data router, to a federation "
              "boundary node and to a simple boundary node, the last built and not yet in use. The federation boundary node connects to a partner's goatnet "
              "by mutual TLS in a tunnel of its own: built, not yet in use. The simple boundary node connects to a system "
-             "that is not goat in a tunnel of its own, the two ends identified by the tunnel's keys: outbound built, "
-             "inbound designed. The partner's goatnet and the system that is not goat are outside the goatnet.")
+             "that is not goat in a tunnel of its own, the two ends identified by the tunnel's keys: built, "
+             "not yet in use. The partner's goatnet and the system that is not goat are outside the goatnet.")
 QUICK_KEY = [("tunnel", "An encrypted tunnel between two machines, each machine with its own key."),
              ("enc", "An encrypted connection in which both ends prove who they are."),
              ("plain", "A connection with no encryption of its own: it stays on one machine or inside a tunnel."),
              ("later", "Dashed: built or designed, not yet in use.")]
-OUT_ROWS = (["mutual TLS", "built"], ["tunnel keys", "outbound built,", "inbound designed"])
+OUT_ROWS = (["mutual TLS", "built"], ["tunnel keys", "built"])
 
 
 def quick_wide():
@@ -1131,8 +1133,8 @@ def html():
               ("in use", "On one machine, the front door's connections to the web services, and theirs to the database, "
                          "stay on the machine."),
               ("built", "The federation boundary node's connection to a partner's goatnet; it runs once a goatnet has a "
-                        "partner. The simple boundary node's outbound connection to a system that is not goat; inbound "
-                        "is designed."),
+                        "partner. The simple boundary node's connection to a system that is not goat, outbound and "
+                        "inbound, with synthetic data so far."),
               ("built", "On one machine, each service's connection to the database over its Unix socket, as its own "
                         "database user, a switch per service, off by default (decision record 1323, goatcore #3440)."),
               ("designed", "On one machine, the front door's connections kernel-isolated with the caller's identity "
