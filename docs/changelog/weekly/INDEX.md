@@ -4,6 +4,7 @@ One page a week, generated from pull request titles across the public repositori
 
 | Week | Covers |
 |---|---|
+| [2026-W50](2026-W50.md) | 7 to 13 December 2026 |
 | [2026-W49](2026-W49.md) | 30 November to 6 December 2026 |
 | [2026-W48](2026-W48.md) | 23 to 29 November 2026 |
 | [2026-W47](2026-W47.md) | 16 to 22 November 2026 |
