@@ -1142,9 +1142,10 @@ def html():
     after = ('    <div class="say wide">\n      <ul class="ev">\n' + rows + '\n      </ul>\n'
              '      <p class="more">Site management links run on the site\'s own network instead of a tunnel: database '
              'replication between the two core hosts and collection by the monitoring hosts, in use; SSH from the '
-             'break-glass node, designed. A goatlite on a LAN also serves its front door on that LAN. <a href="connections/">Every connection one by one: this figure with every connection '
-             'numbered, the handshake, who issues each certificate, and which encryption runs in a validated '
-             'module.</a></p>\n    </div>\n')
+             'break-glass node, designed. A goatlite on a LAN also serves its front door on that LAN.</p>\n'
+             '      <p class="more">The connections page numbers every connection in this figure, and shows the handshake, '
+             'who issues each certificate, and which encryption runs in a validated module. '
+             '<a class="cta" href="connections/">Every connection, one by one</a></p>\n    </div>\n')
     s = s.replace("{F1}", quick_wide() + "\n" + quick_narrow())
     return s.replace("  </div>\n</section>", after + "  </div>\n</section>")
 
@@ -1170,8 +1171,8 @@ def connections():
             "Four authorities issue goat's certificates, each trusted for one purpose.", fig(2)),
         sec("fips", "Which encryption runs in a FIPS 140-3 validated module",
             "Each component, the module it runs on and its status.",
-            fig(3) + '    <p class="more"><a href="../notes/#mtls">The configuration file behind each of hops 1 to 9, every certificate '
-                     'with its lifetime, and the FIPS detail.</a></p>\n'),
+            fig(3) + '    <p class="more">The notes give the configuration file behind each of hops 1 to 9, every certificate '
+                     'with its lifetime, and the FIPS detail. <a class="cta" href="../notes/#mtls">Mutual TLS in the notes</a></p>\n'),
     ])
 
 
@@ -1187,7 +1188,7 @@ def M(label, path):
 
 
 # TLS on hops 2 and 3, and the validated builds: goatcore's decision, merged after COMMIT.
-ADR1302 = M("the decision that every hop is encrypted and authenticated on a FIPS 140-3 validated module", EVERY_HOP_ADR)
+ADR1302 = M("decision record 1302", EVERY_HOP_ADR)
 ADR1323 = M("decision record 1323, on same-machine hops between services",
             "docs/adr/1323-hops-on-one-machine-are-kernel-isolated-and-check-the-callers-identity.md")
 
@@ -1433,7 +1434,7 @@ def notes():
     ]
     return f"""<section id="mtls"><h2>Mutual TLS, hop by hop</h2>
 <p>Read from goatcore at commit <a href="{REPO}/commit/{COMMIT}"><code>{COMMIT[:8]}</code></a> of 7 December 2026. A client certificate is required on every link to the data router (zenohd), and on the router-to-router link where a goatnet has two or more sites. A partner link requires one at its federation boundary node. No other hop checks a client certificate by default. Where the role's default and what the one-box lite preset (goatlite) sets differ, both are given; goatlite is a first goatnet on one box, never a production one ({L('decision record 1213, goatlite as the lite preset', 'docs/adr/1213-goatlite-preset-one-box-one-file.md', 5)}).</p>
-<p>Being built: every connection that leaves its machine encrypted, and both ends authenticated, on a FIPS 140-3 validated module. Validated builds of sign-in (Ory) and of SPIRE are the images the fleet pins select; validated builds of grant encryption, of the front door, Traefik, of the console sign-in proxy, oauth2-proxy, of NetBird management and of the boundary host are built, not yet deployed. WireGuard stays as the mesh and is not counted as validated encryption. The decision is goatcore's {M("decision to encrypt and authenticate every hop on a validated module", EVERY_HOP_ADR)}, and the build, one component at a time with a runtime check for each, is in {M("its design", EVERY_HOP_DESIGN)}. Until a component's check passes, the tables below give what is in use today.</p>
+<p>Being built: every connection that leaves its machine encrypted, and both ends authenticated, on a FIPS 140-3 validated module. Validated builds of sign-in (Ory) and of SPIRE are the images the fleet pins select; validated builds of grant encryption, of the front door, Traefik, of the console sign-in proxy, oauth2-proxy, of NetBird management and of the boundary host are built, not yet deployed. WireGuard stays as the mesh and is not counted as validated encryption. The decision to encrypt and authenticate every hop on a validated module is goatcore's {M("decision record 1302", EVERY_HOP_ADR)}, and the build, one component at a time with a runtime check for each, is in {M("its design", EVERY_HOP_DESIGN)}. Until a component's check passes, the tables below give what is in use today.</p>
 <p>A hop between two services on the same machine is its own category, kernel-isolated with the caller's identity checked ({ADR1323}). Designed: the front door reaches each web service over a network only the two join, and keeps mutual TLS to the services that take a person's identity from it (built, off by default). Built, a switch per service, off by default: each service reaches the database through its Unix socket as its own database user with its own password, and only PostgreSQL's own operating-system user, and SPIRE's server with its switch on, sign in without one (goatcore <a href="{REPO}/pull/3297">#3297</a>, <a href="{REPO}/pull/3440">#3440</a>); removing each service's network sign-in line is designed. The traffic of these hops never leaves the machine.</p>
 <p>Post-quantum key exchange: every mutual-TLS hop that claims FIPS negotiates SecP256r1MLKEM768 inside its validated module; ML-KEM-1024 where CNSA 2.0 applies; X25519MLKEM768 only where no FIPS claim is made ({M("decision record 1305, accepted 8 Dec 2026", PQ_ADR)}). It is built for the data fabric, where the routers accept SecP256r1MLKEM768 and goat's clients offer it first, the Ory sign-in images built on Go's validated module accept and prefer it, and so does the SPIRE server on the same module, whose agent ends on it with that server; those Ory and SPIRE images are the ones the fleet pins select. Built, off by default: the data routers keeping it as their only group. Built, off by default: database replication's client offers it first, from OpenSSL 3.5, not a validated module ({M("decision record 1325", "docs/adr/1325-database-tls-negotiates-secp256r1mlkem768-from-openssl-3-5-starting-with-replication.md")}, <a href="{REPO}/pull/3310">goatcore #3310</a>). Designed: every other hop that leaves a machine, and turning that on. Each hop's key exchange today, and as designed, is in its record below. goat's own authority and SPIRE sign with ECDSA P-256, and a program's client certificate, issued by goat's authority, holds an Ed25519 key; browsers do not accept ML-DSA certificates yet.</p>
 <p>Each hop opens to its whole record: where TLS is opened, the client certificate, its issuer and the crypto; then the network its traffic is confined to, what an attacker would already need to see or change it, the check that identifies the other end, the reason on record, and the configuration that sets it. The principle the security page gives each hop rests on this record.</p>

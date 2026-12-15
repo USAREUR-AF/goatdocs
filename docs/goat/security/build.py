@@ -343,7 +343,7 @@ def render():
         inner = (re.search(r'<ul class="ev">.*?</ul>', sec.group(0), flags=re.S) or re.search(r'<table class="pq">.*?</table>', sec.group(0), flags=re.S)
                  or re.search(r'</dl>', sec.group(0)))
         at = sec.start() + inner.end()
-        page = page[:at] + f'\n      <p class="incode"><a href="notes/#{code_id(what)}">in the code</a></p>' + page[at:]
+        page = page[:at] + f'\n      <p class="incode"><a class="cta" href="notes/#{code_id(what)}" aria-label="See it in the code: {html.escape(what)}">See it in the code</a></p>' + page[at:]
     for sec in re.finditer(r'<section class="scene[^"]*" id="([^"]+)">.*?</section>', page, flags=re.S):
         if sec.group(0).count('class="incode"') != 1:
             sys.exit(f"build.py: scene {sec.group(1)} has {sec.group(0).count('class=\"incode\"')} code links; each scene has one")

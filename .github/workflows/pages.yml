@@ -144,6 +144,11 @@ jobs:
       - name: check the catalogue of landing pages
         run: python3 -I docs/goat/pages/build.py --check
 
+      # No link in running text on a hand-built page is a whole sentence: 8 words at most
+      # (docs/design-system/README.md, LINKS).
+      - name: check link text
+        run: python3 -I .github/pages/check-link-text.py
+
       # The hand-written landing pages: no command box is cut off at 1440 or
       # 390 px, and no output box at 1440 px (headless Chrome, on the runner).
       - name: check the landing pages' command boxes

@@ -436,6 +436,23 @@ the copies differ. Preview: `preview/components-sitenav.html`.
 
 ---
 
+## LINKS
+
+**A link is labelled in a few words; a sentence is never the link.** A link in running
+text is the name of what it opens ("decision record 1302", "Hybrid encryption"). Where a
+paragraph sends the reader on to another page or section, the sentence stays plain text and
+a call-to-action link follows it: a few words, `<a class="cta">`.
+
+```html
+<p class="more">The connections page numbers every connection in this figure, and shows the
+handshake. <a class="cta" href="connections/">Every connection, one by one</a></p>
+```
+
+| Rule | Where |
+|---|---|
+| `a.cta`: an outlined pill in the page's `--accent` (the field-map green, light and dark, on a page without one), with an arrow; filled on hover | `sitebar.css`, which every goat page goatdocs serves loads, so the look is the same on every page |
+| No link in running text (a paragraph, list item or definition) over 8 words | `.github/pages/check-link-text.py`, in `.github/workflows/pages.yml`. Cards, buttons, figures, navigation, tables and lists of links are not running text; a cited work's own title takes `data-title` |
+
 ## ICONOGRAPHY
 
 The brand mark is `assets/goat-logo.svg` — the original goat-head from the
