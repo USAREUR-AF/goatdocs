@@ -36,7 +36,7 @@ Each names where it already exists, so none of it has to be built from nothing.
 | 3 | **Numbered phases, each with a kind** | `step <n> <kind> <label>` — `GATE`/`A`/`T`/`MANUAL` | The kind tells the reader who acts. `MANUAL` stops and says how to resume |
 | 4 | **Every phase idempotent, resumable** | `--from N` | Re-running a phase is always safe, so a failure is recoverable without reverse-engineering |
 | 5 | **Plan mode** | `--plan` | Prints the whole path and executes nothing. This is how a reviewer sees the shape |
-| 6 | **Inputs derived, never typed** | `goatbuilder federate init` (`goat federate init` during the transition) | Measure the running system. A value that cannot be derived **fails and names itself** rather than being defaulted |
+| 6 | **Inputs derived, never typed** | `goatbuilder federate init` | Measure the running system. A value that cannot be derived **fails and names itself** rather than being defaulted |
 | 7 | **One artifact, exactly one writer** | the agreement digest; `apply --confirm` | Every other verb is read-only. Two consumers of one artifact cannot drift by being typed twice |
 | 8 | **Per-phase "worked when"** | the "The run" table in [goatnet-standup](https://github.com/usareur-af/goatcore/blob/main/docs/operations/goatnet-standup.md) | The end state, not "the command exited 0" |
 | 9 | **A terminal acceptance gate that runs** | `step 14 GATE "acceptance suite"` | Values derived from config; all applicable rows green. A gate nobody executes is a document |
@@ -115,7 +115,7 @@ remains is standup's element 7: its config surface has several writers, so two c
 can still drift — the failure federation's single agreement is built to make impossible.
 
 Federation is now also the reference for how few stops a driver needs. `goatbuilder federate
-<partner>` is becoming four stages of one command, each also runnable alone: `plan` validates and
+<partner>` runs four stages in order, and each is also a command of its own: `plan` validates and
 explains the bounded change, `deploy` carries out the approved plan, `test` runs a bilateral
 acceptance session, and `status` reports health and the age of the last evidence. A person makes
 one decision: the partner, and the release sets it receives, which the deployment's
@@ -127,10 +127,10 @@ read PASS, FAIL, BLOCKED, SKIP or NOT APPLICABLE, and a required check never pas
 side keeps its evidence in `<work>/evidence/acceptance/` and the two exchange result bundles by
 file. Publishing `exchanging` afterwards is a third deliberate act by both operators, through a
 reviewable change. A re-run resumes by inspecting actual state, guided by the run journal in the
-working directory, so a `MANUAL` stop no longer needs a `--from` number. Each stage arrives beside
-today's run, which stays the default and reachable until that stage's default switch lands.
+working directory, so a `MANUAL` stop no longer needs a `--from` number.
 
-Status: WIP — gate: the federation end-to-end test drives both sides with goatbuilder federate alone.
+Status: the federation runbook teaches only `goatbuilder federate`; the procedure has not yet been
+run between two real environments through these stages, so a first peering is a first-run procedure.
 
 ## Applying it to something new
 
