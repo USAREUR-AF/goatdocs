@@ -8,10 +8,12 @@ and docs/hello-galaxy/, and fails on any link in running text whose words number
 more than MAX_WORDS.
 
 Not running text, so not counted:
-  - a link that is a card, button or figure: it has a class, or it holds an
-    image, a drawing or a heading-and-description pair;
+  - a link that is a card, button or figure: it has a class in BUTTONS, or it
+    holds an image, a drawing or a heading-and-description pair (an a.cta link
+    is running text and is counted);
   - a link inside <nav>, a table, a <figure>, or a list of links (ul.gl-links,
-    the notes pages' evidence lists, each item a label for what it opens);
+    the related-explainer cards in aside.sitebar-related, the notes pages'
+    evidence lists, each item a label for what it opens);
   - a link marked data-title: its text is the title of the work it cites.
 
 Usage: python3 -I .github/pages/check-link-text.py
@@ -26,8 +28,10 @@ import sys
 MAX_WORDS = 8
 PROSE = {"p", "li", "dd", "dt"}            # running text; a table cell is a listing
 SKIP_INSIDE = {"nav", "table", "figure", "svg", "script", "style", "summary", "title"}
-SKIP_LISTS = {"gl-links"}
-BLOCKY = {"img", "picture", "svg", "strong", "span", "b", "div", "h2", "h3", "h4"}
+SKIP_LISTS = {"gl-links", "sitebar-related"}
+BUTTONS = {"btn", "button", "card"}
+BLOCKY = {"img", "picture", "svg", "div", "h2", "h3", "h4"}
+BREAKS = {"br"}                             # a line break inside a link separates words
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 
 
@@ -42,6 +46,8 @@ class Links(html.parser.HTMLParser):
         a = dict(attrs)
         if self.link is not None and tag in BLOCKY:
             self.link["blocky"] = True
+        if self.link is not None and tag in BREAKS:
+            self.link["text"].append(" ")
         if tag == "a" and self.link is None:
             self.link = {"attrs": a, "text": [], "line": self.getpos()[0], "blocky": False,
                          "ctx": [(t, at) for t, at in self.stack]}
@@ -51,6 +57,8 @@ class Links(html.parser.HTMLParser):
     def handle_startendtag(self, tag, attrs):
         if self.link is not None and tag in BLOCKY:
             self.link["blocky"] = True
+        if self.link is not None and tag in BREAKS:
+            self.link["text"].append(" ")
 
     def handle_endtag(self, tag):
         if tag == "a" and self.link is not None:
@@ -67,7 +75,7 @@ class Links(html.parser.HTMLParser):
 
     def check(self, link: dict) -> None:
         attrs, ctx = link["attrs"], link["ctx"]
-        if "class" in attrs or "data-title" in attrs or link["blocky"]:
+        if set((attrs.get("class") or "").split()) & BUTTONS or "data-title" in attrs or link["blocky"]:
             return
         tags = [t for t, _ in ctx]
         if any(t in SKIP_INSIDE for t in tags):
@@ -76,7 +84,9 @@ class Links(html.parser.HTMLParser):
             return
         if not any(t in PROSE for t in tags):
             return
-        words = " ".join(link["text"]).split()
+        # Fragments split by inline markup (<code>, <wbr>) join as written: the
+        # page's own whitespace separates words, and <br> adds a space above.
+        words = "".join(link["text"]).split()
         if len(words) > MAX_WORDS:
             self.found.append((link["line"], " ".join(words)))
 

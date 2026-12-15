@@ -1188,7 +1188,7 @@ def M(label, path):
 
 
 # TLS on hops 2 and 3, and the validated builds: goatcore's decision, merged after COMMIT.
-ADR1302 = M("decision record 1302: every hop validated", EVERY_HOP_ADR)
+ADR1302 = M("decision record 1302", EVERY_HOP_ADR)
 ADR1323 = M("decision record 1323, on same-machine hops between services",
             "docs/adr/1323-hops-on-one-machine-are-kernel-isolated-and-check-the-callers-identity.md")
 
