@@ -133,6 +133,53 @@ class OwnChangelog(unittest.TestCase):
         self.assertTrue(all(re.fullmatch(r"[A-Za-z0-9._-]+", name) for name in weekly.own_changelog()))
 
 
+def commit(sha, message, date, parents=1):
+    return {"sha": sha, "html_url": f"https://github.com/example/core/commit/{sha}",
+            "author": {"login": "someone"}, "parents": [{"sha": "p"}] * parents,
+            "commit": {"message": message, "committer": {"date": date}}}
+
+
+COMMITS = [
+    commit("a" * 40, "feat(relay): cap subscriptions per peer (#812)\n\nSigned-off-by: someone", "2026-11-03T10:00:00Z"),
+    commit("b" * 40, "fix(deps): rustls-webpki 0.103.16 (RUSTSEC-2026-0382) (#815)", "2026-11-04T10:00:00Z"),
+    commit("c" * 40, "docs: no number here", "2026-11-05T10:00:00Z"),
+    commit("d" * 40, "Merge branch 'x'", "2026-11-05T11:00:00Z", parents=2),
+    commit("e" * 40, "feat: before the week (#700)", "2026-11-01T23:59:59Z"),
+    commit("f" * 40, "feat: after the week (#900)", "2026-11-09T00:00:00Z"),
+]
+
+
+class MirroredCommits(unittest.TestCase):
+    def setUp(self):
+        since, until = collect.instant("2026-11-02T00:00:00Z"), collect.instant("2026-11-09T00:00:00Z")
+        self.rows = collect.commit_rows(COMMITS, "core", "main", since, until, True, {("core", "ccccccc")})
+
+    def test_the_week_is_the_commits_on_the_default_branch_in_the_window(self):
+        self.assertEqual([row["commit"][0] for row in self.rows], ["a", "b", "c"])
+        self.assertTrue(all(row["onDefaultBranch"] and row["base"] == "main" for row in self.rows))
+
+    def test_the_private_pull_request_number_is_dropped(self):
+        titles = [row["title"] for row in self.rows]
+        self.assertEqual(titles, ["feat(relay): cap subscriptions per peer",
+                                  "fix(deps): rustls-webpki 0.103.16 (RUSTSEC-2026-0382)",
+                                  "docs: no number here"])
+        self.assertTrue(all(row["number"] is None for row in self.rows))
+        self.assertEqual(self.rows[0]["text"], "cap subscriptions per peer")
+        self.assertEqual(self.rows[0]["body"], "Signed-off-by: someone")
+
+    def test_a_commit_linked_by_an_earlier_entry_is_cited(self):
+        self.assertEqual([row["cited"] for row in self.rows], [False, False, True])
+
+    def test_the_page_links_the_commit_and_names_no_private_number(self):
+        data = {**DATA, "repositories": DATA["repositories"] + ["core"], "merged": DATA["merged"] + self.rows}
+        page = weekly.render(data)
+        self.assertIn("core [aaaaaaa](https://github.com/example/core/commit/" + "a" * 40 + ")", page)
+        self.assertNotIn("#812", page)
+        self.assertNotIn("#None", page)
+        security = page.split("## Security")[1].split("\n## ")[0]
+        self.assertIn("core [bbbbbbb]", security)
+
+
 class Windows(unittest.TestCase):
     def test_last_is_the_last_full_iso_week(self):
         now = dt.datetime(2026, 11, 10, 5, 0, tzinfo=dt.timezone.utc)  # a Tuesday
