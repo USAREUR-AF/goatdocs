@@ -81,7 +81,7 @@ def highlights(data: dict, repo: str) -> list[str]:
         for row in landed:
             if section_of(row) == key:
                 marker = " **(breaking)**" if row["breaking"] else ""
-                notes.append(f"{cell(row['text'])}{marker} [{label(row)}]({row['url']})")
+                notes.append(f"{cell(row['text'])}{marker} [{ref(row)}]({row['url']})")
     if not notes:
         return ["fixes, documentation or upkeep only"] if landed else ["work opened or in review, nothing merged"]
     shown = notes[:HIGHLIGHT_LINES]
@@ -133,7 +133,7 @@ def cell(text: str) -> str:
     return text.replace("|", "\\|").replace("<", "&lt;").replace(">", "&gt;").strip()
 
 
-def label(row: dict) -> str:
+def ref(row: dict) -> str:
     """#N for a pull request; the short sha for a commit of a mirrored repository."""
     return f"#{row['number']}" if row["number"] is not None else row["commit"][:7]
 
@@ -143,7 +143,7 @@ def order(row: dict) -> tuple:
 
 
 def link(row: dict) -> str:
-    return f"{row['repo']} [{label(row)}]({row['url']})"
+    return f"{row['repo']} [{ref(row)}]({row['url']})"
 
 
 def merge_siblings(rows: list[dict]) -> list[list[dict]]:
@@ -251,7 +251,7 @@ def render(data: dict, own: list[str] | None = None, repo: str | None = None) ->
         ]
         for row in sorted(elsewhere, key=lambda row: (row["repo"].lower(), row["base"], order(row))):
             out.append(f"| {row['repo']} | `{cell(row['base'])}` | {cell(row['title'])} "
-                       f"[{label(row)}]({row['url']}) |")
+                       f"[{ref(row)}]({row['url']}) |")
         out.append("")
     opened = [row for row in data["open"] if since <= instant(row["createdAt"]) < until]
     if opened:
