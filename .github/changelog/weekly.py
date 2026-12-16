@@ -139,7 +139,7 @@ def ref(row: dict) -> str:
 
 
 def order(row: dict) -> tuple:
-    return (row["number"] or 0, row["mergedAt"])
+    return (row["number"] or 0, row.get("mergedAt", ""))
 
 
 def link(row: dict) -> str:
