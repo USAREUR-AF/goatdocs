@@ -482,7 +482,7 @@
      242
     ],
     [
-     "the rendered firewall rules drop every other interface and sender",
+     "on the adapter's UDP port, the rendered firewall rules drop every other interface and sender",
      "ops/simple-bn/tests/test_inbound_role.py",
      189,
      201
