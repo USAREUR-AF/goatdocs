@@ -15,7 +15,7 @@ ALT_FED = ("Two owners' environments, drawn as two plates with a gap between the
            "released data arrives.")
 ALT_SIMPLE = ("One owner's environment as a plate. At its edge stands a dedicated machine, the simple boundary node. "
               "Between it and one known far end with a known owner runs one link, inside an encrypted tunnel, carrying "
-              "plain messages outbound, inbound or both, as the link declares; inbound is designed. A line from the far "
+              "plain messages outbound, inbound or both, as the link declares; both directions are built. A line from the far "
               "end back toward the environment ends at a bar: inbound enters only when the link declares it. If the "
               "tunnel is down, nothing crosses.")
 
@@ -131,7 +131,7 @@ def simple_wide():
     # nothing comes back through it
     f.path(f"M900 {ny + 62} V262 H548", stroke=LINE, sw=2.4, dash="3 6")
     f.path("M542 250 V274", stroke=INK, sw=3.2)
-    f.t(548, 290, "inbound only when the link declares it (designed)", 13.5, 400, QUIET, italic=True)
+    f.t(548, 290, "inbound only when the link declares it", 13.5, 400, QUIET, italic=True)
     f.t(20, 330, "One link, one known far end: outbound, inbound or both, as declared. If the tunnel is down, nothing crosses.", 16, 400, QUIET)
     f.t(20, 354, "For a system that cannot join a data fabric.", 16, 400, QUIET)
     return f.svg()
@@ -159,7 +159,7 @@ def simple_narrow():
     f.t(nx, 462, "one known destination", 15, 700, anchor="middle")
     f.t(nx, 483, "a known owner", 14, 400, QUIET, anchor="middle")
     f.t(nx, 503, "the conventions it already uses", 13.5, 400, QUIET, anchor="middle")
-    f.lines(14, 566, ["One link, one known far end: outbound,", "inbound or both, as declared; inbound", "is designed. If the tunnel is down,", "nothing crosses."], 15, fill=QUIET)
+    f.lines(14, 566, ["One link, one known far end: outbound,", "inbound or both, as declared. If the", "tunnel is down, nothing crosses."], 15, fill=QUIET)
     return f.svg()
 
 
@@ -188,8 +188,7 @@ def html():
         None,
         [("built", "federation between two environments, set up and backed out by one command"),
          ("designed", "sealing data for named readers across a boundary between two environments"),
-         ("built", "the simple boundary node, as a machine type, outbound"),
-         ("designed", "inbound through the simple boundary node, from one declared sender (decision record 1327, accepted 10 Dec 2026, goatcore #3330)")],
+         ("built", "the simple boundary node, as a machine type, outbound and inbound from one declared sender, with synthetic data so far (decision record 1327, accepted 10 Dec 2026, goatcore #3330 and #3433)")],
         "{F1}", mark())
     two = (fed_wide() + "\n" + fed_narrow() + '</div></figure>\n    <figure class="full"><div class="frame">' + simple_wide() + "\n" + simple_narrow())
     return s.replace("{F1}", two)
@@ -198,5 +197,5 @@ def html():
 def notes():
     return """<section id="boundary"><h2>The two boundary nodes</h2>
 <p><b>Federation.</b> <code>goatbuilder federate &lt;partner&gt;</code> sets up a peering in one run and can back it out. Each side keeps its own environment and authority. Recognizing the other side is a separate check from authorizing it.</p>
-<p><b>Simple.</b> A dedicated machine carries plain UDP or TCP messages over one link to one known far end: outbound, inbound or both, as the link declares (decision record 1327, accepted 10 Dec 2026, goatcore #3330). Outbound sends released data and is built. Inbound is designed: messages enter only through the link's tunnel, from the one declared sender, format-checked and rate-limited, and are published under the outside system's own slot. The node meets the other side's encrypted gateway, and nothing crosses if the tunnel is down. It is for a system that cannot join a data fabric.</p>
+<p><b>Simple.</b> A dedicated machine carries plain UDP or TCP messages over one link to one known far end: outbound, inbound or both, as the link declares (decision record 1327, accepted 10 Dec 2026, goatcore #3330). Outbound sends released data. Inbound messages enter only through the link's tunnel, from the one declared sender, format-checked and rate-limited, and are published under the outside system's own slot. The node meets the other side's encrypted gateway, and nothing crosses if the tunnel is down. It is for a system that cannot join a data fabric.</p>
 </section>"""
