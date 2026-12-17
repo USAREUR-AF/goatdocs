@@ -482,7 +482,7 @@
      242
     ],
     [
-     "the firewall drops every other interface and sender",
+     "the rendered nftables rules restrict inbound to the named interface and sender",
      "ops/simple-bn/tests/test_inbound_role.py",
      189,
      201
