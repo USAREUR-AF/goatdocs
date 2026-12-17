@@ -459,17 +459,37 @@
    "note": ""
   },
   {
-   "claim": "Inbound messages through a simple boundary node, from one declared sender, format-checked and rate-limited (decision record 1327, accepted 10 Dec 2026, goatcore #3330)",
+   "claim": "Inbound messages through a simple boundary node, from one declared sender, format-checked and rate-limited, with synthetic data so far (decision record 1327)",
    "code": [
     [
-     "decision record 1327, accepted 10 Dec 2026",
-     "https://github.com/USAREUR-AF/goatcore/pull/3330",
-     0,
-     0
+     "the adapter and the firewall name the one declared sender",
+     "ops/ansible/roles/simple-bn/tasks/inbound.yml",
+     101,
+     124
+    ],
+    [
+     "the adapter listens on the tunnel address only",
+     "ops/ansible/roles/simple-bn/tasks/inbound.yml",
+     182,
+     193
     ]
    ],
-   "test": [],
-   "note": "Designed, not built."
+   "test": [
+    [
+     "a wrong sender, a wrong format and a message over the rate are refused",
+     "ops/provenance/goat-ingress/tests/adapter.rs",
+     199,
+     242
+    ],
+    [
+     "the firewall drops every other interface and sender",
+     "ops/simple-bn/tests/test_inbound_role.py",
+     189,
+     201
+    ]
+   ],
+   "note": "Runs with synthetic data only so far.",
+   "commit": "43d166cc602be7237204d06a0f0019357fcf2d1e"
   },
   {
    "claim": "The boundary host's TLS endpoints and strongSwan on the OpenSSL FIPS Provider 3.1.2, enforced, with a probe; not yet deployed",
