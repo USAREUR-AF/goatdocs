@@ -482,7 +482,7 @@
      242
     ],
     [
-     "the firewall drops every other interface and sender",
+     "the rendered firewall rules drop every other interface and sender",
      "ops/simple-bn/tests/test_inbound_role.py",
      189,
      201
