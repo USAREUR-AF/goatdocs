@@ -102,6 +102,9 @@ Then read the entry from the top as someone who was not there:
 - Does each section's first two sentences make sense with no other context?
 - Is every status word true today? Open the ADR or design document and read its status line.
 - Is any claim taken from a pull request description that you did not confirm in the repository? Confirm it or cut it.
+- Run the unschmuckify-writing review over the whole entry. Every internal term is replaced with plain words, or defined in a few words where it first appears.
+- Do the title and the figure titles read plainly to someone who runs a goatnet and was not watching?
+- Does the entry state only what changed for the reader? Internal planning (gate rows, how a release is named or sequenced, team process) stays out.
 
 ### 6. Publish
 
