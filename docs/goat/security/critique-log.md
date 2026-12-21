@@ -37,7 +37,7 @@ visualization skill's `figlint.mjs` at 1440 and 390 px in both schemes.
 | four habits | "A common open protocol" and "Ordinary small computers" ran out of their boxes | right column widened; titles at 15 |
 | first screen | a chip label touched its box | label shortened |
 
-## Round 5: one idea a figure (operator's review)
+## Round 5: one idea a figure
 
 | Item | Defect | Fix |
 |---|---|---|
