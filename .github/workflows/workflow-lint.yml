@@ -58,3 +58,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: pipx run --spec "zizmor==${ZIZMOR_VERSION}" zizmor --format github --min-severity medium .
+
+  # An action pinned to a commit on no tag and outside its default branch is refused
+  # (.github/pin-reachability/, the same check as goatcore's).
+  pin-reachability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: the check's own tests (an orphaned, a tag, a default-branch and a fork-only commit)
+        run: |
+          python3 -m pip install -q pytest
+          python3 -m pytest -q .github/pin-reachability/test_check_action_pins_reachable.py
+      - name: every action pinned by commit is reachable from a tag or the default branch
+        env:
+          # Used only for a commit git cannot settle (the repository unreachable over git).
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 .github/pin-reachability/check-action-pins-reachable.py . --cache "$RUNNER_TEMP/action-pins.json"
