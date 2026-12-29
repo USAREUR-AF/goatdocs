@@ -23,6 +23,13 @@ What it records, per window [since, until):
   releases  every release published in the window.
   cited     with --cited-in, whether an earlier entry already links the pull
             request, so a new entry does not repeat it.
+
+A repository in FROM_COMMITS is developed in a private repository and only
+mirrored here, so it has no merged pull requests of its own. Its merged rows
+are the commits that reached its default branch in the window, one squash
+commit per change. Such a row has "number": null and carries the commit in
+"commit"; the "(#N)" a squash commit ends with is dropped, because N numbers a
+pull request in the private repository.
 """
 from __future__ import annotations
 
@@ -37,6 +44,11 @@ import sys
 
 TITLE = re.compile(r"^(?P<type>[a-z]+)(?:\((?P<scope>[^)]+)\))?(?P<bang>!)?:\s*(?P<text>.+)$")
 PULL_LINK = re.compile(r"github\.com/(?P<org>[\w.-]+)/(?P<repo>[\w.-]+)/pull/(?P<number>\d+)")
+COMMIT_LINK = re.compile(r"github\.com/(?P<org>[\w.-]+)/(?P<repo>[\w.-]+)/commit/(?P<sha>[0-9a-f]{7,40})\b")
+PRIVATE_NUMBER = re.compile(r"\s*\(#\d+\)\s*$")
+
+# Repositories whose week is read from the commits on their default branch.
+FROM_COMMITS = {"goatcore"}
 
 
 def left_out() -> set[str]:
@@ -98,14 +110,54 @@ def parse_title(title: str) -> dict:
     }
 
 
-def cited_pulls(org: str, paths: list[str]) -> set[tuple[str, int]]:
-    cited: set[tuple[str, int]] = set()
+def cited_pulls(org: str, paths: list[str]) -> set[tuple[str, int | str]]:
+    """(repository, pull request number) and (repository, commit sha) linked in `paths`."""
+    cited: set[tuple[str, int | str]] = set()
     for path in paths:
         with open(path, encoding="utf-8") as handle:
-            for found in PULL_LINK.finditer(handle.read()):
-                if found["org"].lower() == org.lower():
-                    cited.add((found["repo"], int(found["number"])))
+            text = handle.read()
+        for found in PULL_LINK.finditer(text):
+            if found["org"].lower() == org.lower():
+                cited.add((found["repo"], int(found["number"])))
+        for found in COMMIT_LINK.finditer(text):
+            if found["org"].lower() == org.lower():
+                cited.add((found["repo"], found["sha"]))
     return cited
+
+
+def commit_cited(name: str, sha: str, cited: set) -> bool:
+    return any(repo == name and isinstance(ref, str) and sha.startswith(ref) for repo, ref in cited)
+
+
+def commit_rows(commits: list[dict], name: str, default: str, since: dt.datetime, until: dt.datetime,
+                bodies: bool, cited: set) -> list[dict]:
+    """Merged rows from the commits on a mirrored repository's default branch."""
+    rows = []
+    for commit in commits:
+        if len(commit.get("parents") or []) > 1:
+            continue
+        when = instant(commit["commit"]["committer"]["date"])
+        if not since <= when < until:
+            continue
+        subject, _, rest = commit["commit"]["message"].partition("\n")
+        title = PRIVATE_NUMBER.sub("", subject).strip()
+        row = {
+            "repo": name,
+            "number": None,
+            "commit": commit["sha"],
+            "title": title,
+            "author": (commit.get("author") or {}).get("login", ""),
+            "mergedAt": stamp(when),
+            "base": default,
+            "onDefaultBranch": True,
+            "url": commit["html_url"],
+            "cited": commit_cited(name, commit["sha"], cited),
+            **parse_title(title),
+        }
+        if bodies:
+            row["body"] = rest.strip()
+        rows.append(row)
+    return rows
 
 
 def collect(org: str, since: dt.datetime, until: dt.datetime, bodies: bool, cited: set) -> dict:
@@ -120,6 +172,11 @@ def collect(org: str, since: dt.datetime, until: dt.datetime, bodies: bool, cite
         default = (repo.get("defaultBranchRef") or {}).get("name") or "main"
         slug = f"{org}/{name}"
         window = f"merged:{stamp(since)}..{stamp(until)}"
+        if name in FROM_COMMITS:
+            pages = gh("api", "--paginate", "--slurp",
+                       f"repos/{slug}/commits?sha={default}&since={stamp(since)}&until={stamp(until)}&per_page=100")
+            merged += commit_rows([commit for page in pages or [] for commit in page],
+                                  name, default, since, until, bodies, cited)
         for pull in gh("pr", "list", "-R", slug, "--state", "merged", "--limit", "1000",
                        "--search", window, "--json", fields):
             when = instant(pull["mergedAt"])
@@ -167,7 +224,7 @@ def collect(org: str, since: dt.datetime, until: dt.datetime, bodies: bool, cite
                     "prerelease": bool(release.get("prerelease")),
                     "url": release["html_url"],
                 })
-    merged.sort(key=lambda row: (row["repo"].lower(), row["number"]))
+    merged.sort(key=lambda row: (row["repo"].lower(), row["number"] or 0, row["mergedAt"]))
     still_open.sort(key=lambda row: (row["repo"].lower(), row["number"]))
     releases.sort(key=lambda row: (row["repo"].lower(), row["publishedAt"]))
     return {

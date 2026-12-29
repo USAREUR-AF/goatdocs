@@ -48,7 +48,8 @@ def main() -> int:
     with open(data_path, encoding="utf-8") as handle:
         data = json.load(handle)
     org = data["org"]
-    merged = {(row["repo"], row["number"]): row for row in data["merged"]}
+    # A commit of a mirrored repository has no pull request number to link.
+    merged = {(row["repo"], row["number"]): row for row in data["merged"] if row["number"] is not None}
     still_open = {(row["repo"], row["number"]) for row in data["open"]}
     linked = {(found["repo"], int(found["number"])) for found in PULL.finditer(text)
               if found["org"].lower() == org.lower()}

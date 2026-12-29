@@ -7,7 +7,9 @@
 # CHANGELOG_TOKEN set, the run merges it when every check has passed; without
 # it, an owner opens or merges it.
 #
-#   .github/changelog/collect.py   reads the repositories (through gh)
+#   .github/changelog/collect.py   reads the repositories (through gh); for a
+#                                  repository mirrored from private development
+#                                  (goatcore), the commits on its default branch
 #   .github/changelog/weekly.py    renders the page; the same input always
 #                                  gives the same page. A repository named in
 #                                  .github/changelog/own-changelog.txt gets a
